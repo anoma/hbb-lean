@@ -41,6 +41,13 @@ the protocol. It is the hypothesis `Completion σ T κ` of `hbb4Protocol`, under
 which `hbb4_protocol_depth_bound` follows from `fuse_depth_lower_bound`. The
 property can only hold when there are finitely many participants and values
 (`Vacuity.lean`).
+
+**Caveat.** As stated, `Completion` is false even then (a hand argument, see
+`docs/depth-gap.md`, Section 8.6): it quantifies over all sets of *sequential*
+participants, and a sequential participant may have skipped an obligation and
+then voted in a way that makes it impossible to meet. So the two depth bounds at
+the end of this file are vacuous until `Protocol.fair_completion` is restricted
+to participants that have followed the protocol so far.
 -/
 
 namespace ModalDistribution.LowerBound.HBB4

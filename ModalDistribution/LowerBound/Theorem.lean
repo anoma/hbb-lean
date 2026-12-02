@@ -39,9 +39,14 @@ for an arbitrary correlation relation a completion may change rows further and a
 budgeted protocol such as `ThyHBB4C` need not have fair completions at all.
 
 Whether the theorems are non-vacuous comes down to whether some correct protocol
-exists on the fuse topology with finitely many participants and values. The
-candidate is `ThyHBB4C` (`HBB4Protocol.lean`), whose fair-completion property on
-this topology is assumed there, not proved.
+exists on the fuse topology with finitely many participants and values. None has
+been exhibited. `ThyHBB4C` (`HBB4Protocol.lean`) is *not* one as things stand:
+`Protocol.fair_completion` asks for a completion in which any chosen sequential
+participants are live, and a sequential participant that has skipped an
+obligation and then voted otherwise cannot be completed (see
+`docs/depth-gap.md`, Section 8.6). The notion of protocol needs to ask this only
+of participants that have followed the protocol so far, with `HonestCone`
+strengthened to match; that restatement has not been made.
 -/
 
 namespace ModalDistribution.LowerBound

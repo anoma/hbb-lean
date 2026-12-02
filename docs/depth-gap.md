@@ -26,15 +26,17 @@ The state of play, in one table:
 | HBB4 is correct (Agreement and both termination properties) | Proved |
 | In HBB4, a delivery by an honest quorum on its own has depth at least `B + 4` | Proved for the specification variant; read off the rules for the budgeted variant |
 | That depth is attained | Proved, by a witness model, for the specification variant |
-| Every correct protocol needs depth at least `B + 3` in that situation, for `B ≥ 1` | Proved, for finitely many participants and values. It has not yet been shown that a correct protocol in the required sense exists (Section 8.6) |
-| HBB4 is an instance of "every correct protocol" | Proved, except for one assumed property (fair completion on the topology used) |
-| Which of `B + 3` and `B + 4` is the truth | Open |
+| Every correct protocol needs depth at least `B + 3` in that situation, for `B ≥ 1` | Proved, for finitely many participants and values, for a notion of protocol that still needs one more repair (Section 8.6) |
+| HBB4 is an instance of "every correct protocol" | No: the fair-completion property it would need is false as stated (Section 8.6) |
+| Some protocol delivers at `B + 3` on the topology used for the lower bound | Hand argument and bounded model checking; not mechanised (Section 9.1) |
+| Whether `B + 4` is forced on some other topology | Open |
 
 Read Section 8.6 before relying on the lower bound. An earlier statement of
 the theorem assumed infinitely many participants and values and was vacuous for
-that reason. The statement has been repaired. What is still missing, to know
-that the repaired theorem has content, is one example of a correct protocol,
-and that comes down to fair completion for HBB4 (Section 11.1).
+that reason; that has been repaired. A second problem has not: the theorem asks
+that a protocol can be completed with any sequential participants live, and
+that is too much to ask of HBB4 or of any protocol like it. The argument is not
+in doubt, but the hypotheses have to be restated once more (Section 11.1).
 
 ## 1. The problem in brief
 
@@ -54,10 +56,12 @@ well and hears from nobody else. There the picture is:
 | Lower bound, any correct protocol (`B ≥ 1`) | `B + 3` |
 | HBB4 | `B + 4` |
 
-So HBB4 is at most one causal step from optimal, and it is not known which
-number is right. Either some protocol saves a round, or some argument forces
-the extra one. Closing this gap is the task. (The lower bound carries the
-caveat of Section 8.6.)
+So HBB4 is at most one causal step from optimal. Either some protocol saves a
+round, or some argument forces the extra one. Closing this gap is the task.
+The current understanding is that on the particular topology used for the
+lower bound a round can be saved (Section 9.1, a hand argument), which moves
+the question to other topologies. (The lower bound carries the caveat of
+Section 8.6.)
 
 ## 2. Background: reliable broadcast with heterogeneous trust
 
@@ -943,10 +947,39 @@ affected: they are about all models of a theory, or exhibit explicit models.
 **What is still missing.** The repaired theorem has content exactly if some
 correct protocol, in the sense of Section 8.1, exists on the fuse topology with
 finitely many participants and values. No such protocol has been exhibited.
-The candidate is HBB4, and what is missing is `Completion` on the fuse topology
-(Section 11.1). Until that is proved, the lower bound is a theorem about a
-class of protocols that has not been shown to be inhabited. The particular
-contradiction above is gone, and we know of no other, but that is not a proof.
+The candidate was HBB4, with `Completion` on the fuse topology still to be
+proved.
+
+**A second problem, not repaired.** `Completion`, as stated, is false for HBB4
+(*hand argument*; `tools/fuse_check/dead.py` exhibits the execution and checks
+the claim up to 20 events). `fair_completion` asks for a completion in which
+*any* chosen sequential participants are live. But a sequential participant
+need not have followed the protocol. On two fuses with budget `1`: a fuse sees
+an echo quorum for `(L, v)` and nothing else, which obliges it to cast
+`Vote_0(L, v)`; before doing so it sees a vote for `w` by the other fuse, which
+has equivocated, and casts `Vote_0(L, w)`, as the backward rules allow. It can
+now cast `Vote_0(L, v)` only on seeing a rank-`1` vote for `v` for a learner it
+still holds correlated with `L`, and every such vote presupposes a rank-`0`
+vote for `v` by this very fuse, which is blocked in the same way. So no fair
+execution extends this one with that fuse live.
+
+The fault is in the notion of protocol and not in HBB4. A participant that has
+skipped an obligation and then acted otherwise has not followed the protocol,
+and no protocol with obligations of this kind can be completed on its behalf.
+The consequence is that `hbb4_protocol_depth_bound` is still vacuous, and that
+the general theorem, as stated, probably does not apply to any protocol of this
+family.
+
+Two repairs suggest themselves. One is to ask `fair_completion` only of
+participants that have behaved correctly so far, through a predicate supplied
+by the protocol that depends only on the participant's own tuples and is
+preserved by passing to an earlier part of its history, and to strengthen the
+hypothesis `HonestCone` accordingly: the participants in the cone followed the
+protocol in it, and not merely did not equivocate. That is arguably what "an
+honest quorum" should have meant from the start. The other is to make
+promptness a backward rule of the protocol (no event while an obligation is
+pending, except one that discharges it), so that every sequential participant
+in an execution has behaved correctly. Neither has been carried out.
 
 ## 9. The gap
 
@@ -992,6 +1025,141 @@ uses more than "the fuse that is about to go live must not be exposed".
 The theorem requires `B ≥ 1`. The case `B = 0`, where no row ever changes and
 HBB4 is essentially Bracha's protocol at depth `4`, is not covered by it; what
 is known there is in Section 10.1.
+
+### 9.1 A candidate answer to Question A
+
+*Everything in this subsection is a hand argument. None of it is mechanised.*
+
+On the fuse topology with `D ≥ 2` fuses there appears to be a correct protocol
+with `D − 1` vote ranks, one fewer than HBB4 needs there. Its good-case
+delivery has depth `D + 2 = B + 3`, which is the lower bound.
+
+**The protocol.** Take the backward rules of `ThyHBB4C` (Section 4.2) with slow
+delivery only, and make three changes.
+
+The decision rank of every learner is `D − 2`, and there are no votes above it.
+
+Only the members of a learner's minimal quorum vote for it: the fuses for `L`,
+and `qᵢ` and the hub for `Lᵢ`.
+
+*The hub follows.* The hub casts `Vote_n(Lᵢ, v)` only if a `Vote_n(Lᵢ, v)` by
+`qᵢ` is in its past, at every rank `n`.
+
+The forward rules keep `Echo!` and `DeliverSlow!`. The voting obligations of a
+live member `p` of the minimal quorum of `l` use one new notion. Say that `p`
+has a *driver* for `(l, v)` at a tuple when it has observed a decision-rank
+vote for `v`, cast by a participant it has not seen exposed, for a learner
+that it holds correlated with `l` at all its tuples. Write `Lic_n(l, v)` for
+the condition that `VoteNE` puts on casting `Vote_n(l, v)`, and `Fol_n` for the
+hub's condition above (true for the fuses). Then `p` must cast `Vote_0(l, v)`
+if at some tuple `Fol_0` holds and either it sees an `l`-quorum of echoes of
+`v` and `UoO(l, v)`, or it has a driver for `(l, v)` and `Lic_0(l, v)`. And for
+`n < D − 2` it must cast `Vote_{n+1}(l, v)` if at some tuple it sees an
+`l`-quorum of `Vote_n(l, v)`, `Fol_{n+1}` and `Lic_{n+1}(l, v)` hold, and
+either `UoO(l, v)` holds or it has a driver for `(l, v)`.
+
+**Why HBB4 needs the extra rank and this does not.** With one rank too few,
+HBB4's rules fail as follows. A fuse `q` equivocates. The hub, which has not
+seen this, casts a decision-rank vote for `w` for a learner `Lᵢ` on its own
+authority, by transfer. Meanwhile `L` delivers `v` with the help of `qᵢ`. At
+the end `L ⋈ Lᵢ`, so `Lᵢ` has to deliver `v`, and the hub's vote for `w` is in
+the way: it could change it only on seeing a higher-ranked vote, and there is
+none. The hub got ahead of `qᵢ`, which is the participant that ties `Lᵢ` to
+`L`. Making the hub follow `qᵢ` removes exactly this.
+
+**The argument.** It rests on one lemma, which is HBB4's own.
+
+*Conflict lemma.* If a view contains votes for two different values, at ranks
+at least `r`, for learners that are correlated in that view, then at least
+`r + 1` fuses are exposed in that view. This is
+`conflict_yields_strict_depth_chain` (`Examples/ThyHBB4C/VM.lean`) read on the
+fuse topology, where each change of a row exposes a new fuse. That theorem is
+stated for the whole theory, but its proof uses only the backward rules, the
+correlation rules and vote monotonicity, and the changes above only add
+backward rules. Extracting it in that form has not been done.
+
+*Agreement* needs no ranks at all on this topology. Two deliveries for `L`
+both contain a decision-rank vote by whichever fuse is sequential. Deliveries
+for `L` and `Lᵢ`, with `qᵢ` sequential, both contain one by `qᵢ`. Deliveries for
+`Lᵢ` and `Lⱼ` both contain one by the hub. A sequential participant cannot cast
+decision-rank votes for two values for learners correlated in its view, because
+there is no higher rank to license the change.
+
+*Happy Termination* is as for HBB4: with one value proposed nothing is ever
+contested.
+
+*Cascade Termination.* Suppose `a` and `b` are correlated at the end, a quorum
+of `b` is live, and `x` has been delivered for `a`. The case that matters is
+`b = Lᵢ` with `qᵢ` and the hub live, so `qᵢ` is sequential, and `a` is `L` or
+some `L_m` with `q_m` sequential.
+
+First, both `qᵢ` and the hub come to have a driver for `(Lᵢ, x)`: if `a = L`
+it is `qᵢ`'s own decision-rank vote for `L`, and if `a = L_m` it is the hub's
+decision-rank vote for `L_m`.
+
+Second, `qᵢ` has no decision-rank vote for another value `y`. If `a = L` it
+would have cast decision-rank votes for both. If `a = L_m`, its view would
+contain conflicting decision-rank votes for learners correlated there, so by
+the conflict lemma `D − 1` fuses would be exposed in it; but `qᵢ` and `q_m`
+are not.
+
+Third, the hub has no decision-rank vote for another value `y` for a learner
+`Lⱼ` whose fuse it has not seen exposed. For `j = i` the hub follows `qᵢ`,
+which has no such vote. For `j ≠ i` the hub's view would again contain
+conflicting decision-rank votes for correlated learners, hence `D − 1` exposed
+fuses, while `qᵢ` and `qⱼ` are both unexposed in it.
+
+Then `qᵢ` and the hub climb the ranks for `(Lᵢ, x)`, `qᵢ` first at each rank.
+Below the decision rank any conflicting vote of their own is outranked by the
+driver, and at the decision rank the second and third points say there is no
+conflicting vote. Each step is one of the obligations above.
+
+The remaining case, `b = L`, has all fuses live, so no fuse is ever exposed,
+and by the conflict lemma with `r = 0` only one value is ever voted for.
+
+**The good case.** A fuse proposes; every fuse echoes; the fuses vote at ranks
+`0` to `D − 2`, each rank having seen the previous one; a fuse other than the
+proposer delivers. That is a `Q`-only delivery with an honest cone, after a
+proposal, at depth `D + 2`.
+
+**What is and is not established.**
+
+It is a hand proof, and the conflict lemma has to be extracted from the Lean
+proof in a form that does not carry the budget.
+
+Fairness is taken to mean that every live participant eventually sees every
+event of every live participant. This implies the Knowledge axioms of
+`ThyLive` and promises nothing about participants that are not live, but it is
+stronger than those axioms, which only promise that *some* event with the same
+label is seen. The correctness proofs of `ThyHBB4C` use only `ThyLive`. Whether
+this argument can be made to do so has not been examined.
+
+Only the three correctness properties are argued. That obligations never clash,
+which is needed for fair executions to exist, has been checked by bounded model
+checking only (Section 10.3).
+
+The protocol is specific to the fuse topology: it names the hub and the fuses,
+and its decision rank is the largest number of row changes minus one.
+
+Bounded model checking found no violation for two fuses up to 24 events and
+for three fuses up to 22 events, and it does find violations for each of the
+variants that the argument says must fail (Section 10.3).
+
+### 9.2 What this would mean
+
+If the argument of Section 9.1 holds, the lower bound `B + 3` is attained on
+the fuse topology and HBB4 is one step from optimal there. Then no argument on
+the fuse topology can give `B + 4`, and Question B has to be asked of another
+topology.
+
+It would not follow that `B + 3` can be achieved in general. The protocol of
+Section 9.1 exploits a feature of the fuse topology: when the maximal number of
+fuses has been exposed, a single sequential participant, the last fuse, is in
+every quorum of every learner still correlated with `L`, and its own votes
+settle everything. Where that is not so, the extra rank may be needed. Section
+10.1 gives a topology with `B = 0` on which depth `4 = B + 4` is forced, under
+an additional assumption. A topology with `B ≥ 1` that degrades into something
+like that one is the natural place to look for a matching lower bound.
 
 ## 10. Strategies that have not worked yet
 
@@ -1103,32 +1271,33 @@ re-delivery there saves one level of depth and uses up one fuse.
 
 ### 10.3 Looking for a faster protocol on the fuse topology
 
-If some protocol delivered at `D + 2` on the `D`-fuse topology, Question A
-would be answered. On that topology HBB4 needs budget `D − 1` and delivers at
-`D + 3`, so the target is the depth that HBB4's rules would give with budget
-`D − 2`, one less than is safe. Several modifications of the rules were
-examined at that lowered budget.
+This search is what led to the candidate of Section 9.1. The variants that
+failed are recorded here because they show which features of the candidate are
+needed. On the `D`-fuse topology HBB4 needs budget `D − 1`, that is `D` vote
+ranks, and delivers at `D + 3`; the target was `D − 1` ranks.
 
-To test them we wrote a random-search checker in Python. **It is not part of
-this repository.** It represents an execution on the fuse topology as a list
-of events, each with a downward-closed set of earlier events as its past. It
-generates executions of HBB4-style rules with equivocating fuses, partial
-views, an external proposer, and live participants that discharge their
-forward-rule obligations, completes each run with a chosen live set, and tests
-Agreement and both termination properties. It has options for the number of
-fuses, the budget, and each rule variant below, a mode that starts from a fuse
-that has echoed two values, and a coverage-guided mode. Finding no violation by
-random search is evidence, not proof.
+*Tools.* Two checkers were written. The first generated random executions of
+HBB4-style rules on the fuse topology and tested the three properties; it is
+not in the repository and has been superseded. The second,
+`tools/fuse_check/enc.py`, is a bounded model checker. It encodes as a SAT
+problem the existence of an execution with at most `N` events that satisfies
+the backward rules, the environment assumption and fairness, and violates one
+of the three properties. A satisfiable instance is a concrete counterexample
+that can be read and checked by hand. An unsatisfiable one says only that there
+is no counterexample with at most `N` events in the model, which has two
+values, one external proposer, and fairness in the sense of Section 9.1. That
+is evidence, not proof, and the model has not been cross-checked against the
+Lean development. The README in that directory lists the commands behind every
+figure quoted here.
 
-*Lowering the budget by one.* This breaks Cascade Termination. With two fuses
-and budget `0`: fuse `q₂` echoes both `v` and `w`; `L` delivers `v` from the
-votes of `q₁` and `q₂`; the hub and `q₂` deliver `w` for `L₂`; the hub, not yet
-seeing that `q₂` is exposed, votes `w` for `L₁` by transfer, which it is allowed
-but not obliged to do. Now `L ⋈ L₁` and `{q₁, c}` is live, so `L₁` must deliver
-`v`. The hub may change its vote only on seeing a higher-ranked vote for `v`,
-and nobody is obliged to cast one. The checker finds this, and a second
-violation in which a stray decision-rank vote by an exposed fuse blocks the
-other participants.
+*HBB4's rules with one rank too few.* This breaks Cascade Termination, with 10
+events on two fuses and 20 on three. On two fuses: fuse `q₂` echoes both `v`
+and `w`; `L` gets decision-rank votes for `v` from `q₁` and `q₂`; the hub
+votes `w` for `L₂` on the strength of its own echo and `q₂`'s; then, not yet
+seeing that `q₂` is exposed, it votes `w` for `L₁` by transfer, which it is
+allowed but not obliged to do. Now `L ⋈ L₁` and `{q₁, c}` is live, so `L₁` must
+deliver `v`, and the hub cannot change its vote. With the full budget the checker finds nothing, on two fuses up to 16
+events.
 
 *Vote withdrawal.* The rule was: a participant may ignore its own vote cast by
 transfer once the learner it was transferred from is no longer correlated. This
@@ -1136,25 +1305,40 @@ breaks Agreement. With two fuses: `q₁` votes `w` for `L` by transfer from `L�
 `q₂` is then seen to have echoed both values, so `q₁` withdraws and votes `v`
 for `L`; `q₂`, which is Byzantine, votes both `v` and `w` for `L`. Now `L` has
 a full certificate for each value while `q₁` is sequential. The withdrawn vote
-is still an event, and it still counts in a certificate. Restricting withdrawal
-to the hub did not help; the checker found violations of both Agreement and
-Cascade Termination.
+is still an event, and it still counts in a certificate. (Found with the first
+checker.)
 
-*Hub follows.* The rule is: the hub votes for `Lᵢ` only after `qᵢ` has cast the
-same vote, and only members of a learner's quorum vote for it. The hub then
-never holds a vote that its fuse has not already made. On two fuses with budget
-`0` the checker found no violation in about 48,000 runs for each of four
-variants, where the unmodified rules fail within a few thousand runs. On three
-fuses the search is too weak to say anything: it also fails to find the
-violation that the unmodified rules are expected to have there, and the
-coverage-guided mode ran out of memory in our environment. Nothing has been
-proved about this rule at any size.
+*The hub follows, at rank `0` only.* On two fuses there is only one rank and
+nothing is found. On three fuses, with two ranks, it fails with 26 events. A
+sequential fuse `q₃` changes its rank-`0` vote for `L₃` to `v`, legitimately;
+the hub follows at rank `0`, and then by itself casts the decision-rank vote
+for `(L₃, v)`, while `q₃` goes on to cast its decision-rank vote for `(L, w)`.
+The hub has again got ahead of the fuse.
+Hence "at every rank" in Section 9.1.
+
+*Letting anyone vote.* Without the restriction to members, a vote for `L` cast
+by the hub stands as an unresolved conflicting vote and blocks the fuses'
+obligations. Violated with 16 events on two fuses.
+
+*The side condition of the obligations.* HBB4's `UoO` alone is not enough with
+one rank fewer: an exposed fuse can cast conflicting votes at the decision
+rank, nothing can outrank them, and live participants are never obliged to act.
+Two weaker conditions were tried, ignoring the votes of participants seen
+exposed, and considering only one's own votes. Both let a sequential
+participant be obliged to cast two incompatible votes on three fuses (found
+with 20 and with 16 events), which means that no fair execution continues from
+there. The driver formulation of Section 9.1 avoids both problems in the checks
+made: no violation on two fuses up to 24 events or on three up to 22, and no
+clashing obligations on three fuses up to 18.
+
+*One rank fewer still.* The candidate with `D − 2` ranks fails on three fuses
+with 16 events, as the lower bound says it must.
 
 *A structural fact that may help a proof* (hand argument). On the fuse topology
 with HBB4's echo rules, at most two values can ever receive votes: one echoed by
-all the fuses, and one echoed by the hub and by a single fuse that echoed both.
-Any view that contains votes for both values contains both echoes of that fuse,
-and so sees it exposed.
+all the fuses, and one echoed by the hub and by fuses that echoed both.
+Any view that contains votes for both values contains both echoes of such a
+fuse, and so sees it exposed.
 
 ### 10.4 Topologies that may turn out to be useful
 
@@ -1186,70 +1370,70 @@ has not been worked out and is not obvious: messages here are signed and carry
 full information, but Cascade Termination here is triggered by a delivery of
 any participant, including one that then falls silent.
 
-*The fuse topology itself* may simply admit a `D + 2` protocol. If "hub
-follows", or something like it, can be proved correct there, the remaining
-question moves entirely to other topologies.
+*The fuse topology itself* appears to admit a `D + 2` protocol (Section 9.1),
+so it is unlikely to be of further use for lower bounds. What makes it easy is
+described in Section 9.2, and a useful topology has to lack that feature.
 
 ## 11. Lines of attack
 
-These can be pursued independently unless a dependency is stated. The first is
-groundwork in Lean and matters for everything in Section 8; the next three are
-the research questions; the last is a formalisation gap.
+These can be pursued independently unless a dependency is stated. The first
+two are groundwork; the third is the open research question.
 
-### 11.1 Fair completion for HBB4: does the lower bound have content?
+### 11.1 Restate the notion of protocol
 
-`Completion σ T κ` (`LowerBound/HBB4Protocol.lean`) is the one assumed property
-in the HBB4 instance. Proving it for the fuse topology, with finitely many
-participants and values, would make the HBB4 instance unconditional and would
-show that the general theorem is about a nonempty class of protocols (Section
-8.6). It says that any execution of the backward rules on `(T, κ)` that
-satisfies the environment rules can be extended, by any set of sequential
-participants, to one that also satisfies `ThyLive` and the forward rules.
+This is the second problem of Section 8.6, and everything in Section 8 depends
+on it. `fair_completion` has to be asked only of participants that have
+followed the protocol so far, and `HonestCone` strengthened to match, or else
+promptness has to become a rule of the protocol. With the first repair, the
+staged argument needs two more facts at each stage, both of which look
+available: the hub, having been live in a fair execution, has no outstanding
+obligation, and adding events of other participants does not change its
+tuples; and the fuse that goes live next has, so far, only the events of an
+earlier part of the cone, in which it behaved correctly.
 
-The natural construction lets the live participants act in turn, each new
-event seeing everything so far, until no obligation is outstanding. Three
-things need care. Termination needs finitely many learners, values in play and
-ranks. Each obligation has to be dischargeable without breaking a backward
-rule; `UoO` was designed so that it is, but that has to be proved. And the
-extension must still satisfy the environment rules, including `Depth`; on the
-fuse topology that is `depthLE_of_envOK`, provided the extension still
-satisfies `⋈seq`, which it should, since no new participant is exposed.
+After that, fair completion has to be proved for some protocol on the fuse
+topology with finitely many participants and values, to show that the theorem
+is about a nonempty class. The natural construction lets the live participants
+act in turn, each new event seeing everything so far, until no obligation is
+outstanding. Termination needs finitely many learners, values and ranks; each
+obligation has to be dischargeable when it arises; and the extension must
+still satisfy the environment rules, which on the fuse topology is
+`depthLE_of_envOK`.
 
-A cheaper first step, if the full statement is too much: exhibit any correct
-protocol at all on the fuse topology, however artificial, to certify that the
-hypotheses of `fuse_depth_lower_bound` are consistent.
+### 11.2 Verify the candidate of Section 9.1
 
-### 11.2 Question A: a faster protocol on the fuse topology
+In increasing order of effort: extract the conflict lemma from
+`Examples/ThyHBB4C/VM.lean` in a form that assumes only the backward rules, the
+correlation rules and vote monotonicity; state the candidate as a theory on the
+fuse topology and prove Agreement, which is short; prove Happy and Cascade
+Termination following Section 9.1; decide whether the argument can be run from
+`ThyLive` alone, where a live participant is promised only *some* event with a
+given label, or needs the stronger fairness assumed there; prove that
+obligations never clash. `tools/fuse_check` can be used to test intermediate
+claims on small instances before proving them, as was done for the conflict
+lemma (`star.py`).
 
-The candidate is "hub follows" (Section 10.3), at the budget `D − 2`. The
-smallest case, two fuses and budget `0`, is small enough that an exhaustive
-search or a bounded model checker might settle it, and a hand proof there would
-show what the invariant is. The structural fact at the end of Section 10.3
-limits the values in play to two. The case of three fuses is the first in which
-a row can change twice, and is where a counterexample is most likely if there
-is one.
+### 11.3 Question B: is `B + 4` forced anywhere?
 
-A protocol in the sense of Section 8.1 may depend on the topology, since each
-of the five properties stays within one topology and correlation function. A
-rule phrased in terms of "the hub" and "the fuses" is therefore admissible.
-What counts as an answer is a set of backward and forward rules, a proof of
-the three correctness properties on the fuse topology under the environment
-assumptions, and an execution with a `Q`-only delivery at depth `B + 3`. The
-fairness assumption should be that of `ThyLive` and no stronger (Section 9).
+If Section 9.1 holds, the fuse topology is settled and a lower bound of
+`B + 4` needs a topology on which the trick of Section 9.2 is not available:
+when the budget is exhausted, the learners still correlated must not all be
+anchored by one sequential participant. The three-acceptor topology of Section
+10.1 is the model case with `B = 0`. The target is a topology with `B` fuses,
+or something playing their role, whose fully degraded state is like the
+three-acceptor topology, together with an argument in which the cost of row
+changes and the cost of unseen equivocation add up. Section 10.2 records the
+obstruction met when this was tried before the candidate was known, and
+Section 10.4 the topologies not yet examined properly.
 
-### 11.3 Question B: a topology or an argument that forces `B + 4`
+Section 10.1 also shows that such a bound cannot be proved from the five
+properties of Section 8.1 alone, so the notion of protocol has to be extended
+with the restriction on fairness described there, which fits naturally with
+the restatement of 11.1.
 
-Section 10.1 shows that this cannot be done from the five properties of
-Section 8.1 alone at `B = 0`, so the first step is to decide how the
-restriction on fairness enters. Adding the extra closure property of Section
-10.1 to the notion of protocol is one way; then it has to be established for
-HBB4, which is the same kind of work as 11.1.
-
-With that in hand, the target is a topology on which the cost of row changes
-(the fuse argument) and the cost of unseen equivocation (the three-acceptor
-argument) add up. Section 10.2 records the obstruction met so far, and Section
-10.4 the candidates that have not been examined properly: a chain of quorums
-with no single hub, and quorums with larger intersections.
+The opposite outcome is also possible: a protocol that reaches `B + 3` on every
+topology with `B ≥ 1`. Nothing is known in that direction beyond the fuse
+topology.
 
 ### 11.4 The case `B = 0`
 
@@ -1337,5 +1521,6 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `LowerBound/HBB4Protocol.lean` | `ThyHBB4C` as a protocol; the bounds `B + 2` and `B + 3` |
 | `LowerBound/OneRound.lean` | Section 10.1: the extra closure property and the three-acceptor result |
 | `docs/hbb4c.tex` | `ThyHBB4C` in the style of the paper |
+| `tools/fuse_check/` | Sections 9.1 and 10.3: the bounded model checker (Python, needs `python-sat`) and its README |
 
-All paths are relative to `ModalDistribution/` except `docs/`.
+All paths are relative to `ModalDistribution/` except `docs/` and `tools/`.

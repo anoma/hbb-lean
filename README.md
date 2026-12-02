@@ -59,8 +59,12 @@ deliveries that come after a proposal (`fuse_depth_lower_bound_proposal`);
 `depth_lower_bound(_proposal)` are the existential repackagings. The statements
 need only `D + 1` participants and `D + 2` values and are about finite sets: with
 infinitely many values no correct protocol exists
-(`LowerBound/Vacuity.lean`). That a correct protocol in this sense exists on
-finite sets has not been proved (it comes down to fair completion for HBB4). See
+(`LowerBound/Vacuity.lean`). The notion of protocol still asks too much — fair
+completion with *any* sequential participants live, which fails for HBB4 — and
+needs one more restatement before the theorem applies to it. On the fuse topology
+a variant of HBB4 with one rank fewer appears to be correct, by a hand argument
+and bounded model checking (`tools/fuse_check`), which would make the bound tight
+there. See
 [`docs/depth-gap.md`](docs/depth-gap.md) for a self-contained account of the
 problem, the results and the open questions, and `LowerBound/PLAN.md` for
 working notes.
@@ -75,7 +79,7 @@ with slow ones for learners `l` with `⊨ l ⋈ l ⇒ □[l] seq` (`agreementFas
 `executions`, `env` and `fair` of a `Protocol` on a given topology and
 correlation relation — locality, free proposals, fairness properties and
 correctness are proved; fair completion on that topology (`Completion σ T κ`) is
-the remaining assumption — yielding `hbb4_protocol_depth_bound`: under fair
+assumed, and as stated is false (see `docs/depth-gap.md`, Section 8.6) — yielding `hbb4_protocol_depth_bound`: under fair
 completion on the fuse topology with `B + 1` fuses, budget-`B` slow deliveries
 need depth `≥ B + 2` on honest `Q`-only branches, and `≥ B + 3` after a proposal,
 against `ThyHBB4C`'s own `B + 4`.
