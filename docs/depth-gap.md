@@ -1370,6 +1370,136 @@ differ, any view observing both certificates observes an exposed fuse at their
 intersection. This fact does not imply that the proposed forwarding rules
 satisfy Cascade.
 
+#### The driver variant: bounded evidence, not refuted
+
+The 38-world certificate does not apply to a stronger hub-follows candidate.
+That candidate adds a *driver* rule, under which a live member may vote
+without `UoO`. In the certificate the live, unexposed fuse `q₃` casts
+`Vote₁(L,x)` at the decision rank, and `L ⋈ L₃` at every one of its tuples. That
+vote is a driver for `(L₃,x)`. The driver variant therefore obliges `q₃` to
+cast `Vote₀(L₃,x)` whenever `VoteNE` permits it, and the trace never casts this
+vote. Sections 9.1 and 9.2 already settle Question A at `B + 3` on this topology, so
+this candidate is a possible third protocol, not a missing answer.
+
+*Everything below is a hand argument. None of it is mechanised.* On the fuse
+topology with `D ≥ 2` fuses, the candidate uses `D − 1` vote ranks, one
+fewer than HBB4 needs there. Its good-case delivery has depth
+`D + 2 = B + 3`.
+
+**The protocol.** Take the backward rules of `ThyHBB4C` (Section 4.2) with slow
+delivery only, and make three changes.
+
+The decision rank of every learner is `D − 2`, and there are no votes above it.
+
+Only the members of a learner's minimal quorum vote for it: the fuses for `L`,
+and `qᵢ` and the hub for `Lᵢ`.
+
+*The hub follows.* The hub casts `Vote_n(Lᵢ, v)` only if a `Vote_n(Lᵢ, v)` by
+`qᵢ` is in its past, at every rank `n`.
+
+The forward rules keep `Echo!` and `DeliverSlow!`. The voting obligations of a
+live member `p` of the minimal quorum of `l` use one new notion. Say that `p`
+has a *driver* for `(l, v)` at a tuple when it has observed a decision-rank
+vote for `v`, cast by a participant it has not seen exposed, for a learner
+that it holds correlated with `l` at all its tuples. Write `Lic_n(l, v)` for
+the condition that `VoteNE` puts on casting `Vote_n(l, v)`, and `Fol_n` for the
+hub's condition above (true for the fuses). Then `p` must cast `Vote_0(l, v)`
+if at some tuple `Fol_0` holds and either it sees an `l`-quorum of echoes of
+`v` and `UoO(l, v)`, or it has a driver for `(l, v)` and `Lic_0(l, v)`. And for
+`n < D − 2` it must cast `Vote_{n+1}(l, v)` if at some tuple it sees an
+`l`-quorum of `Vote_n(l, v)`, `Fol_{n+1}` and `Lic_{n+1}(l, v)` hold, and
+either `UoO(l, v)` holds or it has a driver for `(l, v)`.
+
+**Why HBB4 needs the extra rank and this does not.** With one rank too few,
+HBB4's rules fail as follows. A fuse `q` equivocates. The hub, which has not
+seen this, casts a decision-rank vote for `w` for a learner `Lᵢ` on its own
+authority, by transfer. Meanwhile `L` delivers `v` with the help of `qᵢ`. At
+the end `L ⋈ Lᵢ`, so `Lᵢ` has to deliver `v`, and the hub's vote for `w` is in
+the way: it could change it only on seeing a higher-ranked vote, and there is
+none. The hub got ahead of `qᵢ`, which is the participant that ties `Lᵢ` to
+`L`. Making the hub follow `qᵢ` removes exactly this.
+
+**The argument.** It rests on one lemma, which is HBB4's own.
+
+*Conflict lemma.* If a view contains votes for two different values, at ranks
+at least `r`, for learners that are correlated in that view, then at least
+`r + 1` fuses are exposed in that view. This is
+`conflict_yields_strict_depth_chain` (`Examples/ThyHBB4C/VM.lean`) read on the
+fuse topology, where each change of a row exposes a new fuse. That theorem is
+stated for the whole theory, but its proof uses only the backward rules, the
+correlation rules and vote monotonicity, and the changes above only add
+backward rules. Extracting it in that form has not been done.
+
+*Agreement* needs no ranks at all on this topology. Two deliveries for `L`
+both contain a decision-rank vote by whichever fuse is sequential. Deliveries
+for `L` and `Lᵢ`, with `qᵢ` sequential, both contain one by `qᵢ`. Deliveries for
+`Lᵢ` and `Lⱼ` both contain one by the hub. A sequential participant cannot cast
+decision-rank votes for two values for learners correlated in its view, because
+there is no higher rank to license the change.
+
+*Happy Termination* is as for HBB4: with one value proposed nothing is ever
+contested.
+
+*Cascade Termination.* Suppose `a` and `b` are correlated at the end, a quorum
+of `b` is live, and `x` has been delivered for `a`. The case that matters is
+`b = Lᵢ` with `qᵢ` and the hub live, so `qᵢ` is sequential, and `a` is `L` or
+some `L_m` with `q_m` sequential.
+
+First, both `qᵢ` and the hub come to have a driver for `(Lᵢ, x)`: if `a = L`
+it is `qᵢ`'s own decision-rank vote for `L`, and if `a = L_m` it is the hub's
+decision-rank vote for `L_m`.
+
+Second, `qᵢ` has no decision-rank vote for another value `y`. If `a = L` it
+would have cast decision-rank votes for both. If `a = L_m`, its view would
+contain conflicting decision-rank votes for learners correlated there, so by
+the conflict lemma `D − 1` fuses would be exposed in it; but `qᵢ` and `q_m`
+are not.
+
+Third, the hub has no decision-rank vote for another value `y` for a learner
+`Lⱼ` whose fuse it has not seen exposed. For `j = i` the hub follows `qᵢ`,
+which has no such vote. For `j ≠ i` the hub's view would again contain
+conflicting decision-rank votes for correlated learners, hence `D − 1` exposed
+fuses, while `qᵢ` and `qⱼ` are both unexposed in it.
+
+Then `qᵢ` and the hub climb the ranks for `(Lᵢ, x)`, `qᵢ` first at each rank.
+Below the decision rank any conflicting vote of their own is outranked by the
+driver, and at the decision rank the second and third points say there is no
+conflicting vote. Each step is one of the obligations above.
+
+The remaining case, `b = L`, has all fuses live, so no fuse is ever exposed,
+and by the conflict lemma with `r = 0` only one value is ever voted for.
+
+**The good case.** A fuse proposes; every fuse echoes; the fuses vote at ranks
+`0` to `D − 2`, each rank having seen the previous one; a fuse other than the
+proposer delivers. That is a `Q`-only delivery with an honest cone, after a
+proposal, at depth `D + 2`.
+
+
+**Status.** The argument is a hand proof. Its conflict lemma is
+`conflict_yields_strict_depth_chain` (`Examples/ThyHBB4C/VM.lean`) read on the
+fuse topology. That lemma still has to be restated so that it assumes only the
+backward rules, the correlation rules and vote monotonicity.
+`CertificateSafety.conflict_certificates_strict_depth` is the analogous
+statement for full certificates. The argument assumes a stronger fairness
+condition than `ThyLive`: every live participant eventually sees every event of
+every live participant. Only the three correctness properties are argued.
+
+The bounded model checker `tools/fuse_check/enc.py` (SAT, needs `python-sat`)
+gives the following evidence:
+- For the candidate, it finds no violation up to 24 events on two fuses and up
+  to 22 on three. It finds no clashing obligations up to 18 events on three
+  fuses.
+- It finds counterexamples for each variant that the argument says must fail:
+  HBB4's rules with one rank too few (10 events on two fuses, 20 on three); the
+  hub following at rank 0 only (26 events); letting non-members vote (16
+  events); weaker side conditions that create clashing obligations; and the
+  candidate with one rank fewer still (16 events).
+
+An unsatisfiable instance is evidence within a two-value, one-proposer model.
+It is not a proof, and the checker has not been cross-checked against the Lean
+development. [`tools/fuse_check/README.md`](../tools/fuse_check/README.md)
+lists the exact commands.
+
 ### 10.4 Other topologies and the published round bounds
 
 The topology sketches in Section 10.2 do not supply a stronger theorem.
@@ -1443,6 +1573,11 @@ new proposals. `not_completion` packages the original budget-one failure.
 `not_completion_of_budget` proves the same failure for every assignment of
 learner budgets at least one on this fixed topology. Raising the decision
 budget does not remove the stale obligation.
+
+The same failure was found independently by bounded model checking. A
+sequential fuse skips a voting obligation and then votes otherwise, and no fair
+extension keeps it live. `tools/fuse_check/dead.py` exhibits such an
+execution and checks the claim up to 20 events.
 
 #### The repaired theory
 
@@ -1872,6 +2007,7 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `audits/own_compatible/`, `scripts/check-own-compatible.py` | Fixed 55-world recovery regression under exact local voting permission |
 | `audits/hub_follows/`, `scripts/check-hub-follows.py` | Fixed 38-world counterexample and verifier |
 | `audits/preferred_fast0/`, `scripts/check-preferred-fast0.py` | Fixed preferred-fast0 counterexamples and verifier |
+| `tools/fuse_check/` | SAT bounded model checker for HBB4 variants on the fuse topology (needs `python-sat`); evidence for the driver variant of Section 10.3 and the completion failure of Section 11.1 |
 | `docs/hbb4c.tex` | `ThyHBB4C` in the style of the paper |
 
 Paths beginning `LowerBound/`, `Core/`, `Logic/`, or `Examples/` are relative to
