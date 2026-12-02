@@ -1,120 +1,91 @@
 import ModalDistribution.LowerBound.Theorem
-import ModalDistribution.Examples.ThyHBB4B
+import ModalDistribution.Examples.ThyHBB4C
 
 /-!
-# HBB4 as a `Protocol`
+# `ThyHBB4C` as a `Protocol`
 
-The budgeted HBB4 theory `ThyHBB4B` (decision rank = static budget `depthBound`)
-instantiates the protocol notion of `Statement.lean`:
+The three groups of rules of `ThyHBB4C` (`Examples/ThyHBB4C/Axioms.lean`) are
+exactly the three components of a protocol in the sense of `Statement.lean`:
 
-* `executions`: the histories all of whose events satisfy HBB4's *local* rules
-  (`LocalRules`) — the backward rules with certificate-based delivery (the fast
-  path's end-of-time guarantee is not local, so the fast path is left out: this
-  is HBB4's slow path) and the two non-equivocation rules. They are stated
-  directly in terms of a world's causal past, the topology and the correlation
-  relation, so locality (`local_closure`) and freedom of proposals
-  (`propose_free`) are immediate.
-* `env`: `correlationSeq` (`EnvOK`), coherence of `⋈` (`Coherent`) and dominance
-  of the budget over the realized depth.
-* `fair`: `ThyLive` together with the forward rules (the obligations live
-  participants discharge).
+* `executions := BackwardRules` — the models all of whose events satisfy the
+  backward and non-equivocation rules. These are local to an event, so the set
+  is closed under grafting (`local_closure`) and under adding proposals
+  (`propose_free`); both follow from one lemma, `backwardRules_of_cover`.
+* `env := EnvRules ∧ CausalMonotonicity`, on a fixed topology `T` and correlation
+  relation `κ` — the environment assumptions.
+* `fair := ThyLive ∧ ForwardRules` — the obligations of live participants.
 
-Correctness (`Protocol.Correct`) follows from `ThyHBB4B.CM.agreement`,
-`.livenessOne`, `.livenessTwo`. For agreement, which must hold without fairness,
-the model's `live` designation is first erased (`stripLive`): with nobody live,
-`ThyLive` and the forward rules hold vacuously, and agreement does not depend on
-`live`.
+The protocol is `ThyHBB4C` *on a given topology and correlation relation*
+(`hbb4Protocol σ hdist T κ hcomp`): its environment assumptions include
+`M.learner = T` and `corrOf M = κ`, so that fair completion is needed on `(T, κ)`
+only. This is what the lower bound asks for (`fuse_depth_lower_bound` puts its
+environment hypothesis on the fuse topology alone), and it is the most one can
+hope for: for an arbitrary correlation relation the events added by a completion
+may change rows beyond the budget, in which case no completion satisfies the
+`Depth` rule.
 
-What is **not** proved here is `fair_completion` — that every `env` execution of
-the local rules extends to a fair one with a prescribed live set — a genuine
-nonvacuity theorem about HBB4 (an operational completion construction). It is
-taken as a hypothesis `hcomp` of `hbb4Protocol`, and `hbb4_protocol_depth_bound`
-derives from `depth_lower_bound`: under that hypothesis, budget-`B` HBB4 cannot
-deliver, on an honest `Q`-only branch, below depth `B`.
+The protocol's delivery event is `deliverSlow`. Fast deliveries are permitted
+events of the executions (`DeliverFast?` is a local rule), but the protocol's
+correctness properties — and hence the lower bound — concern slow deliveries:
+fast deliveries are only safe for learners with `seqQuorum`, an assumption the
+adversary's environments do not meet.
+
+Correctness (`Protocol.Correct`) is `ThyHBB4C.VM.agreementSlow`, `.livenessOne`
+and `.livenessTwoSlow`. For agreement, which must hold without fairness, the
+model's `live` designation is first erased (`stripLive`): with nobody live,
+`ThyLive` and the forward rules hold vacuously.
+
+What is **not** proved here is `fair_completion` — that every `env` execution
+extends to a fair one with a prescribed live set — a nonvacuity theorem about
+the protocol. It is the hypothesis `Completion σ T κ` of `hbb4Protocol`, under
+which `hbb4_protocol_depth_bound` follows from `fuse_depth_lower_bound`. The
+property can only hold when there are finitely many participants and values
+(`Vacuity.lean`).
 -/
 
 namespace ModalDistribution.LowerBound.HBB4
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples
-open ModalDistribution.Examples.ThyHBB4B
+open ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound
 open scoped Formula PreHistory
 
 variable {S : Signature} {P : Type} [Nonempty P]
 
-/-- The budgeted reading of the vocabulary, forgetting the budget: the
-`ThyHBB4.ProtocolSignature` the protocol notion of `Statement.lean` is stated
-over. Formulas built from either reading coincide definitionally. -/
-def _root_.ModalDistribution.Examples.ThyHBB4B.ProtocolSignature.toBase
-    (σ : ThyHBB4B.ProtocolSignature S) : ThyHBB4.ProtocolSignature S where
+/-- The reading of the vocabulary the protocol notion of `Statement.lean` is
+stated over: the protocol's delivery is the slow delivery. Formulas built from
+either reading coincide definitionally. -/
+def _root_.ModalDistribution.Examples.ThyHBB4C.ProtocolSignature.toBase
+    (σ : ThyHBB4C.ProtocolSignature S) : ThyHBB4.ProtocolSignature S where
   liveSymb := σ.liveSymb
   correlationSymb := σ.correlationSymb
   proposeSymb := σ.proposeSymb
   echoSymb := σ.echoSymb
   voteSymb := σ.voteSymb
-  deliverSymb := σ.deliverSymb
+  deliverSymb := σ.deliverSlowSymb
 
-/-- Distinctness of the event symbols used by the local rules. -/
+/-- Proposals are distinct from the protocol's own events. -/
 structure DistinctSymbols (σ : ProtocolSignature S) : Prop where
   propose_ne_echo : σ.proposeSymb ≠ σ.echoSymb
   propose_ne_vote : ∀ n, σ.proposeSymb ≠ σ.voteSymb n
-  propose_ne_deliver : σ.proposeSymb ≠ σ.deliverSymb
-
-/-- A quorum of participants each with an event `E` in the past of `w`. -/
-def HasCert (T : Topology S P) (l : S.Value) (w : World P S.EventType) (E : S.EventType) : Prop :=
-  ∃ O ∈ (T l).quorums, ∀ p ∈ O, ∃ t ∈ w.time, t.place = p ∧ t.event = .some E
-
-/-- HBB4's local rules (slow path), stated on a history over a topology and a
-correlation relation. -/
-structure LocalRules (σ : ProtocolSignature S) (H : PreHistory P S.EventType)
-    (T : Topology S P) (κ : Correlation S P) : Prop where
-  echo : ∀ w ∈ H, ∀ v : S.Value, w.event = .some ⟨σ.echoSymb, [v]⟩ →
-    ∃ t ∈ w.time, t.event = .some ⟨σ.proposeSymb, [v]⟩
-  voteZero : ∀ w ∈ H, ∀ l v : S.Value, w.event = .some ⟨σ.voteSymb 0, [l, v]⟩ →
-    HasCert T l w ⟨σ.echoSymb, [v]⟩ ∨
-      ∃ s m, κ w.place w.time l s ∧ ∃ t ∈ w.time, t.event = .some ⟨σ.voteSymb m, [s, v]⟩
-  voteSucc : ∀ w ∈ H, ∀ (l v : S.Value) (n : Nat), w.event = .some ⟨σ.voteSymb (n + 1), [l, v]⟩ →
-    HasCert T l w ⟨σ.voteSymb n, [l, v]⟩
-  deliver : ∀ w ∈ H, ∀ l v : S.Value, w.event = .some ⟨σ.deliverSymb, [l, v]⟩ →
-    HasCert T l w ⟨σ.voteSymb (σ.depthBound l), [l, v]⟩
-  echoNE : ∀ w ∈ H, ∀ v u : S.Value, w.event = .some ⟨σ.echoSymb, [v]⟩ →
-    (∃ t ∈ w.time, t.place = w.place ∧ t.event = .some ⟨σ.echoSymb, [u]⟩) → v = u
-  voteNE : ∀ w ∈ H, ∀ (l b v u : S.Value) (n : Nat), w.event = .some ⟨σ.voteSymb n, [l, v]⟩ →
-    (∃ t ∈ w.time, t.place = w.place ∧ t.event = .some ⟨σ.voteSymb n, [b, u]⟩) →
-    κ w.place w.time l b → u ≠ v →
-    ∃ c m, n < m ∧ κ w.place w.time l c ∧ ∃ t ∈ w.time, t.event = .some ⟨σ.voteSymb m, [c, v]⟩
-
-/-- The forward rules of HBB4 (obligations of live participants). -/
-structure ForwardRules (M : Model S P) (σ : ProtocolSignature S) : Prop where
-  echoForward : ∀ {w}, w.time ⪯ M.history.val → ∀ {v},
-    (⟪w⟫ ⊨[M] σ.live) → (⟪w⟫ ⊨[M] ♢ᶠ↓[[]] (σ.propose v)) → ∃ u, (⟪w⟫ ⊨[M] ↕ᶠ (σ.echo u))
-  voteZeroEchoForward : ∀ {w}, w.time ⪯ M.history.val → ∀ {l v},
-    (⟪w⟫ ⊨[M] σ.live) → UncontestedOrDelivered M σ (finalWorld M w.place) l v →
-    (⟪w⟫ ⊨[M] σ.echoCertificate l v) → (⟪w⟫ ⊨[M] ↕ᶠ (σ.vote l v 0))
-  voteZeroTransferForward : ∀ {w}, w.time ⪯ M.history.val → ∀ {l s v},
-    (⟪w⟫ ⊨[M] σ.live) → UncontestedOrDelivered M σ (finalWorld M w.place) l v →
-    Correlated M σ.correlationSymb (finalWorld M w.place) l s →
-    (⟪w⟫ ⊨[M] ♢ᶠ↓[[]] (σ.vote s v (σ.depthBound s))) → (⟪w⟫ ⊨[M] ↕ᶠ (σ.vote l v 0))
-  voteSuccForward : ∀ {w}, w.time ⪯ M.history.val → ∀ {l v n},
-    n < σ.depthBound l → (⟪w⟫ ⊨[M] σ.live) → UncontestedOrDelivered M σ (finalWorld M w.place) l v →
-    (⟪w⟫ ⊨[M] σ.voteCertificate l v n) → (⟪w⟫ ⊨[M] ↕ᶠ (σ.vote l v (n + 1)))
-  deliverForward : ∀ {w}, w.time ⪯ M.history.val → ∀ {l v},
-    (⟪w⟫ ⊨[M] σ.live) → (⟪w⟫ ⊨[M] σ.voteCertificate l v (σ.depthBound l)) →
-    (⟪w⟫ ⊨[M] ↕ᶠ (σ.deliver l v))
+  propose_ne_deliverSlow : σ.proposeSymb ≠ σ.deliverSlowSymb
+  propose_ne_deliverFast : σ.proposeSymb ≠ σ.deliverFastSymb
 
 variable (σ : ProtocolSignature S)
 
-/-- The environment assumptions of budgeted HBB4. -/
-def Env (M : Model S P) : Prop :=
-  EnvOK σ.toBase M ∧ Coherent σ.toBase M ∧
-    ∀ l, maxDepth M (Correlated M σ.correlationSymb) l ≤ σ.depthBound l
+/-- The environment assumptions: the environment rules and causal monotonicity. -/
+def Env (M : Model S P) : Prop := EnvRules M σ ∧ CausalMonotonicity M σ
 
 /-- Fairness: the liveness theory and the forward rules. -/
 def Fair (M : Model S P) : Prop := (M ⊨ᵀ ThyLive σ.liveSymb) ∧ ForwardRules M σ
 
-/-! ## Bridging satisfaction and the local rules -/
-
 variable {σ}
+
+/-! ## Satisfaction of the rule bodies is local -/
+
+/-- A quorum of participants each with an event `E` in the past of `w`. -/
+def HasCert (T : Topology S P) (l : S.Value) (w : World P S.EventType) (E : S.EventType) : Prop :=
+  ∃ O ∈ (T l).quorums, ∀ p ∈ O, ∃ t ∈ w.time, t.place = p ∧ t.event = .some E
 
 theorem ofEvent_iff' {M : Model S P} {t : World P S.EventType} {E : S.EventType} :
     (⟪t⟫ ⊨[M] Formula.ofEvent E) ↔ t.event = .some E ∧ t ∈ M.history.val := ofEvent_iff
@@ -156,53 +127,80 @@ theorem past_iff {M : Model S P} {w : World P S.EventType} (hw : w.time ⪯ M.hi
   · rintro ⟨t, ht, htp, hs⟩; exact ⟨t, ht, htp, (ofEvent_iff.mp hs).1⟩
   · rintro ⟨t, ht, htp, he⟩; exact ⟨t, ht, htp, ofEvent_iff.mpr ⟨he, past_mem hw ht⟩⟩
 
+theorem seqEchoes_iff {M : Model S P} {w : World P S.EventType} (hw : w.time ⪯ M.history.val)
+    (v : S.Value) :
+    (⟪w⟫ ⊨[M] σ.seqEchoes v) ↔ ∀ q, isSequential (Event := S.EventType) q w.time →
+      ∃ t ∈ w.time, t.place = q ∧ t.event = .some ⟨σ.echoSymb, [v]⟩ := by
+  rw [sequentialEchoes_iff]
+  constructor
+  · intro h q hq
+    obtain ⟨t, ht, htq, hs⟩ := h q hq
+    exact ⟨t, ht, htq, (ofEvent_iff.mp hs).1⟩
+  · intro h q hq
+    obtain ⟨t, ht, htq, he⟩ := h q hq
+    exact ⟨t, ht, htq, ofEvent_iff.mpr ⟨he, past_mem hw ht⟩⟩
+
 theorem correlated_corrOf {M : Model S P} (w : World P S.EventType) (a b : S.Value) :
     Correlated M σ.correlationSymb w a b ↔ corrOf σ.toBase M w.place w.time a b := Iff.rfl
 
-/-- The local rules, environment assumptions, liveness theory and forward rules
-together make a `ThyHBB4B.ProtocolCM` model. -/
-theorem toCM {M : Model S P} (hloc : LocalRules σ M.history.val M.learner (corrOf σ.toBase M))
-    (henv : Env σ M) (hlive : M ⊨ᵀ ThyLive σ.liveSymb) (hfwd : ForwardRules M σ) :
-    ProtocolCM M σ where
-  thyLive := hlive
-  depthBound_dominates := henv.2.2
-  echoBackward := by
-    intro w hw v he
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp he
-    exact (observed_iff hw _).mpr (hloc.echo w hmem v hev)
-  voteZeroBackward := by
-    intro w hw l v hv
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hv
-    rcases hloc.voteZero w hmem l v hev with h | ⟨s, m, hκ, h⟩
-    · exact Or.inl ((cert_iff hw _ _).mpr h)
-    · exact Or.inr ⟨s, m, hκ, (observed_iff hw _).mpr h⟩
-  voteSuccBackward := by
-    intro w hw l v n hv
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hv
-    exact (cert_iff hw _ _).mpr (hloc.voteSucc w hmem l v n hev)
-  deliverBackward := by
-    intro w hw l v hv
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hv
-    exact Or.inl ((cert_iff hw _ _).mpr (hloc.deliver w hmem l v hev))
-  echoNonEquivocation := by
-    intro w hw v u hv hu
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hv
-    exact hloc.echoNE w hmem v u hev ((past_iff hw _).mp hu)
-  voteNonEquivocation := by
-    intro w hw l b v u n hv hu hκ hne
-    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hv
-    obtain ⟨c, m, hm, hκc, h⟩ := hloc.voteNE w hmem l b v u n hev ((past_iff hw _).mp hu) hκ hne
-    exact ⟨c, m, hm, hκc, (observed_iff hw _).mpr h⟩
-  correlationSeq := henv.1
-  correlationSymm := henv.2.1.symm
-  correlationTrans := henv.2.1.trans
-  correlationPast := henv.2.1.past
-  echoForward := hfwd.echoForward
-  voteZeroEchoForward := hfwd.voteZeroEchoForward
-  voteZeroTransferForward := hfwd.voteZeroTransferForward
-  voteSuccForward := hfwd.voteSuccForward
-  deliverForward := hfwd.deliverForward
-  causalMonotone := henv.2.1.mono
+/-- **Locality of the backward rules.** If every non-proposal event of `M` occurs
+in some model of the backward rules with the same topology and correlation, then
+`M` is a model of the backward rules. -/
+theorem backwardRules_of_cover (hdist : DistinctSymbols σ) (M : Model S P)
+    (h : ∀ w ∈ M.history.val, ∀ E : S.EventType, w.event = .some E → E.sym ≠ σ.proposeSymb →
+      ∃ N : Model S P, BackwardRules N σ ∧ N.learner = M.learner ∧
+        corrOf σ.toBase N = corrOf σ.toBase M ∧ w ∈ N.history.val) :
+    BackwardRules M σ := by
+  -- the model covering an event satisfied at a world
+  have get : ∀ {w : World P S.EventType} {E : S.EventType}, (⟪w⟫ ⊨[M] Formula.ofEvent E) →
+      E.sym ≠ σ.proposeSymb →
+      ∃ N : Model S P, BackwardRules N σ ∧ N.learner = M.learner ∧
+        corrOf σ.toBase N = corrOf σ.toBase M ∧ w.time ⪯ N.history.val ∧
+        (⟪w⟫ ⊨[N] Formula.ofEvent E) := by
+    intro w E hs hne
+    obtain ⟨hev, hmem⟩ := ofEvent_iff.mp hs
+    obtain ⟨N, hN, hT, hκ, hw⟩ := h w hmem E hev hne
+    exact ⟨N, hN, hT, hκ, N.time_le_of_mem hw, ofEvent_iff.mpr ⟨hev, hw⟩⟩
+  have corr : ∀ {N : Model S P}, corrOf σ.toBase N = corrOf σ.toBase M →
+      ∀ (w : World P S.EventType) (a b : S.Value),
+      Correlated N σ.correlationSymb w a b ↔ Correlated M σ.correlationSymb w a b := by
+    intro N hκ w a b
+    rw [correlated_corrOf, correlated_corrOf, hκ]
+  exact {
+    echo? := by
+      intro w hw v hs
+      obtain ⟨N, hN, _, _, hwN, hsN⟩ := get hs hdist.propose_ne_echo.symm
+      exact (observed_iff hw _).mpr ((observed_iff hwN _).mp (hN.echo? hwN hsN))
+    vote0? := by
+      intro w hw l v hs
+      obtain ⟨N, hN, hT, hκ, hwN, hsN⟩ := get hs (hdist.propose_ne_vote 0).symm
+      rcases hN.vote0? hwN hsN with hc | ⟨s, m, hls, ho⟩
+      · exact Or.inl ((cert_iff hw _ _).mpr (hT ▸ (cert_iff hwN _ _).mp hc))
+      · exact Or.inr ⟨s, m, (corr hκ w l s).mp hls,
+          (observed_iff hw _).mpr ((observed_iff hwN _).mp ho)⟩
+    voteN? := by
+      intro w hw l v n hs
+      obtain ⟨N, hN, hT, _, hwN, hsN⟩ := get hs (hdist.propose_ne_vote (n + 1)).symm
+      exact (cert_iff hw _ _).mpr (hT ▸ (cert_iff hwN _ _).mp (hN.voteN? hwN hsN))
+    deliverSlow? := by
+      intro w hw l v hs
+      obtain ⟨N, hN, hT, _, hwN, hsN⟩ := get hs hdist.propose_ne_deliverSlow.symm
+      exact (cert_iff hw _ _).mpr (hT ▸ (cert_iff hwN _ _).mp (hN.deliverSlow? hwN hsN))
+    deliverFast? := by
+      intro w hw l v hs
+      obtain ⟨N, hN, _, _, hwN, hsN⟩ := get hs hdist.propose_ne_deliverFast.symm
+      exact (seqEchoes_iff hw v).mpr ((seqEchoes_iff hwN v).mp (hN.deliverFast? hwN hsN))
+    echoNE := by
+      intro w hw v u hs hpast
+      obtain ⟨N, hN, _, _, hwN, hsN⟩ := get hs hdist.propose_ne_echo.symm
+      exact hN.echoNE hwN hsN ((past_iff hwN _).mpr ((past_iff hw _).mp hpast))
+    voteNE := by
+      intro w hw l b v u n hs hpast hlb hne
+      obtain ⟨N, hN, _, hκ, hwN, hsN⟩ := get hs (hdist.propose_ne_vote n).symm
+      obtain ⟨c, m, hm, hlc, ho⟩ := hN.voteNE hwN hsN
+        ((past_iff hwN _).mpr ((past_iff hw _).mp hpast)) ((corr hκ w l b).mpr hlb) hne
+      exact ⟨c, m, hm, (corr hκ w l c).mp hlc,
+        (observed_iff hw _).mpr ((observed_iff hwN _).mp ho)⟩ }
 
 /-! ## Erasing the live designation -/
 
@@ -271,36 +269,20 @@ theorem stripLive_thyLive (M : Model S P) :
     intro h
     exact absurd h (stripLive_not_live M w)
 
+/-- With nobody live, `↕(live ∧ φ)` never holds. -/
+theorem stripLive_not_sometime_live (M : Model S P) (w : World P S.EventType) (φ : Formula S) :
+    ¬ (⟪w⟫ ⊨[stripLive σ M] ↕ᶠ (σ.live ∧ᶠ φ)) := by
+  intro h
+  obtain ⟨t, _, _, hs⟩ := (Sat.sometime _ w _).mp h
+  exact stripLive_not_live M t ((Sat.and _ t _ _).mp hs).1
+
 theorem stripLive_forward (M : Model S P) : ForwardRules (stripLive σ M) σ where
-  echoForward := by intro w _ v h _; exact absurd h (stripLive_not_live M w)
-  voteZeroEchoForward := by intro w _ l v h _ _; exact absurd h (stripLive_not_live M w)
-  voteZeroTransferForward := by intro w _ l s v h _ _ _; exact absurd h (stripLive_not_live M w)
-  voteSuccForward := by intro w _ l v n _ h _ _; exact absurd h (stripLive_not_live M w)
-  deliverForward := by intro w _ l v h _; exact absurd h (stripLive_not_live M w)
-
-theorem stripLive_envOK {M : Model S P} (h : EnvOK σ.toBase M) : EnvOK σ.toBase (stripLive σ M) := by
-  intro w hw a b hab
-  have := h hw ((stripLive_correlated M _ w a b).mp hab)
-  exact this
-
-theorem stripLive_coherent {M : Model S P} (h : Coherent σ.toBase M) :
-    Coherent σ.toBase (stripLive σ M) where
-  symm := by
-    intro w hw a b hab
-    rw [stripLive_correlated] at hab ⊢
-    exact h.symm hw hab
-  trans := by
-    intro w hw a b c h1 h2
-    rw [stripLive_correlated] at h1 h2 ⊢
-    exact h.trans hw h1 h2
-  past := by
-    intro w hw a b hab u hu hp
-    rw [stripLive_correlated] at hab ⊢
-    exact h.past hw hab hu hp
-  mono := by
-    intro w hw a b hab u hu
-    rw [stripLive_correlated] at hab ⊢
-    exact h.mono hw hab hu
+  echo! := by intro w _ v h; exact absurd h (stripLive_not_sometime_live M w _)
+  vote0E! := by intro t _ l v h _ _; exact absurd h (stripLive_not_live M t)
+  vote0V! := by intro t _ l s v h _ _ _; exact absurd h (stripLive_not_live M t)
+  voteN! := by intro t _ l v n _ h _ _; exact absurd h (stripLive_not_live M t)
+  deliverSlow! := by intro w _ l v h; exact absurd h (stripLive_not_sometime_live M w _)
+  deliverFast! := by intro w _ l v h; exact absurd h (stripLive_not_sometime_live M w _)
 
 theorem stripLive_maxDepth (M : Model S P) (l : S.Value) :
     maxDepth (stripLive σ M) (Correlated (stripLive σ M) σ.correlationSymb) l =
@@ -310,17 +292,52 @@ theorem stripLive_maxDepth (M : Model S P) (l : S.Value) :
   · exact le_maxDepth (M := M) (maxDepth_attained (stripLive σ M) _ l)
   · exact le_maxDepth (M := stripLive σ M) (maxDepth_attained M _ l)
 
-theorem stripLive_env {M : Model S P} (h : Env σ M) : Env σ (stripLive σ M) :=
-  ⟨stripLive_envOK h.1, stripLive_coherent h.2.1, fun l => by rw [stripLive_maxDepth]; exact h.2.2 l⟩
+theorem stripLive_backward (hdist : DistinctSymbols σ) {M : Model S P}
+    (h : BackwardRules M σ) : BackwardRules (stripLive σ M) σ :=
+  backwardRules_of_cover hdist _ fun _ hw _ _ _ => ⟨M, h, rfl, (stripLive_corrOf M).symm, hw⟩
+
+theorem stripLive_env {M : Model S P} (h : Env σ M) : Env σ (stripLive σ M) := by
+  refine ⟨{
+    depthBound_dominates := fun l => by rw [stripLive_maxDepth]; exact h.1.depthBound_dominates l
+    correlationSeq := ?_
+    correlationSymm := ?_
+    correlationTrans := ?_
+    correlationPast := ?_ }, ?_⟩
+  · intro w hw a b hab
+    exact h.1.correlationSeq hw ((stripLive_correlated M _ w a b).mp hab)
+  · intro w hw a b hab
+    rw [stripLive_correlated] at hab ⊢
+    exact h.1.correlationSymm hw hab
+  · intro w hw a b c h1 h2
+    rw [stripLive_correlated] at h1 h2 ⊢
+    exact h.1.correlationTrans hw h1 h2
+  · intro w hw a b hab u hu hp
+    rw [stripLive_correlated] at hab ⊢
+    exact h.1.correlationPast hw hab hu hp
+  · intro w hw a b hab u hu
+    rw [stripLive_correlated] at hab ⊢
+    exact h.2 hw hab hu
+
+/-- The three groups of rules, `ThyLive` and causal monotonicity make a
+`ThyHBB4C.ProtocolVM` model. -/
+theorem toVM {M : Model S P} (hb : BackwardRules M σ) (he : Env σ M) (hf : Fair σ M) :
+    ProtocolVM M σ :=
+  ProtocolCM.toVM
+    { toBackwardRules := hb, toEnvRules := he.1, toForwardRules := hf.2, thyLive := hf.1,
+      causalMonotone := he.2 }
 
 /-! ## The protocol -/
 
-/-- The fair-completion property of budgeted HBB4, assumed. -/
-def Completion (σ : ThyHBB4B.ProtocolSignature S) : Prop :=
-  ∀ M : Model S P, LocalRules σ M.history.val M.learner (corrOf σ.toBase M) → Env σ M →
+/-- The fair-completion property on the topology `T` and correlation relation `κ`,
+assumed: every execution on `(T, κ)` meeting the environment assumptions extends,
+for any set `Live` of participants sequential in it, to a fair execution meeting
+them in which exactly `Live` is live, only `Live` acts further, and nothing new is
+proposed. -/
+def Completion (σ : ThyHBB4C.ProtocolSignature S) (T : Topology S P) (κ : Correlation S P) :
+    Prop :=
+  ∀ M : Model S P, BackwardRules M σ → Env σ M → M.learner = T → corrOf σ.toBase M = κ →
     ∀ Live : Set P, (∀ p ∈ Live, isSequential (Event := S.EventType) p M.history.val) →
-    ∃ M' : Model S P, LocalRules σ M'.history.val M'.learner (corrOf σ.toBase M') ∧
-      Fair σ M' ∧ Env σ M' ∧
+    ∃ M' : Model S P, BackwardRules M' σ ∧ Fair σ M' ∧ Env σ M' ∧
       M'.learner = M.learner ∧ corrOf σ.toBase M' = corrOf σ.toBase M ∧
       (∀ p h, IsLive σ.toBase M' p h ↔ p ∈ Live) ∧
       M.history.val ⊆ M'.history.val ∧
@@ -329,11 +346,12 @@ def Completion (σ : ThyHBB4B.ProtocolSignature S) : Prop :=
 
 variable (σ)
 
-/-- **Budgeted HBB4 as a protocol**, given its fair-completion property. -/
-def hbb4Protocol (hdist : DistinctSymbols σ) (hcomp : Completion (P := P) σ) :
-    Protocol S P σ.toBase where
-  executions := fun M => LocalRules σ M.history.val M.learner (corrOf σ.toBase M)
-  env := Env σ
+/-- **`ThyHBB4C` on `(T, κ)` as a protocol**, given its fair-completion property
+there. -/
+def hbb4Protocol (hdist : DistinctSymbols σ) (T : Topology S P) (κ : Correlation S P)
+    (hcomp : Completion σ T κ) : Protocol S P σ.toBase where
+  executions := fun M => BackwardRules M σ
+  env := fun M => Env σ M ∧ M.learner = T ∧ corrOf σ.toBase M = κ
   fair := Fair σ
   fair_sequential := by
     intro M hf p hl
@@ -354,124 +372,106 @@ def hbb4Protocol (hdist : DistinctSymbols σ) (hcomp : Completion (P := P) σ) :
     exact ⟨e, he, hep, observedAt_iff.mpr hs⟩
   local_closure := by
     intro M h
-    show LocalRules σ M.history.val M.learner (corrOf σ.toBase M)
-    have get : ∀ w ∈ M.history.val, ∀ E, w.event = .some E →
-        ∃ M' : Model S P, LocalRules σ M'.history.val M'.learner (corrOf σ.toBase M') ∧
-          M'.learner = M.learner ∧ corrOf σ.toBase M' = corrOf σ.toBase M ∧ w ∈ M'.history.val := by
-      intro w hw E hE
-      obtain ⟨M', hM', hT, hκ, hw'⟩ := h w hw E hE
-      exact ⟨M', hM', hT, hκ, hw'⟩
-    exact {
-      echo := by
-        intro w hw v hev
-        obtain ⟨M', hM', _, _, hw'⟩ := get w hw _ hev
-        exact hM'.echo w hw' v hev
-      voteZero := by
-        intro w hw l v hev
-        obtain ⟨M', hM', hT, hκ, hw'⟩ := get w hw _ hev
-        have := hM'.voteZero w hw' l v hev
-        rw [hT, hκ] at this
-        exact this
-      voteSucc := by
-        intro w hw l v n hev
-        obtain ⟨M', hM', hT, _, hw'⟩ := get w hw _ hev
-        have := hM'.voteSucc w hw' l v n hev
-        rw [hT] at this
-        exact this
-      deliver := by
-        intro w hw l v hev
-        obtain ⟨M', hM', hT, _, hw'⟩ := get w hw _ hev
-        have := hM'.deliver w hw' l v hev
-        rw [hT] at this
-        exact this
-      echoNE := by
-        intro w hw v u hev hpast
-        obtain ⟨M', hM', _, _, hw'⟩ := get w hw _ hev
-        exact hM'.echoNE w hw' v u hev hpast
-      voteNE := by
-        intro w hw l b v u n hev hpast hκb hne
-        obtain ⟨M', hM', _, hκ, hw'⟩ := get w hw _ hev
-        rw [← hκ] at hκb
-        have := hM'.voteNE w hw' l b v u n hev hpast hκb hne
-        rw [hκ] at this
-        exact this }
+    refine backwardRules_of_cover hdist M fun w hw E hE _ => ?_
+    obtain ⟨N, hN, hT, hκ, hwN⟩ := h w hw E hE
+    exact ⟨N, hN, hT, hκ, hwN⟩
   propose_free := by
     intro M M' hM hT hpred w v hev hiff
-    have hκ : corrOf σ.toBase M' = corrOf σ.toBase M := by
+    have hκ : corrOf σ.toBase M = corrOf σ.toBase M' := by
       funext p h a b
-      show ((⟨σ.correlationSymb, [a, b]⟩ : S.AtomicPredType) ∈ M'.predInterp p h) =
-        ((⟨σ.correlationSymb, [a, b]⟩ : S.AtomicPredType) ∈ M.predInterp p h)
+      show ((⟨σ.correlationSymb, [a, b]⟩ : S.AtomicPredType) ∈ M.predInterp p h) =
+        ((⟨σ.correlationSymb, [a, b]⟩ : S.AtomicPredType) ∈ M'.predInterp p h)
       rw [hpred]
-    have hM' : LocalRules σ M.history.val M.learner (corrOf σ.toBase M) := hM
-    show LocalRules σ M'.history.val M'.learner (corrOf σ.toBase M')
-    rw [hT, hκ]
-    have hnot : ∀ (t : World P S.EventType) (E : S.EventType), t ∈ M'.history.val →
-        t.event = .some E → E.sym ≠ σ.proposeSymb → t ∈ M.history.val := by
-      intro t E ht hE hsym
-      rcases (hiff t).mp ht with ht | rfl
-      · exact ht
-      · exfalso
-        rw [hev] at hE
-        exact hsym (congrArg Signature.Event.sym (MaybeEvent.some.inj hE)).symm
-    exact {
-      echo := fun t ht v hev' =>
-        hM'.echo t (hnot t _ ht hev' hdist.propose_ne_echo.symm) v hev'
-      voteZero := fun t ht l v hev' =>
-        hM'.voteZero t (hnot t _ ht hev' (hdist.propose_ne_vote 0).symm) l v hev'
-      voteSucc := fun t ht l v n hev' =>
-        hM'.voteSucc t (hnot t _ ht hev' (hdist.propose_ne_vote (n + 1)).symm) l v n hev'
-      deliver := fun t ht l v hev' =>
-        hM'.deliver t (hnot t _ ht hev' hdist.propose_ne_deliver.symm) l v hev'
-      echoNE := fun t ht v u hev' hp =>
-        hM'.echoNE t (hnot t _ ht hev' hdist.propose_ne_echo.symm) v u hev' hp
-      voteNE := fun t ht l b v u n hev' hp hκ hne =>
-        hM'.voteNE t (hnot t _ ht hev' (hdist.propose_ne_vote n).symm) l b v u n hev' hp hκ hne }
+    refine backwardRules_of_cover hdist M' fun t ht E hE hsym => ⟨M, hM, hT.symm, hκ, ?_⟩
+    rcases (hiff t).mp ht with ht | rfl
+    · exact ht
+    · exfalso
+      rw [hev] at hE
+      exact hsym (congrArg Signature.Event.sym (MaybeEvent.some.inj hE)).symm
   fair_completion := by
     intro M hM henv Live hLive
-    obtain ⟨M', hM', hfair, henv', hT, hκ, hlive, hsub, hnew⟩ := hcomp M hM henv Live hLive
-    exact ⟨M', hM', hfair, henv', hT, hκ, hlive, hsub, hnew⟩
+    obtain ⟨M', hM', hfair, henv', hT, hκ, hlive, hsub, hnew⟩ :=
+      hcomp M hM henv.1 henv.2.1 henv.2.2 Live hLive
+    exact ⟨M', hM', hfair, ⟨henv', hT.trans henv.2.1, hκ.trans henv.2.2⟩, hT, hκ, hlive, hsub,
+      hnew⟩
 
-/-- Budgeted HBB4 is correct in the sense of `Protocol.Correct`. -/
-theorem hbb4Protocol_correct (hdist : DistinctSymbols σ) (hcomp : Completion (P := P) σ) :
-    (hbb4Protocol σ hdist hcomp).Correct := by
+/-- `ThyHBB4C` is correct in the sense of `Protocol.Correct`. -/
+theorem hbb4Protocol_correct (hdist : DistinctSymbols σ) (T : Topology S P)
+    (κ : Correlation S P) (hcomp : Completion σ T κ) :
+    (hbb4Protocol σ hdist T κ hcomp).Correct := by
   refine ⟨?_, ?_, ?_⟩
   · -- Agreement, via the live-free model
-    intro M hloc henv a b v u hab hv hu
-    have hloc' : LocalRules σ (stripLive σ M).history.val (stripLive σ M).learner
-        (corrOf σ.toBase (stripLive σ M)) := by
-      rw [stripLive_corrOf]; exact hloc
-    have hCM := toCM hloc' (stripLive_env henv) (stripLive_thyLive M) (stripLive_forward M)
+    intro M hb henv a b v u hab hv hu
+    have hVM := toVM (stripLive_backward hdist hb) (stripLive_env henv.1)
+      ⟨stripLive_thyLive M, stripLive_forward M⟩
     have hab' : ∀ p, Correlated (stripLive σ M) σ.correlationSymb
         (finalWorld (stripLive σ M) p) a b :=
       fun p => (stripLive_correlated M _ _ a b).mpr (hab p)
-    have hv' : Occurs (stripLive σ M) (σ.deliver a v) := by
+    have hv' : Occurs (stripLive σ M) (σ.deliverSlow a v) := by
       obtain ⟨e, he, hs⟩ := hv
       exact ⟨e, he, ofEvent_transfer hs he⟩
-    have hu' : Occurs (stripLive σ M) (σ.deliver b u) := by
+    have hu' : Occurs (stripLive σ M) (σ.deliverSlow b u) := by
       obtain ⟨e, he, hs⟩ := hu
       exact ⟨e, he, ofEvent_transfer hs he⟩
-    exact ThyHBB4B.CM.agreement hCM hab' hv' hu'
-  · intro M hloc henv hfair l v hQ hU hO p hp
-    exact ThyHBB4B.CM.livenessOne (toCM hloc henv hfair.1 hfair.2) hQ hU hO p hp
-  · intro M hloc henv hfair a b v hC hQ hD p hp
-    exact ThyHBB4B.CM.livenessTwo (toCM hloc henv hfair.1 hfair.2) hC hQ hD p hp
+    exact ThyHBB4C.VM.agreementSlow hVM hab' hv' hu'
+  · intro M hb henv hfair l v hQ hU hO p hp
+    exact ThyHBB4C.VM.livenessOne (toVM hb henv.1 hfair) hQ hU hO p hp
+  · intro M hb henv hfair a b v hC hQ hD p hp
+    exact ThyHBB4C.VM.livenessTwoSlow (toVM hb henv.1 hfair) hC hQ hD p hp
 
-/-- **Depth lower bound for budgeted HBB4.** Under HBB4's fair-completion property,
-with a uniform budget at least `B ≥ 2`, there are a topology, a causally monotone
-correlation relation, a learner `L` and an `L`-quorum `Q` such that in every
-execution of budgeted HBB4 meeting its environment assumptions, every honest
-`Q`-only `L`-delivery has causal depth at least `B`. -/
-theorem hbb4_protocol_depth_bound (hdist : DistinctSymbols σ) (hcomp : Completion (P := P) σ)
-    (hP : ∃ f : Nat → P, Function.Injective f)
-    (hV : ∃ g : Nat → S.Value, Function.Injective g)
-    (B : Nat) (hB : 2 ≤ B) (hbudget : ∀ l, B ≤ σ.depthBound l) :
-    ∃ (T : Topology S P) (κ : Correlation S P),
-      CausallyMonotone σ.toBase κ ∧
-      ∃ (L : S.Value) (Q : Set P), Q ∈ (T L).quorums ∧
-        ∀ M ∈ (hbb4Protocol σ hdist hcomp).executionsOn T κ, ∀ d ∈ M.history.val, ∀ v : S.Value,
-          (⟪d⟫ ⊨[M] σ.deliver L v) → UsesOnly Q d → HonestCone d → B ≤ worldDepth d :=
-  depth_lower_bound (hbb4Protocol σ hdist hcomp) (hbb4Protocol_correct σ hdist hcomp) hP hV B hB
-    (fun _ hE hC hD => ⟨hE, hC, fun l => Nat.le_trans (hD l) (hbudget l)⟩)
-    (fun _ h => h.1)
+/-- The environment assumptions of `ThyHBB4C` with budget at least `B` hold in every
+model with `correlationSeq`, a coherent correlation relation and realized depth at
+most `B`. -/
+theorem env_of_budget {B : Nat} (hbudget : ∀ l, B ≤ σ.depthBound l) (M : Model S P)
+    (hE : EnvOK σ.toBase M) (hC : Coherent σ.toBase M) (hD : DepthLE σ.toBase M B) :
+    Env σ M :=
+  ⟨{ depthBound_dominates := fun l => Nat.le_trans (hD l) (hbudget l)
+     correlationSeq := hE
+     correlationSymm := hC.symm
+     correlationTrans := hC.trans
+     correlationPast := hC.past },
+   fun {_} hw {_ _} h {_} hu => hC.mono hw h hu⟩
+
+/-- **Depth lower bound for `ThyHBB4C`.** Let `π` be fuse parameters with `B + 1`
+fuses, `B ≥ 1`, and let `ThyHBB4C` have a depth budget of at least `B` and the
+fair-completion property on the fuse topology `(π.T, π.κ)`. Then in every
+execution on that topology meeting the environment assumptions, every honest
+`Q`-only slow delivery for `L = π.g 0` has causal depth at least `B + 2`.
+
+Under `correlationSeq` one of the `B + 1` fuses stays sequential, so the realized
+depth is at most `B` (`Params.depthLE_of_envOK`) and the budget covers it.
+`ThyHBB4C` itself delivers there at depth `B + 4` (propose, echo, `B + 1` vote
+ranks, deliver). -/
+theorem hbb4_protocol_depth_bound (hdist : DistinctSymbols σ) (π : Params S P)
+    (B : Nat) (hB : 1 ≤ B) (hπ : π.D = B + 1) (hbudget : ∀ l, B ≤ σ.depthBound l)
+    (hcomp : Completion σ π.T π.κ) :
+    ∀ M ∈ (hbb4Protocol σ hdist π.T π.κ hcomp).executionsOn π.T π.κ,
+      ∀ d ∈ M.history.val, ∀ v : S.Value,
+        (⟪d⟫ ⊨[M] σ.deliverSlow (π.g 0) v) → UsesOnly π.Q d → HonestCone d →
+        B + 2 ≤ worldDepth d := by
+  intro M hM d hd v hdel hu hh
+  have h := fuse_depth_lower_bound (hbb4Protocol σ hdist π.T π.κ hcomp)
+    (hbb4Protocol_correct σ hdist π.T π.κ hcomp) π (by omega)
+    (fun N hT hκ hE hC hD =>
+      ⟨env_of_budget σ hbudget N hE hC (fun l => by have := hD l; omega), hT, hκ⟩)
+    (fun _ h => h.1.1.correlationSeq) M hM d hd v hdel hu hh
+  omega
+
+/-- The same with a proposal: in branches where everything the deliverer does
+follows a proposal, the bound is `B + 3`, one less than `ThyHBB4C`'s `B + 4`. -/
+theorem hbb4_protocol_depth_bound_proposal (hdist : DistinctSymbols σ) (π : Params S P)
+    (B : Nat) (hB : 1 ≤ B) (hπ : π.D = B + 1) (hbudget : ∀ l, B ≤ σ.depthBound l)
+    (hcomp : Completion σ π.T π.κ) :
+    ∀ M ∈ (hbb4Protocol σ hdist π.T π.κ hcomp).executionsOn π.T π.κ,
+      ∀ d ∈ M.history.val, ∀ v : S.Value,
+        (⟪d⟫ ⊨[M] σ.deliverSlow (π.g 0) v) → UsesOnly π.Q d → HonestCone d →
+        AfterProposal σ.toBase d → B + 3 ≤ worldDepth d := by
+  intro M hM d hd v hdel hu hh ha
+  have h := fuse_depth_lower_bound_proposal (hbb4Protocol σ hdist π.T π.κ hcomp)
+    (hbb4Protocol_correct σ hdist π.T π.κ hcomp) π (by omega)
+    (fun N hT hκ hE hC hD =>
+      ⟨env_of_budget σ hbudget N hE hC (fun l => by have := hD l; omega), hT, hκ⟩)
+    (fun _ h => h.1.1.correlationSeq) M hM d hd v hdel hu hh ha
+  omega
 
 end ModalDistribution.LowerBound.HBB4

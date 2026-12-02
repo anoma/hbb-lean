@@ -15,6 +15,13 @@ open scoped Formula PreHistory
 
 variable {S : Signature} {P : Type} [Nonempty P]
 
+/-- `q` is injective on the indices `0, …, N`. The lower-bound construction needs
+only finitely many distinct participants and learners, and asking for more would
+be asking for too much: with infinitely many learners (values) no protocol can
+meet its liveness obligations in a finite history (see `Vacuity.lean`). -/
+def InjUpTo {α : Type _} (N : Nat) (q : Nat → α) : Prop :=
+  ∀ ⦃i j : Nat⦄, i ≤ N → j ≤ N → q i = q j → i = j
+
 /-! ## Depth and quorum-local events -/
 
 /-- The causal depth of a world: the height of its causal past, so an event with
@@ -74,6 +81,14 @@ def CausallyMonotone (σ : ProtocolSignature S) (κ : Correlation S P) : Prop :=
 def IsLive (σ : ProtocolSignature S) (M : Model S P)
     (p : P) (h : PreHistory P S.EventType) : Prop :=
   ⟨σ.liveSymb, []⟩ ∈ M.predInterp p h
+
+/-- Everything the deliverer does in the branch comes after a proposal: each event
+of the delivering participant in the cone of `d` (including `d`) has a proposal
+strictly in its causal past. In particular the deliverer does not itself open the
+branch. -/
+def AfterProposal (σ : ProtocolSignature S) (d : World P S.EventType) : Prop :=
+  ∀ t ∈ cone d, t.place = d.place →
+    ∃ s : World P S.EventType, s ≪ t ∧ ∃ v : S.Value, s.event = .some ⟨σ.proposeSymb, [v]⟩
 
 /-- The environment's safety assumption, HBB4's `correlationSeq`: at every possible
 world, quorums of correlated learners share a participant sequential at that

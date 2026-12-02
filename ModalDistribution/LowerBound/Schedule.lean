@@ -72,10 +72,10 @@ theorem Y_avoid (t : Nat) (e : World P E) (he : e ∈ Y q X (t + 2))
   Classical.byContradiction fun h => he.2 ⟨e, Or.inr rfl, hq, h⟩
 
 /-- An event outside `Y (t+1)` sits above an event of `q t` of depth `≥ t`. -/
-theorem Y_depth (hq : Function.Injective q) : ∀ t, 1 ≤ t → ∀ e ∈ X.val, e ∉ Y q X (t + 1) →
+theorem Y_depth {N : Nat} (hq : InjUpTo N q) : ∀ t, 1 ≤ t → t ≤ N → ∀ e ∈ X.val, e ∉ Y q X (t + 1) →
     ∃ x : World P E, (x ≪ e ∨ x = e) ∧ x ∈ X.val ∧ World.place x = q t ∧ t ≤ PreHistory.height (World.time x)
-  | 0, h, _, _, _ => absurd h (by omega)
-  | 1, _, e, he, hne => by
+  | 0, h, _, _, _, _ => absurd h (by omega)
+  | 1, _, _, e, he, hne => by
     have : ∃ x : World P E, (x ≪ e ∨ x = e) ∧ World.place x = q 1 ∧ x ∉ Y q X 1 :=
       Classical.byContradiction fun hc => hne ⟨he, hc⟩
     obtain ⟨x, hx, hxq, _⟩ := this
@@ -84,7 +84,7 @@ theorem Y_depth (hq : Function.Injective q) : ∀ t, 1 ≤ t → ∀ e ∈ X.val
       · exact X.time_subset he x hx
       · exact he
     · exact height_pos _
-  | t + 2, _, e, he, hne => by
+  | t + 2, _, htN, e, he, hne => by
     have : ∃ x : World P E, (x ≪ e ∨ x = e) ∧ World.place x = q (t + 2) ∧ x ∉ Y q X (t + 2) :=
       Classical.byContradiction fun hc => hne ⟨he, hc⟩
     obtain ⟨x, hx, hxq, hxY⟩ := this
@@ -92,24 +92,90 @@ theorem Y_depth (hq : Function.Injective q) : ∀ t, 1 ≤ t → ∀ e ∈ X.val
       rcases hx with hx | rfl
       · exact X.time_subset he x hx
       · exact he
-    obtain ⟨y, hy, _, hyq, hyd⟩ := Y_depth hq (t + 1) (by omega) x hxX hxY
+    obtain ⟨y, hy, _, hyq, hyd⟩ := Y_depth hq (t + 1) (by omega) (by omega) x hxX hxY
     have hyx : y ≪ x := by
       rcases hy with hy | rfl
       · exact hy
       · exfalso
         have : q (t + 1) = q (t + 2) := hyq.symm.trans hxq
-        have := hq this
+        have := hq (by omega) htN this
         omega
     have := PreHistory.height_lt_of_accessible hyx
     exact ⟨x, hx, hxX, hxq, by omega⟩
 
 /-- Events of depth `< t` are in `Y (t+1)`. -/
-theorem Y_covers (hq : Function.Injective q) (t : Nat) (ht : 1 ≤ t) (e : World P E)
+theorem Y_covers {N : Nat} (hq : InjUpTo N q) (t : Nat) (ht : 1 ≤ t) (htN : t ≤ N) (e : World P E)
     (he : e ∈ X.val) (hd : PreHistory.height (World.time e) < t) : e ∈ Y q X (t + 1) := by
   refine Classical.byContradiction fun hne => ?_
-  obtain ⟨x, hx, _, _, hxd⟩ := Y_depth q X hq t ht e he hne
+  obtain ⟨x, hx, _, _, hxd⟩ := Y_depth q X hq t ht htN e he hne
   rcases hx with hx | rfl
   · have := PreHistory.height_lt_of_accessible hx; omega
   · omega
+
+/-- If the top event `d` of a cone is placed at the *first* fuse, the whole cone is
+covered one stage earlier: a chain `x₁ ≪ ⋯ ≪ x_n` through `q 1, …, q n` ends at an
+event of `q n ≠ q 1`, hence strictly below `d`. -/
+theorem Y_covers_top {N : Nat} (hq : InjUpTo N q) {n : Nat} (hn : 2 ≤ n) (hnN : n ≤ N)
+    {d : World P E}
+    (hd1 : World.place d = q 1) (hcone : ∀ e ∈ X.val, e = d ∨ e ≪ d)
+    (hdepth : PreHistory.height (World.time d) ≤ n) :
+    ∀ e ∈ X.val, e ∈ Y q X (n + 1) := by
+  intro e he
+  refine Classical.byContradiction fun hne => ?_
+  obtain ⟨x, _, hxX, hxq, hxd⟩ := Y_depth q X hq n (by omega) hnN e he hne
+  rcases hcone x hxX with rfl | hlt
+  · have := hq hnN (by omega) (hxq.symm.trans hd1); omega
+  · have := PreHistory.height_lt_of_accessible hlt; omega
+
+/-- `Y_depth` when every event of the first fuse has depth at least `2`: the chain
+then starts one level up. -/
+theorem Y_depth_two {N : Nat} (hq : InjUpTo N q)
+    (h1 : ∀ x ∈ X.val, World.place x = q 1 → 2 ≤ PreHistory.height (World.time x)) :
+    ∀ t, 1 ≤ t → t ≤ N → ∀ e ∈ X.val, e ∉ Y q X (t + 1) →
+    ∃ x : World P E, (x ≪ e ∨ x = e) ∧ x ∈ X.val ∧ World.place x = q t ∧
+      t + 1 ≤ PreHistory.height (World.time x)
+  | 0, h, _, _, _, _ => absurd h (by omega)
+  | 1, _, _, e, he, hne => by
+    have : ∃ x : World P E, (x ≪ e ∨ x = e) ∧ World.place x = q 1 ∧ x ∉ Y q X 1 :=
+      Classical.byContradiction fun hc => hne ⟨he, hc⟩
+    obtain ⟨x, hx, hxq, _⟩ := this
+    have hxX : x ∈ X.val := by
+      rcases hx with hx | rfl
+      · exact X.time_subset he x hx
+      · exact he
+    exact ⟨x, hx, hxX, hxq, h1 x hxX hxq⟩
+  | t + 2, _, htN, e, he, hne => by
+    have : ∃ x : World P E, (x ≪ e ∨ x = e) ∧ World.place x = q (t + 2) ∧ x ∉ Y q X (t + 2) :=
+      Classical.byContradiction fun hc => hne ⟨he, hc⟩
+    obtain ⟨x, hx, hxq, hxY⟩ := this
+    have hxX : x ∈ X.val := by
+      rcases hx with hx | rfl
+      · exact X.time_subset he x hx
+      · exact he
+    obtain ⟨y, hy, _, hyq, hyd⟩ := Y_depth_two hq h1 (t + 1) (by omega) (by omega) x hxX hxY
+    have hyx : y ≪ x := by
+      rcases hy with hy | rfl
+      · exact hy
+      · exfalso
+        have : q (t + 1) = q (t + 2) := hyq.symm.trans hxq
+        have := hq (by omega) htN this
+        omega
+    have := PreHistory.height_lt_of_accessible hyx
+    exact ⟨x, hx, hxX, hxq, by omega⟩
+
+/-- `Y_covers_top` when moreover every event of the deliverer has depth at least
+`2`: a cone of depth `≤ n + 1` is covered by stage `n`. -/
+theorem Y_covers_top_two {N : Nat} (hq : InjUpTo N q) {n : Nat} (hn : 2 ≤ n) (hnN : n ≤ N)
+    {d : World P E}
+    (hd1 : World.place d = q 1) (hcone : ∀ e ∈ X.val, e = d ∨ e ≪ d)
+    (h1 : ∀ x ∈ X.val, World.place x = q 1 → 2 ≤ PreHistory.height (World.time x))
+    (hdepth : PreHistory.height (World.time d) ≤ n + 1) :
+    ∀ e ∈ X.val, e ∈ Y q X (n + 1) := by
+  intro e he
+  refine Classical.byContradiction fun hne => ?_
+  obtain ⟨x, _, hxX, hxq, hxd⟩ := Y_depth_two q X hq h1 n (by omega) hnN e he hne
+  rcases hcone x hxX with rfl | hlt
+  · have := hq hnN (by omega) (hxq.symm.trans hd1); omega
+  · have := PreHistory.height_lt_of_accessible hlt; omega
 
 end ModalDistribution.LowerBound

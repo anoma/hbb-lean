@@ -17,6 +17,7 @@ import ModalDistribution.Examples.ThyHBB2
 import ModalDistribution.Examples.ThyHBB3
 import ModalDistribution.Examples.ThyHBB4
 import ModalDistribution.Examples.ThyHBB4B
+import ModalDistribution.Examples.ThyHBB4C
 import ModalDistribution.Examples.ThyAgreement
 import ModalDistribution.Examples.Counterexamples
 import ModalDistribution.LowerBound.Basic
@@ -30,6 +31,7 @@ import ModalDistribution.LowerBound.Histories
 import ModalDistribution.LowerBound.Schedule
 import ModalDistribution.LowerBound.Proof
 import ModalDistribution.LowerBound.Theorem
+import ModalDistribution.LowerBound.OneRound
 import ModalDistribution.LowerBound.HBB4Protocol
 import ModalDistribution.LowerBoundAgreement.Basic
 import ModalDistribution.LowerBoundAgreement.Depth

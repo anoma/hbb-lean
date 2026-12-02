@@ -1,0 +1,321 @@
+% Theory ThyHBB4C.
+% A section in the style of the presentations of ThyHBB1--3, to be \input into
+% hbb-disc.tex (it uses that file's macros).  It mirrors the Lean development
+%   ModalDistribution/Examples/ThyHBB4C/{Axioms,VM,FiniteModel}.lean
+% rule for rule; the Lean name of each rule and result is given alongside.
+
+\providecommand\DeliverSlow{\tf{deliverSlow}}
+\providecommand\DeliverFast{\tf{deliverFast}}
+\providecommand\Budget{\f{D}}
+\providecommand\MaxDepth{\f{MaxDepth}}
+\providecommand\UoO{\f{UoO}}
+\providecommand\SeqEchoes{\f{SeqEchoes}}
+\providecommand\SeqQuorum{\f{SeqQuorum}}
+\providecommand\lean[1]{\texttt{#1}}
+
+\section{Theory \theory{ThyHBB4C}}
+\label{sect.HBB4C}
+
+\theory{ThyHBB4C} refines \theory{ThyHBB3} in three ways.
+\begin{enumerate*}
+\item
+Votes are indexed by a \emph{round} $n\in\mathbb N$, and a learner $l$ delivers from a quorum of votes at round $\Budget(l)$, its \emph{depth budget}.
+The budget must dominate the number of times the correlation row of $l$ can change along a causal chain; this replaces \rulefont{3twined}.
+\item
+There are two delivery events.
+$\DeliverSlow(l,v)$ is backed by a quorum of round-$\Budget(l)$ votes.
+$\DeliverFast(l,v)$ is backed by an echo of $v$ from every participant that has not been seen to equivocate.
+\item
+The axioms are presented in three groups, according to what they constrain:
+\emph{backward rules} constrain an event in terms of its own causal past;
+\emph{environment rules} constrain the correlation relation and the depth of the model, and say nothing about what participants do;
+\emph{forward rules} oblige live participants to act.
+\end{enumerate*}
+
+\subsection{Definition of the theory}
+\label{subsect.HBB4C.def}
+
+\begin{defn}[Signature and notation]
+\label{defn.HBB4C.signature}
+\leavevmode
+\begin{enumerate*}
+\item
+Assume a signature with event-symbols $\Propose$, $\Echo$, $\Vote_n$ for each $n\in\mathbb N$, $\DeliverSlow$, and $\DeliverFast$,\ and with predicate symbols $\tf{live}$ and $\mnta$.
+Assume a function $\Budget:\ns{Learner}\to\mathbb N$, the \deffont{depth budget}.
+\item
+The \deffont{correlation row} of $l$ at a world $\aworld$ is $\{l' \mid \aworld\ment l\mnta l'\}$.
+Write $\MaxDepth(l)$ for the greatest $n$ such that there exist possible worlds $\aworld_0\ll\aworld_1\ll\dots\ll\aworld_n$ at which the correlation rows of $l$ are pairwise distinct
+(so $\MaxDepth(l)$ counts row \emph{changes}; it is $0$ if the row of $l$ never changes).
+\item
+We use the following abbreviations:
+$$
+\begin{array}{r@{\ }l@{\qquad}l}
+\Deliver(l,v) =& \DeliverSlow(l,v)\tor\DeliverFast(l,v)
+& \lean{deliver}
+\\
+\SeqEchoes(v) =& \atd{}(\tf{seq}\timp\itp\Echo(v))
+& \lean{seqEchoes}
+\\
+\SeqQuorum(l) =& l\mnta l\timp\atd{l}\tf{seq}
+& \lean{seqQuorum}
+\\
+\UoO(l,v) =&
+\multicolumn{2}{l}{
+\tall l'{\mnta}l.\,\tall v'{\tneq}v.\,\tall n.\ \atedot{}\Vote_n(l',v')\timp\texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+}
+\\
+&& \lean{UncontestedOrOutranked}
+\end{array}
+$$
+In words:
+$\SeqEchoes(v)$ holds when everyone who has not been seen to equivocate has echoed $v$;
+$\SeqQuorum(l)$ holds when, if $l$ correlates with itself, some $l$-quorum is sequential;
+and $\UoO(l,v)$ (`uncontested or outranked') holds when every observed vote for a value other than $v$, for a learner correlated with $l$, is outranked by an observed vote for $v$, for a learner correlated with $l$.
+Note that $\UoO(l,v)$ is exactly the condition under which \rulefont{VoteNE} permits a participant to vote for $v$.
+\end{enumerate*}
+Rounds $n,m$ and the comparisons $n<m$ are at the meta-level: each rule below is a schema, with one instance for each choice of rounds, and $\texi m.\phi_m$ and $\tall n.\phi_n$ abbreviate the meta-level quantifiers.
+\end{defn}
+
+\begin{figure}
+$$
+\begin{array}{l@{\quad}r@{\ }l}
+\figunderline{Backward rules \quad\lean{BackwardRules}}
+\figskip
+\rulefont{Echo?}&&
+\Echo(v) \timp \atedot{}\Propose(v)
+\figskip
+\rulefont{Vote0?}&&
+\Vote_0(l,v) \timp (\atddot{l}\Echo(v) \ \tor\ \texi l'{\mnta}l.\,\texi m.\,\atedot{}\Vote_m(l',v))
+\figskip
+\rulefont{VoteN?}&&
+\Vote_{n+1}(l,v) \timp \atddot{l}\Vote_n(l,v)
+\figskip
+\rulefont{DeliverSlow?}&&
+\DeliverSlow(l,v) \timp \atddot{l}\Vote_{\Budget(l)}(l,v)
+\figskip
+\rulefont{DeliverFast?}&&
+\DeliverFast(l,v) \timp \atd{}(\tf{seq}\timp\itp\Echo(v))
+\figskip
+\rulefont{EchoNE}&&
+\Echo(v) \timp \itp\Echo(v') \timp v \teq v'
+\figskip
+\rulefont{VoteNE}&&
+\Vote_n(l,v) \timp \itp\Vote_n(l',v') \timp l\mnta l' \timp v\tneq v' \timp \texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+\\[2ex]
+\figunderline{Environment rules \quad\lean{EnvRules}}
+\figskip
+\rulefont{Depth}&&
+\MaxDepth(l)\leq\Budget(l)
+\figskip
+\rulefont{$\mnta\tf{seq}$}&&
+l\mnta l' \timp \ate{ll'}\tf{seq}
+\\
+\rulefont{$\mnta$symm}&&
+l\mnta l' \timp l'\mnta l
+\\
+\rulefont{$\mnta$tran}&&
+l\mnta l' \timp l'\mnta l'' \timp l\mnta l''
+\\
+\rulefont{$\mnta\allitp$}&&
+l\mnta l' \timp \allitp(l\mnta l')
+\\
+\rulefont{$\mnta$mono}&&
+l\mnta l' \timp \atd{}\allitp(l\mnta l')
+\\[2ex]
+\figunderline{Forward rules \quad\lean{ForwardRules}}
+\figskip
+\rlap{Include axioms of \theory{ThyLive} from Figure~\ref{fig.live}}
+\figskip
+\rulefont{Echo!}&&
+\sometime(\tf{live}\tand\atedot{}\Propose(v)) \timp \texi v'.\sometime\Echo(v')
+\figskip
+\rulefont{Vote0E!}&&
+\sometime(\tf{live}\tand\UoO(l,v)\tand\atddot{l}\Echo(v)) \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{Vote0V!}&&
+\sometime(\tf{live}\tand\UoO(l,v)\tand\everytime(l\mnta l')\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{VoteN!}&&
+\sometime(\tf{live}\tand\UoO(l,v)\tand\atddot{l}\Vote_n(l,v)) \timp \sometime\Vote_{n+1}(l,v)
+\qquad (n<\Budget(l))
+\figskip
+\rulefont{DeliverSlow!}&&
+\sometime(\tf{live}\tand\atddot{l}\Vote_{\Budget(l)}(l,v)) \timp \sometime\DeliverSlow(l,v)
+\figskip
+\rulefont{DeliverFast!}&&
+\sometime(\tf{live}\tand\atd{}(\tf{seq}\timp\itp\Echo(v))) \timp \sometime\DeliverFast(l,v)
+\end{array}
+$$
+Above, $\Budget$, $\MaxDepth$, $\UoO$ and the conventions on rounds are from Definition~\ref{defn.HBB4C.signature}.
+$\atd{}\allitp\phi$ means `$\phi$ held at every event in the causal past, at every participant'.
+\rulefont{Depth} is a condition on the model, not a formula.
+Each forward rule has the shape $\sometime(\tf{live}\tand\phi)\timp\sometime\psi$, as in Figure~\ref{fig.HBB3}: if at some event the participant is live and $\phi$ holds, then at some event $\psi$ holds.
+$\UoO(l,v)$ is judged at that same event, and $\everytime(l\mnta l')$ in \rulefont{Vote0V!} means that $l\mnta l'$ at every event of the participant; no forward rule refers to the end of time.
+Since $\UoO$ quantifies over rounds it is not a formula, and in the Lean the three voting rules are stated at the event where $\tf{live}\tand\phi$ holds, which is equivalent.
+The Lean names of the rules are
+\lean{echo?}, \lean{vote0?}, \lean{voteN?}, \lean{deliverSlow?}, \lean{deliverFast?}, \lean{echoNE}, \lean{voteNE};\
+\lean{depthBound\_dominates}, \lean{correlationSeq}, \lean{correlationSymm}, \lean{correlationTrans}, \lean{correlationPast}, \lean{causalMonotone};\
+\lean{thyLive}, \lean{echo!}, \lean{vote0E!}, \lean{vote0V!}, \lean{voteN!}, \lean{deliverSlow!}, \lean{deliverFast!}.
+\caption{Theory \theory{ThyHBB4C} (Definition~\ref{defn.HBB4C})}
+\label{fig.HBB4C}
+\end{figure}
+
+\begin{figure}
+\emph{The slow path.}\quad Suppose $\mentH\theory{ThyHBB4C}$.
+\begin{enumerate*}
+\item
+\emph{Liveness~1}\quad (\lean{livenessOne\_modal})
+\\
+If $l\in\ns{Learner}$ and $\mentH\atd{l}\tf{live}$ and $\mentH\texiunique v.\atedot{}\Propose(v)$ then
+$$
+\mentH\atedot{}(\tf{live}\tand\atedot{}\Propose(v))\timp\tf{live}\timp\sometime\DeliverSlow(l,v).
+$$
+\item
+\emph{Liveness~2}\quad (\lean{livenessTwoSlow\_modal})
+\\
+If $l_1,l_2\in\ns{Learner}$ and $v\in\Value$ and $\mentH \atd{}(l_1\mnta l_2)$ and $\mentH \atd{l_2}\tf{live}$ then
+$$
+\mentH\atedot{}\DeliverSlow(l_1,v)\timp\tf{live}\timp\sometime\DeliverSlow(l_2,v).
+$$
+\item
+\emph{Soundness / Agreement}\quad (\lean{agreementSlow\_modal})
+\\
+If $l_1,l_2\in\ns{Learner}$ and $v_1,v_2\in\Value$ and $\mentH \atd{}(l_1\mnta l_2)$ then
+$$
+\mentH \atedot{}\DeliverSlow(l_1,v_1) \timp \atedot{}\DeliverSlow(l_2,v_2) \timp v_1\teq v_2 .
+$$
+\end{enumerate*}
+\emph{The fast path.}\quad Suppose further that $\mentH\SeqQuorum(l_1)$, that is, $\mentH l_1\mnta l_1\timp\atd{l_1}\tf{seq}$.
+\begin{enumerate*}
+\setcounter{enumi}{3}
+\item
+\emph{Soundness / Agreement}\quad (\lean{agreementFast\_modal})
+\\
+If $\mentH \atd{}(l_1\mnta l_2)$ then
+$$
+\mentH \atedot{}\DeliverFast(l_1,v_1) \timp \atedot{}\Deliver(l_2,v_2) \timp v_1\teq v_2 .
+$$
+In words: a fast delivery for $l_1$ agrees with every delivery, fast or slow, for $l_2$.
+\item
+\emph{Liveness~2}\quad (\lean{livenessTwoFast\_modal})
+\\
+If $\mentH \atd{}(l_1\mnta l_2)$ and $\mentH \atd{l_2}\tf{live}$ then
+$$
+\mentH\atedot{}\DeliverFast(l_1,v)\timp\tf{live}\timp\sometime\DeliverSlow(l_2,v).
+$$
+\item
+\emph{Liveness, fast}\quad (\lean{livenessFast\_modal})
+\\
+Suppose that if every participant, while live, echoes $v$, then every live participant eventually knows that everyone echoed $v$:
+$$
+\mentH\EOT\atddot{}(\tf{live}\tand\Echo(v))\timp\tf{live}\timp\sometime\atddot{}\Echo(v) ,
+$$
+where $\atddot{}\phi$ reads `everyone has, in the past, $\phi$'.
+If $l\in\ns{Learner}$ and $\mentH\atd{}\tf{live}$ and $\mentH\texiunique v.\atedot{}\Propose(v)$ then
+$$
+\mentH\atedot{}\Propose(v)\timp\sometime\DeliverFast(l,v).
+$$
+In words: if everyone is live and precisely one value is proposed, and everyone finds out when everyone has echoed, then everyone delivers the value fast.
+This needs neither $\SeqQuorum$ nor any assumption on $\mnta$.
+The supposition (\lean{KnowsAllEchoed}) has the shape of \rulefont{Knowledge$\atddot{}$} with `everyone' in place of an $l$-quorum; it is a hypothesis here and not an axiom, so that \theory{ThyLive} speaks only of quorums.
+\item
+\emph{Agreement, both paths}\quad (\lean{agreement\_modal})
+\\
+If $\mentH \atd{}(l_1\mnta l_2)$ and also $\mentH\SeqQuorum(l_2)$ then
+$$
+\mentH \atedot{}\Deliver(l_1,v_1) \timp \atedot{}\Deliver(l_2,v_2) \timp v_1\teq v_2 .
+$$
+\end{enumerate*}
+\caption{Correctness properties for \theory{ThyHBB4C} (Theorem~\ref{thrm.4C.correctness})}
+\label{fig.thrm.4C}
+\end{figure}
+
+\begin{defn}[Theory \theory{ThyHBB4C}]
+\label{defn.HBB4C}
+\leavevmode
+\begin{enumerate*}
+\item
+Define \theory{ThyHBB4C} to be the theory with axioms as per Figure~\ref{fig.HBB4C}, over the signature of Definition~\ref{defn.HBB4C.signature}.
+\item
+Write \theory{BackwardRules}, \theory{EnvRules}, and \theory{ForwardRules} for its three groups of axioms (\theory{ForwardRules} without \theory{ThyLive}), so that
+$$
+\theory{ThyHBB4C} \ =\ \theory{BackwardRules}\cup\theory{EnvRules}\cup\theory{ForwardRules}\cup\theory{ThyLive} .
+$$
+\end{enumerate*}
+\end{defn}
+
+\begin{rmrk}
+\label{rmrk.HBB4C.intuitive}
+As in Remark~\ref{rmrk.HBB3.intuitive}, we extract an abstract protocol from the axioms:
+\begin{enumerate*}
+\item
+A proposer broadcasts $\Propose(v)$ for some value $v$.
+\item
+$p$ broadcasts $\Echo(v)$ for precisely one proposed value, provided it observes any proposals at all.
+\item
+If $p$ receives an $l$-quorum of $\Echo(v)$ messages, then it broadcasts $\Vote_0(l,v)$.
+\item
+If $p$ receives a $\Vote_{\Budget(l')}(l',v)$ message for some $l'$ that it always sees correlated with $l$, then $p$ broadcasts $\Vote_0(l,v)$.
+\item
+If $p$ receives an $l$-quorum of $\Vote_n(l,v)$ messages and $n<\Budget(l)$, then it broadcasts $\Vote_{n+1}(l,v)$.
+\item
+If $p$ receives an $l$-quorum of $\Vote_{\Budget(l)}(l,v)$ messages then it broadcasts $\DeliverSlow(l,v)$.
+\item
+If $p$ has received $\Echo(v)$ from every participant that it has not seen equivocate, then it broadcasts $\DeliverFast(l,v)$, for every learner $l$.
+\end{enumerate*}
+In steps 3 to 5, $p$ votes only if $\UoO(l,v)$: every conflicting vote it has seen, for a learner correlated with $l$, is outranked by a vote for $v$ that it has seen.
+\rulefont{VoteNE} permits $p$ to change its round-$n$ vote, between correlated learners, only on evidence of a deeper vote for the new value.
+
+The fast path does not replace the slow one: Liveness~2 (Figure~\ref{fig.thrm.4C}, item~5) converts a fast delivery into slow deliveries by live participants.
+\end{rmrk}
+
+\begin{rmrk}[The three groups]
+\label{rmrk.HBB4C.groups}
+The grouping in Figure~\ref{fig.HBB4C} is by what a rule can see.
+\begin{itemize*}
+\item
+A backward rule at a world $\aworld$ mentions only $\aworld$, its causal past, the quorums, and $\mnta$ at $\aworld$.
+So \theory{BackwardRules} is \emph{local}: a history each of whose events occurs, with the same causal past, in some model of \theory{BackwardRules} (over the same quorums and correlation relation), is itself a model of \theory{BackwardRules} (\lean{backwardRules\_of\_cover}).
+The models of \theory{BackwardRules} are the executions the protocol can produce.
+\item
+An environment rule constrains $\mnta$ and $\MaxDepth$.
+These are the assumptions under which the protocol promises correctness; in particular \rulefont{Depth} is where the budget meets the realised depth of the model.
+\item
+A forward rule obliges a live participant, in the form $\sometime(\tf{live}\tand\phi)\timp\sometime\psi$; the side condition $\UoO$ is judged at the event, and \rulefont{Vote0V!} asks that the participant always sees $l\mnta l'$. No forward rule consults the end of time; only the Knowledge axioms of \theory{ThyLive} do.
+\end{itemize*}
+Note what the split does with $\SeqQuorum(l)$.
+\rulefont{DeliverFast?} is a local rule about echoes, and $\SeqQuorum(l)$ --- a statement about the end of time, which no participant can check when it delivers --- is not an axiom at all, but the hypothesis under which fast deliveries for $l$ are proved safe.
+\end{rmrk}
+
+\begin{thrm}
+\label{thrm.4C.correctness}
+The correctness properties of Figure~\ref{fig.thrm.4C} hold in every model of \theory{ThyHBB4C}.
+They hold already if \rulefont{$\mnta$mono} is weakened to its instances at votes (\lean{VoteMonotonicity}; the Lean theorems are stated for this weaker theory, \lean{ProtocolVM}), and the theory has a finite model with a live participant, a slow delivery and a fast delivery (\lean{finite\_protocol\_nonvacuous}).
+\end{thrm}
+\begin{proof}
+Mechanised in Lean: \lean{ModalDistribution/Examples/ThyHBB4C/VM.lean}.
+We indicate the arguments.
+
+\emph{Agreement, slow.}\quad
+Suppose $\DeliverSlow(l_1,v_1)$ and $\DeliverSlow(l_2,v_2)$ with $v_1\neq v_2$ and, say, $\Budget(l_1)\leq\Budget(l_2)$.
+By \rulefont{DeliverSlow?} there are votes $\Vote_{\Budget(l_1)}(l_1,v_1)$ and $\Vote_{\Budget(l_2)}(l_2,v_2)$.
+Conflicting votes at rounds $\geq r$ for correlated learners force, by \rulefont{VoteN?}, \rulefont{$\mnta\tf{seq}$}, \rulefont{VoteNE} and monotonicity, a causal chain along which the row of $l_1$ changes $r+1$ times (\lean{conflict\_yields\_strict\_depth\_chain}); with $r=\Budget(l_1)$ this contradicts \rulefont{Depth}.
+
+\emph{Agreement, fast.}\quad
+Suppose $\DeliverFast(l_1,v_1)$ and $\mentH\SeqQuorum(l_1)$.
+Since $l_1\mnta l_1$ at the end of time, some $l_1$-quorum $O$ is sequential there, hence at every world.
+By \rulefont{DeliverFast?} every member of $O$ echoed $v_1$.
+If $\DeliverFast(l_2,v_2)$ then likewise every member of $O$ echoed $v_2$, so $v_1=v_2$ by \rulefont{EchoNE}.
+If $\DeliverSlow(l_2,v_2)$ then some $\Vote_n(l_2,v_2)$ was cast; following \rulefont{VoteN?} and \rulefont{Vote0?} backwards through learners correlated with $l_1$ we reach an $l'$-quorum of echoes of $v_2$ with $l'\mnta l_1$, which by \rulefont{$\mnta\tf{seq}$} meets $O$ at a sequential participant, who echoed both values (\lean{value\_of\_echo\_unanimity}).
+
+\emph{Liveness.}\quad
+Liveness~1 is as for \theory{ThyHBB3}, climbing the rounds with \rulefont{VoteN!}; $\UoO$ holds vacuously because only one value is proposed.
+For Liveness~2 from a slow delivery, the round-$\Budget(l_1)$ certificate meets the live $l_2$-quorum at a live vote, which an $l_2$-quorum $O$ of live participants comes to know.
+Once a member of $O$ has seen that vote, $\UoO(l_2,v)$ holds for it: every conflicting vote it has seen has round below $\Budget(l_1)$ (as in the proof of agreement), so the vote outranks it (\lean{uoo\_of\_observed\_vote}).
+Its members see $l_2\mnta l_1$ at all their events, by \rulefont{$\mnta\allitp$} from the end of time, so \rulefont{Vote0V!} fires and starts the climb for $l_2$.
+At each later round a member of $O$ comes to know the certificate; being live it is sequential, so it has an event at which it knows both the certificate and the round-$\Budget(l_1)$ vote, and \rulefont{VoteN!} fires there.
+For fast liveness, every participant is live, so it comes to know the proposal (\rulefont{Knowledge$\atedot{}$}) and echoes it, the value being unique (\rulefont{Echo!}).
+Then everyone has echoed $v$ while live, so by the supposition every participant reaches an event at which everyone has echoed $v$, and \rulefont{DeliverFast!} fires.
+
+For Liveness~2 from a fast delivery, the live $l_2$-quorum is sequential, so it echoed $v$, and \rulefont{Vote0E!} starts the climb; $\UoO(l_2,v)$ holds vacuously at every event, as no conflicting vote exists (\lean{uoo\_of\_fast}).
+\end{proof}

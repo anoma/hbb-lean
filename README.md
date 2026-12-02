@@ -50,16 +50,36 @@ exposure-based correlation relation on which `Q`-only `L`-deliveries are at
 least `D + 4` deep in every model realizing `maxDepth(L) ≥ D`, while a causally
 monotone witness model realizes `maxDepth(L) = D` and delivers at exactly
 `D + 4` (`hbb4_depth_lower_bound`, no `sorry`). The general theorem
-(`depth_lower_bound`, `LowerBound/Theorem.lean`) proves the bound `D` for *every*
-correct protocol — any set of executions closed under locality, free proposals and
+(`fuse_depth_lower_bound`, `LowerBound/Theorem.lean`) proves, on a topology with
+`D ≥ 2` "fuses", the bound `D + 1` for *every* correct protocol with depth budget
+`D - 1` there — any set of executions closed under locality, free proposals and
 fair completion that satisfies agreement and both liveness properties — for honest
-`Q`-only deliveries, by grafting fairly completed branches; see
-`LowerBound/PLAN.md`. `LowerBound/HBB4Protocol.lean` instantiates the protocol
-notion with budgeted HBB4 (`Examples/ThyHBB4B`, decision rank = static budget) —
-locality, free proposals, fairness properties and correctness are proved; fair
-completion is the remaining assumption — yielding `hbb4_protocol_depth_bound`:
-under fair completion, budget-`B` HBB4 needs depth `≥ B` on honest `Q`-only
-branches.
+`Q`-only deliveries, by grafting fairly completed branches, and `D + 2` for
+deliveries that come after a proposal (`fuse_depth_lower_bound_proposal`);
+`depth_lower_bound(_proposal)` are the existential repackagings. The statements
+need only `D + 1` participants and `D + 2` values and are about finite sets: with
+infinitely many values no correct protocol exists
+(`LowerBound/Vacuity.lean`). That a correct protocol in this sense exists on
+finite sets has not been proved (it comes down to fair completion for HBB4). See
+[`docs/depth-gap.md`](docs/depth-gap.md) for a self-contained account of the
+problem, the results and the open questions, and `LowerBound/PLAN.md` for
+working notes.
+
+**ThyHBB4C** ([`Examples/ThyHBB4C`](ModalDistribution/Examples/ThyHBB4C.lean),
+paper-style presentation in [`docs/hbb4c.tex`](docs/hbb4c.tex)) is HBB4 with a
+static depth budget, its axioms grouped into `BackwardRules`, `EnvRules` and
+`ForwardRules`, and two delivery events. Slow deliveries satisfy agreement and
+both liveness properties outright; fast deliveries agree with each other and
+with slow ones for learners `l` with `⊨ l ⋈ l ⇒ □[l] seq` (`agreementFast_modal`).
+`LowerBound/HBB4Protocol.lean` uses the three groups directly as the
+`executions`, `env` and `fair` of a `Protocol` on a given topology and
+correlation relation — locality, free proposals, fairness properties and
+correctness are proved; fair completion on that topology (`Completion σ T κ`) is
+the remaining assumption — yielding `hbb4_protocol_depth_bound`: under fair
+completion on the fuse topology with `B + 1` fuses, budget-`B` slow deliveries
+need depth `≥ B + 2` on honest `Q`-only branches, and `≥ B + 3` after a proposal,
+against `ThyHBB4C`'s own `B + 4`.
+(`Examples/ThyHBB4B` is the earlier ungrouped budgeted copy, now superseded.)
 `MaxDepth` is the attained maximum of row changes along causal chains, not a
 separate budget. The rules are semantic schemata over the existing model because
 legality quantifies over natural-number ranks, while the formula syntax quantifies

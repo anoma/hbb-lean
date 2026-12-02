@@ -4,7 +4,7 @@ import ModalDistribution.LowerBound.Basic
 # A depth lower bound for correlated broadcast: the statement
 
 This file defines the notion of protocol and the correctness properties; the
-theorem `depth_lower_bound` is stated and proved in `Theorem.lean`, with the
+theorem `fuse_depth_lower_bound` is stated and proved in `Theorem.lean`, with the
 argument in `Topology.lean`, `Histories.lean`, `Schedule.lean` and `Proof.lean`.
 
 ## Informal statement
@@ -16,7 +16,10 @@ Liveness 2, as stated for `ThyHBB4` — and every `D ≥ 2`, there is a topology
 obeying causal monotonicity, and a learner `L` with a quorum `Q`, such that in
 every execution of `Proto` on that topology and correlation, every `L`-delivery
 that involves only participants of `Q` (the delivery event and every world in
-its causal past are placed in `Q`) has causal depth at least `D`.
+its causal past are placed in `Q`), in a branch where they behave honestly, has
+causal depth at least `D + 1`. The precise statements, including the finite
+cardinality requirements and the hypothesis on the protocol's environment
+assumptions, are in `Theorem.lean`.
 
 ## What "protocol" means here
 
@@ -36,10 +39,10 @@ is local, so a protocol is modelled as follows:
   events occurs, with the same participant and causal past, in some execution
   on the same topology and correlation, is an execution.
 * `env`: the protocol's environment assumptions. Agreement is required only of
-  executions satisfying them. The lower bound needs them to follow from the
-  standard ones — `correlationSeq` (`EnvOK`), coherence of `⋈` (`Coherent`) and
-  a bound `D` on the realized depth (`DepthLE`) — which is the theorem's
-  hypothesis `henv`.
+  executions satisfying them. The lower bound needs them to follow, on the fuse
+  topology, from the standard ones — `correlationSeq` (`EnvOK`), coherence of `⋈`
+  (`Coherent`) and a bound on the realized depth (`DepthLE`) — which is the
+  theorem's hypothesis `henv`. Nothing is asked of `env` on other topologies.
 * `fair`: environment fairness (abstract). Liveness is required only of fair,
   `EnvOK` executions. `fair_completion` lets the adversary complete any `EnvOK`
   execution fairly with a chosen set of so-far-sequential participants live and
@@ -156,6 +159,7 @@ def executionsOn (T : Topology S P) (κ : Correlation S P) : Set (Model S P) :=
 
 end Protocol
 
-/-! The theorem itself, `depth_lower_bound`, is stated and proved in `Theorem.lean`. -/
+/-! The theorems themselves, `fuse_depth_lower_bound` and its variants, are stated
+and proved in `Theorem.lean`. -/
 
 end ModalDistribution.LowerBound

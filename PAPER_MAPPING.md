@@ -399,13 +399,14 @@ the rules and one to the depth measure:
    (`hbb4_depth_lower_bound`). The `ThyAgreement` version
    (`LowerBoundAgreement/`, `agreement_depth_lower_bound`) is the same statement
    with `depthBound L = D`. The general version for arbitrary correct
-   protocols, `depth_lower_bound` (`LowerBound/Theorem.lean`), is proved from
-   agreement and liveness alone for protocols closed under locality, free
-   proposals and fair completion, for honest `Q`-only deliveries; see
-   `LowerBound/PLAN.md`. `LowerBound/HBB4Protocol.lean` instantiates it with
-   the budgeted theory `Examples/ThyHBB4B` (HBB4 with `depthBound` in place of
-   `maxDepth`, plus `depthBound_dominates`), assuming only HBB4's fair-completion
-   property (`Completion`).
+   protocols, `fuse_depth_lower_bound` (`LowerBound/Theorem.lean`; existential
+   form `depth_lower_bound`), is proved from agreement and liveness alone for
+   protocols closed under locality, free proposals and fair completion, for
+   honest `Q`-only deliveries, on a topology with finitely many participants and
+   learners; see `docs/depth-gap.md`. `LowerBound/HBB4Protocol.lean`
+   instantiates it with the budgeted theory `Examples/ThyHBB4C` (HBB4 with
+   `depthBound` in place of `maxDepth`, plus the `Depth` rule), assuming only
+   HBB4's fair-completion property on that topology (`Completion`).
 
 10. **ThyAgreement (`Examples/ThyAgreement`, `LowerBoundAgreement/`).** A
     generalization of HBB4 with the static depth budget of item 8 that assumes

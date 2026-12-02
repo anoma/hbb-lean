@@ -37,6 +37,22 @@ Two results live here.
   is what keeps `Vote0!`-by-transfer from obliging `a₀` to vote for other
   learners.
 
+* **Statement repaired (December 2026).** The general theorems used to assume
+  infinitely many participants and values (`hP`, `hV`) and to ask that `env`
+  cover all topologies. With infinitely many values no correct protocol exists
+  (Liveness 1 would need infinitely many deliveries in a finite history;
+  `Vacuity.lean`), so the theorems were vacuous. Now `Params` asks for `D + 1`
+  distinct participants and `D + 2` distinct learners (`InjUpTo`); the theorems
+  are stated on the fuse topology with the environment hypothesis local to it
+  (`fuse_depth_lower_bound`, `fuse_depth_lower_bound_proposal`), with
+  `depth_lower_bound(_proposal)` as existential repackagings; and the HBB4
+  instance is a protocol on a given `(T, κ)` with `Completion σ T κ` assumed
+  there only. The argument did not change. Remaining gap: no correct protocol
+  has been exhibited, so non-vacuity rests on fair completion for HBB4 on the
+  fuse topology. The bullets below predate the repair where they mention
+  `hP`, `hV`, a global `henv`, or `Completion σ`; `docs/depth-gap.md` is the
+  current account.
+
 * **The general statement is proved too** (`Theorem.lean`, `depth_lower_bound`,
   no `sorry`, standard axioms only): for every correct protocol — a set of
   executions closed under locality (`local_closure`), free proposals
@@ -62,22 +78,89 @@ Two results live here.
   and `E_{n+1} ∪ d`'s cone is an `EnvOK` execution in which `L` delivers `v`,
   `L_{n+1}` delivers `v₁`, and `L ⋈ L_{n+1}` — contradicting agreement.
 
-* **HBB4 instantiates the protocol notion** (`HBB4Protocol.lean`), up to one
-  assumption. `hbb4Protocol σ hdist hcomp : Protocol S P σ.toBase` takes the
-  budgeted theory `ThyHBB4B` (decision rank = static `depthBound`; `ThyHBB4`'s
-  omniscient `maxDepth` is not local) with `executions` = histories satisfying
-  the local slow-path rules (`LocalRules`: backward rules with certificate
-  delivery, non-equivocation — the fast path's end-of-time guarantee is not
-  local), `env` = `correlationSeq` ∧ coherence of `⋈` ∧ budget dominance, and
-  `fair` = `ThyLive` ∧ forward rules. `local_closure`, `propose_free`,
-  `fair_sequential` and `fair_observes` are proved; `Protocol.Correct` follows
-  from `ThyHBB4B.CM.agreement/livenessOne/livenessTwo` (agreement via
-  `stripLive`, which erases the live designation so that `ThyLive` and the forward
-  rules hold vacuously). The one assumption is `Completion σ` — fair completion of
-  any `env` execution with a prescribed live set, adding no proposals — a
-  nonvacuity theorem about HBB4 still to be proved. Under it,
-  `hbb4_protocol_depth_bound`: budget-`B` HBB4 (`B ≥ 2`) cannot deliver on an
-  honest `Q`-only branch below depth `B`, by `depth_lower_bound` alone.
+* **`ThyHBB4C` instantiates the protocol notion** (`HBB4Protocol.lean`), up to
+  one assumption. The three groups of rules of `Examples/ThyHBB4C/Axioms.lean`
+  are used as they stand: `executions := BackwardRules`, `env := EnvRules ∧
+  CausalMonotonicity`, `fair := ThyLive ∧ ForwardRules`. Locality of the backward
+  rules is one lemma, `backwardRules_of_cover`, from which `local_closure` and
+  `propose_free` both follow. The protocol's delivery is `deliverSlow`;
+  `Protocol.Correct` is `VM.agreementSlow/livenessOne/livenessTwoSlow` (agreement
+  via `stripLive`). Fast deliveries are permitted events but outside the
+  protocol's guarantees, since `seqQuorum` is not an environment the adversary
+  provides. The one assumption is `Completion σ` (fair completion). Under it,
+  `hbb4_protocol_depth_bound`: with budget `≥ B ≥ 2`, honest `Q`-only slow
+  deliveries have depth `≥ B + 2` (`≥ B + 3` after a proposal).
+
+* **The bound is `D + 1`, and why not more by this argument.** The adversary may
+  number the fuses after seeing the execution (`Params.relabel`: the topology
+  and `κ` are invariant). Putting the deliverer first saves a stage
+  (`Y_covers_top`, `no_shallow_top`), which lifts the bound from `D` to `D + 1`.
+  More generally the staged argument refutes a delivery `d` unless, for *every*
+  ordering of the `D` fuses, `cone(d)` contains a causal chain visiting them in
+  that order. `D` rounds in which every fuse acts, seeing the previous round,
+  followed by the delivery, satisfy this at depth `D + 1`; so this topology and
+  this argument cannot give more. HBB4's `D + 4` has, beyond that, the
+  proposal, and two more quorum rounds (echo, and `D + 1` vote ranks rather than
+  `D`): the cost of tolerating equivocation that changes no correlation row,
+  which already at `D = 0` is Bracha's propose/echo/ready/deliver.
+
+* **With a proposal: `D + 2`** (`depth_lower_bound_proposal`). For deliveries in
+  branches where every event of the deliverer has a proposal strictly in its
+  past (`AfterProposal`), the bound is `D + 2`: with the deliverer as first
+  fuse, the chain the adversary waits for starts at depth `2` and ends strictly
+  below the delivery. The proof uses only that the deliverer has no event of
+  depth `1`. HBB4's remaining gap is then `2`.
+
+* **One round of acceptors is not enough** (`OneRound.lean`,
+  `one_round_impossible`). A separate argument, about equivocation that changes
+  no correlation row. It assumes a stronger closure property,
+  `Protocol.HidingCompletion` (fair completion in which the new events observe
+  only a prescribed downward-closed set containing the live participants'
+  events; compatible with `fair_observes`). On the topology of three acceptors
+  with two-out-of-three quorums and all learners correlated, no correct protocol
+  has, for two different values, deliveries backed by `{x, z}` and by `{y, z}`
+  in which `x`, respectively `y`, acted without having heard from `z`. So
+  "propose, a quorum echoes, deliver" cannot be available for two values.
+  `one_round_depth` puts it in depth form: of two deliveries of different values,
+  one has depth `≥ 4`. No row changes on this topology, so this is `D + 4` at
+  `D = 0`, HBB4's own depth there, in a *both values fast* form. Since a
+  protocol with budget `D` must also be correct on this topology, the bounds
+  combine only as `max(D + 2, 4)`: one better than before at `D = 1`, nothing
+  new for `D ≥ 2`.
+
+* **Combining the two arguments did not work (attempted, no Lean).** The
+  three-acceptor argument *drops* the shared acceptor's events from one side,
+  which is possible only if the re-delivering quorum has not seen them: after a
+  second round every member has seen every other's first-round event. The fuse
+  argument instead *exposes* the shared participant, at one row change per
+  round. A combined argument needs a quorum that can re-deliver after `D + 1`
+  rounds while some shared, still-sequential participant's events are dropped;
+  on every topology tried (fuses plus an anchor, two quorums for `L`, a chain of
+  quorums, paired fuses) `correlationSeq` forces the two quorums to share a
+  sequential participant whose later events carry the whole previous round.
+  On the fuse topology itself the scheduling property gives nothing new: a
+  blind re-delivery costs a fuse and saves a level.
+
+* **Budget accounting: the gap to HBB4 is `1`, not `2`.** `D` is the number of
+  fuses. Under `correlationSeq` one fuse always stays sequential, so the
+  realized depth on the fuse topology is at most `D - 1`
+  (`Params.depthLE_of_envOK`), and the theorems only need the protocol's
+  environment assumptions to cover depth `D - 1`. For a protocol with budget
+  `B` take `D = B + 1` fuses: the bounds are `B + 2`, and `B + 3` after a
+  proposal (`hbb4_protocol_depth_bound`, `_proposal`). `ThyHBB4C` with budget
+  `B` is correct on that topology and delivers at `B + 4` (propose, echo, ranks
+  `0 … B`, deliver; not separately formalised as a witness there). So on the
+  topology with `D` fuses HBB4 needs depth `D + 3`, against a bound of `D + 2`.
+
+* **A protocol for the last round: not found.** Lowering HBB4's budget to
+  `D - 2` on the `D`-fuse topology breaks Cascade Termination. For `D = 2`
+  (budget `0`): `q₂` echoes both `v` and `w`; `L` delivers `v` from `q₁`, `q₂`;
+  `c` and `q₂` deliver `w` for `L₂`; `c`, not yet seeing `q₂` exposed, votes
+  `w` for `L₁` by transfer (allowed, not obliged). Now `L ⋈ L₁` and `{q₁, c}`
+  is live, so `L₁` must deliver `v`, but `c` may switch only on a rank-`1` vote
+  for `v`, which nobody is obliged to cast. A protocol saving the round would
+  have to let a transferred vote be withdrawn once its source is exposed; no
+  such protocol has been written down or checked.
 
 ## The statement, in words
 
@@ -170,10 +253,11 @@ required only of `EnvOK` (and fair) executions, and the theorem quantifies over
    confirming now that the intended `⋈` really is a function of the observed
    prehistory in this sense.
 
-4. **Cardinalities.** `hP` (infinitely many participants) and `hV` (infinitely
-   many learner/value constants — recall learners and values share `S.Value`)
-   give the construction `Q_a, Q_1, …, Q_D` and `a, L_1, …, L_D` plus two
-   distinct values. Finite bounds (`≈ 2(D+1)` participants, `D+3` values) would do.
+4. **Cardinalities.** *Superseded.* The construction needs `D + 1` distinct
+   participants and `D + 2` distinct learners/values (learners and values share
+   `S.Value`), and the theorems now ask for exactly that (`InjUpTo`). The former
+   hypotheses `hP`, `hV` (infinitely many of each) made the statement vacuous;
+   see the note on the repair above.
 
 5. **`D ≥ 2`.** Kept as in the informal statement; the construction may or may
    not need it (with `D = 1` the claim is that a `Q`-only `L`-delivery cannot be

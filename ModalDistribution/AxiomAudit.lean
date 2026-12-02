@@ -3,10 +3,12 @@ import ModalDistribution.Examples.ThyHBB2
 import ModalDistribution.Examples.ThyHBB3
 import ModalDistribution.Examples.ThyHBB4
 import ModalDistribution.Examples.ThyHBB4B
+import ModalDistribution.Examples.ThyHBB4C
 import ModalDistribution.Examples.ThyLive.FiniteHistory
 import ModalDistribution.Examples.ThyLive.FiniteModel
 import ModalDistribution.LowerBound.HBB4
 import ModalDistribution.LowerBound.Theorem
+import ModalDistribution.LowerBound.OneRound
 import ModalDistribution.LowerBound.HBB4Protocol
 import ModalDistribution.Examples.ThyAgreement
 import ModalDistribution.LowerBoundAgreement.Theorem
@@ -296,6 +298,8 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #print axioms ModalDistribution.Examples.ThyHBB4.ProtocolVM.toAgreement
 
 /-! ## The general depth lower bound (any correct, local, fairly completable protocol) -/
+#print axioms ModalDistribution.LowerBound.fuse_depth_lower_bound
+#print axioms ModalDistribution.LowerBound.fuse_depth_lower_bound_proposal
 #print axioms ModalDistribution.LowerBound.depth_lower_bound
 
 /-! ## Budgeted HBB4 (`ThyHBB4B`) -/
@@ -310,3 +314,18 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-! ## HBB4 as a protocol (fair completion assumed as a hypothesis) -/
 #print axioms ModalDistribution.LowerBound.HBB4.hbb4Protocol_correct
 #print axioms ModalDistribution.LowerBound.HBB4.hbb4_protocol_depth_bound
+#print axioms ModalDistribution.LowerBound.HBB4.hbb4_protocol_depth_bound_proposal
+
+/-! ## `ThyHBB4C`: grouped rules, slow and fast delivery -/
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.agreementSlow_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.agreementFast_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.agreement_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.livenessOne_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.livenessTwoSlow_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.VM.livenessTwoFast_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.livenessFast_modal
+#print axioms ModalDistribution.Examples.ThyHBB4C.FiniteModel.finite_protocol_nonvacuous
+#print axioms ModalDistribution.LowerBound.HBB4.backwardRules_of_cover
+#print axioms ModalDistribution.LowerBound.depth_lower_bound_proposal
+#print axioms ModalDistribution.LowerBound.one_round_impossible
+#print axioms ModalDistribution.LowerBound.one_round_depth

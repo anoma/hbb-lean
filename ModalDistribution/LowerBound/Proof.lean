@@ -59,8 +59,10 @@ theorem live_iff_isLive {M : Model S P} (w : World P S.EventType) :
 /-- A shallow honest `Q`-only `L`-delivery in an `EnvOK` execution on `(T, κ)`,
 together with a value `v₁` different from the delivered one. -/
 structure Ctx (π : Params S P) (Proto : Protocol S P σ) where
-  /-- The protocol's environment assumptions follow from the standard ones. -/
-  henv : ∀ N : Model S P, EnvOK σ N → Coherent σ N → DepthLE σ N π.D → Proto.env N
+  /-- On the fuse topology, the protocol's environment assumptions follow from the
+  standard ones. -/
+  henv : ∀ N : Model S P, N.learner = π.T → corrOf σ N = π.κ →
+    EnvOK σ N → Coherent σ N → DepthLE σ N (π.D - 1) → Proto.env N
   /-- … and include `correlationSeq`. -/
   henv' : ∀ N : Model S P, Proto.env N → EnvOK σ N
   M : Model S P
@@ -83,8 +85,9 @@ variable {π : Params S P} {Proto : Protocol S P σ} (c : Ctx π Proto)
 
 include c in
 /-- Environment assumptions for any `EnvOK` model on `(T, κ)`. -/
-theorem envOf {N : Model S P} (hκ : corrOf σ N = π.κ) (hEnv : EnvOK σ N) : Proto.env N :=
-  c.henv N hEnv (π.coherent hκ) (π.depthLE hκ)
+theorem envOf {N : Model S P} (hT : N.learner = π.T) (hκ : corrOf σ N = π.κ)
+    (hEnv : EnvOK σ N) : Proto.env N :=
+  c.henv N hT hκ hEnv (π.coherent hκ) (π.depthLE_of_envOK hT hκ hEnv)
 
 /-- The causal cone of the delivery, as a history. -/
 def X : History P S.EventType := coneHist c.M.history c.d c.hd
@@ -105,7 +108,7 @@ theorem X_place {t : World P S.EventType} (ht : t ∈ c.X.val) : ∃ i, π.isFus
 theorem X_place_ne_c {t : World P S.EventType} (ht : t ∈ c.X.val) : t.place ≠ π.f 0 := by
   obtain ⟨i, hi, hp⟩ := c.X_place ht
   rw [hp]
-  exact π.f_ne (π.fuse_ne_zero hi)
+  exact π.f_fuse_ne_zero hi
 
 theorem X_seq (p : P) : isSequential (Event := S.EventType) p c.X.val := c.hHon p
 
@@ -228,8 +231,8 @@ theorem step (hProto : Proto.Correct) {j : Nat} (hj : 1 ≤ j) (hjD : j + 1 ≤ 
     rcases c.mem_Z.mp ht with h | h
     · rcases hI.places t h with h | h | ⟨i, _, hi2, h⟩
       · exact Y_subset π.f c.X _ _ h
-      · exact absurd (hp.symm.trans h) (π.f_ne (by omega))
-      · have := π.f_inj (hp.symm.trans h); omega
+      · exact absurd (hp.symm.trans h) (π.f_ne hjD (Nat.zero_le _) (by omega))
+      · have := π.f_inj hjD (by omega) (hp.symm.trans h); omega
     · exact Y_subset π.f c.X _ _ h
   have hseq_j1 : isSequential (Event := S.EventType) (π.f (j + 1)) (c.Z E (j + 1) Live).history.val :=
     isSequential_of_events_in hc1 (c.X_seq _)
@@ -250,7 +253,7 @@ theorem step (hProto : Proto.Correct) {j : Nat} (hj : 1 ≤ j) (hjD : j + 1 ≤ 
     · exact hseq_j1
     · exact hseq_c
   obtain ⟨E', hE'exec, hfair, hE'penv, hE'T, hE'κ, hE'live, hZsub, hnew⟩ :=
-    Proto.fair_completion _ hZexec (c.envOf (π.mkModel_corrOf _ _) hZenv) Live hLiveSeq
+    Proto.fair_completion _ hZexec (c.envOf (π.mkModel_learner _ _) (π.mkModel_corrOf _ _) hZenv) Live hLiveSeq
   have hT' : E'.learner = π.T := hE'T
   have hκ' : corrOf σ E' = π.κ := hE'κ.trans (π.mkModel_corrOf _ _)
   have hE'env : EnvOK σ E' := c.henv' E' hE'penv
@@ -262,8 +265,8 @@ theorem step (hProto : Proto.Correct) {j : Nat} (hj : 1 ≤ j) (hjD : j + 1 ≤ 
     · exact ha t hZ hp
     · obtain ⟨hl, _⟩ := hnew t ht hZ
       rcases (hLive _).mp hl with h | h
-      · exact absurd (hp.symm.trans h) (π.f_ne (by omega))
-      · exact absurd (hp.symm.trans h) (π.f_ne (by omega))
+      · exact absurd (hp.symm.trans h) (π.f_ne (by omega) hjD (by omega))
+      · exact absurd (hp.symm.trans h) (π.f_ne (by omega) (Nat.zero_le _) (by omega))
   have hseq_j' : isSequential (Event := S.EventType) (π.f j) E'.history.val :=
     isSequential_of_events_in ha' hI.seq_q
   have hseq_q' : isSequential (Event := S.EventType) (π.f (j + 1)) E'.history.val :=
@@ -357,7 +360,7 @@ theorem base (hProto : Proto.Correct) : ∃ E, c.Inv 1 E := by
   have hLiveSeq : ∀ p ∈ Live, isSequential (Event := S.EventType) p B.history.val :=
     fun p _ => isSequential_single p _ _
   obtain ⟨E, hEexec, hfair, hEpenv, hET, hEκ, hElive, hBsub, hnew⟩ :=
-    Proto.fair_completion B hB (c.envOf (π.mkModel_corrOf _ _) hBenv) Live hLiveSeq
+    Proto.fair_completion B hB (c.envOf (π.mkModel_learner _ _) (π.mkModel_corrOf _ _) hBenv) Live hLiveSeq
   have hT' : E.learner = π.T := hET
   have hκ' : corrOf σ E = π.κ := hEκ.trans (π.mkModel_corrOf _ _)
   have hEenv : EnvOK σ E := c.henv' E hEpenv
@@ -415,17 +418,11 @@ theorem base (hProto : Proto.Correct) : ∃ E, c.Inv 1 E := by
 
 /-! ## The final merge and the contradiction -/
 
-theorem final (hProto : Proto.Correct) {n : Nat} (hn : worldDepth c.d = n) (hnD : n + 1 ≤ π.D)
+theorem final (hProto : Proto.Correct) {n : Nat} (hnD : n + 1 ≤ π.D)
+    (hXY : ∀ t ∈ c.X.val, t ∈ Y π.f c.X (n + 2))
     {E : Model S P} (hI : c.Inv (n + 1) E) : False := by
   let Live : Set P := fun p => p = π.f 0
   have hfn : π.isFuse (n + 1) := ⟨by omega, hnD⟩
-  have hXY : ∀ t ∈ c.X.val, t ∈ Y π.f c.X (n + 2) := by
-    intro t ht
-    apply Y_covers π.f c.X π.f_inj (n + 1) (by omega) t ht
-    have := c.X_depth ht
-    show PreHistory.height t.time < n + 1
-    unfold worldDepth at this hn
-    omega
   have ha : ∀ t ∈ (c.Zfull E Live).history.val, t.place = π.f (n + 1) → t ∈ E.history.val := by
     intro t ht hp
     rcases c.mem_Zfull.mp ht with h | h
@@ -455,7 +452,7 @@ theorem final (hProto : Proto.Correct) {n : Nat} (hn : worldDepth c.d = n) (hnD 
     obtain ⟨e, he, _, hs⟩ := hI.deliv
     have he' : e ∈ (c.Zfull E Live).history.val := c.mem_Zfull.mpr (Or.inl he)
     exact ⟨e, he', ofEvent_transfer hs he'⟩
-  exact c.hv1 (hProto.1 _ hexec (c.envOf (π.mkModel_corrOf _ _) henv) _ _ _ _ hcorr hv hv1).symm
+  exact c.hv1 (hProto.1 _ hexec (c.envOf (π.mkModel_learner _ _) (π.mkModel_corrOf _ _) henv) _ _ _ _ hcorr hv hv1).symm
 
 theorem inv_exists (hProto : Proto.Correct) : ∀ j, 1 ≤ j → j ≤ π.D → ∃ E, c.Inv j E := by
   intro j
@@ -472,7 +469,41 @@ theorem inv_exists (hProto : Proto.Correct) : ∀ j, 1 ≤ j → j ≤ π.D → 
 /-- A shallow honest `Q`-only delivery is impossible. -/
 theorem no_shallow (hProto : Proto.Correct) (hshallow : worldDepth c.d < π.D) : False := by
   obtain ⟨E, hE⟩ := c.inv_exists hProto (worldDepth c.d + 1) (by omega) hshallow
-  exact c.final hProto rfl hshallow hE
+  refine c.final hProto hshallow ?_ hE
+  intro t ht
+  apply Y_covers π.f c.X π.f_inj (worldDepth c.d + 1) (by omega) (by omega) t ht
+  have := c.X_depth ht
+  show PreHistory.height t.time < worldDepth c.d + 1
+  unfold worldDepth at this ⊢
+  omega
+
+/-- When the deliverer is the first fuse, depth `≤ D` (and `≥ 2`) is already
+impossible: the adversary needs one stage fewer, because the last fuse of any
+chain it has to wait for lies strictly below the delivery. -/
+theorem no_shallow_top (hProto : Proto.Correct) (hd1 : c.d.place = π.f 1)
+    (h2 : 2 ≤ worldDepth c.d) (hle : worldDepth c.d ≤ π.D) : False := by
+  obtain ⟨n, hn⟩ : ∃ n, worldDepth c.d = n + 1 := ⟨worldDepth c.d - 1, by omega⟩
+  obtain ⟨E, hE⟩ := c.inv_exists hProto (n + 1) (by omega) (by omega)
+  refine c.final hProto (by omega) ?_ hE
+  exact Y_covers_top π.f c.X π.f_inj (n := n + 1) (by omega) (by omega) hd1
+    (fun e he => c.mem_X.mp he) (by unfold worldDepth at hn; omega)
+
+/-- When the deliverer is the first fuse and everything it does follows a
+proposal, depth `≤ D + 1` is impossible: its events are at least `2` deep, so the
+chain the adversary waits for starts one level up as well. -/
+theorem no_shallow_proposal (hProto : Proto.Correct) (hD : 2 ≤ π.D)
+    (hd1 : c.d.place = π.f 1) (hafter : AfterProposal σ c.d)
+    (hle : worldDepth c.d ≤ π.D + 1) : False := by
+  obtain ⟨n, hn⟩ : ∃ n, π.D = n + 1 := ⟨π.D - 1, by omega⟩
+  obtain ⟨E, hE⟩ := c.inv_exists hProto (n + 1) (by omega) (by omega)
+  refine c.final hProto (by omega) ?_ hE
+  refine Y_covers_top_two π.f c.X π.f_inj (n := n + 1) (by omega) (by omega) hd1
+    (fun e he => c.mem_X.mp he) ?_ (by unfold worldDepth at hle; omega)
+  intro x hx hxp
+  obtain ⟨s, hs, _⟩ := hafter x hx (hxp.trans hd1.symm)
+  have h1 := PreHistory.height_lt_of_accessible hs
+  have h2 := height_pos (World.time s)
+  omega
 
 end Ctx
 end ModalDistribution.LowerBound
