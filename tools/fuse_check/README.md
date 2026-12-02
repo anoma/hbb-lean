@@ -7,6 +7,11 @@ Termination?".  It needs Python 3 and `python-sat` (`pip install python-sat`).  
 options are described at the top of `enc.py`; the reasoning these checks support is in
 `docs/depth-gap.md`, Section 10.3 (the driver variant).
 
+The driver candidate tested here (`--hf all --uoo drv --trig voteseq`) cannot be completed fairly.
+`HBB4.DriverCandidate.no_protocol` (`ModalDistribution/LowerBound/DriverCompletion.lean`) proves
+this in Lean. Its UNSAT results below show only that short fair executions have no correctness
+violation. They do not show that every permitted prefix extends to a fair execution.
+
 What it is and is not.  A satisfiable instance is a concrete counterexample, printed as a list of
 events; these can be checked by hand.  An unsatisfiable instance says only that no counterexample
 with at most `N` events exists *in this model*: two values, one external proposer, the fairness
