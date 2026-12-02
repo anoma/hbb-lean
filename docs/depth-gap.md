@@ -2,62 +2,98 @@
 
 ## 0. About this document
 
-This is a handoff. It is written for someone who has not seen this problem
-before and is going to work on it, possibly alongside others working on
-different lines of attack. It tries to be self-contained: it introduces the
-broadcast problem, the framework in which protocols are represented here, the
-protocol under study (HBB4), the open question, what has been proved, and what
-has been tried without success.
+This document resolves the original finite-model questions, records
+counterexamples to earlier proposed claims, and states the exact scope of
+each result.
+The resolution record is dated **2026-12-02**. Sections 2–4 give the framework;
+Sections 5–9 state the bounds and their hypotheses; Sections 10–11 explain the
+counterexamples and constructions; Section 12 gives the verification commands.
 
-Sections 2 to 4 are background. Sections 5 to 9 state the problem and the
-results. Section 10 collects approaches that have not (yet) led anywhere.
-Section 11 lists lines of attack that can be pursued independently. Section 12
-is about working in the repository.
+**Verification levels are explicit.** A named Lean theorem is kernel-checked.
+The finite Python certificates are executable checks, not Lean theorems.
+Results labeled *hand proof* have complete mathematical arguments in the linked
+notes, but no corresponding Lean `Protocol` construction is claimed. Paths
+starting with `LowerBound/`, `Examples/`, `Core/`, or `Logic/` are relative to
+`ModalDistribution/`.
 
-A claim in Sections 2 to 9 is proved in Lean (kernel-checked, no `sorry`, only
-the three standard axioms) unless it is marked as a *hand argument* or as *read
-off the rules*. Lean names are given so that each claim can be found. Paths are
-relative to `ModalDistribution/` unless they start with `docs/`.
+| Issue | Result | Evidence |
+|---|---|---|
+| Correctness of models of the original HBB4 rules | Agreement and both termination theorems remain valid | `ThyHBB4C.VM` |
+| Budgeted slow-delivery depth | At least `B(l) + 4`, assuming only the backward rules | `BudgetDepth.slow_delivery_depth` |
+| Exact budgeted witness on the fuse topology | Exact depth `B + 4` for every `B ≥ 1`, with an honest `Q`-only cone and `AfterProposal` | `BudgetDepth.Rounds.finite_exact_witness` |
+| Original HBB4 fair completion | **False** already at three participants, four values, two fuses, and budget one; also false for all larger budgets on that same topology | `CompletionCounterexample.not_completion`, `not_completion_of_budget` |
+| Finite nonvacuity of the general lower bound | Established by a different, explicitly repaired fairness theory | `HBB4.Stable.finiteProtocol_correct` |
+| Fair witness with a live quorum for the repaired theory | Exact depth `B + 4`, with exactly `Q` live, for `B ≥ 1` | `HBB4.Stable.finite_live_exact_witness` |
+| General fuse lower bound | `B + 3` after a proposal, for `B ≥ 1` | `fuse_depth_lower_bound_proposal` |
+| Question A under the literal abstract `Protocol` definition | **Yes:** `B + 3` is attained by a correct protocol with unconditional finite completion and exactly `Q` live | `HBB4.Early.finite_depth_tight` |
+| Question A with the original `ThyLive` communication schemes and `HidingCompletion` | **Yes:** a separate protocol with exact own-vote permission and one recovery rank attains `B + 3` | Complete hand proof in [`own-vote-recovery.md`](own-vote-recovery.md); core lemmas checked in `CertificateSafety` and `OwnCompatibility` |
+| Question B with globally causal correlation, finite sorts, and the original abstract interface | **No:** every such admissible topology has a correct protocol with a fair exact `B + 3` witness for every nonsingleton quorum and value | Complete hand proof in [`global-causal-early-delivery.md`](global-causal-early-delivery.md), using checked certificate, zero-budget, and history lemmas |
+| Question B with globally causal correlation and the additional `HidingCompletion` property | **Yes, for any prescribed depth `N ≥ 3` when `B ≥ 1`:** four participants and two learners suffice, with correlation depth at most one | `HidingClockExclusion.Finite.delivery_depth`; complete attaining-protocol hand proof in [`hiding-clock-bound.md`](hiding-clock-bound.md) |
+| Original HBB4 on the clock topology at `N = B + 4` | Original historical forward rules have hiding completion and attain the bound | Complete hand proof in [`hiding-clock-bound.md`, Section 9](hiding-clock-bound.md#9-original-hbb4-at-the-matching-threshold), using the checked slow-delivery depth theorem |
+| Question B if global causal monotonicity is omitted and only admissible models must be coherent | **Yes, for any prescribed depth:** correlation can exclude shallow deliveries through `EnvOK` | `EnvironmentFilter.protocol_delivery_depth`; complete nonvacuity hand proof in [`environment-filter.md`](environment-filter.md) |
+| Certificate safety at one rank below the vote threshold | Conflicting rank-`r` certificates force `r + 2` row changes | `CertificateSafety.conflict_certificates_strict_depth` |
+| The proposed reduced-rank “hub follows” protocol | Cascade Termination fails with three fuses | Fixed 38-world certificate in `audits/hub_follows/` |
+| Original HBB4 hiding completion on the zero-budget three-acceptor topology | Holds for finite sorts and the faithful vocabulary specified in the proof | Hand proof in [`b0-analysis.md`](b0-analysis.md), using `HBB4.ZeroBudget` lemmas |
+| A single depth-three delivery on that zero-budget topology | Possible even with `HidingCompletion`; the protocol treats one value specially | Complete hand construction in [`b0-analysis.md`](b0-analysis.md) |
+| The requested one-fuse `B = 0` witness with `AfterProposal` | Impossible at **every** depth, because `Q` is a singleton | `BudgetDepth.no_afterProposal_one_fuse` |
 
-The state of play, in one table:
-
-| Claim | Status |
-|---|---|
-| HBB4 is correct (Agreement and both termination properties) | Proved |
-| In HBB4, a delivery by an honest quorum on its own has depth at least `B + 4` | Proved for the specification variant; read off the rules for the budgeted variant |
-| That depth is attained | Proved, by a witness model, for the specification variant |
-| Every correct protocol needs depth at least `B + 3` in that situation, for `B ≥ 1` | Proved, for finitely many participants and values. It has not yet been shown that a correct protocol in the required sense exists (Section 8.6) |
-| HBB4 is an instance of "every correct protocol" | Proved, except for one assumed property (fair completion on the topology used) |
-| Which of `B + 3` and `B + 4` is the truth | Open |
-
-Read Section 8.6 before relying on the lower bound. An earlier statement of
-the theorem assumed infinitely many participants and values and was vacuous for
-that reason. The statement has been repaired. What is still missing, to know
-that the repaired theorem has content, is one example of a correct protocol,
-and that comes down to fair completion for HBB4 (Section 11.1).
+The original completion premise must not be used as an unproved but plausible
+assumption: it has a finite counterexample. The revised fairness theory is a
+separate definition; no original axiom was silently weakened. The exact fuse
+bound is now `B + 3`, including a hand-constructed protocol with the original
+communication axioms and hiding completion. The finite all-topology question
+is answered separately under the original abstract interface. Its general
+construction uses stronger dissemination and additional recovery environments;
+its measured witness need not itself satisfy `Coherent ∧ DepthLE B`.
+Sections 9.3 and 11.3 explain why those qualifications match the original
+formal quantifiers and must not be omitted. Adding the proposed hiding closure
+changes the answer: a globally coherent, depth-one correlation function can
+force any chosen delivery depth. This answers the strengthened question, but
+refutes the original inference that a positive answer alone establishes a
+universal `B + 4` optimum.
 
 ## 1. The problem in brief
 
-HBB4 is a reliable-broadcast protocol for a setting in which different
-observers trust different sets of participants. It delivers a value at the end
-of a causal chain: a proposal, an echo, a vote at each rank from `0` up to a
-decision rank `B`, and then the delivery. The decision rank is a budget for how
-often the "who has to agree with whom" relation can change during a run.
+HBB4 delivers along a causal chain: a proposal, an echo, a vote at each rank
+`0,…,B`, and a slow delivery. The parameter `B` bounds changes in a learner's
+correlation row. An event with empty strict causal past has depth one.
 
-The measure of interest is the **causal depth** of the delivery event: the
-length of the longest causal chain ending at it, where an event with empty
-causal past has depth `1`. We look at the good case, in which a quorum behaves
-well and hears from nobody else. There the picture is:
+For the finite fuse topology with `D = B + 1` and `B ≥ 1`, the proved comparison
+is now:
 
-| | Depth of a delivery made by an honest quorum on its own |
+| Protocol class or rules | Honest `Q`-only delivery after a proposal |
 |---|---|
-| Lower bound, any correct protocol (`B ≥ 1`) | `B + 3` |
-| HBB4 | `B + 4` |
+| Every correct abstract `Protocol` covering the fuse environment | Depth at least `B + 3` |
+| `HBB4.Early.finiteProtocol B`, with observation of every actual non-null tuple | Exact depth `B + 3` is attained; kernel-checked full construction |
+| The own-vote recovery protocol, with `ThyLive` and hiding completion | Exact depth `B + 3` is attained; complete hand construction with checked safety and permission lemmas |
+| Original budgeted HBB4 slow-delivery backward rules | Depth at least `B + 4`, attained |
+| `HBB4.Stable.finiteProtocol B`, with revised retrospective voting guards | A fair execution with `Q` live attains `B + 4` |
 
-So HBB4 is at most one causal step from optimal, and it is not known which
-number is right. Either some protocol saves a round, or some argument forces
-the extra one. Closing this gap is the task. (The lower bound carries the
-caveat of Section 8.6.)
+The early protocol reads a rank-`B` vote as its abstract delivery. Such votes
+already agree by the rank-conflict theorem. Its additional dissemination
+requirement supplies the observation needed for Cascade Termination even when
+the voter is silent. This is permitted by `Protocol`, whose fairness fields
+specify minimum requirements without excluding stronger ones.
+
+A separate construction answers the version without this stronger network
+requirement. It delivers from rank `B−1` certificates, uses exact compatibility
+with the participant's own votes, and permits one additional recovery rank.
+The complete proof, including hiding completion, is in
+[`own-vote-recovery.md`](own-vote-recovery.md). Its full protocol record is a
+hand proof; the certificate and local-permission arguments are kernel-checked.
+The original forward-rule completion problem is separately resolved by the
+finite counterexample in Section 11.1.
+
+For other finite topologies, Section 11.3 gives a complete general construction
+under globally causally monotone correlation. It covers every standard
+budget-`B` environment and has a fair exact `B + 3` witness. It uses the
+abstract definition's permission to accept additional environments and impose
+full observation. Thus it answers the original universal `Protocol` question;
+it does not assert the same result after requiring the measured execution
+itself to be standard. With the additional hiding-completion property,
+[`hiding-clock-bound.md`](hiding-clock-bound.md) instead gives a finite topology
+and globally coherent correlation that force any prescribed threshold `N`.
+Its attaining witness is standard and has realized correlation depth zero.
 
 ## 2. Background: reliable broadcast with heterogeneous trust
 
@@ -67,8 +103,9 @@ In reliable broadcast a designated proposer wants to get a value to everyone,
 over an asynchronous network, while some participants are faulty. Participants
 *deliver* values. Informally one wants three things: participants that follow
 the protocol never deliver different values; if the proposer behaves, everyone
-delivers its value; and if anyone delivers, everyone does, even when the
-proposer misbehaved.
+honest delivers its value; and if an honest participant delivers, all honest
+participants do, even when the proposer misbehaved. The repository's stronger
+Cascade premise is distinguished in Sections 2.5 and 10.4.
 
 Bracha's protocol is the classic solution. It has four kinds of message:
 *propose*, *echo*, *vote* and *deliver*. A participant echoes the first proposal
@@ -143,14 +180,16 @@ It is a partial equivalence relation (symmetric and transitive, not necessarily
 reflexive). Because of transitivity, giving up one pair can force giving up
 others, and there may be a choice about which.
 
-It only shrinks. Correlation at an event also holds at every event in its
-causal past. Each time a participant sees a new equivocation, some learners may
-become disconnected, and they never reconnect.
+Along a causal chain, correlation only shrinks: correlation at a world also
+holds at every actual predecessor. Learners cannot reconnect along that chain.
 
 In the formal development `⋈` is not computed by the protocol. It is part of
-the environment, constrained by axioms, and the protocol reads it. In all the
-constructions in this document it is a fixed function of which participants the
-observer has seen equivocate.
+the environment, constrained by axioms, and the protocol reads it. The fuse
+construction uses a fixed function of the participants the observer has seen
+equivocate. The general result and hiding-clock construction in Section 11.3
+also allow dependence on the observer and the literal event history. Global
+causal monotonicity constrains actual predecessor histories; it does not
+require monotonicity under every inclusion of finite histories.
 
 ### 2.5 The three correctness properties
 
@@ -482,9 +521,13 @@ also includes `ThyLive`.
 condition under which a participant is obliged to vote for `v`. It holds at a
 world when every vote observed there for a value other than `v`, for a learner
 correlated with `l`, is outranked by an observed vote for `v`, for a learner
-correlated with `l`. It is exactly the licence that `VoteNE` gives for changing
-a vote, so an obligation can always be discharged without breaking a backward
-rule.
+correlated with `l`. This is a sufficient condition for a compatible vote in
+the view where it is tested. It does **not** establish that every historical
+obligation can be discharged later: a later observation may introduce a
+conflicting vote and make `UoO` false, while the forward rule still remembers
+the earlier trigger. `CompletionCounterexample.not_completion` proves that
+this mismatch can make fair completion impossible. Section 11.1 gives the
+ten-world prefix and the contradiction.
 
 Two asymmetries are deliberate. `Vote0?` *permits* a transfer from a vote at
 any rank, while `Vote0V!` *obliges* one only from a decision-rank vote.
@@ -609,13 +652,28 @@ persistent along a participant's own past, causally monotone), and
 `EnvOK`, `Coherent` and `DepthLE` (`LowerBound/Basic.lean`). The lower bound
 needs the promise on one topology only.
 
+This is a **one-way coverage condition**: on the fixed topology and correlation,
+`EnvOK ∧ Coherent ∧ DepthLE B → Proto.env`. The theorem separately requires
+`Proto.env → EnvOK`; it does not require `Proto.env → Coherent ∧ DepthLE B`.
+Its conclusion bounds deliveries in every `executionsOn T κ` model, meaning
+an execution satisfying `Proto.env` on those interpretations. It does not add
+a separate standard-environment premise to the measured model. This distinction
+is used explicitly in the general construction of Section 11.3.
+
 ### 5.4 The current answer
 
-For every `B ≥ 1` there is a topology on which, for every correct protocol with
-budget `B`, honest `Q`-only deliveries after a proposal have depth at least
-`B + 3`. In HBB4 with budget `B` such deliveries have depth at least `B + 4`,
-and `B + 4` is attained. Sections 6 to 8 give the precise statements, and
-Section 8.6 a caveat about the first of them.
+For every `B ≥ 1`, the finite topology with `B + 1` fuses forces every correct
+abstract protocol covering that environment to give an honest `Q`-only delivery
+after a proposal depth at least `B + 3`. The class is nonempty, and the bound
+is attained: `HBB4.Early.finite_depth_tight` proves correctness, the lower
+bound, and a fair exact-depth witness with `Q` live. The separate complete
+hand construction in `own-vote-recovery.md` attains the same depth using the
+original communication axioms and hiding completion.
+
+Budgeted HBB4's own backward rules require slow-delivery depth at least
+`B + 4`, and that bound is also attained. Thus its explicit slow-delivery event
+costs one more level than the optimum on this topology under the literal
+abstract fairness interface. Section 9 states the limits of this comparison.
 
 ## 6. The upper bound: HBB4 needs `maxDepth + 4`, and attains it
 
@@ -647,11 +705,41 @@ past; this is the delivery at depth `D + 4`. It then observes the `D`
 equivocations one at a time. Each observation removes one learner from the row
 of `L`, which is what makes `maxDepth(L) = D`.
 
-For the budgeted `ThyHBB4C` the chain is the same with `B(l)` in place of
-`maxDepth(l)`, so a slow delivery has depth at least `B(l) + 4`, and a run in
-which the members of a quorum act in rounds attains it. *This is read off the
-rules.* There is no Lean statement of the chain bound for `ThyHBB4C`, and no
-Lean witness model for it on the topology used in Section 8.
+For budgeted `ThyHBB4C`, `LowerBound/BudgetDepth.lean` now proves the complete
+chain under `BackwardRules` alone:
+
+| Theorem in namespace `BudgetDepth` | Bound |
+|---|---|
+| `echo_depth` | `2 ≤ worldDepth e` |
+| `vote_depth` | `n + 3 ≤ worldDepth e` for a rank-`n` vote |
+| `slow_delivery_depth` | `B(l) + 4 ≤ worldDepth d` |
+| `delivery_depth_of_usesOnly` | The same bound for either delivery path when a participant lies outside `Q` |
+
+The rank-zero proof uses well-founded induction through transfers; it does not
+assume that every vote was directly seeded by an echo certificate. The last
+theorem excludes the fast path by the absent participant's sequentiality and
+lack of an echo.
+
+`BudgetDepth.Rounds.finite_exact_witness` gives the matching model on exactly
+`B + 2` participants and `B + 3` values/learners, with `D = B + 1` fuses.
+For `B ≥ 1`, `q₁` proposes, every fuse echoes, every fuse votes at each rank
+`0,…,B`, and `q₂` delivers. Each round observes the entire preceding history.
+The delivery depth is exactly `B + 4`; its causal cone is honest and uses only
+`Q`. Its deliverer is different from the proposer, so `AfterProposal` holds.
+This is a full model of the original rules, initially with nobody designated
+live. It does not by itself prove a completion property.
+
+There is also a witness in the unconditional repaired protocol with exactly
+`Q` live: `HBB4.Stable.finite_live_exact_witness`. Its completion preserves the
+same delivery tuple, hence preserves its past, depth, honesty, and `Q`-only
+property.
+
+The qualification `B ≥ 1` is necessary for this witness shape. At `B = 0`,
+the main quorum has one participant. Any proposal ancestor in a `Q`-only cone
+is then by the deliverer; `AfterProposal` would require a still earlier proposal
+ancestor of that world. Minimality in the finite history gives a contradiction.
+`BudgetDepth.no_afterProposal_one_fuse` proves this at every depth, independently
+of the HBB4 rules.
 
 ## 7. Why a theory of single executions cannot give a lower bound
 
@@ -685,16 +773,8 @@ closure properties. The next section sets that up.
 
 `LowerBound/Statement.lean` defines a `Protocol` over a fixed vocabulary. The
 vocabulary names the symbols for `Propose`, `Deliver`, `live` and `⋈`; the
-protocol may use any other events it likes. A protocol consists of three
-things:
-
-```lean
-structure Protocol … where
-  executions : Set (Model S P)      -- what participants may do
-  env        : Model S P → Prop     -- environments where correctness is promised
-  fair       : Model S P → Prop     -- runs in which live participants got their due
-  …                                 -- five properties, below
-```
+protocol may use any other events it likes. A protocol specifies a set of executions, an environment predicate on models,
+and a fairness predicate on models, together with the five properties below.
 
 These are the three groups of rules of Section 3.5, with the logic stripped
 away. For HBB4 the executions are the models of the backward rules, `env` is
@@ -718,9 +798,13 @@ is an input from the environment and has no precondition.
 **Live participants are sequential** (`fair_sequential`). This is `LiveSeq`.
 
 **Live participants hear from live participants** (`fair_observes`). In a fair
-execution, each live participant eventually observes every event made by a
-participant that is live. This is `Knowledge♢↓`. Nothing is promised about
-events of participants that are not live.
+execution, for each non-null event atom performed by a live participant,
+each live participant eventually observes some world with that same event
+atom. This is `Knowledge♢↓`. It does not require receiving the original
+source tuple: the witness may have a different participant or strict past.
+Nothing is promised about atoms performed only by participants that are not
+live. Section 3.6 distinguishes this property from the other `ThyLive`
+schemes and from exact-source dissemination.
 
 **Fair completion** (`fair_completion`). Take an execution satisfying `env` and
 any set `Live` of participants that are sequential in it. Then it extends to an
@@ -728,7 +812,9 @@ execution that is fair, satisfies `env`, has the same topology and correlation
 function, marks exactly `Live` as live, and in which every new event is by a
 member of `Live` and is not a proposal. This says the protocol can always be
 run to completion by whichever sequential participants the adversary keeps
-alive, without help from anyone else and without new inputs.
+alive, without new actions by other participants or new proposal inputs.
+The extension may observe old worlds of silent participants; excluding that
+possibility requires the separate `HidingCompletion` property.
 
 Two technical points. The correlation relation is carried as a function `κ` of
 a participant and its local prehistory (`Correlation`; `corrOf σ M` reads it
@@ -779,16 +865,18 @@ Section 8.6 explains why.
 
 The hypothesis on `env` is local to the fuse topology. Nothing is asked about
 the protocol on other topologies or correlation functions. This makes the
-hypothesis weaker and the theorem stronger, and it is what allows HBB4 to be an
-instance (Section 8.5).
+hypothesis weaker and the theorem stronger. The unconditional repaired and
+early-delivery instances satisfy exactly this local coverage requirement
+(Section 8.5).
 
 The protocol's notion of fairness is left abstract, apart from the two
 consequences listed in Section 8.1.
 
 The theorems bound whatever deliveries of the given kind exist. They have
 content because protocols do deliver on the fuse topology: HBB4 does so at
-depth `D + 3`. That fact is read off the rules and is not formalised
-(Section 11.5).
+depth `D + 3`. `BudgetDepth.Rounds.finite_exact_witness` now proves that
+construction, and `Stable.finite_live_exact_witness` puts the same measured
+delivery in a fair execution with `Q` live.
 
 ### 8.3 The fuse topology
 
@@ -877,186 +965,297 @@ where all but one member of `Q` equivocate, `⋈seq` disconnects every other
 learner, and no proposal is unique; a protocol may deliver quickly there
 without ever violating Agreement or either termination property.
 
-### 8.5 HBB4 as an instance
+### 8.5 The original conditional instance and the repaired instance
 
-`LowerBound/HBB4Protocol.lean` makes `ThyHBB4C`, on a given topology `T` and
-correlation function `κ`, a `Protocol` (`hbb4Protocol`), with the vocabulary's
-`Deliver` read as `DeliverSlow`. The executions are the models of
-`BackwardRules`. `env` is `EnvRules` with causal monotonicity, together with
-the requirement that the model is on `(T, κ)`. `fair` is `ThyLive` with
-`ForwardRules`. Locality of the backward rules is `backwardRules_of_cover`;
-free proposals and the two fairness properties are proved in the definition
-`hbb4Protocol`; correctness is `hbb4Protocol_correct`.
+`LowerBound/HBB4Protocol.lean` defines `hbb4Protocol` from the original
+`ThyHBB4C` backward rules, environment rules, and forward rules, with the
+abstract `Deliver` read as `DeliverSlow`. Locality, free proposals, the two
+fairness projections, and conditional correctness are proved there. Its extra
+parameter is `Completion σ T κ`.
 
-One property is **assumed and not proved**: fair completion for HBB4 on
-`(T, κ)` (`Completion σ T κ`). Under it, for the fuse topology with `B + 1`
-fuses, `hbb4_protocol_depth_bound` and `hbb4_protocol_depth_bound_proposal` say
-that with budget at least `B ≥ 1` a `Q`-only slow delivery with an honest cone
-has depth at least `B + 2`, and at least `B + 3` after a proposal.
+That parameter is false on the finite two-fuse environment exhibited in
+`CompletionAnalysis.lean`. The conditional theorem remains a valid implication,
+but this environment cannot instantiate it. Finiteness and the bound
+`maxDepth ≤ D − 1` do not fix the historical-guard problem.
 
-The restriction to one topology is not a convenience. `EnvRules` contains the
-rule `Depth`, and a completion has to satisfy it. On the fuse topology
-`maxDepth ≤ D − 1` in every model satisfying `⋈seq`, so a completion cannot
-leave the budget. For an arbitrary correlation function the events added by a
-completion could change rows further (*hand argument*), and then no completion
-would satisfy `Depth`; fair completion for HBB4 on all topologies at once is
-probably false.
+`LowerBound/StableFairness.lean` defines a separate repair. Voting obligations
+retain their actual observation or certificate trigger, but test `UoO` at the
+final world. Transfers also test final correlation, replacing the historical
+`⇕` condition. Echo and delivery obligations, backward rules, and environment
+rules retain their original meaning. The definition is retrospective; no
+online scheduling theorem is asserted for it.
 
-### 8.6 An earlier defect, its repair, and what is still missing
+`StableCompletion.lean` and `StableSaturation.lean` prove finite completion for
+the canonical vocabulary on finite fuse topologies. The resulting
+`HBB4.Stable.finiteProtocol B` is an unconditional `Protocol`, and
+`finiteProtocol_correct` proves its three correctness properties.
+`finiteProtocol_covers` verifies the environment hypothesis of the universal
+lower bound. Thus `finiteProtocol_depth_bound_proposal` applies that bound
+without leaving a completion premise to discharge.
 
-The first version of these theorems assumed that there are infinitely many
-participants and infinitely many values, and asked that `env` cover all
-topologies. The first assumption made the theorems vacuous. Values double as
-learners, so there were infinitely many learners, and histories are finite. On
-the fuse topology every learner other than `L` and the `Lᵢ` has the quorum
-`{c}`. Take the execution consisting of one proposal by the hub and complete it
-fairly with the hub live. Happy Termination obliges the hub to deliver for each
-of infinitely many learners, which a finite history cannot contain. So under
-those hypotheses no correct protocol existed.
+### 8.6 Nonvacuity: both earlier problems are accounted for
 
-This is kernel-checked, in a form adapted to the present statements:
+The first lower-bound statement assumed infinitely many distinct learners.
+That made its protocol class empty: complete a single proposal fairly with the
+hub live; Happy Termination requires the hub to deliver for infinitely many
+learners having quorum `{c}`, impossible in a finite history.
+`correct_impossible` and `HBB4.completion_impossible` in `Vacuity.lean` prove
+the obstruction.
 
-> `correct_impossible` (`LowerBound/Vacuity.lean`): if the learners `π.g 0`,
-> `π.g 1`, … of a fuse topology are all distinct, there is no correct protocol
-> satisfying the hypothesis of `fuse_depth_lower_bound`.
+The current `Params` asks for only `D + 1` distinct participants and `D + 2`
+distinct values/learners. The environment-coverage hypothesis is restricted to
+the chosen fuse topology. These changes remove the infinite-learner
+contradiction, but did not prove finite nonvacuity. The new finite counterexample
+shows why the original HBB4 completion premise still fails.
 
-> `HBB4.completion_impossible` (same file): in that case the fair-completion
-> property assumed for HBB4 is false.
+Finite nonvacuity is now proved directly by
+`HBB4.Stable.finiteProtocol_correct`, for every budget, on
+`Fin (B + 2)` participants and `Fin (B + 3)` values. For `B ≥ 1`,
+`Stable.finite_live_exact_witness` also gives a fair execution with a live main
+quorum and a measured delivery at `B + 4`. The lower-bound class is therefore
+inhabited, and its measured executions exist. This does not depend on assuming
+completion for the original forward rules.
 
-The repair has three parts. `Params` now asks for finitely many distinct
-participants and learners. The hypothesis on `env` is local to the fuse
-topology. And the HBB4 instance is a protocol on a given topology, with fair
-completion assumed there only. The staged argument of Section 8.4 did not
-change; it never used more than `D + 1` participants, `D + 1` learners, one
-further learner with quorum `{c}`, and two values. The file `Theorem.lean`
-ends with an example of parameters over three participants and four values, as
-a check that nothing requires infinite sets.
+A second unconditional instance, `HBB4.Early.finiteProtocol`, attains the
+lower bound itself, under the stronger dissemination condition stated next.
 
-Two consequences should be kept in mind. First, the theorems are about finite
-sets of participants and values. When the set of values is infinite they are
-still true and still vacuous, and the same goes for infinitely many
-participants if all of them may be live (*hand argument*). This is inherent in
-asking for termination, for every learner and every live participant, in
-finite histories. Second, the results of Sections 4, 6 and 7 were never
-affected: they are about all models of a theory, or exhibit explicit models.
+## 9. The depth comparison and its exact scope
 
-**What is still missing.** The repaired theorem has content exactly if some
-correct protocol, in the sense of Section 8.1, exists on the fuse topology with
-finitely many participants and values. No such protocol has been exhibited.
-The candidate is HBB4, and what is missing is `Completion` on the fuse topology
-(Section 11.1). Until that is proved, the lower bound is a theorem about a
-class of protocols that has not been shown to be inhabited. The particular
-contradiction above is gone, and we know of no other, but that is not a proof.
+### 9.1 Question A under the existing abstract definition: yes
 
-## 9. The gap
+For every `B ≥ 1`, `HBB4.Early.finite_depth_tight` proves that a correct
+protocol on the finite `B + 1`-fuse topology attains depth `B + 3`, with an
+honest `Q`-only delivery cone satisfying `AfterProposal`, in a fair execution
+with exactly `Q` live. Its environment covers all models required by the
+universal fuse lower bound. Consequently **`B + 3` is the exact fuse bound
+under the literal `Protocol` definition**.
 
-On the topology with `D = B + 1` fuses, HBB4 with budget `B` is correct and its
-chain has depth `B + 4`. The lower bound there is `B + 3`. There are two
-questions.
+The construction in `LowerBound/EarlyDeliveryProtocol.lean` is precise:
 
-> **Question A (a faster protocol).** Is there a correct protocol with budget
-> `B` that, on the fuse topology with `B + 1` fuses, has a `Q`-only delivery for
-> `L`, with an honest cone and after a proposal, at depth `B + 3`?
+* Its permitted event histories satisfy the unchanged HBB4C backward rules.
+* Its abstract delivery symbol is `Vote_B`, rather than `DeliverSlow`.
+* Its fairness is the repaired `Stable.Fair` together with `FullObservation`:
+  for every actual non-null world `s` and every live participant `p`, some
+  actual world of `p` has that exact `s` in its strict past. The author of `s`
+  need not be live. Null worlds are not subject to this requirement.
 
-> **Question B (a stronger bound).** Is there a topology on which protocols do
-> deliver in the good case, and on which every correct protocol with budget `B`
-> needs depth `B + 4` for such deliveries?
+Single decision-rank votes already agree. If two finally correlated learners
+had differently valued rank-`B` votes, `VM.conflicting_rank_lt` would make one
+of those ranks strictly smaller than the realized depth, while `Depth` bounds
+that depth by `B`. This proves Agreement without fairness.
 
-"Protocol" and "correct" are meant in the sense of Section 8.1, though for
-Question A a variant of the HBB4 rules is the natural candidate. A no to
-Question A, with proof, is a yes to Question B on the fuse topology. A yes to
-Question A shows only that the fuse topology cannot give a better bound; the
-same question then has to be asked of other topologies. If Question B has the
-answer yes, HBB4 is optimal in the worst case.
+For Happy Termination, the unique proposal determines echoes, a live quorum
+supports rank zero, and the repaired progress rules reach rank `B`. For
+Cascade Termination, `FullObservation` delivers the source rank-`B` vote to
+all live participants even when its author is silent. Its rank outranks every
+conflicting vote in the relevant row, enabling transfer and the destination's
+rank progression. These are `Early.livenessOne_vote` and
+`Early.livenessTwo_vote`.
 
-One point of interpretation. Section 8.1 leaves `fair` abstract, which makes
-the lower bound stronger: it holds whatever the protocol assumes about
-fairness. For Question A the opposite matters. The protocols of interest are
-those that assume no more of fairness than `ThyLive` does (Section 3.6): live
-participants hear from live participants, and are promised nothing about
-anybody else. A protocol that assumed more could have an easier time with
-Cascade Termination. Section 10.1 returns to this.
+Finite completion is constructed, not postulated. The finite saturation proof
+maintains `Good` and `AllAtomsObserved` together, restoring observation closure
+after each new action. The terminal null layers do not demand further null
+observations. Thus the stronger dissemination condition is consistent with
+finite histories. `Early.Construction.finite_completion` supplies every field
+required by the abstract completion interface.
 
-There is a reason the staged argument of Section 8.4 cannot do better on this
-topology (*hand argument*). Worked out, it refutes a delivery `d` unless, for
-every ordering of the fuses, the cone of `d` contains a causal chain that
-visits the fuses in that order, starting above a proposal and ending strictly
-below `d`. A history made of a proposal, `D` rounds in which every fuse acts
-having seen the whole previous round, and then the delivery satisfies that
-condition at depth exactly `D + 2`. HBB4 uses `D + 1` rounds there: an echo
-round and `D` vote ranks, `0` to `B`.
+For the witness, the round construction's rank-`B` vote by `q₂` has depth
+`B + 3`. Complete that history with `Q` live. The same vote tuple is retained,
+so its depth and causal cone remain unchanged. The protocol still permits its
+ordinary `DeliverSlow` events; those are not its abstract delivery event.
 
-So a proof of `B + 4` needs either a different topology or an argument that
-uses more than "the fuse that is about to go live must not be exposed".
+### 9.2 Question A with the original communication axioms and hiding completion: yes
 
-The theorem requires `B ≥ 1`. The case `B = 0`, where no row ever changes and
-HBB4 is essentially Bracha's protocol at depth `4`, is not covered by it; what
-is known there is in Section 10.1.
+The full-observation construction does not meet this restriction:
+`Early.finiteProtocol_not_hiding_completion` proves that failure for every
+budget. A **different protocol** does meet it. The complete hand construction
+in [`own-vote-recovery.md`](own-vote-recovery.md) works on every finite fuse
+topology with `D ≥ 2`, environment budget `B = D−1`, and decision rank
+`r = B−1`. Its exact fair witness has depth `r+4 = B+3`.
 
-## 10. Strategies that have not worked yet
+The protocol keeps the original echo and vote backward prerequisites. Votes
+are restricted to the learner's minimal quorum. Through rank `r`, the hub
+follows the matching same-rank fuse vote for a side learner. At rank `B`,
+that extra follower restriction is removed, allowing the live hub to use an
+already known decision certificate for recovery. Deliveries require rank-`r`
+certificates. Fast delivery is not part of this new protocol.
 
-### 10.1 A stronger closure property, and the three-acceptor topology
+Its voting progress condition is the exact local `VoteNE` permission: only
+conflicting **own** votes at the prospective rank need a higher same-valued
+witness. It does not require `UoO` against every observed vote. Obligations are
+tested at each live participant's greatest actual null world's strict past,
+which includes every own non-null event and all earlier observations. There
+is no final-global-information guard. Fairness consists of these local action
+obligations, the terminal null worlds, and the original restricted `ThyLive`.
 
-The fuse argument only ever charges for exposures that change a row. HBB4 also
-spends rounds guarding against equivocation that changes no row, and at `B = 0`
-that is all it does. To capture this we tried giving the adversary control over
-what live participants observe.
+Two checked results make the safety and local permission arguments work:
 
-*The extra assumption.* `Protocol.HidingCompletion`
-(`LowerBound/OneRound.lean`) strengthens fair completion: the adversary also
-names a downward-closed set of *visible* events, containing every event of the
-participants that are to be live, and the new events observe nothing else from
-the given execution. This models messages from non-live participants being
-delayed forever. It is compatible with the fairness properties of Section 8.1,
-which only concern events of live participants. It is an assumption about the
-protocol that the main theorems do not need, and it has not been established
-for HBB4.
+* `CertificateSafety.conflict_certificates_strict_depth` proves that opposed
+  rank-`r` certificates force `r+2` row changes. Therefore decision certificates
+  already agree when the budget is `B=r+1`.
+* `OwnCompatibility.row_eq_after_conflict` proves that observing opposed
+  rank-at-least-`r` votes exhausts that budget: the observer's entire anchor
+  row equals its row at every later possible world. This prevents a hidden
+  later disconnection from invalidating the supporting higher vote used in a
+  same-signer switch.
 
-*The topology* (`Tri`). Three acceptors `x`, `y`, `z`; every learner's quorums
-are the sets containing two of them; all learners are always correlated, so no
-row ever changes and `maxDepth = 0`. Two quorums meet in exactly one acceptor,
-so `⋈seq` forces all three acceptors to be sequential. Any one of them may
-still fall silent.
+For Cascade from the main learner to a live side learner, the live fuse has
+its own vote from the source certificate. The checked own-compatibility lemma
+makes the target votes locally permissible. A conflicting hub vote would
+itself complete a side certificate; the row-exhaustion and certificate-safety
+lemmas exclude that blocker. The two live actors can therefore advance the
+target quorum through rank `r`.
 
-*What is proved under the assumption.* `one_round_impossible`: a correct
-protocol cannot have both a delivery of `v₀` backed by `x` and `z` in which `x`
-acted without having heard from `z`, and a delivery of `v₁ ≠ v₀` backed by `y`
-and `z` in which `y` acted without having heard from `z`. In depth form
-(`one_round_depth`): take a delivery of `v₀` whose cone avoids `y` and one of
-`v₁ ≠ v₀` whose cone avoids `x`, neither made by its side acceptor, and with `z`
-never acting first; then one of the two has depth at least `4`. That equals
-HBB4's `B + 4` at `B = 0`.
+For Cascade from a side learner, the live hub already observes that source's
+complete decision certificate, because its own rank-`r` vote followed the
+matching fuse vote. It can emit the recovery vote at rank `B`; this outranks
+every target decision rank and permits the target quorum's ascent. If the main
+quorum is live, all fuses are sequential and the main correlation row has depth
+zero, giving vote uniqueness directly. Independent learners use their live hub
+certificate. These cases exhaust the topology.
 
-The argument completes the first delivery's history with `x` and `y` live while
-hiding `z` and the delivery itself. Cascade Termination forces `x` to deliver
-`v₀` without having seen anything of `z`. Dropping the hidden events and adding
-the second delivery's history gives an execution in which all three acceptors
-are sequential and both values are delivered.
+The proof does not add a signer-delivery axiom. In `ThyLive`, outer learner
+list `[L,Li]` has minimal-quorum intersection `{qi}`, and `[O]` has intersection
+`{c}`. The existing event Knowledge scheme with those lists supplies a same-
+signer, same-label event to every live observer. It need not be the identical
+stored tuple, and no proof step assumes that stronger conclusion.
 
-*Why this is not in the main results.* It needs the extra assumption. Its
-hypothesis has a different shape: it needs fast deliveries for two different
-values, where the fuse theorem refutes a single delivery. And it does not help
-for `B ≥ 1`: since a protocol with budget `B` must also be correct on this
-topology, the two results only combine as `max(B + 3, 4)`.
+Finite completion saturates the finite participant/action pairs using only
+a permitted visible prefix. Every new event follows the current visible
+history. The visible prefix already includes every old event of each live
+actor, so global sequentiality of the hub and an intact fuse is preserved.
+The fuse environment theorem preserves the depth budget. Two null passes
+preserve the local guards and establish all restricted Knowledge schemes.
+No proposal is added and no hidden old world is newly observed. This proves
+both ordinary completion and `HidingCompletion`.
 
-*The assumption cannot simply be dropped* (hand argument, not checked in Lean).
-Consider the one-round protocol on this topology: echo one proposal; deliver
-`v` for `l` on seeing an `l`-quorum of echoes of `v`, or on seeing any delivery
-of `v`. Let its notion of fairness say, beyond what Section 8.1 requires, that
-every live participant eventually sees every event of every participant, live
-or not. With finitely many learners this appears to satisfy all five
-properties of Section 8.1 and to be correct: Agreement because two quorums of
-echoes share a sequential acceptor, Happy Termination as usual, and Cascade
-Termination because every live participant eventually sees the delivery and
-copies it. It delivers at depth `3`. What it does not have is the extra
-assumption, since its fairness forbids hiding anything. So the notion of
-protocol in Section 8.1 admits protocols that assume more of the network than
-`ThyLive` does, and for those the bound at `B = 0` is false. In the generality
-of Section 8.1 a proof of `B + 4` is thus impossible at `B = 0`, and it would be
-surprising if it were possible for larger `B`. A proof will need something that
-pins fairness down to "live participants are promised nothing about anybody
-else", and the extra assumption is one way of saying that. It is better
-thought of as part of the model than as a technical convenience.
+Thus the fuse gap is closed under the intended communication restriction as
+well. The full protocol and completion construction are **hand proofs**, with
+the central safety and local-permission lemmas checked in Lean. The complete
+rules and all five abstract protocol properties are given in the note; no
+compiled `Protocol` record is claimed for this second construction.
+
+### 9.3 Question B: the answer depends on hiding completion
+
+Question B asks whether **some topology** forces every correct protocol to
+need depth `B + 4`, while admitting the relevant good executions. A faster
+fuse protocol alone would not answer that existential question. The complete
+general construction in
+[`global-causal-early-delivery.md`](global-causal-early-delivery.md) does:
+for finite participant and value/learner sorts, every fixed topology and
+globally causally monotone correlation function admitting an `EnvOK` model
+has a correct abstract protocol with a fair exact `B + 3` delivery for every
+nonsingleton quorum and every value, with the three required cone properties.
+The abstract event signature and correlation function remain fixed.
+
+The construction covers every standard budget-`B` model. Its environment also
+accepts specified recovery extensions after coherence or the depth budget
+fails, while preserving `EnvOK`. Its fairness includes full observation of
+silent participants' non-null tuples. The original five-field interface and
+one-way environment coverage permit both choices. The measured witness may
+use such a recovery extension; the original theorem's conclusion quantifies
+over all environment executions, so that is sufficient to refute its proposed
+`B + 4` strengthening.
+
+The additional `HidingCompletion` property proposed in the original Section
+11.3 changes the answer. For every `B ≥ 1` and `N ≥ 3`, the construction in
+[`hiding-clock-bound.md`](hiding-clock-bound.md) gives four participants and
+two learners with globally causally monotone, globally coherent correlation
+of depth at most one. Every hiding-completable protocol covering its standard
+budget-`B` models and satisfying `env → EnvOK` must put the specified honest
+quorum-only `AfterProposal` deliveries at depth at least `N`. The exclusion is
+kernel-checked and does not even need correctness as an assumption. A complete
+finite protocol with the original `ThyLive` communication rules has hiding
+completion and fair standard witnesses at exact `N` for both values.
+
+Setting `N=B+4` answers the strengthened positive-budget question. Because
+arbitrarily larger `N` are also possible, the original inference from a
+positive answer to universal HBB4 optimality was invalid. The correlation
+function may inspect the fixed delivery atom and its depth; hiding completion
+then turns that dependence into a delay requirement.
+
+There is a third reading to distinguish. `Protocol` itself does not require
+the fixed function `κ` to be globally causally monotone, although the
+existential lower-bound theorems explicitly provide that property. If it is
+omitted, the construction in [`environment-filter.md`](environment-filter.md)
+forces any chosen minimum delivery depth, with nonvacuous good executions.
+The filter is coherent on every admissible model but fails global causal
+monotonicity. Thus an affirmative answer in that broader class does not
+establish HBB4's communication optimality.
+
+Requiring the reverse environment implication or separately restricting the
+measured execution to `Coherent ∧ DepthLE B` changes the abstract negative
+statement. The hiding-clock positive result meets both restrictions, in
+addition to hiding completion. Question A's original network restriction is answered independently
+by Section 9.2. The original claim that the `Tri` example alone ruled out all
+`B + 4` lower bounds at budget zero was too broad; the general construction,
+with its explicit hypotheses, is the needed argument.
+
+### 9.4 Why the existing fuse schedule stops at `B + 3`
+
+The staged proof refutes a delivery unless its cone has, for every ordering of
+the fuses, a causal chain visiting them in that order, starting above a proposal
+and ending strictly below the delivery. A proposal followed by `D` rounds in
+which every fuse observes the whole previous round meets that condition at
+depth `D + 2 = B + 3` (*hand argument*). The early protocol now realizes exactly
+that depth, so no strengthening of the abstract theorem on the same topology
+can raise it to `B + 4`.
+
+The theorem assumes `B ≥ 1`. At `B = 0`, the one-fuse quorum is a singleton and
+the required `AfterProposal` witness is impossible at any depth. The separate
+three-acceptor problem in Section 10.1 has non-singleton quorums and must be
+analyzed independently.
+
+## 10. Counterexamples and limits of the previous strategies
+
+### 10.1 Hiding completion and the three-acceptor topology
+
+`Protocol.HidingCompletion` in `LowerBound/OneRound.lean` lets the adversary
+choose a downward-closed set of visible old worlds, including all old worlds
+of participants designated live. A fair extension may observe no other old
+world at a newly added world. The ordinary `fair_completion` field does not
+impose this restriction.
+
+On `Tri`, the distinct acceptors are `x,y,z`; every learner's minimal quorums
+are `{x,y}`, `{x,z}`, and `{y,z}`; correlation is constantly total. Applying
+`EnvOK` to two quorums whose only common participant is a specified acceptor
+forces that acceptor to be sequential. Thus all three acceptors are sequential,
+though some may be silent, and every realized row depth is zero.
+
+`one_round_impossible` remains a **two-value** theorem. It excludes a pair of
+oppositely backed deliveries of different values when each side acceptor has
+heard nothing from the common acceptor. `one_round_depth` gives its depth form:
+under its exact cone and proposer hypotheses, at least one of the two deliveries
+has depth at least four. It does not exclude every individual depth-three
+delivery.
+
+The proof hides the first delivery and the common acceptor's events, completes
+with the two side acceptors live, and uses Cascade to obtain a re-delivery.
+It then grafts the other value's cone into the visible execution. All acceptors
+remain sequential, contradicting Agreement.
+
+Two previous questions about this example are resolved by complete *hand
+proofs* in [`b0-analysis.md`](b0-analysis.md):
+
+1. The original HBB4 rules, with uniform budget zero, finite sorts, and a
+   faithful event vocabulary, admit hiding completion on `Tri`. Constant total
+   correlation makes all votes agree and makes every echo certificate agree
+   with them. The supporting lemmas are checked in `B0Analysis.lean`.
+2. A single-delivery strengthening is false even with `HidingCompletion`.
+   A distinguished-value Paxos construction accepts value zero at ballot zero
+   directly after its proposal. Positive ballots use explicit prepare, promise,
+   request, and accept rules. A quorum of initial accepts gives a depth-three
+   delivery; recovery through a live quorum gives hiding completion from every
+   valid finite prefix. Its exact local rules, safety induction, and semantic
+   fairness predicate are supplied in the note.
+
+The second protocol permits that shortcut for only one value. It therefore
+satisfies the original two-value lower bound. Its fairness is a semantic
+progress condition whose finite hiding completions are constructed; no claim
+of Paxos termination from `ThyLive` alone is made.
+
+These examples rule out the proposed single-delivery bound on `Tri`. They do
+not, by themselves, refute an existential stronger bound on a different topology.
 
 ### 10.2 Combining the two arguments
 
@@ -1101,187 +1300,499 @@ whole previous round with them.
 On the fuse topology by itself the extra assumption gives nothing: a blind
 re-delivery there saves one level of depth and uses up one fuse.
 
-### 10.3 Looking for a faster protocol on the fuse topology
+### 10.3 The proposed “hub follows” protocol is refuted
 
-If some protocol delivered at `D + 2` on the `D`-fuse topology, Question A
-would be answered. On that topology HBB4 needs budget `D − 1` and delivers at
-`D + 3`, so the target is the depth that HBB4's rules would give with budget
-`D − 2`, one less than is safe. Several modifications of the rules were
-examined at that lowered budget.
+The previous random-search evidence is superseded by a fixed finite certificate.
+The exact candidate and all 38 worlds are documented in
+[`audits/hub_follows/COUNTEREXAMPLE.md`](../audits/hub_follows/COUNTEREXAMPLE.md).
+Reproduce the check from the repository root:
 
-To test them we wrote a random-search checker in Python. **It is not part of
-this repository.** It represents an execution on the fuse topology as a list
-of events, each with a downward-closed set of earlier events as its past. It
-generates executions of HBB4-style rules with equivocating fuses, partial
-views, an external proposer, and live participants that discharge their
-forward-rule obligations, completes each run with a chosen live set, and tests
-Agreement and both termination properties. It has options for the number of
-fuses, the budget, and each rule variant below, a mode that starts from a fuse
-that has echoed two values, and a coverage-guided mode. Finding no violation by
-random search is evidence, not proof.
+```sh
+python3 scripts/check-hub-follows.py --fixture audits/hub_follows/counterexample.json
+```
 
-*Lowering the budget by one.* This breaks Cascade Termination. With two fuses
-and budget `0`: fuse `q₂` echoes both `v` and `w`; `L` delivers `v` from the
-votes of `q₁` and `q₂`; the hub and `q₂` deliver `w` for `L₂`; the hub, not yet
-seeing that `q₂` is exposed, votes `w` for `L₁` by transfer, which it is allowed
-but not obliged to do. Now `L ⋈ L₁` and `{q₁, c}` is live, so `L₁` must deliver
-`v`. The hub may change its vote only on seeing a higher-ranked vote for `v`,
-and nobody is obliged to cast one. The checker finds this, and a second
-violation in which a stray decision-rank vote by an exposed fuse blocks the
-other participants.
+The environment has three fuses and budget two. The candidate decides at rank
+one, restricts voting to the learner's minimal quorum, and requires a hub vote
+for `Lᵢ` to follow the same-rank, same-value vote by `qᵢ`. These restrictions
+also guard its forward obligations. Thus the checker does not demand events
+that the candidate itself forbids.
 
-*Vote withdrawal.* The rule was: a participant may ignore its own vote cast by
-transfer once the learner it was transferred from is no longer correlated. This
-breaks Agreement. With two fuses: `q₁` votes `w` for `L` by transfer from `L₂`;
-`q₂` is then seen to have echoed both values, so `q₁` withdraws and votes `v`
-for `L`; `q₂`, which is Byzantine, votes both `v` and `w` for `L`. Now `L` has
-a full certificate for each value while `q₁` is sequential. The withdrawn vote
-is still an event, and it still counts in a certificate. Restricting withdrawal
-to the hub did not help; the checker found violations of both Agreement and
-Cascade Termination.
+The trace satisfies every backward rule, both the original historical and the
+repaired final-guard forward variants, the restricted `ThyLive` schemes, and
+the fuse environment. Its row depths are `2,1,2,2,0` for `L,L₁,L₂,L₃,O`.
+There are 116 enabled historical forward checks, 113 enabled repaired forward
+checks, and 1,192 Knowledge consequences. These are complete checks of this
+finite certificate, not a search-based absence claim and not a Lean theorem.
 
-*Hub follows.* The rule is: the hub votes for `Lᵢ` only after `qᵢ` has cast the
-same vote, and only members of a learner's quorum vote for it. The hub then
-never holds a vote that its fuse has not already made. On two fuses with budget
-`0` the checker found no violation in about 48,000 runs for each of four
-variants, where the unmodified rules fail within a few thousand runs. On three
-fuses the search is too weak to say anything: it also fails to find the
-violation that the unmodified rules are expected to have there, and the
-coverage-guided mode ran out of memory in our environment. Nothing has been
-proved about this rule at any size.
+The obstruction is concrete. `q₃` first votes for `h` at rank zero. Before
+learning `q₂`'s conflicting branch, it observes a higher vote for `x` from
+`L₂` and legally changes to `x`. All fuses then vote for `x` at rank one,
+and `L` delivers `x`. A separate rank-one `h` vote for `L` remains justified
+by the older rank-zero certificate. Old signed votes are not deleted by a
+later switch.
 
-*A structural fact that may help a proof* (hand argument). On the fuse topology
-with HBB4's echo rules, at most two values can ever receive votes: one echoed by
-all the fuses, and one echoed by the hub and by a single fuse that echoed both.
-Any view that contains votes for both values contains both echoes of that fuse,
-and so sees it exposed.
+Finally `q₁,q₂` are exposed, `c,q₃` are live, and the correlation class of `L`
+is `{L,L₃}`. Both live participants observe the opposed rank-one main-learner
+votes, with no higher vote. Both `UoO(L₃,x)` and `UoO(L₃,h)` are false.
+All enabled obligations are discharged, but no `L₃` vote or delivery exists.
+The source delivery, final correlation, and live target quorum therefore
+satisfy Cascade's antecedent while its conclusion fails.
 
-### 10.4 Topologies that may turn out to be useful
+This refutes this candidate at three fuses. It does not refute every possible
+hub-based protocol, and does not assert a failure of the original budget-two
+HBB4 rules: the candidate deliberately lowered its decision rank to one.
 
-*The three-acceptor topology* of Section 10.1 is the only one so far on which a
-cost is forced without any row change. Any argument for `B + 4` in general
-probably has to contain it as the case `B = 0`.
+A second attempted shortcut is also refuted. It adds a preferred `Fast0(x)`
+that supplies both an echo and a rank-zero main vote, so the preferred value
+would save the initial echo step. At three fuses, environment budget two, and
+decision rank two, the ordinary-voter version has a 59-world Cascade
+counterexample; the quorum-voter/hub-follows version has a 50-world one.
+The normal value is delivered, while a retained preferred rank-two vote blocks
+the live destination's `UoO` guards. The exact rule definitions, literal-versus-
+derived event semantics, and full certificates are in
+[`audits/preferred_fast0/COUNTEREXAMPLE.md`](../audits/preferred_fast0/COUNTEREXAMPLE.md):
 
-*Fuses around a two-out-of-three core.* What a combined argument needs is a
-topology on which a quorum can re-deliver after `B + 1` rounds while the events
-of some shared, still-sequential participant are dropped. None of the designs
-in Section 10.2 has that property, but they do not exhaust the possibilities. In
-particular the chain of quorums, which has no single hub, was only sketched and
-deserves a proper attempt.
+```sh
+python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/counterexample.json
+python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/quorum-counterexample.json
+```
 
-*Threshold quorums with large intersections.* On the fuse and three-acceptor
-topologies, quorums of correlated learners meet in a single participant, so
-every equivocation in an intersection is fatal to the correlation. With larger
-intersections a member can equivocate while another stays honest, and the
-number of rounds needed may then depend on how large the intersections are.
-The literature on *good-case latency* of Byzantine broadcast has results of
-this kind for the homogeneous case: Abraham, Nayak, Ren and Xiang,
-"Good-case Latency of Byzantine Broadcast: A Complete Categorization"
-(arXiv:2102.07240), for signed messages, and Abraham, Ren and Xiang, "Good-case
-and Bad-case Latency of Unauthenticated Byzantine Broadcast: A Complete
-Categorization" (arXiv:2109.12454), whose abstract states that `n ≥ 4f`
-separates two rounds from three.
-We have only read the abstracts. The correspondence with the present setting
-has not been worked out and is not obvious: messages here are signed and carry
-full information, but Cascade Termination here is triggered by a delivery of
-any participant, including one that then falls silent.
+This second result is also an executable finite check, not a universal
+impossibility theorem for value-asymmetric protocols.
 
-*The fuse topology itself* may simply admit a `D + 2` protocol. If "hub
-follows", or something like it, can be proved correct there, the remaining
-question moves entirely to other topologies.
+One structural fact from the earlier investigation remains valid (*hand proof*).
+In an original HBB4 execution on the fuse topology, at most two values can have
+votes. Main-quorum echo certificates all have one value because at least one
+fuse stays sequential; every other learner's echo certificate includes the
+sequential hub and therefore has the hub's one echo value. Following a vote's
+finite causal ancestry reaches such an echo certificate. If the two values
+differ, any view observing both certificates observes an exposed fuse at their
+intersection. This fact does not imply that the proposed forwarding rules
+satisfy Cascade.
 
-## 11. Lines of attack
+### 10.4 Other topologies and the published round bounds
 
-These can be pursued independently unless a dependency is stated. The first is
-groundwork in Lean and matters for everything in Section 8; the next three are
-the research questions; the last is a formalisation gap.
+The topology sketches in Section 10.2 do not supply a stronger theorem.
+For the literal abstract fairness interface, there is a broader upper-bound
+construction: [`early-delivery-scope.md`](early-delivery-scope.md) proves by hand
+that every finite topology with participant-independent correlation determined
+only by which participants are sequential admits the early-delivery construction.
+Every nonsingleton quorum then has a fair honest `Q`-only `AfterProposal`
+delivery at depth `B + 3`. Section 11.3 states the hypotheses precisely.
+The general globally causal construction in that section removes the
+exposure-only hypothesis while admitting additional recovery environments.
+The separate hiding-clock result establishes an arbitrary prescribed delay
+after adding hiding completion.
 
-### 11.1 Fair completion for HBB4: does the lower bound have content?
+The previously cited papers have now been checked beyond their abstracts:
 
-`Completion σ T κ` (`LowerBound/HBB4Protocol.lean`) is the one assumed property
-in the HBB4 instance. Proving it for the fuse topology, with finitely many
-participants and values, would make the HBB4 instance unconditional and would
-show that the general theorem is about a nonempty class of protocols (Section
-8.6). It says that any execution of the backward rules on `(T, κ)` that
-satisfies the environment rules can be extended, by any set of sequential
-participants, to one that also satisfies `ThyLive` and the forward rules.
+| Primary source | Relevant result and limitation here |
+|---|---|
+| Abraham, Nayak, Ren, Xiang, [*Good-case Latency of Byzantine Broadcast: A Complete Categorization*](https://arxiv.org/pdf/2102.07240), Definitions 1 and 3, Section 3 | Authenticated asynchronous reliable broadcast has a two-round good-case construction. Its termination premise is a commit by an honest party, and the proof uses that party's forwarding of a certificate. Here Cascade is triggered by a delivery by any participant, including a silent one. Its good-case metric also ranges over all honest parties and adversarial schedules, rather than the depth of one particular delivery cone. |
+| Abraham, Ren, Xiang, [*Good-Case and Bad-Case Latency of Unauthenticated Byzantine Broadcast*](https://drops.dagstuhl.de/storage/00lipics/lipics-vol217-opodis2021/LIPIcs.OPODIS.2021.5/LIPIcs.OPODIS.2021.5.pdf), Definitions 3–4 and Theorems 9–10 | The two-versus-three-round threshold at `n = 4f` concerns unauthenticated, homogeneous threshold systems with its own fault and timing assumptions. Its relay termination premise is likewise an honest commit. The result is not a lower bound for this signed full-information, heterogeneous model. |
 
-The natural construction lets the live participants act in turn, each new
-event seeing everything so far, until no obligation is outstanding. Three
-things need care. Termination needs finitely many learners, values in play and
-ranks. Each obligation has to be dischargeable without breaking a backward
-rule; `UoO` was designed so that it is, but that has to be proved. And the
-extension must still satisfy the environment rules, including `Depth`; on the
-fuse topology that is `depthLE_of_envOK`, provided the extension still
-satisfies `⋈seq`, which it should, since no new participant is exposed.
+Therefore neither cited round theorem proves the proposed stronger bound here.
+The differences are in the quantified fault behavior, the dissemination
+assumption, the event that triggers termination, and the latency measure; a
+translation would have to preserve all four. The zero-budget asymmetric
+counterexample already shows why a theorem about all values and all honest
+parties cannot be applied to rule out one favored shallow delivery.
 
-A cheaper first step, if the full statement is too much: exhibit any correct
-protocol at all on the fuse topology, however artificial, to certify that the
-hypotheses of `fuse_depth_lower_bound` are consistent.
+## 11. Resolution of the original issue list
 
-### 11.2 Question A: a faster protocol on the fuse topology
+### 11.1 Original fair completion is false; finite nonvacuity is proved
 
-The candidate is "hub follows" (Section 10.3), at the budget `D − 2`. The
-smallest case, two fuses and budget `0`, is small enough that an exhaustive
-search or a bounded model checker might settle it, and a hand proof there would
-show what the invariant is. The structural fact at the end of Section 10.3
-limits the values in play to two. The case of three fuses is the first in which
-a row can change twice, and is where a counterexample is most likely if there
-is one.
+#### The ten-world counterexample
 
-A protocol in the sense of Section 8.1 may depend on the topology, since each
-of the five properties stays within one topology and correlation function. A
-rule phrased in terms of "the hub" and "the fuses" is therefore admissible.
-What counts as an answer is a set of backward and forward rules, a proof of
-the three correctness properties on the fuse topology under the environment
-assumptions, and an execution with a `Q`-only delivery at depth `B + 3`. The
-fairness assumption should be that of `ThyLive` and no stronger (Section 9).
+Use participants `c,q₁,q₂`, four values/learners, the two-fuse topology, and
+uniform budget one. In this table, braces specify the complete strict past,
+not just immediate parents:
 
-### 11.3 Question B: a topology or an argument that forces `B + 4`
+| World | Participant | Event | Strict past |
+|---|---|---|---|
+| `a₀` | `c` | `Propose(0)` | empty |
+| `a₁` | `c` | `Echo(0)` | `{a₀}` |
+| `a₂` | `q₁` | `Echo(0)` | `{a₀,a₁}` |
+| `a₃` | `q₁` | `Vote₀(L₁,0)` | `{a₀,a₁,a₂}` |
+| `a₄` | `q₁` | `Vote₀(L,0)` | `{a₀,a₁,a₂,a₃}` |
+| `b₀` | `q₂` | `Propose(1)` | empty |
+| `b₁` | `q₁` | `Echo(1)` | `{b₀}` |
+| `b₂` | `q₂` | `Echo(1)` | `{b₀,b₁}` |
+| `t` | `q₂` | `†` | `{b₀,b₁,b₂}` |
+| `w` | `q₂` | `Vote₀(L,0)` | all preceding nine worlds |
 
-Section 10.1 shows that this cannot be done from the five properties of
-Section 8.1 alone at `B = 0`, so the first step is to decide how the
-restriction on fairness enters. Adding the extra closure property of Section
-10.1 to the notion of protocol is one way; then it has to be established for
-HBB4, which is the same kind of work as 11.1.
+The hub and `q₂` are sequential, `q₁` is exposed, all backward rules hold,
+and the environment has maximum row depth at most one. Choose the completion's
+live set to be `{q₂}`.
 
-With that in hand, the target is a topology on which the cost of row changes
-(the fuse argument) and the cost of unseen equivocation (the three-acceptor
-argument) add up. Section 10.2 records the obstruction met so far, and Section
-10.4 the candidates that have not been examined properly: a chain of quorums
-with no single hub, and quorums with larger intersections.
+At `t`, `q₂` observes a main-quorum echo certificate for value one and no vote.
+Hence the original historical `Vote0E!` requires `q₂` eventually to perform
+`Vote₀(L,1)`. The old rank-zero vote at `w` already has value zero. Any new
+value-one vote by the live sequential `q₂` must follow it; `VoteNE` then
+requires a strictly positive-rank vote for value one.
 
-### 11.4 The case `B = 0`
+No such higher vote can be added. Every learner quorum includes either the
+frozen hub or the frozen fuse `q₁`, and neither has a value-one vote in this
+prefix. A positive-rank vote needs a quorum of predecessor-rank votes, so every
+such attempted justification fails. This contradicts the surviving historical
+obligation.
 
-Here HBB4 is Bracha's protocol in this framework, at depth `4`, and the only
-lower bound is the conditional two-delivery result of Section 10.1. Open
-points: a form of that result that refutes a single shallow delivery; whether
-HBB4 has the extra closure property; and how the result relates to the known
-round bounds for reliable broadcast cited in Section 10.4. This case is the
-cleanest place to understand what forces the vote round when no row ever
-changes, and so what the "`+ 4`" in `B + 4` is paying for.
+`CompletionCounterexample.no_fair_extension` proves the contradiction even
+without asking the extension to preserve the environment or to refrain from
+new proposals. `not_completion` packages the original budget-one failure.
+`not_completion_of_budget` proves the same failure for every assignment of
+learner budgets at least one on this fixed topology. Raising the decision
+budget does not remove the stale obligation.
 
-### 11.5 A formal upper bound for the budgeted HBB4
+#### The repaired theory
 
-Two statements about `ThyHBB4C` are read off the rules and should be proved:
-that a slow delivery for `l` has depth at least `B(l) + 4` (the analogue of
-`LowerBound/Depth.lean`, which is about `ThyHBB4`), and that on the fuse
-topology with `B + 1` fuses there is a model with a `Q`-only slow delivery for
-`L`, with an honest cone and after a proposal, at depth exactly `B + 4`. The
-second also certifies that the deliveries bounded in Section 8.2 exist.
-`LowerBound/Witness.lean` is a model for how such a witness is built, and
-`Examples/ThyHBB4C/FiniteModel.lean` for a model of `ThyHBB4C`.
+`HBB4.Stable.ForwardRules` changes exactly the voting guards described in
+Section 8.5. An old certificate alone does not impose a vote when its value
+fails final `UoO`; transfer additionally needs final correlation. The original
+`ForwardRules` and `Completion` definitions remain available and unchanged.
+Theorems about the new theory are named under `HBB4.Stable`.
+
+The repaired correctness proofs use the original backward-rule safety theorem.
+Under a unique proposal, provenance makes its value final-uncontested. Under
+a delivered decision certificate and final correlation, the rank-conflict
+bound makes the delivered value final-uncontested-or-outranked. These facts
+provide the revised voting guards for Happy and Cascade Termination.
+
+#### Finite completion, including the Knowledge schemes
+
+The construction is split into independently checked steps:
+
+1. `ObservationClosure.thyLive` adds two full-history null layers, one world
+   per live participant in each layer. The first layer supplies live witnesses
+   for `K E` and `Q_l E`; the second observes them. Atom witnesses are retained
+   old events. Witness replacement keeps the same participant, so it works
+   for every outer learner list, including the empty list. No recursive
+   Knowledge grammar beyond the repository's `E`, `K E`, `Q_l E` is assumed.
+2. `Stable.Construction.initial_good` establishes backward rules, the
+   environment, observation closure, old-history inclusion, and unchanged
+   sequentiality for every participant. Only designated live participants
+   gain worlds, and no proposal is added.
+3. `grow_good` appends one enabled action with the whole current history as
+   its past, then restores observation closure. `eligible_local` checks the
+   exact same-signer `VoteNE` condition using current final `UoO` and correlation.
+   The proof does not assume that an old `UoO` remains true.
+4. `FiniteSaturation.exists_saturated` maximizes the finite number of
+   participant/action pairs already performed. An enabled missing pair would
+   permit `grow_good` and strictly increase that number, a contradiction.
+   Enabledness need not be monotone. The old performed pairs are retained.
+5. `forward_of_saturated` proves all repaired forward rules at the resulting
+   history; `completion` packages the full extension interface.
+
+With `p` participants and `v` values/learners, at most
+`p * (v + (B + 3) * v * v)` different new pairs are needed: echoes,
+votes at ranks `0,…,B`, slow deliveries, and fast deliveries. Old prefixes may
+have arbitrarily high vote ranks; those worlds are fixed and do not make this
+new-action set infinite. Observation layers add only null worlds.
+
+No new participant becomes nonsequential. On the fuse topology this preserves
+the globally sequential hub and at least one fuse, so `EnvOK` holds and
+`maxDepth ≤ D − 1 = B` remains valid. The construction fixes the original
+topology and correlation function and marks exactly the requested participants
+live at every prehistory.
+
+`Stable.Construction.finite_completion` therefore has no completion
+hypothesis. Together with `Stable.finiteProtocol_correct` it resolves finite
+nonvacuity of the general lower bound. This is a theorem about retrospective
+fairness; neither an online scheduler nor hiding completion for this repaired
+positive-budget theory is inferred from it.
+
+### 11.2 Faster delivery: both versions of the fuse question are settled
+
+Under the literal abstract interface, `Early.finite_depth_tight` is a complete
+Lean result: correctness, finite completion, coverage, and exact fair depth
+`B+3`. Its stronger communication requirement is explicit, and
+`Early.finiteProtocol_not_hiding_completion` proves its boundary.
+
+Under the original restricted `ThyLive` communication schemes, the separate
+protocol in [`own-vote-recovery.md`](own-vote-recovery.md) gives the same depth
+with `HidingCompletion`. It uses decision certificates at rank `B−1`, exact
+own-vote permission at terminal local views, and one recovery rank. Its full
+proof includes local closure, free proposals, both fairness projections,
+finite hiding completion, Agreement, both termination properties, and a fair
+honest `Q`-only `AfterProposal` witness for every `B ≥ 1`.
+
+The supporting `CertificateSafety` and `OwnCompatibility` results are checked
+in Lean. The complete second `Protocol` construction is a hand proof. This
+verification distinction is part of the result, not an omitted hypothesis.
+
+The deterministic regression in
+[`audits/own_compatible/RECOVERY.md`](../audits/own_compatible/RECOVERY.md)
+checks the old 38-world trap after 13 permitted recovery actions and four null
+worlds. Its 55-world execution satisfies the new local rules and all 1,838
+Knowledge obligations; both live actors deliver the previously blocked value
+for `L₃`:
+
+```sh
+python3 scripts/check-own-compatible.py --fixture audits/own_compatible/recovery.json
+```
+
+The fixture checks one execution. The universal claim follows from the complete
+mathematical proof and its checked core lemmas, rather than from the regression.
+The original “hub follows” and preferred-fast0 candidates remain refuted; the
+new protocol changes their progress rule and permits the additional recovery
+rank explicitly.
+
+### 11.3 Stronger topologies: the abstract and hiding-completion questions
+
+The exact answers are:
+
+| Fixed correlation and protocol hypotheses | Answer to a universal `B + 4` bound |
+|---|---|
+| Finite sorts, globally causally monotone `κ`, the original `Protocol` interface, and its original environment coverage and measured-execution conditions | **No:** a complete hand construction gives a correct protocol with exact `B + 3` good-case deliveries for every nonsingleton quorum and value |
+| Globally causally monotone `κ` and the additional `HidingCompletion` property, for `B ≥ 1` | **Yes, for any prescribed threshold `N ≥ 3`:** a four-participant, two-learner construction of correlation depth at most one has a checked universal exclusion and a complete attaining protocol |
+| Arbitrary `κ`, with coherence required only on admissible models | **Yes, for any prescribed threshold `N ≥ 3`:** a nonvacuous environment filter excludes every delivery below `N` |
+
+The first two rows retain global causal monotonicity from the existential
+theorem in `Theorem.lean`. Their different answers are due to the hiding
+closure proposed in the original issue list. The third row uses only the
+weaker per-model conditions named in Section 5.3. None of the positive answers
+alone establishes a universal communication optimum.
+
+#### The general globally causal construction
+
+[`global-causal-early-delivery.md`](global-causal-early-delivery.md) gives the
+complete local rules, environment, fairness, correctness proof, finite fair
+completion, and exact witness. It permits arbitrary dependence of `κ` on the
+participant and the complete literal prehistory. It neither assumes exposure
+dependence nor changes the domain of `κ` or the fixed abstract delivery symbol.
+
+Call a history *standard* when it satisfies `EnvOK`, `Coherent`, and
+`DepthLE B`. In a standard local past, a delivery is the last rank-`B` voting
+action. In a nonstandard local past, it requires an observed proposal and
+agreement with every prior delivery related to its target by the
+symmetric-transitive closure of that participant's current correlation
+relation. This closure adds no reflexivity: an isolated learner need not
+be self-correlated. All deliveries obey the same compatibility guard.
+
+The environment accepts standard histories, and also a standard history
+followed by one nonstandard parallel batch and then full-history appends.
+Every batch has at most one new tuple per participant. An additional linear
+case handles an initially incoherent empty history. `EnvOK` is an explicit
+environment conjunct and is preserved by these operations. The protocol
+therefore satisfies both original implications on `env`.
+
+Three facts make the construction work:
+
+1. **The first nonstandard batch is safe.** At positive budget, every old
+   delivery and every new batch delivery has a rank-`B−1` certificate already
+   in the standard prefix. `CertificateSafety` makes those certificates agree
+   in every relevant old observer row. At budget zero,
+   `ZeroBudgetBatch.final_zero_supports_agree_of_backward` supplies the
+   corresponding echo-certificate argument.
+2. **Later full-history appends preserve safety.** If `t=(p,E,H)` is appended,
+   global causal monotonicity implies
+   `κ(q,H+t) ⊆ κ(p,H)` for every final observer `q`. Their
+   symmetric-transitive closures satisfy the same inclusion. The local
+   compatibility guard therefore preserves agreement for every observer,
+   even when later relations are not themselves coherent.
+3. **Completion is finite.** While the history stays standard, saturate
+   permitted echo and vote pairs using the repaired `UoO` progress argument.
+   After standardness fails, saturate the permitted delivery pairs. Only
+   finitely many participant/label pairs can be added. Two sequential null
+   sweeps after each addition establish `ThyLive` and full observation.
+   The terminal history satisfies both semantic termination implications.
+
+The proof does not assume that `maxDepth` is preserved for arbitrary `κ`.
+It explicitly permits leaving the standard environment and proves correctness
+there as well. The measured execution may be one of those additional
+environments. This is allowed by `executionsOn T κ`, which is the measured
+class in the original lower-bound theorem.
+
+For the witness, build the usual proposal, echo, and voting layers within
+`Q`. If the history stays standard, the last voting action delivers at
+`B + 3`. If a layer first becomes nonstandard earlier, the permitted recovery
+delivery finishes by `B + 3`; null padding gives exact equality. Completing
+with exactly `Q` live preserves the measured tuple and its strict past.
+
+This is a **complete hand construction**, not a compiled generic `Protocol`
+record. Its positive- and zero-budget safety steps, the relevant history
+facts, and the restricted Knowledge construction have named checked lemmas.
+The finite sorts are explicit assumptions; the fuse-specific infinite-learner
+vacuity theorem is not used to remove them for arbitrary correlation functions.
+
+#### The earlier exposure-based result retains a stronger environment guarantee
+
+The separate proof in [`early-delivery-scope.md`](early-delivery-scope.md)
+assumes `κ(p,h,a,b)=F(Seq(h),a,b)`, independently of `p`. Here full-history
+appends preserve the complete sequentiality set, correlation, coherence, and
+realized depth. Its fair witness therefore remains standard throughout.
+It applies to every finite topology of that form, including static
+correlation, and needs no recovery environment. The fuse instance is fully
+encoded in `EarlyDeliveryProtocol.lean`.
+
+#### A globally causal arbitrary-depth bound with hiding completion
+
+[`hiding-clock-bound.md`](hiding-clock-bound.md) gives the complete construction.
+Use participants `p,q,x,z`, learner `L` with principal quorum `{p,q}`, and
+learner `O` with principal quorum `{x}`. There are no correlations between
+distinct learners. `L` is always self-correlated. For the fixed threshold `N`,
+let `Shallow(h)` mean that some `Deliver(L,v)` tuple of depth below `N`
+belongs to `h`, and let `HasZ(h)` mean that an actual tuple at `z` belongs
+to `h`. Define recursively
+
+\[
+K(h)\iff
+\bigl(\operatorname{Seq}_x(h)\lor
+      (\operatorname{Shallow}(h)\land\operatorname{HasZ}(h))\bigr)
+\land \forall t\in h,\ K(t.\operatorname{time}).
+\]
+
+`O` is self-correlated precisely when `K` holds. The recursive conjunct makes
+this correlation globally causally monotone; its diagonal form makes it
+globally symmetric and transitive. Every `O` row is either `{O}` or empty,
+so its realized depth is at most one. These properties are checked in
+`HidingClock.lean`.
+
+Suppose a protocol admits an honest `{p,q}`-only `AfterProposal` delivery below
+`N`. Locality restricts it to its cone, and free proposals add two incomparable
+proposal tuples at `x`. Every actual strict past is `x`-free, but `x` is
+nonsequential at the final history. There is no tuple at `z`, so `O` loses its
+self-correlation only at that final history. This is an `EnvOK`, coherent,
+depth-one prefix and must be covered for every `B ≥ 1`.
+
+A causally minimal proposal before the delivery has an author `a` different
+from the deliverer. Apply hiding completion with exactly `{a,z}` live and
+only the delivery's strict past visible. The proposal at `a` forces an actual
+tuple at `z` by `fair_observes`. Every actual strict past remains `x`-free,
+since the two old `x` tuples are hidden and no new tuple may be authored by
+`x`. Thus every recursive conjunct remains true. The retained shallow delivery
+and new `z` tuple reactivate `O`'s self-correlation at the new final history.
+`EnvOK` now requires `x` to be sequential, contradicting its retained forks.
+`HidingClockExclusion.Finite.delivery_depth` checks the full universal argument;
+it uses neither correctness nor an environment assumption on the measured
+execution.
+
+Nonvacuity has a complete hand proof. Use unrestricted proposals, own-value
+consistent echoes, and a delivery requiring its principal echo certificate
+and local depth at least `N`. Its fairness is `ThyLive` plus positive echo and
+delivery progress. Visible-history saturation with null padding proves both
+ordinary and hiding completion. Since no shallow delivery is permitted,
+`K(h)` equals `Seq_x(h)` on every possible history. This preserves `EnvOK`
+during completion. A proposal, parallel echoes by `p,q`, `N−3` null tuples,
+and a delivery by `q` give an honest `Q`-only `AfterProposal` witness at depth
+exactly `N`. Completing with exactly `Q` live preserves it. The witness itself
+has realized correlation depth zero, and the protocol's environment is wholly
+standard for every `B ≥ 1`.
+
+The lower exclusion and correlation properties are **kernel-checked**. The
+full attaining protocol and its completion are **hand proofs**. Choosing
+`N=B+4` settles the strengthened question; choosing larger `N` disproves the
+original inference that this existential question identifies a universal
+`B+4` optimum. The literal history dependence of correlation is essential to
+this answer and is stated explicitly rather than excluded by an unstated
+restriction.
+
+The original Section 11.3 also asked for HBB4 itself to have the proposed
+closure. Section 9 of the note proves that for this topology at `N=B+4`,
+using the original historical forward rules. The checked slow-delivery bound
+eliminates all shallow deliveries, so `K` reduces to `Seq_x`. Every `L` vote
+has the one globally consistent `L` echo-certificate value. Every `O` vote
+has an ancestral echo at `x`: if `x` remains sequential in the current visible
+history, those values agree; if it has equivocated, the current `O` row is
+empty and `VoteNE` imposes no restriction. The ancestral singleton echo also
+discharges old transfer obligations after the row disappears. Finite visible
+saturation therefore proves hiding completion. The ordinary proposal, echo,
+and ranks `0,…,B` give the matching depth-`B+4` witness. This is a complete
+hand instantiation of original HBB4, independent of its refuted fuse instance.
+
+#### Why per-model coherence alone permits an arbitrary delay
+
+[`environment-filter.md`](environment-filter.md) uses two learners with
+disjoint quorum bases and defines `κ_N` to be identity until a delivery of
+depth below `N` is observed, and universal thereafter. Such a delivery would
+make the disjoint quorums correlated at the final history, contradicting
+`EnvOK`. `EnvironmentFilter.protocol_delivery_depth` checks that exclusion
+for every abstract protocol whose environment implies `EnvOK`.
+
+A complete finite protocol with echo certificates and a local delivery-depth
+guard has ordinary and hiding completion, and a fair honest `Q`-only witness
+at exact depth `N`. Every admissible history has constant identity correlation
+and realized depth zero. The function itself is not globally causally monotone;
+`EnvironmentFilter.not_causallyMonotone` proves its failure on an inadmissible
+singleton history. Setting `N=B+4`, or any larger threshold, settles precisely
+the broader per-model formulation.
+
+#### Scope of the answers
+
+The general negative result allows full observation and the original
+one-way coverage of standard environments. The hiding-clock construction
+answers the added `HidingCompletion` question positively and also keeps every
+admissible execution standard. It uses `B ≥ 1`; the original zero-budget
+three-acceptor questions are answered separately in Section 11.4.
+The original communication requirement on the **fuse** question is already
+met by the independent construction in Section 11.2.
+
+### 11.4 Zero budget
+
+The original open items have the following answers at their stated scopes:
+
+| Original item | Resolution |
+|---|---|
+| Strengthen the `Tri` theorem to forbid one shallow delivery | False under `Protocol` plus `HidingCompletion`; the distinguished-value protocol has a depth-three witness |
+| Establish HBB4 hiding completion on `Tri` | Complete hand proof for finite sorts, constant total correlation, budget zero, and faithful event symbols |
+| Compare the published good-case bounds | Their honest-deliverer termination premise and their all-participant latency measure differ; Section 10.4 gives the precise source comparison |
+| Extend the one-fuse exact witness to `B = 0` | Impossible with `AfterProposal`, by the checked singleton theorem |
+
+The zero-budget completion proof uses two checked facts:
+`HBB4.ZeroBudget.votes_agree` and `echo_certificate_agrees_vote`. They require
+backward rules and the constant-total-correlation environment, not fairness.
+Visible-history saturation can therefore add required rank-zero votes without
+introducing a value conflict. Appending two null layers establishes the
+restricted Knowledge schemes while retaining hidden old worlds in the global
+history.
+
+The shallow counterexample is a different protocol with complete rules in
+[`b0-analysis.md`](b0-analysis.md). Its distinguished value is accepted at ballot
+zero after a proposal. Other values use numbered recovery ballots. The proof
+checks safety by induction over ballots and constructs every hiding completion
+using a live quorum and a ballot above the visible prior ballots. Its semantic
+fairness condition is explicitly specified and satisfied by that construction.
+This proves the claimed mathematical counterexample without asserting that it
+has been encoded as a Lean `Protocol` record.
+
+### 11.5 Budgeted depth and exact witnesses
+
+Both requested positive-budget formalization tasks are complete in
+`LowerBound/BudgetDepth.lean`: `slow_delivery_depth` proves the lower bound
+`B(l) + 4`, and `Rounds.finite_exact_witness` attains `B + 4` on the finite
+fuse topology for every `B ≥ 1` with the requested cone properties.
+`Stable.finite_live_exact_witness` additionally supplies a fair execution of an
+unconditional correct protocol with exactly `Q` live.
+
+The proposed `B = 0` extension had an impossible cone condition, now proved
+impossible by `no_afterProposal_one_fuse`. There is no missing zero-budget
+witness of that shape to construct.
 
 ## 12. Working in the repository
 
-The repository is `hbb-lean`. It is plain Lean 4 with no dependencies, in
-particular no Mathlib; the toolchain is pinned in `lean-toolchain`
-(`leanprover/lean4:v4.24.0-rc1`). `lake build` builds and checks everything
-reachable from the root module, and `lake env lean <file>` checks a single
-file. At the time of writing the material described here is in the working
-tree of the branch `impossibility`, and part of it (`Examples/ThyHBB4C/`,
-`LowerBound/OneRound.lean`, `LowerBound/Vacuity.lean`, this document) is not
-yet committed.
+The project is plain Lean 4 without external dependencies or Mathlib. Its
+`lean-toolchain` pins `leanprover/lean4:v4.24.0-rc1`.
+
+From the repository root, run:
+
+```sh
+lake build
+python3 scripts/check-hub-follows.py --fixture audits/hub_follows/counterexample.json
+python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/counterexample.json
+python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/quorum-counterexample.json
+python3 scripts/check-own-compatible.py --fixture audits/own_compatible/recovery.json
+```
+
+The root module imports the new Lean proof files, including the finite
+completion counterexample, both completed protocol constructions, the exact
+witnesses, the zero-budget lemmas, the two arbitrary-depth exclusions, and the
+former standalone `Vacuity` module.
+The Python commands check fixed, complete certificates; they do not run random
+search. A successful build checks the Lean results, while the separately marked
+hand proofs remain mathematical arguments rather than compiled `Protocol`
+records.
+[`verification.md`](verification.md) records the checked commands, proof
+boundaries, and the original issue-to-result mapping.
 
 Because there is no Mathlib, some familiar things are missing. There is no
 `by_contra`, `push_neg`, `split_ifs` or `linarith`; use
@@ -1333,9 +1844,35 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `LowerBound/Schedule.lean` | The stage schedule and the depth lemmas |
 | `LowerBound/Proof.lean` | The staged construction |
 | `LowerBound/Theorem.lean` | `fuse_depth_lower_bound`, `fuse_depth_lower_bound_proposal`, and their existential forms `depth_lower_bound`, `depth_lower_bound_proposal` |
-| `LowerBound/Vacuity.lean` | Section 8.6: with infinitely many learners no correct protocol exists. Not imported by the root module |
-| `LowerBound/HBB4Protocol.lean` | `ThyHBB4C` as a protocol; the bounds `B + 2` and `B + 3` |
+| `LowerBound/Vacuity.lean` | With infinitely many distinct learners no correct protocol exists; imported and audited |
+| `LowerBound/HBB4Protocol.lean` | Original conditional protocol instance; its completion premise is separately refuted |
 | `LowerBound/OneRound.lean` | Section 10.1: the extra closure property and the three-acceptor result |
+| `LowerBound/BudgetDepth.lean` | Budgeted depth bounds, exact finite `B + 4` witness, singleton impossibility |
+| `LowerBound/CompletionAnalysis.lean` | Ten-world finite counterexample to original completion |
+| `LowerBound/ObservationClosure.lean` | Two null layers establish the exact restricted Knowledge schemes |
+| `LowerBound/FiniteSaturation.lean` | Finite enabled-action saturation without monotone enabledness |
+| `LowerBound/StableFairness.lean` | Separate final-guard fairness theory and correctness |
+| `LowerBound/StableCompletion.lean`, `StableSaturation.lean` | Finite extension construction, completion, unconditional correct protocol |
+| `LowerBound/StableWitness.lean` | Fair exact `B + 4` witness with exactly `Q` live |
+| `LowerBound/EarlyLiveness.lean`, `EarlyDeliveryProtocol.lean` | Exact abstract fuse depth `B + 3`, full-observation completion, failure of hiding completion |
+| `LowerBound/CertificateSafety.lean` | Conflicting rank-`r` certificates force `r+2` row changes; backward-only safety wrapper |
+| `LowerBound/OwnCompatibility.lean` | Row exhaustion and exact terminal-local voting permission |
+| `LowerBound/B0Analysis.lean` | Vote and echo-certificate uniqueness at constant total correlation |
+| `LowerBound/ZeroBudgetBatch.lean` | Generic zero-budget row equality and certificate agreement across a prospective parallel batch |
+| `LowerBound/GlobalCausalEnvironment.lean` | `EnvOK` for globally honest histories under globally causally monotone correlation |
+| `LowerBound/EnvironmentFilter.lean` | Arbitrary-depth exclusion under per-model coherence, and checked failure of global causal monotonicity |
+| `LowerBound/HidingClock.lean`, `HidingClockExclusion.lean` | Globally causal, coherent, depth-one correlation and the universal arbitrary-depth bound under hiding completion |
+| `docs/own-vote-recovery.md` | Complete hand construction attaining `B+3` with original `ThyLive` and hiding completion |
+| `docs/b0-analysis.md` | Complete hand proofs of original HBB4 hiding completion on `Tri` and a single shallow asymmetric protocol |
+| `docs/early-delivery-scope.md` | Hand generalization to every finite participant-independent exposure-based topology |
+| `docs/global-causal-early-delivery.md` | Complete hand construction refuting the finite abstract `B+4` strengthening for arbitrary globally causal correlation |
+| `docs/environment-filter.md` | Complete attaining protocol and hiding completion for the per-model correlation filter |
+| `docs/hiding-clock-bound.md` | Complete arbitrary-depth construction under globally causal correlation and hiding completion, with exact standard witnesses |
+| `docs/verification.md` | Build, certificate verification, axiom audit, and issue-to-result map |
+| `audits/own_compatible/`, `scripts/check-own-compatible.py` | Fixed 55-world recovery regression under exact local voting permission |
+| `audits/hub_follows/`, `scripts/check-hub-follows.py` | Fixed 38-world counterexample and verifier |
+| `audits/preferred_fast0/`, `scripts/check-preferred-fast0.py` | Fixed preferred-fast0 counterexamples and verifier |
 | `docs/hbb4c.tex` | `ThyHBB4C` in the style of the paper |
 
-All paths are relative to `ModalDistribution/` except `docs/`.
+Paths beginning `LowerBound/`, `Core/`, `Logic/`, or `Examples/` are relative to
+`ModalDistribution/`; other paths are relative to the repository root.

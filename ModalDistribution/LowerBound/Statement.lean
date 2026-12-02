@@ -78,8 +78,11 @@ structure Protocol (S : Signature) (P : Type) [Nonempty P] (σ : ProtocolSignatu
   env : Model S P → Prop
   /-- Environment fairness of a complete execution, relative to the participants the
   model marks live. Left abstract beyond the two properties below; intended
-  meaning: live participants are sequential, eventually see every event of the
-  history, and are eventually scheduled whenever they have something to do. -/
+  meaning: live participants are sequential and eventually observe the event
+  atoms performed by live participants. The fields below impose no upper bound
+  on fairness: a protocol may additionally require observation of silent
+  participants' events. `Protocol.HidingCompletion` in `OneRound.lean` is a
+  separate restriction on this possibility. -/
   fair : Model S P → Prop
   /-- In a fair execution, live participants are sequential (HBB4: `LiveSeq`). -/
   fair_sequential : ∀ M : Model S P, fair M → ∀ p : P,

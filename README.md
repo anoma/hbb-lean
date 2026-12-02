@@ -57,12 +57,59 @@ fair completion that satisfies agreement and both liveness properties — for ho
 `Q`-only deliveries, by grafting fairly completed branches, and `D + 2` for
 deliveries that come after a proposal (`fuse_depth_lower_bound_proposal`);
 `depth_lower_bound(_proposal)` are the existential repackagings. The statements
-need only `D + 1` participants and `D + 2` values and are about finite sets: with
-infinitely many values no correct protocol exists
-(`LowerBound/Vacuity.lean`). That a correct protocol in this sense exists on
-finite sets has not been proved (it comes down to fair completion for HBB4). See
+need only `D + 1` distinct participants and `D + 2` distinct values, so they
+admit finite instances. With infinitely many distinct learners on the stated
+fuse environment, no correct protocol exists (`LowerBound/Vacuity.lean`).
+Finite nonvacuity is now proved by
+`HBB4.Stable.finiteProtocol_correct`: the construction uses explicitly revised
+retrospective voting guards and proves finite fair completion. The literal
+abstract fuse bound is attained: `HBB4.Early.finite_depth_tight` gives an
+unconditional correct protocol with a fair, live-quorum delivery at `B + 3`.
+It reads rank-`B` votes as deliveries and requires observation of events from
+silent participants too. `finiteProtocol_not_hiding_completion` proves the
+precise limit of that stronger fairness. A separate complete hand construction
+in [`docs/own-vote-recovery.md`](docs/own-vote-recovery.md) attains `B + 3`
+using the original restricted `ThyLive` and `HidingCompletion`. Its certificate
+safety and terminal-local voting-permission lemmas are kernel-checked in
+`CertificateSafety.lean` and `OwnCompatibility.lean`; the full protocol record
+is explicitly a hand proof.
+
+The finite all-topology question is also resolved under the original abstract
+interface. [`docs/global-causal-early-delivery.md`](docs/global-causal-early-delivery.md)
+gives a complete hand construction for arbitrary globally causally monotone
+correlation, including participant and event-history dependence. It covers
+every standard budget-`B` environment and has exact `B + 3` witnesses. It uses
+full observation and additional recovery environments that preserve `EnvOK`
+but may exceed the budget or fail coherence; the measured witness may use
+one of them. Those choices are permitted by the original theorem's one-way
+coverage and its conclusion over all `Proto.env` executions. No all-topology
+negative claim with a separately standard measured execution is made.
+
+Adding `HidingCompletion` changes the answer. For every `B ≥ 1` and chosen
+threshold `N ≥ 3`, four participants and two learners suffice to force depth
+at least `N`, with globally causally monotone, globally coherent correlation
+of depth at most one. `HidingClockExclusion.Finite.delivery_depth` checks the
+universal exclusion; it needs neither correctness nor an environment assumption
+on the measured execution. The complete hand construction in
+[`docs/hiding-clock-bound.md`](docs/hiding-clock-bound.md) supplies a correct
+protocol with the original `ThyLive` communication rules, hiding completion,
+and fair standard witnesses at exact `N` for both values. The correlation
+function explicitly examines the delivery atom and its causal depth.
+Choosing `N=B+4` answers the proposed strengthened question; arbitrary larger
+thresholds show why that answer alone does not establish HBB4 optimality.
+At the matching threshold `N=B+4`, Section 9 of the same note also proves
+hiding completion and exact attainment for the original HBB4 historical
+forward rules. This is a complete hand proof on the clock topology; it does
+not restore the refuted original completion claim on the fuse topology.
+
+If global causal monotonicity is omitted, an arbitrary minimum depth can also
+be enforced directly through environment admissibility, as shown by
+`EnvironmentFilter.lean` and the nonvacuity proof in
+[`docs/environment-filter.md`](docs/environment-filter.md).
+
+See
 [`docs/depth-gap.md`](docs/depth-gap.md) for a self-contained account of the
-problem, the results and the open questions, and `LowerBound/PLAN.md` for
+problem and these resolutions, and `LowerBound/PLAN.md` for historical
 working notes.
 
 **ThyHBB4C** ([`Examples/ThyHBB4C`](ModalDistribution/Examples/ThyHBB4C.lean),
@@ -74,11 +121,23 @@ with slow ones for learners `l` with `⊨ l ⋈ l ⇒ □[l] seq` (`agreementFas
 `LowerBound/HBB4Protocol.lean` uses the three groups directly as the
 `executions`, `env` and `fair` of a `Protocol` on a given topology and
 correlation relation — locality, free proposals, fairness properties and
-correctness are proved; fair completion on that topology (`Completion σ T κ`) is
-the remaining assumption — yielding `hbb4_protocol_depth_bound`: under fair
-completion on the fuse topology with `B + 1` fuses, budget-`B` slow deliveries
-need depth `≥ B + 2` on honest `Q`-only branches, and `≥ B + 3` after a proposal,
-against `ThyHBB4C`'s own `B + 4`.
+correctness are conditional on fair completion (`Completion σ T κ`). That
+premise is **false** on the finite two-fuse topology: a ten-world prefix leaves
+an old voting obligation that a later vote makes impossible to discharge
+(`CompletionAnalysis.lean`). The counterexample also applies to every larger
+budget on that same topology. The conditional lower-bound theorems remain
+valid implications; they do not supply an unconditional original-HBB4 instance.
+
+The separate `StableFairness`, `StableCompletion`, and `StableSaturation`
+modules preserve the backward and environment rules, change the voting guards
+explicitly, and prove finite completion and correctness on finite fuse
+topologies. `BudgetDepth.slow_delivery_depth` proves the budgeted `B(l) + 4`
+chain under backward rules alone. `Rounds.finite_exact_witness` attains it for
+`B ≥ 1`, and `Stable.finite_live_exact_witness` places the same measured world
+in a fair execution with exactly `Q` live. At `B = 0`, a one-fuse `Q` is a
+singleton, and `AfterProposal` is impossible at every depth. The independent
+zero-budget `Tri` completion and asymmetric-protocol arguments are supplied as
+explicit hand proofs in [`docs/b0-analysis.md`](docs/b0-analysis.md).
 (`Examples/ThyHBB4B` is the earlier ungrouped budgeted copy, now superseded.)
 `MaxDepth` is the attained maximum of row changes along causal chains, not a
 separate budget. The rules are semantic schemata over the existing model because

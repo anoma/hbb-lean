@@ -38,10 +38,13 @@ realized depth is at most `D - 1` in every `EnvOK` model
 for an arbitrary correlation relation a completion may change rows further and a
 budgeted protocol such as `ThyHBB4C` need not have fair completions at all.
 
-Whether the theorems are non-vacuous comes down to whether some correct protocol
-exists on the fuse topology with finitely many participants and values. The
-candidate is `ThyHBB4C` (`HBB4Protocol.lean`), whose fair-completion property on
-this topology is assumed there, not proved.
+Non-vacuity on finite fuse topologies is established in `StableSaturation.lean`:
+`HBB4.Stable.finiteProtocol_correct` constructs a correct protocol for every
+budget without a completion hypothesis. `StableWitness.lean` supplies fair
+executions with a live quorum and an exact `B + 4` slow delivery. These results
+use the explicitly revised retrospective forward guards of `StableFairness.lean`.
+The original `ThyHBB4C` fair-completion premise is false already for two fuses,
+three participants, four values and budget one (`CompletionAnalysis.lean`).
 -/
 
 namespace ModalDistribution.LowerBound

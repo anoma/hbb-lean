@@ -35,12 +35,15 @@ and `.livenessTwoSlow`. For agreement, which must hold without fairness, the
 model's `live` designation is first erased (`stripLive`): with nobody live,
 `ThyLive` and the forward rules hold vacuously.
 
-What is **not** proved here is `fair_completion` — that every `env` execution
-extends to a fair one with a prescribed live set — a nonvacuity theorem about
-the protocol. It is the hypothesis `Completion σ T κ` of `hbb4Protocol`, under
-which `hbb4_protocol_depth_bound` follows from `fuse_depth_lower_bound`. The
-property can only hold when there are finitely many participants and values
-(`Vacuity.lean`).
+The definition retains the explicit hypothesis `Completion σ T κ`; the
+conditional theorems below do not prove that hypothesis. `CompletionAnalysis.lean`
+refutes it on a finite two-fuse topology, even when every budget is at least
+one: a historical voting obligation can survive after its `UoO` guard ceases
+to hold, making its consequence forbidden by `VoteNE`. `Vacuity.lean` gives
+a separate obstruction with infinitely many learners. `StableFairness.lean`
+defines different, retrospective forward guards, and `StableSaturation.lean`
+proves finite completion and an unconditional correct protocol for those rules.
+No original rule or conditional theorem in this file has been changed.
 -/
 
 namespace ModalDistribution.LowerBound.HBB4
