@@ -11,8 +11,9 @@ counterexamples and constructions; Section 12 gives the verification commands.
 
 **Verification levels are explicit.** A named Lean theorem is kernel-checked.
 The finite Python certificates are executable checks, not Lean theorems.
-Results labeled *hand proof* have complete mathematical arguments in the linked
-notes, but no corresponding Lean `Protocol` construction is claimed. Paths
+The full protocol constructions, completion proofs, correctness theorems, and
+exact-depth witnesses are indexed in [`verification.md`](verification.md).
+The driver candidate has a kernel-checked obstruction to fair completion. Paths
 starting with `LowerBound/`, `Examples/`, `Core/`, or `Logic/` are relative to
 `ModalDistribution/`.
 
@@ -26,21 +27,21 @@ starting with `LowerBound/`, `Examples/`, `Core/`, or `Logic/` are relative to
 | Fair witness with a live quorum for the repaired theory | Exact depth `B + 4`, with exactly `Q` live, for `B ≥ 1` | `HBB4.Stable.finite_live_exact_witness` |
 | General fuse lower bound | `B + 3` after a proposal, for `B ≥ 1` | `fuse_depth_lower_bound_proposal` |
 | Question A under the literal abstract `Protocol` definition | **Yes:** `B + 3` is attained by a correct protocol with unconditional finite completion and exactly `Q` live | `HBB4.Early.finite_depth_tight` |
-| Question A with the original `ThyLive` communication schemes and `HidingCompletion` | **Yes:** a separate protocol with exact own-vote permission and one recovery rank attains `B + 3` | Complete hand proof in [`own-vote-recovery.md`](own-vote-recovery.md); core lemmas checked in `CertificateSafety` and `OwnCompatibility` |
-| Question B with globally causal correlation, finite sorts, and the original abstract interface | **No:** every such admissible topology has a correct protocol with a fair exact `B + 3` witness for every nonsingleton quorum and value | Complete hand proof in [`global-causal-early-delivery.md`](global-causal-early-delivery.md), using checked certificate, zero-budget, and history lemmas |
-| Question B with globally causal correlation and the additional `HidingCompletion` property | **Yes, for any prescribed depth `N ≥ 3` when `B ≥ 1`:** four participants and two learners suffice, with correlation depth at most one | `HidingClockExclusion.Finite.delivery_depth`; complete attaining-protocol hand proof in [`hiding-clock-bound.md`](hiding-clock-bound.md) |
-| Original HBB4 on the clock topology at `N = B + 4` | Original historical forward rules have hiding completion and attain the bound | Complete hand proof in [`hiding-clock-bound.md`, Section 9](hiding-clock-bound.md#9-original-hbb4-at-the-matching-threshold), using the checked slow-delivery depth theorem |
-| Question B if global causal monotonicity is omitted and only admissible models must be coherent | **Yes, for any prescribed depth:** correlation can exclude shallow deliveries through `EnvOK` | `EnvironmentFilter.protocol_delivery_depth`; complete nonvacuity hand proof in [`environment-filter.md`](environment-filter.md) |
+| Question A with the original `ThyLive` communication schemes and `HidingCompletion` | **Yes:** a separate protocol with exact own-vote permission and one recovery rank attains `B + 3` | `HBB4.OwnVoteRecovery.finite_depth_tight`, `finiteProtocol_hidingCompletion` |
+| Question B with globally causal correlation, finite sorts, and the original abstract interface | **No:** every such admissible topology has a correct protocol with a fair exact `B + 3` witness for every nonsingleton quorum and value | `EncodedCausal.Witness.exists_protocol`; see [`global-causal-early-delivery.md`](global-causal-early-delivery.md) |
+| Question B with globally causal correlation and the additional `HidingCompletion` property | **Yes, for any prescribed depth `N ≥ 3` when `B ≥ 1`:** four participants and two learners suffice, with correlation depth at most one | `HidingClockExclusion.Finite.delivery_depth`, `PaddedEcho.Clock.attainable` |
+| Original HBB4 on the clock topology at `N = B + 4` | Original historical forward rules have hiding completion and attain the bound | `HBB4.Clock.correct`, `hiding_completion`, `fair_exact` |
+| Question B if global causal monotonicity is omitted and only admissible models must be coherent | **Yes, for any prescribed depth:** correlation can exclude shallow deliveries through `EnvOK` | `EnvironmentFilter.protocol_delivery_depth`, `PaddedEcho.Filter.correct`, `fair_exact` |
 | Certificate safety at one rank below the vote threshold | Conflicting rank-`r` certificates force `r + 2` row changes | `CertificateSafety.conflict_certificates_strict_depth` |
 | The proposed reduced-rank “hub follows” protocol | Cascade Termination fails with three fuses | Fixed 38-world certificate in `audits/hub_follows/` |
-| Original HBB4 hiding completion on the zero-budget three-acceptor topology | Holds for finite sorts and the faithful vocabulary specified in the proof | Hand proof in [`b0-analysis.md`](b0-analysis.md), using `HBB4.ZeroBudget` lemmas |
-| A single depth-three delivery on that zero-budget topology | Possible even with `HidingCompletion`; the protocol treats one value specially | Complete hand construction in [`b0-analysis.md`](b0-analysis.md) |
+| Original HBB4 hiding completion on the zero-budget three-acceptor topology | Holds for finite sorts and the faithful vocabulary specified in the proof | `HBB4.ZeroBudget.CompletionConstruction.triProtocol_correct`, `triProtocol_hiding` |
+| A single depth-three delivery on that zero-budget topology | Possible even with `HidingCompletion`; the protocol treats one value specially | `Asymmetric.protocol_correct`, `protocol_hiding`, `fair_depth_three` |
 | The requested one-fuse `B = 0` witness with `AfterProposal` | Impossible at **every** depth, because `Q` is a singleton | `BudgetDepth.no_afterProposal_one_fuse` |
 
 The original completion premise must not be used as an unproved but plausible
 assumption: it has a finite counterexample. The revised fairness theory is a
 separate definition; no original axiom was silently weakened. The exact fuse
-bound is now `B + 3`, including a hand-constructed protocol with the original
+bound is now `B + 3`, including a kernel-checked protocol with the original
 communication axioms and hiding completion. The finite all-topology question
 is answered separately under the original abstract interface. Its general
 construction uses stronger dissemination and additional recovery environments;
@@ -65,7 +66,7 @@ is now:
 |---|---|
 | Every correct abstract `Protocol` covering the fuse environment | Depth at least `B + 3` |
 | `HBB4.Early.finiteProtocol B`, with observation of every actual non-null tuple | Exact depth `B + 3` is attained; kernel-checked full construction |
-| The own-vote recovery protocol, with `ThyLive` and hiding completion | Exact depth `B + 3` is attained; complete hand construction with checked safety and permission lemmas |
+| The own-vote recovery protocol, with `ThyLive` and hiding completion | Exact depth `B + 3` is attained; kernel-checked protocol and hiding completion |
 | Original budgeted HBB4 slow-delivery backward rules | Depth at least `B + 4`, attained |
 | `HBB4.Stable.finiteProtocol B`, with revised retrospective voting guards | A fair execution with `Q` live attains `B + 4` |
 
@@ -79,8 +80,9 @@ A separate construction answers the version without this stronger network
 requirement. It delivers from rank `B−1` certificates, uses exact compatibility
 with the participant's own votes, and permits one additional recovery rank.
 The complete proof, including hiding completion, is in
-[`own-vote-recovery.md`](own-vote-recovery.md). Its full protocol record is a
-hand proof; the certificate and local-permission arguments are kernel-checked.
+[`own-vote-recovery.md`](own-vote-recovery.md). Its full protocol, correctness,
+completion, and exact witness are checked in `OwnVoteRecovery.lean` and
+`OwnVoteWitness.lean`.
 The original forward-rule completion problem is separately resolved by the
 finite counterexample in Section 11.1.
 
@@ -667,7 +669,7 @@ abstract protocol covering that environment to give an honest `Q`-only delivery
 after a proposal depth at least `B + 3`. The class is nonempty, and the bound
 is attained: `HBB4.Early.finite_depth_tight` proves correctness, the lower
 bound, and a fair exact-depth witness with `Q` live. The separate complete
-hand construction in `own-vote-recovery.md` attains the same depth using the
+kernel-checked construction in `OwnVoteWitness.lean` attains the same depth using the
 original communication axioms and hiding completion.
 
 Budgeted HBB4's own backward rules require slow-delivery depth at least
@@ -1068,8 +1070,8 @@ ordinary `DeliverSlow` events; those are not its abstract delivery event.
 
 The full-observation construction does not meet this restriction:
 `Early.finiteProtocol_not_hiding_completion` proves that failure for every
-budget. A **different protocol** does meet it. The complete hand construction
-in [`own-vote-recovery.md`](own-vote-recovery.md) works on every finite fuse
+budget. A **different protocol** does meet it. The kernel-checked construction
+in `OwnVoteWitness.lean`, explained in [`own-vote-recovery.md`](own-vote-recovery.md), works on every finite fuse
 topology with `D ≥ 2`, environment budget `B = D−1`, and decision rank
 `r = B−1`. Its exact fair witness has depth `r+4 = B+3`.
 
@@ -1129,11 +1131,9 @@ preserve the local guards and establish all restricted Knowledge schemes.
 No proposal is added and no hidden old world is newly observed. This proves
 both ordinary completion and `HidingCompletion`.
 
-Thus the fuse gap is closed under the intended communication restriction as
-well. The full protocol and completion construction are **hand proofs**, with
-the central safety and local-permission lemmas checked in Lean. The complete
-rules and all five abstract protocol properties are given in the note; no
-compiled `Protocol` record is claimed for this second construction.
+The full protocol and all completion and correctness obligations are checked
+in `OwnVoteRecovery.lean`. `OwnVoteWitness.lean` proves the exact fair witness
+and `HBB4.OwnVoteRecovery.finite_depth_tight`.
 
 ### 9.3 Question B: the answer depends on hiding completion
 
@@ -1197,9 +1197,11 @@ The staged proof refutes a delivery unless its cone has, for every ordering of
 the fuses, a causal chain visiting them in that order, starting above a proposal
 and ending strictly below the delivery. A proposal followed by `D` rounds in
 which every fuse observes the whole previous round meets that condition at
-depth `D + 2 = B + 3` (*hand argument*). The early protocol now realizes exactly
-that depth, so no strengthening of the abstract theorem on the same topology
-can raise it to `B + 4`.
+depth `D + 2 = B + 3`. `FuseScheduleLimit.early_delivery_stops_schedule`
+checks the actual recursive schedule's noncoverage at that depth, for every
+ordering of the fuses. The early protocol realizes exactly that depth, so no
+strengthening of the abstract theorem on the same topology can raise it to
+`B + 4`.
 
 The theorem assumes `B ≥ 1`. At `B = 0`, the one-fuse quorum is a singleton and
 the required `AfterProposal` witness is impossible at any depth. The separate
@@ -1234,8 +1236,8 @@ with the two side acceptors live, and uses Cascade to obtain a re-delivery.
 It then grafts the other value's cone into the visible execution. All acceptors
 remain sequential, contradicting Agreement.
 
-Two previous questions about this example are resolved by complete *hand
-proofs* in [`b0-analysis.md`](b0-analysis.md):
+Both questions about this example have kernel-checked protocol constructions,
+explained in [`b0-analysis.md`](b0-analysis.md):
 
 1. The original HBB4 rules, with uniform budget zero, finite sorts, and a
    faithful event vocabulary, admit hiding completion on `Tri`. Constant total
@@ -1360,9 +1362,8 @@ python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/quorum
 This second result is also an executable finite check, not a universal
 impossibility theorem for value-asymmetric protocols.
 
-One structural fact from the earlier investigation remains valid (*hand proof*).
-In an original HBB4 execution on the fuse topology, at most two values can have
-votes. Main-quorum echo certificates all have one value because at least one
+`HBB4.three_vote_values` in `FuseVoteValues.lean` proves that at most two
+values can receive votes in an original HBB4 execution on the fuse topology. Main-quorum echo certificates all have one value because at least one
 fuse stays sequential; every other learner's echo certificate includes the
 sequential hub and therefore has the hub's one echo value. Following a vote's
 finite causal ancestry reaches such an echo certificate. If the two values
@@ -1370,142 +1371,35 @@ differ, any view observing both certificates observes an exposed fuse at their
 intersection. This fact does not imply that the proposed forwarding rules
 satisfy Cascade.
 
-#### The driver variant: bounded evidence, not refuted
+#### The driver candidate cannot supply fair completion
 
-The 38-world certificate does not apply to a stronger hub-follows candidate.
-That candidate adds a *driver* rule, under which a live member may vote
-without `UoO`. In the certificate the live, unexposed fuse `q₃` casts
-`Vote₁(L,x)` at the decision rank, and `L ⋈ L₃` at every one of its tuples. That
-vote is a driver for `(L₃,x)`. The driver variant therefore obliges `q₃` to
-cast `Vote₀(L₃,x)` whenever `VoteNE` permits it, and the trace never casts this
-vote. Sections 9.1 and 9.2 already settle Question A at `B + 3` on this topology, so
-this candidate is a possible third protocol, not a missing answer.
+The stated driver candidate cannot satisfy `Protocol.fair_completion`.
+`DriverCompletion.lean` proves this as `HBB4.DriverCandidate.no_protocol`.
+At `D = 2`, the candidate's decision rank is zero. A kernel-checked ten-world
+prefix respects its rank cap, quorum membership, and hub-following rules.
+Fuse 2 first observes a main-learner echo certificate for value 1 while
+`UoO`, its own-vote licence, and the follower condition hold. It later legally
+casts a main-learner rank-zero vote for value 0.
 
-*Everything below is a hand argument. None of it is mechanised.* On the fuse
-topology with `D ≥ 2` fuses, the candidate uses `D − 1` vote ranks, one
-fewer than HBB4 needs there. Its good-case delivery has depth
-`D + 2 = B + 3`.
+Completing with fuse 2 live makes the historical obligation require its
+value-1 vote. Sequentiality puts that vote after its value-0 vote, and
+`VoteNE` then requires a positive-rank vote forbidden by the cap. The theorem
+applies to any `Protocol` realizing those local rules and admitting the
+standard environment. It does not assert that a fair execution violates
+Agreement or either termination property. Bounded checking of fair executions
+does not establish the extension property needed here.
 
-**The protocol.** Take the backward rules of `ThyHBB4C` (Section 4.2) with slow
-delivery only, and make three changes.
-
-The decision rank of every learner is `D − 2`, and there are no votes above it.
-
-Only the members of a learner's minimal quorum vote for it: the fuses for `L`,
-and `qᵢ` and the hub for `Lᵢ`.
-
-*The hub follows.* The hub casts `Vote_n(Lᵢ, v)` only if a `Vote_n(Lᵢ, v)` by
-`qᵢ` is in its past, at every rank `n`.
-
-The forward rules keep `Echo!` and `DeliverSlow!`. The voting obligations of a
-live member `p` of the minimal quorum of `l` use one new notion. Say that `p`
-has a *driver* for `(l, v)` at a tuple when it has observed a decision-rank
-vote for `v`, cast by a participant it has not seen exposed, for a learner
-that it holds correlated with `l` at all its tuples. Write `Lic_n(l, v)` for
-the condition that `VoteNE` puts on casting `Vote_n(l, v)`, and `Fol_n` for the
-hub's condition above (true for the fuses). Then `p` must cast `Vote_0(l, v)`
-if at some tuple `Fol_0` holds and either it sees an `l`-quorum of echoes of
-`v` and `UoO(l, v)`, or it has a driver for `(l, v)` and `Lic_0(l, v)`. And for
-`n < D − 2` it must cast `Vote_{n+1}(l, v)` if at some tuple it sees an
-`l`-quorum of `Vote_n(l, v)`, `Fol_{n+1}` and `Lic_{n+1}(l, v)` hold, and
-either `UoO(l, v)` holds or it has a driver for `(l, v)`.
-
-**Why HBB4 needs the extra rank and this does not.** With one rank too few,
-HBB4's rules fail as follows. A fuse `q` equivocates. The hub, which has not
-seen this, casts a decision-rank vote for `w` for a learner `Lᵢ` on its own
-authority, by transfer. Meanwhile `L` delivers `v` with the help of `qᵢ`. At
-the end `L ⋈ Lᵢ`, so `Lᵢ` has to deliver `v`, and the hub's vote for `w` is in
-the way: it could change it only on seeing a higher-ranked vote, and there is
-none. The hub got ahead of `qᵢ`, which is the participant that ties `Lᵢ` to
-`L`. Making the hub follow `qᵢ` removes exactly this.
-
-**The argument.** It rests on one lemma, which is HBB4's own.
-
-*Conflict lemma.* If a view contains votes for two different values, at ranks
-at least `r`, for learners that are correlated in that view, then at least
-`r + 1` fuses are exposed in that view. This is
-`conflict_yields_strict_depth_chain` (`Examples/ThyHBB4C/VM.lean`) read on the
-fuse topology, where each change of a row exposes a new fuse. That theorem is
-stated for the whole theory, but its proof uses only the backward rules, the
-correlation rules and vote monotonicity, and the changes above only add
-backward rules. Extracting it in that form has not been done.
-
-*Agreement* needs no ranks at all on this topology. Two deliveries for `L`
-both contain a decision-rank vote by whichever fuse is sequential. Deliveries
-for `L` and `Lᵢ`, with `qᵢ` sequential, both contain one by `qᵢ`. Deliveries for
-`Lᵢ` and `Lⱼ` both contain one by the hub. A sequential participant cannot cast
-decision-rank votes for two values for learners correlated in its view, because
-there is no higher rank to license the change.
-
-*Happy Termination* is as for HBB4: with one value proposed nothing is ever
-contested.
-
-*Cascade Termination.* Suppose `a` and `b` are correlated at the end, a quorum
-of `b` is live, and `x` has been delivered for `a`. The case that matters is
-`b = Lᵢ` with `qᵢ` and the hub live, so `qᵢ` is sequential, and `a` is `L` or
-some `L_m` with `q_m` sequential.
-
-First, both `qᵢ` and the hub come to have a driver for `(Lᵢ, x)`: if `a = L`
-it is `qᵢ`'s own decision-rank vote for `L`, and if `a = L_m` it is the hub's
-decision-rank vote for `L_m`.
-
-Second, `qᵢ` has no decision-rank vote for another value `y`. If `a = L` it
-would have cast decision-rank votes for both. If `a = L_m`, its view would
-contain conflicting decision-rank votes for learners correlated there, so by
-the conflict lemma `D − 1` fuses would be exposed in it; but `qᵢ` and `q_m`
-are not.
-
-Third, the hub has no decision-rank vote for another value `y` for a learner
-`Lⱼ` whose fuse it has not seen exposed. For `j = i` the hub follows `qᵢ`,
-which has no such vote. For `j ≠ i` the hub's view would again contain
-conflicting decision-rank votes for correlated learners, hence `D − 1` exposed
-fuses, while `qᵢ` and `qⱼ` are both unexposed in it.
-
-Then `qᵢ` and the hub climb the ranks for `(Lᵢ, x)`, `qᵢ` first at each rank.
-Below the decision rank any conflicting vote of their own is outranked by the
-driver, and at the decision rank the second and third points say there is no
-conflicting vote. Each step is one of the obligations above.
-
-The remaining case, `b = L`, has all fuses live, so no fuse is ever exposed,
-and by the conflict lemma with `r = 0` only one value is ever voted for.
-
-**The good case.** A fuse proposes; every fuse echoes; the fuses vote at ranks
-`0` to `D − 2`, each rank having seen the previous one; a fuse other than the
-proposer delivers. That is a `Q`-only delivery with an honest cone, after a
-proposal, at depth `D + 2`.
-
-
-**Status.** The argument is a hand proof. Its conflict lemma is
-`conflict_yields_strict_depth_chain` (`Examples/ThyHBB4C/VM.lean`) read on the
-fuse topology. That lemma still has to be restated so that it assumes only the
-backward rules, the correlation rules and vote monotonicity.
-`CertificateSafety.conflict_certificates_strict_depth` is the analogous
-statement for full certificates. The argument assumes a stronger fairness
-condition than `ThyLive`: every live participant eventually sees every event of
-every live participant. Only the three correctness properties are argued.
-
-The bounded model checker `tools/fuse_check/enc.py` (SAT, needs `python-sat`)
-gives the following evidence:
-- For the candidate, it finds no violation up to 24 events on two fuses and up
-  to 22 on three. It finds no clashing obligations up to 18 events on three
-  fuses.
-- It finds counterexamples for each variant that the argument says must fail:
-  HBB4's rules with one rank too few (10 events on two fuses, 20 on three); the
-  hub following at rank 0 only (26 events); letting non-members vote (16
-  events); weaker side conditions that create clashing obligations; and the
-  candidate with one rank fewer still (16 events).
-
-An unsatisfiable instance is evidence within a two-value, one-proposer model.
-It is not a proof, and the checker has not been cross-checked against the Lean
-development. [`tools/fuse_check/README.md`](../tools/fuse_check/README.md)
-lists the exact commands.
+The conflict lemma has a separate backward-only formulation in
+`CappedVoteSafety.lean`: `conflict_yields_strict_depth_chain` assumes only
+backward rules, the rank cap, `EnvOK`, and coherence. Its fuse specialization
+`conflict_exposes_fuses` proves the corresponding exposed-fuse count.
 
 ### 10.4 Other topologies and the published round bounds
 
 The topology sketches in Section 10.2 do not supply a stronger theorem.
 For the literal abstract fairness interface, there is a broader upper-bound
-construction: [`early-delivery-scope.md`](early-delivery-scope.md) proves by hand
-that every finite topology with participant-independent correlation determined
+construction: `ExposureProtocol.lean` and `ExposureWitness.lean`, explained in
+[`early-delivery-scope.md`](early-delivery-scope.md), prove that every finite topology with participant-independent correlation determined
 only by which participants are sequential admits the early-delivery construction.
 Every nonsingleton quorum then has a fair honest `Q`-only `AfterProposal`
 delivery at depth `B + 3`. Section 11.3 states the hypotheses precisely.
@@ -1652,8 +1546,8 @@ finite hiding completion, Agreement, both termination properties, and a fair
 honest `Q`-only `AfterProposal` witness for every `B ≥ 1`.
 
 The supporting `CertificateSafety` and `OwnCompatibility` results are checked
-in Lean. The complete second `Protocol` construction is a hand proof. This
-verification distinction is part of the result, not an omitted hypothesis.
+in Lean. `OwnVoteRecovery.lean` and `OwnVoteWitness.lean` check the complete
+second `Protocol`, its hiding completion, correctness, and exact witness.
 
 The deterministic regression in
 [`audits/own_compatible/RECOVERY.md`](../audits/own_compatible/RECOVERY.md)
@@ -1678,7 +1572,7 @@ The exact answers are:
 
 | Fixed correlation and protocol hypotheses | Answer to a universal `B + 4` bound |
 |---|---|
-| Finite sorts, globally causally monotone `κ`, the original `Protocol` interface, and its original environment coverage and measured-execution conditions | **No:** a complete hand construction gives a correct protocol with exact `B + 3` good-case deliveries for every nonsingleton quorum and value |
+| Finite sorts, globally causally monotone `κ`, the original `Protocol` interface, and its original environment coverage and measured-execution conditions | **No:** a kernel-checked construction gives a correct protocol with exact `B + 3` good-case deliveries for every nonsingleton quorum and value |
 | Globally causally monotone `κ` and the additional `HidingCompletion` property, for `B ≥ 1` | **Yes, for any prescribed threshold `N ≥ 3`:** a four-participant, two-learner construction of correlation depth at most one has a checked universal exclusion and a complete attaining protocol |
 | Arbitrary `κ`, with coherence required only on admissible models | **Yes, for any prescribed threshold `N ≥ 3`:** a nonvacuous environment filter excludes every delivery below `N` |
 
@@ -1690,65 +1584,53 @@ alone establishes a universal communication optimum.
 
 #### The general globally causal construction
 
-[`global-causal-early-delivery.md`](global-causal-early-delivery.md) gives the
-complete local rules, environment, fairness, correctness proof, finite fair
-completion, and exact witness. It permits arbitrary dependence of `κ` on the
-participant and the complete literal prehistory. It neither assumes exposure
-dependence nor changes the domain of `κ` or the fixed abstract delivery symbol.
+`CausalProtocol.lean` defines a concrete protocol for every finite canonical
+signature, topology, and globally causally monotone correlation function.
+`Causal.protocol_covers` accepts every standard model, without requiring it
+to be an execution. `Causal.protocol_correct` proves Agreement and both
+termination properties. `Causal.Witness.fair_exact` supplies the exact
+`B + 3` fair witness for every value and nonsingleton quorum.
+[`global-causal-early-delivery.md`](global-causal-early-delivery.md) states the
+complete rules and fixed-signature encoding.
+`EncodedCausal.Witness.exists_protocol` in `EncodedCausalWitness.lean`
+packages the full result over the caller's original abstract signature and
+correlation function, including standard coverage and all exact witnesses.
 
-Call a history *standard* when it satisfies `EnvOK`, `Coherent`, and
-`DepthLE B`. In a standard local past, a delivery is the last rank-`B` voting
-action. In a nonstandard local past, it requires an observed proposal and
-agreement with every prior delivery related to its target by the
-symmetric-transitive closure of that participant's current correlation
-relation. This closure adds no reflexivity: an isolated learner need not
-be self-correlated. All deliveries obey the same compatibility guard.
+A standard history satisfies `EnvOK`, `Coherent`, and `DepthLE B`.
+The original abstract delivery symbol is interpreted internally as the
+rank-`B` vote. Ordinary echo and vote prerequisites are permitted through that
+rank. Every delivery also checks compatibility with prior deliveries in the
+symmetric-transitive closure of its local correlation relation, without
+adding reflexivity. When the strict past is nonstandard, an observed proposal
+with that same compatibility guard supplies an additional recovery rule.
 
-The environment accepts standard histories, and also a standard history
-followed by one nonstandard parallel batch and then full-history appends.
-Every batch has at most one new tuple per participant. An additional linear
-case handles an initially incoherent empty history. `EnvOK` is an explicit
-environment conjunct and is preserved by these operations. The protocol
-therefore satisfies both original implications on `env`.
+The environment explicitly requires `EnvOK`. It admits all standard histories
+and all histories with at most one proposed value, and closes those bases
+under full-history appends and parallel null layers. The unique-proposal
+bases provide the honest witnesses; they do not restrict coverage of arbitrary
+standard prefixes with conflicting proposals.
 
-Three facts make the construction work:
+`Causal.strong` proves agreement separately at every final observer. Standard
+bases use the decision-vote conflict theorem. Single-proposal bases use
+causal provenance. A full-history append satisfies
+`κ(q,H+t) ⊆ κ(t.place,H)` by global causal monotonicity, so the compatibility
+guard preserves that invariant. Null layers add no deliveries and preserve
+it as well. The same inclusions and preservation of sequentiality maintain
+`EnvOK`.
 
-1. **The first nonstandard batch is safe.** At positive budget, every old
-   delivery and every new batch delivery has a rank-`B−1` certificate already
-   in the standard prefix. `CertificateSafety` makes those certificates agree
-   in every relevant old observer row. At budget zero,
-   `ZeroBudgetBatch.final_zero_supports_agree_of_backward` supplies the
-   corresponding echo-certificate argument.
-2. **Later full-history appends preserve safety.** If `t=(p,E,H)` is appended,
-   global causal monotonicity implies
-   `κ(q,H+t) ⊆ κ(p,H)` for every final observer `q`. Their
-   symmetric-transitive closures satisfy the same inclusion. The local
-   compatibility guard therefore preserves agreement for every observer,
-   even when later relations are not themselves coherent.
-3. **Completion is finite.** While the history stays standard, saturate
-   permitted echo and vote pairs using the repaired `UoO` progress argument.
-   After standardness fails, saturate the permitted delivery pairs. Only
-   finitely many participant/label pairs can be added. Two sequential null
-   sweeps after each addition establish `ThyLive` and full observation.
-   The terminal history satisfies both semantic termination implications.
+Finite saturation discharges enabled echo and vote pairs in standard histories
+and enabled recovery deliveries in nonstandard histories. Eligibility need
+not be monotone. Two null layers establish restricted `ThyLive` and complete
+event observation after each step. The saturated history satisfies both
+model-local termination implications. Thus the semantic fairness clauses are
+proved for every completion, rather than supplied as construction assumptions.
 
-The proof does not assume that `maxDepth` is preserved for arbitrary `κ`.
-It explicitly permits leaving the standard environment and proves correctness
-there as well. The measured execution may be one of those additional
-environments. This is allowed by `executionsOn T κ`, which is the measured
-class in the original lower-bound theorem.
-
-For the witness, build the usual proposal, echo, and voting layers within
-`Q`. If the history stays standard, the last voting action delivers at
-`B + 3`. If a layer first becomes nonstandard earlier, the permitted recovery
-delivery finishes by `B + 3`; null padding gives exact equality. Completing
-with exactly `Q` live preserves the measured tuple and its strict past.
-
-This is a **complete hand construction**, not a compiled generic `Protocol`
-record. Its positive- and zero-budget safety steps, the relevant history
-facts, and the restricted Knowledge construction have named checked lemmas.
-The finite sorts are explicit assumptions; the fuse-specific infinite-learner
-vacuity theorem is not used to remove them for arbitrary correlation functions.
+The exact witness consists of a proposal, parallel echoes, and parallel vote
+ranks `0,…,B` in the chosen quorum. All labels carry one value, so the
+compatibility guards hold. Its history is admitted even if it is nonstandard.
+Completion with exactly that quorum live preserves the measured tuple,
+`AfterProposal`, honesty, and exact depth. No reverse implication from `env`
+to coherence or budget is asserted for this generic result.
 
 #### The earlier exposure-based result retains a stronger environment guarantee
 
@@ -1757,8 +1639,9 @@ assumes `κ(p,h,a,b)=F(Seq(h),a,b)`, independently of `p`. Here full-history
 appends preserve the complete sequentiality set, correlation, coherence, and
 realized depth. Its fair witness therefore remains standard throughout.
 It applies to every finite topology of that form, including static
-correlation, and needs no recovery environment. The fuse instance is fully
-encoded in `EarlyDeliveryProtocol.lean`.
+correlation, and needs no recovery environment. The general construction is
+checked in `ExposureProtocol.lean` and `ExposureWitness.lean`; the fuse
+instance is checked in `EarlyDeliveryProtocol.lean`.
 
 #### A globally causal arbitrary-depth bound with hiding completion
 
@@ -1802,7 +1685,7 @@ and new `z` tuple reactivate `O`'s self-correlation at the new final history.
 it uses neither correctness nor an environment assumption on the measured
 execution.
 
-Nonvacuity has a complete hand proof. Use unrestricted proposals, own-value
+`PaddedEcho.Clock.attainable` checks nonvacuity and attainment. Use unrestricted proposals, own-value
 consistent echoes, and a delivery requiring its principal echo certificate
 and local depth at least `N`. Its fairness is `ThyLive` plus positive echo and
 delivery progress. Visible-history saturation with null padding proves both
@@ -1814,8 +1697,8 @@ exactly `N`. Completing with exactly `Q` live preserves it. The witness itself
 has realized correlation depth zero, and the protocol's environment is wholly
 standard for every `B ≥ 1`.
 
-The lower exclusion and correlation properties are **kernel-checked**. The
-full attaining protocol and its completion are **hand proofs**. Choosing
+The lower exclusion, correlation properties, full attaining protocol,
+completion, and fair exact witnesses are **kernel-checked**. Choosing
 `N=B+4` settles the strengthened question; choosing larger `N` disproves the
 original inference that this existential question identifies a universal
 `B+4` optimum. The literal history dependence of correlation is essential to
@@ -1832,8 +1715,9 @@ history, those values agree; if it has equivocated, the current `O` row is
 empty and `VoteNE` imposes no restriction. The ancestral singleton echo also
 discharges old transfer obligations after the row disappears. Finite visible
 saturation therefore proves hiding completion. The ordinary proposal, echo,
-and ranks `0,…,B` give the matching depth-`B+4` witness. This is a complete
-hand instantiation of original HBB4, independent of its refuted fuse instance.
+and ranks `0,…,B` give the matching depth-`B+4` witness.
+`HBB4.Clock.correct`, `hiding_completion`, and `fair_exact` check the full
+instantiation of original HBB4 on this topology.
 
 #### Why per-model coherence alone permits an arbitrary delay
 
@@ -1869,7 +1753,7 @@ The original open items have the following answers at their stated scopes:
 | Original item | Resolution |
 |---|---|
 | Strengthen the `Tri` theorem to forbid one shallow delivery | False under `Protocol` plus `HidingCompletion`; the distinguished-value protocol has a depth-three witness |
-| Establish HBB4 hiding completion on `Tri` | Complete hand proof for finite sorts, constant total correlation, budget zero, and faithful event symbols |
+| Establish HBB4 hiding completion on `Tri` | `ZeroBudgetCompletion.lean`: checked completion, concrete protocol, correctness, and hiding completion |
 | Compare the published good-case bounds | Their honest-deliverer termination premise and their all-participant latency measure differ; Section 10.4 gives the precise source comparison |
 | Extend the one-fuse exact witness to `B = 0` | Impossible with `AfterProposal`, by the checked singleton theorem |
 
@@ -1923,9 +1807,8 @@ completion counterexample, both completed protocol constructions, the exact
 witnesses, the zero-budget lemmas, the two arbitrary-depth exclusions, and the
 former standalone `Vacuity` module.
 The Python commands check fixed, complete certificates; they do not run random
-search. A successful build checks the Lean results, while the separately marked
-hand proofs remain mathematical arguments rather than compiled `Protocol`
-records.
+search. A successful build checks the Lean protocol records, completion and
+correctness proofs, exact witnesses, and guarded axiom audits.
 [`verification.md`](verification.md) records the checked commands, proof
 boundaries, and the original issue-to-result mapping.
 
@@ -1997,17 +1880,17 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `LowerBound/GlobalCausalEnvironment.lean` | `EnvOK` for globally honest histories under globally causally monotone correlation |
 | `LowerBound/EnvironmentFilter.lean` | Arbitrary-depth exclusion under per-model coherence, and checked failure of global causal monotonicity |
 | `LowerBound/HidingClock.lean`, `HidingClockExclusion.lean` | Globally causal, coherent, depth-one correlation and the universal arbitrary-depth bound under hiding completion |
-| `docs/own-vote-recovery.md` | Complete hand construction attaining `B+3` with original `ThyLive` and hiding completion |
-| `docs/b0-analysis.md` | Complete hand proofs of original HBB4 hiding completion on `Tri` and a single shallow asymmetric protocol |
-| `docs/early-delivery-scope.md` | Hand generalization to every finite participant-independent exposure-based topology |
-| `docs/global-causal-early-delivery.md` | Complete hand construction refuting the finite abstract `B+4` strengthening for arbitrary globally causal correlation |
+| `docs/own-vote-recovery.md` | Explanation of `OwnVoteRecovery` and `OwnVoteWitness` |
+| `docs/b0-analysis.md` | Explanation of `ZeroBudgetCompletion` and `AsymmetricProtocol` |
+| `docs/early-delivery-scope.md` | Explanation of `ExposureProtocol` and `ExposureWitness` |
+| `docs/global-causal-early-delivery.md` | Explanation of the globally causal compiler and fixed-signature encoding |
 | `docs/environment-filter.md` | Complete attaining protocol and hiding completion for the per-model correlation filter |
 | `docs/hiding-clock-bound.md` | Complete arbitrary-depth construction under globally causal correlation and hiding completion, with exact standard witnesses |
 | `docs/verification.md` | Build, certificate verification, axiom audit, and issue-to-result map |
 | `audits/own_compatible/`, `scripts/check-own-compatible.py` | Fixed 55-world recovery regression under exact local voting permission |
 | `audits/hub_follows/`, `scripts/check-hub-follows.py` | Fixed 38-world counterexample and verifier |
 | `audits/preferred_fast0/`, `scripts/check-preferred-fast0.py` | Fixed preferred-fast0 counterexamples and verifier |
-| `tools/fuse_check/` | SAT bounded model checker for HBB4 variants on the fuse topology (needs `python-sat`); evidence for the driver variant of Section 10.3 and the completion failure of Section 11.1 |
+| `tools/fuse_check/` | SAT bounded model checker for HBB4 variants on the fuse topology (needs `python-sat`); bounded execution evidence; driver completion is separately refuted in Lean |
 | `docs/hbb4c.tex` | `ThyHBB4C` in the style of the paper |
 
 Paths beginning `LowerBound/`, `Core/`, `Logic/`, or `Examples/` are relative to

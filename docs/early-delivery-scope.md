@@ -1,11 +1,14 @@
 # Scope of early delivery: finite exposure-based correlation
 
-This note proves a generalization of the early-delivery construction beyond
-the fuse topology. The generalization is a **hand proof**. The corresponding
-fuse instance, its correctness, fair completion, and exact-depth witness are
-kernel-checked in
-[`EarlyDeliveryProtocol.lean`](../ModalDistribution/LowerBound/EarlyDeliveryProtocol.lean),
-including `HBB4.Early.finite_depth_tight` for every `B ≥ 1`.
+The general exposure-based construction is kernel-checked in
+[`ExposureProtocol.lean`](../ModalDistribution/LowerBound/ExposureProtocol.lean)
+and [`ExposureWitness.lean`](../ModalDistribution/LowerBound/ExposureWitness.lean).
+`Exposure.protocol` is a concrete `Protocol`; `protocol_correct` proves all
+three correctness properties, `Construction.completion` supplies finite
+completion, and `exact_witness` attains `B + 3` with precisely the quorum live.
+The environment-preservation proof is in
+[`ExposureEnvironment.lean`](../ModalDistribution/LowerBound/ExposureEnvironment.lean).
+The fuse specialization is also checked as `HBB4.Early.finite_depth_tight`.
 
 The result concerns the literal abstract `Protocol` of
 [`Statement.lean`](../ModalDistribution/LowerBound/Statement.lean). Its fairness

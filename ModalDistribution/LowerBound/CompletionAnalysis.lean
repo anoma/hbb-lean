@@ -432,6 +432,95 @@ event symbols in this example are distinct, including the vote ranks. -/
 theorem not_completion : ¬ Completion symbols params.T params.κ :=
   not_completion_of_budget (fun _ => 1) (fun _ => Nat.le_refl _)
 
+/-! ## The capped driver candidate
+
+The same prefix uses only rank zero and quorum members, with no hub vote.
+It therefore also meets the driver's stricter backward permissions at `D = 2`.
+Its historical echo-certificate obligation cannot be discharged by a live
+sequential fuse when all higher vote ranks are forbidden.
+-/
+
+theorem driver_prefix_backward : BackwardRules model (symbolsAtBudget (fun _ => 0)) :=
+  backward_at_budget _
+
+theorem driver_prefix_environment : Env symbols model ∧ model.learner = params.T ∧
+    corrOf symbols.toBase model = params.κ ∧ isSequential (2 : Fin 3) model.history.val :=
+  ⟨environment, topology, correlation, live_sequential⟩
+
+theorem driver_prefix_voters {w : World (Fin 3) signature.EventType} {l v : Fin 4} {n : Nat}
+    (h : ⟪w⟫ ⊨[model] symbols.vote l v n) :
+    n = 0 ∧ w.place ∈ params.base l ∧ w.place ≠ (0 : Fin 3) := by
+  obtain ⟨_, hn, hc⟩ := vote_cases h
+  refine ⟨hn, ?_, ?_⟩
+  · rcases hc with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · exact (params.mem_base_fuse (i := 1) (by simp [Params.isFuse, params])).mpr (Or.inl rfl)
+    · exact (main_base _).mpr (Or.inl rfl)
+    · exact (main_base _).mpr (Or.inr rfl)
+  · rcases hc with ⟨rfl, _⟩ | ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> decide
+
+theorem driver_prefix_events (Pr : MaybeEvent signature.EventType → Prop)
+    (hnull : Pr †) (hprop : ∀ v, Pr (.some ⟨symbols.proposeSymb, [v]⟩))
+    (hecho : ∀ v, Pr (.some ⟨symbols.echoSymb, [v]⟩))
+    (hvote : ∀ l v, Pr (.some ⟨symbols.voteSymb 0, [l, v]⟩)) :
+    ∀ w ∈ model.history.val, Pr w.event := by
+  intro w hw
+  simp only [mem_history, mem_h5, mem_k4] at hw
+  rcases hw with rfl | (rfl | rfl | rfl | rfl | rfl) | (rfl | rfl | rfl | rfl)
+  · exact hvote 0 0
+  · exact hvote 0 0
+  · exact hvote 1 0
+  · exact hecho 0
+  · exact hecho 0
+  · exact hprop 0
+  · exact hnull
+  · exact hecho 1
+  · exact hecho 1
+  · exact hprop 1
+
+theorem driver_prefix_trigger :
+    ∃ t ∈ model.history.val, t.place = (2 : Fin 3) ∧
+      ∀ N : Model signature (Fin 3), N.learner = model.learner →
+        model.history.val ⊆ N.history.val →
+        (⟪t⟫ ⊨[N] symbols.echoCertificate 0 1) ∧
+        UncontestedOrOutranked N symbols t 0 1 ∧
+        ∀ b u n, ¬ (⟪t⟫ ⊨[N] ↓ᶠ (symbols.vote b u n)) := by
+  refine ⟨trigger, by simp, rfl, ?_⟩
+  intro N hT hsub
+  refine ⟨trigger_certificate hT hsub, trigger_uoo N, ?_⟩
+  intro b u n h
+  obtain ⟨e, he, _, hE⟩ := (Sat.past ..).mp h
+  exact trigger_no_votes N b u n ⟨e, he, hE⟩
+
+/-- The driver's historical zero-rank obligation is incompatible with every
+rank-capped extension preserving fuse 2's sequentiality. This uses no fairness
+model-checking assumption and places no restriction on the other new actors. -/
+theorem driver_no_rank_zero_extension {N : Model signature (Fin 3)}
+    (hN : BackwardRules N (symbolsAtBudget (fun _ => 0)))
+    (hκ : corrOf symbols.toBase N = params.κ)
+    (hsub : model.history.val ⊆ N.history.val)
+    (hseq : isSequential (2 : Fin 3) N.history.val)
+    (hcap : ∀ {w : World (Fin 3) signature.EventType} {l v : Fin 4} {n : Nat},
+      (⟪w⟫ ⊨[N] symbols.vote l v n) → n = 0)
+    (hforced : OccursAt N (2 : Fin 3) (symbols.vote 0 1 0)) : False := by
+  have hwM : later ∈ model.history.val := by simp
+  have hwN : later ∈ N.history.val := hsub later hwM
+  obtain ⟨e, he, hep, hev⟩ := hforced
+  have heNew : e ∉ model.history.val := fun heM =>
+    original_no_vote_one heM 0 0 (ofEvent_iff.mp hev).1
+  have hwe : later ≪ e := by
+    rcases hseq later e hwN he rfl hep with h | h | h
+    · exact h
+    · exact False.elim (heNew (model.history.time_subset hwM e h))
+    · exact False.elim (heNew (h ▸ hwM))
+  have hpast : ⟪e⟫ ⊨[N] ↓ᶠ (symbols.vote 0 0 0) :=
+    (Sat.past N e _).mpr ⟨later, hwe, hep.symm, ofEvent_iff.mpr ⟨rfl, hwN⟩⟩
+  have hself : Correlated N symbols.correlationSymb e (0 : Fin 4) 0 :=
+    (params.correlated_iff hκ _ _ _).mpr (Or.inl rfl)
+  obtain ⟨c, m, hm, _, hobs⟩ := hN.voteNE (N.time_le_of_mem he) hev hpast hself (by decide)
+  obtain ⟨z, _, hz⟩ := observedAt_iff.mpr hobs
+  have hm0 := hcap hz
+  omega
+
 /-- info: 'ModalDistribution.LowerBound.CompletionCounterexample.not_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_completion

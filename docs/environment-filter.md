@@ -11,8 +11,10 @@ is not globally causally monotone.
 The exclusion and the failure of global causal monotonicity are
 kernel-checked in
 [`EnvironmentFilter.lean`](../ModalDistribution/LowerBound/EnvironmentFilter.lean).
-The complete protocol and its nonvacuity construction below are a **hand
-proof**, not a checked `Protocol` record.
+The full protocol is kernel-checked in
+[`FilterProtocol.lean`](../ModalDistribution/LowerBound/FilterProtocol.lean):
+`PaddedEcho.Filter.correct`, `hiding_completion`, and `fair_exact` prove
+correctness, hiding completion, and a fair exact-depth witness for either value.
 
 ## 1. Exact quantifiers
 

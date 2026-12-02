@@ -24,6 +24,22 @@ import ModalDistribution.LowerBound.HidingClock
 import ModalDistribution.LowerBound.HidingClockExclusion
 import ModalDistribution.Examples.ThyAgreement
 import ModalDistribution.LowerBoundAgreement.Theorem
+import ModalDistribution.LowerBound.ExposureWitness
+import ModalDistribution.LowerBound.CausalProtocol
+import ModalDistribution.LowerBound.OwnVoteWitness
+import ModalDistribution.LowerBound.AsymmetricProtocol
+import ModalDistribution.LowerBound.ZeroBudgetCompletion
+import ModalDistribution.LowerBound.FuseVoteValues
+import ModalDistribution.LowerBound.ClockProtocol
+import ModalDistribution.LowerBound.FilterProtocol
+import ModalDistribution.LowerBound.ClockHBB4Protocol
+import ModalDistribution.LowerBound.EncodedCausalWitness
+import ModalDistribution.LowerBound.EncodedCausalProtocol
+import ModalDistribution.LowerBound.FixedSignatureEncoding
+import ModalDistribution.LowerBound.CausalWitness
+import ModalDistribution.LowerBound.FuseScheduleLimit
+import ModalDistribution.LowerBound.CappedVoteSafety
+import ModalDistribution.LowerBound.DriverCompletion
 
 /-!
 # Axiom audit
@@ -669,3 +685,85 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.HidingClockExclusion.Finite.delivery_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HidingClockExclusion.Finite.delivery_depth
+
+/-! ## Full protocol constructions -/
+
+/-- info: 'ModalDistribution.LowerBound.Exposure.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Exposure.protocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.Exposure.Construction.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Exposure.Construction.completion
+
+/-- info: 'ModalDistribution.LowerBound.Exposure.exact_witness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Exposure.exact_witness
+
+/-- info: 'ModalDistribution.LowerBound.Causal.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Causal.protocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.Causal.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Causal.completion
+
+/-- info: 'ModalDistribution.LowerBound.Causal.protocol_covers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.Causal.protocol_covers
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finiteProtocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finiteProtocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finiteProtocol_hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finiteProtocol_hidingCompletion
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finite_depth_tight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.finite_depth_tight
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.protocol_covers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.protocol_covers
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.delivery_lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.OwnVoteRecovery.delivery_lower_bound
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.DriverCandidate.no_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.DriverCandidate.no_protocol
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.CappedVoteSafety.conflict_yields_strict_depth_chain' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.CappedVoteSafety.conflict_yields_strict_depth_chain
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.CappedVoteSafety.conflict_exposes_fuses' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.CappedVoteSafety.conflict_exposes_fuses
+
+/-- info: 'ModalDistribution.LowerBound.FuseScheduleLimit.early_delivery_stops_schedule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FuseScheduleLimit.early_delivery_stops_schedule
+
+/-- info: 'ModalDistribution.LowerBound.EncodedCausal.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EncodedCausal.protocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.EncodedCausal.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EncodedCausal.completion
+
+/-- info: 'ModalDistribution.LowerBound.EncodedCausal.protocol_covers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EncodedCausal.protocol_covers
+
+/-- info: 'ModalDistribution.LowerBound.EncodedCausal.Witness.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EncodedCausal.Witness.fair_exact
+
+/-- info: 'ModalDistribution.LowerBound.EncodedCausal.Witness.exists_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EncodedCausal.Witness.exists_protocol

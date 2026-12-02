@@ -23,9 +23,12 @@ The relevant results are `HidingClock.causallyMonotone`,
 `HidingClockExclusion.delivery_depth`. The closed four-participant,
 two-learner instance is
 `HidingClockExclusion.Finite.delivery_depth`.
-The complete finite protocol, correctness, hiding completion, and exact-depth
-witness below are a **hand proof**. They are not claimed as a compiled
-`Protocol` record.
+The attaining protocol is kernel-checked in
+[`ClockProtocol.lean`](../ModalDistribution/LowerBound/ClockProtocol.lean):
+`PaddedEcho.Clock.correct`, `hiding_completion`, `fair_exact`, and `attainable`.
+The original HBB4 instance is checked in
+[`ClockHBB4Protocol.lean`](../ModalDistribution/LowerBound/ClockHBB4Protocol.lean):
+`HBB4.Clock.completion`, `correct`, `hiding_completion`, and `fair_exact`.
 
 ## 1. Exact setting and quantifiers
 
@@ -484,7 +487,7 @@ with exact delivery depth `N`.
 
 ## 9. Original HBB4 at the matching threshold
 
-There is also a complete hand proof of hiding completion for the original
+There is also a kernel-checked proof of hiding completion for the original
 budgeted HBB4 rules on this particular topology when `N=B+4`. Here the
 abstract delivery atom in (1) is `DeliverSlow`; the canonical fast-delivery
 atom is distinct and does not activate the predicate. Assume the canonical
@@ -577,7 +580,8 @@ and no proposal is added. This proves both ordinary `Completion` and
 `HidingCompletion` for the original backward rules and original historical
 forward rules on this fixed topology. The conditional `hbb4Protocol`
 construction and its correctness theorem therefore apply mathematically.
-The complete instantiation remains a hand proof.
+`HBB4.Clock.completion` and `hiding_completion` check this full instantiation;
+`HBB4.Clock.fair_exact` supplies its matching fair witness.
 
 ### 9.3 A matching HBB4 witness
 

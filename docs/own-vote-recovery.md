@@ -1,12 +1,12 @@
 # A fuse protocol with local voting permission and one recovery rank
 
-This is a complete **hand construction**, not a kernel-checked `Protocol`
-record. The certificate-safety and local-permission lemmas used below are
-kernel-checked in
-[`CertificateSafety.lean`](../ModalDistribution/LowerBound/CertificateSafety.lean)
-and [`OwnCompatibility.lean`](../ModalDistribution/LowerBound/OwnCompatibility.lean).
-The construction uses the original restricted `ThyLive` axioms. Its
-completion proof also establishes `Protocol.HidingCompletion`.
+The full protocol, ordinary and hiding completion, Agreement, both termination
+properties, and exact-depth witnesses are kernel-checked in
+[`OwnVoteRecovery.lean`](../ModalDistribution/LowerBound/OwnVoteRecovery.lean)
+and [`OwnVoteWitness.lean`](../ModalDistribution/LowerBound/OwnVoteWitness.lean).
+The finite headline theorems are `HBB4.OwnVoteRecovery.finiteProtocol_correct`,
+`finiteProtocol_hidingCompletion`, and `finite_depth_tight`. The construction
+uses the original restricted `ThyLive` communication schemes.
 
 For every finite fuse topology with `D ≥ 2`, write
 

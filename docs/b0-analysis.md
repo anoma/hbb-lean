@@ -1,10 +1,15 @@
 # Zero budget: completion and a value-asymmetric shallow protocol
 
-This note gives two mathematical proofs. They are **hand proofs**, not
-kernel-checked constructions of `Protocol` records. The HBB4 value-uniqueness
-lemmas used in the first proof are kernel-checked in
-`ModalDistribution/LowerBound/B0Analysis.lean`. No existing definition is
-changed.
+Both protocol constructions are kernel-checked.
+[`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/ZeroBudgetCompletion.lean)
+proves original HBB4 ordinary and hiding completion for every finite topology
+with constant total correlation, including `Tri`. Its concrete finite instance
+is `HBB4.ZeroBudget.CompletionConstruction.triProtocol`.
+[`AsymmetricProtocol.lean`](../ModalDistribution/LowerBound/AsymmetricProtocol.lean)
+contains the value-asymmetric protocol, unbounded-ballot safety and recovery,
+`protocol_correct`, `protocol_hiding`, and the fair `fair_depth_three` witness,
+in namespace `Asymmetric`. The vote-uniqueness lemmas are in
+[`B0Analysis.lean`](../ModalDistribution/LowerBound/B0Analysis.lean).
 
 The two results have different scopes:
 
