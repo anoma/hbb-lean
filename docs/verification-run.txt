@@ -1,56 +1,76 @@
-Verification run: 2026-12-03
+Verification run: 2026-12-03 — update 03, delivery-invariant computation
 Pinned Lean toolchain: leanprover/lean4:v4.24.0-rc1
 
-Final full-project Lean build
+Final integrated full-project Lean build
 Command: lake build
 Exit status: 0
-✔ [243/245] Built ModalDistribution.AxiomAudit (10s)
-✔ [244/245] Built ModalDistribution (367ms)
-Build completed successfully (245 jobs).
+✔ [265/267] Built ModalDistribution.AxiomAudit (12s)
+✔ [266/267] Built ModalDistribution (478ms)
+Build completed successfully (267 jobs).
 
-The full build includes ModalDistribution.AxiomAudit and the fifteen new
-instance-optimality modules. Guarded declarations check their expected axiom
-sets, using only the standard propext, Classical.choice and Quot.sound axioms.
-Executable-evaluator equivalence and selected constructive lemmas require
+The full build imports all twenty-two added Lean modules and includes nineteen
+new guarded headline declarations in ModalDistribution.AxiomAudit. Their
+axiom dependencies are only propext, Classical.choice and Quot.sound.
+Executable-evaluator equivalence and selected invariance lemmas require
 only propext and Quot.sound.
 
-Guarded executable checks included in the build
-- The explicit halting program halts; the looping program has not halted after
-  1000 interpreter steps.
-- Their finite-history correlation evaluations distinguish the two cases.
-- Bounded optimum intervals evaluate to (5,5) and (3,5), respectively.
-- HubFast finite replay with protected learners [7,9] and value 1000000 returns
-  some (11,6): eleven worlds and six actual fast deliveries.
+New guarded executable checks included in the build
+- Invariant machine-family bounds evaluate to (4,4) after detecting halting,
+  and (3,4) for the explicit looping example at the specified finite fuel.
+- The three-payload evaluator distinguishes the two same-exposure scope
+  examples, returning false and true.
+- Exposure-profile enumeration checks the constant and changing star examples.
+- A literal exposure table with two participants and one learner returns
+  exactly [[false,true], [true,false], [true,true]].
 
-Kernel-checked endpoints
-- Exact original slow optimum: three for nonhalting, five for halting.
-- An early-prefix equivalence for the effective-compiler obstruction, without
-  deciding fairness or environment validity.
-- Nonhalting fast-preserving all-target upper bound of four.
-- Principal-quorum optimum three and crossed-fuse optimum four.
-- Fast-enabled star depth two with arbitrary nonempty values and per-learner
-  budgets; exposure specialization with an actual row change.
+New kernel-checked endpoints
+- Exact original slow optimum: three for nonhalting, four for halting.
+- Every input satisfies delivery invariance, original environment stability,
+  null-observation invariance, coherence and a nonempty standard environment.
+- An early-pair equivalence for the effective-compiler obstruction, without
+  fairness or environment-validity tests on enumerated source executions.
+- Certified bounded-simulation intervals and arbitrary bounded-height query
+  agreement between programs with different exact optima.
+- A full original instance of optimum four for which every binary payload
+  restriction admits an all-target protocol within depth three.
+- The payload separation is proved not exposure-based.
+- Exact executable finite exposure-environment evaluation, assuming original
+  stability, a finite cover of all values, and a sound/covering quorum basis.
+- An honest cone at cap d has at most participants.length * d distinct worlds.
+- The canonical finite fuse instance has exact all-target optimum B+3 for
+  every B>=1; the upper protocol serves every target simultaneously.
 
-The final undecidability conclusion applies the classical external halting
-undecidability theorem to the checked reduction. That classical theorem is
-not itself formalized in this repository. The finite exposure truth-table
-classification is not claimed.
+The final undecidability conclusion applies the external classical halting
+undecidability theorem to the checked finite-machine reduction. That classical
+theorem is not itself formalized here. The original slow optimum is not
+replaced by a separately minimized fast-constrained optimum. Adding fast
+contracts to a compiler required to attain the original optimum remains an
+excluded stronger requirement.
+
+Finite exposure-table optimum computation, its optimal executable compiler,
+and binary-payload sufficiency for that narrower class remain unresolved.
+The finite environment evaluator is not a protocol-synthesis algorithm.
 
 Final source and documentation checks
+Command: python3 scripts/check-update-03.py
+Exit status: 0
 {
-  "lean_files_scanned": 246,
+  "lean_files_scanned": 268,
   "proof_holes_or_declared_axioms": [],
-  "documents_checked": 10,
-  "relative_file_links_checked": 280,
-  "broken_file_links": []
+  "documents_checked": 16,
+  "relative_file_links_checked": 394,
+  "broken_file_links": [],
+  "invalid_control_characters": []
 }
-The Lean scan excludes .lake output and strips comments and string literals
-before checking the sorry, admit and axiom tokens. Link checking excludes
-literal code and checks relative file targets, not Markdown heading anchors.
+The Lean scan excludes .lake output and strips nested comments and string
+literals before checking the sorry, admit and axiom tokens. Link checking
+excludes fenced and inline code and checks relative file targets, not Markdown
+heading anchors. The script is included for reproduction.
 
 Previously executed finite audits (unchanged scripts and fixtures)
 These outputs are retained from the earlier verification run in this task.
-The follow-up work changes Lean source and documentation only.
+The earlier audit scripts and fixtures are unchanged. This update adds Lean
+source, documentation and a separate source/link verification script.
 
 $ python3 scripts/check-hub-follows.py --fixture audits/hub_follows/counterexample.json
 Exit status: 0

@@ -1,5 +1,28 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 03: computation within the delivery-invariant class
+
+The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
+
+The new follow-up result stays within `DeliveryInvariant.Invariant` on **both**
+branches of a halting reduction. Four participants, six fixed learner/value
+names, fixed principal quorums and budget one give exact original slow optimum
+**three for nonhalting and four for halting**. A separate two-prefix argument
+excludes a uniform optimal compiler with computably enumerable finite
+permissions, including one additionally required to preserve the fast contracts.
+
+A second computable delivery-invariant instance has unrestricted optimum four,
+while every binary payload restriction admits all its targets within three.
+The comparison retains all learner names and quorums; it explicitly restricts
+admissible proposal payloads. This counterexample is proved not exposure-based.
+
+The finite exposure-table questions remain open here: neither a general exact
+optimum algorithm nor an optimal executable compiler is proved, and binary
+sufficiency in that narrower class is unresolved. The new executable finite
+profile test decides the original environment under its stability premise;
+it does not decide protocol feasibility.
+[Question-by-question results, proofs and remaining gap](delivery-invariant-depth.md)
+
 ## Further result: effective optimality on individual instances
 
 The questions are stated in [`instance-optimality-questions.md`](instance-optimality-questions.md).

@@ -108,4 +108,11 @@ import ModalDistribution.LowerBound.HistoryOptimalityFast
 import ModalDistribution.LowerBound.DepthBoundSelection
 import ModalDistribution.LowerBound.HubFastExecutable
 import ModalDistribution.LowerBound.HubFastExposure
+import ModalDistribution.LowerBound.HonestConeFinite
+import ModalDistribution.LowerBound.ExposureProfileEnvironment
+import ModalDistribution.LowerBound.FuseTopologyOptimum
+import ModalDistribution.LowerBound.InvariantHistoryMachines
+import ModalDistribution.LowerBound.PayloadPairUpper
+import ModalDistribution.LowerBound.PayloadValueComputable
+import ModalDistribution.LowerBound.ValueRelabelObstruction
 import ModalDistribution.AxiomAudit

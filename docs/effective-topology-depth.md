@@ -1,5 +1,26 @@
 # Effective instance-optimal delivery depth
 
+## Update 03: computation within the delivery-invariant class
+
+The new follow-up result stays within `DeliveryInvariant.Invariant` on **both**
+branches of a halting reduction. Four participants, six fixed learner/value
+names, fixed principal quorums and budget one give exact original slow optimum
+**three for nonhalting and four for halting**. A separate two-prefix argument
+excludes a uniform optimal compiler with computably enumerable finite
+permissions, including one additionally required to preserve the fast contracts.
+
+A second computable delivery-invariant instance has unrestricted optimum four,
+while every binary payload restriction admits all its targets within three.
+The comparison retains all learner names and quorums; it explicitly restricts
+admissible proposal payloads. This counterexample is proved not exposure-based.
+
+The finite exposure-table questions remain open here: neither a general exact
+optimum algorithm nor an optimal executable compiler is proved, and binary
+sufficiency in that narrower class is unresolved. The new executable finite
+profile test decides the original environment under its stability premise;
+it does not decide protocol feasibility.
+[Question-by-question results, proofs and remaining gap](delivery-invariant-depth.md)
+
 ## Answer and computational scope
 
 On the full class in the question, there is **no total computable formula for
@@ -397,9 +418,10 @@ mathematical reductions and all stated protocol results are kernel checked;
 the final undecidability consequence uses the separately identified classical
 halting theorem.
 
-The full-domain effective formula and effective universally optimal protocol
-requested in the question cannot exist under its history-dependent scope.
-This answers the permitted impossibility alternative. It does **not** settle
-whether a computable formula and effective optimal compiler exist for every
-finite exposure truth table. No general classification of that narrower class
-is claimed here.
+The full-domain obstruction described in this document is strengthened by
+[update 03](delivery-invariant-depth.md): the exact optimum is not computable, and no uniform effective optimal
+compiler exists, even for delivery-invariant correlation programs. The new exact values are three and four; its undecidable
+threshold is strict improvement below four, not improvement below the original
+budget-one HBB4CLocal bound of five. The exact optimum, optimal executable
+compiler, and binary-payload sufficiency for finite exposure truth tables
+remain unresolved here.
