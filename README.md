@@ -18,6 +18,17 @@ for each fixed finite instance; it is not a terminating decision algorithm.
 [Combined theorem](docs/combined-recovery.md) ·
 [Declarations and reproduction commands](docs/verification.md)
 
+**Effective instance optimality.** No computable exact depth formula or effective
+universally optimal local-rule compiler exists on the full class of computable
+history-dependent correlations. A checked fixed-quorum, five-participant,
+two-value, budget-one family has optimum three or five exactly according to
+nonhalting or halting of an encoded finite machine. The correlation evaluator is
+total and executable; the final undecidability step uses the classical halting
+theorem. This does not settle the narrower finite exposure-table problem.
+New exact positive cases are the crossed topology at four, a principal-quorum
+topology at three, and a runnable fast-enabled star protocol at two with arbitrary
+values and individual budgets. [Effective optimality, proofs and limits](docs/effective-topology-depth.md)
+
 **Knowledge restriction on this branch:** `ThyLive` permits Knowledge bodies
 exactly `E`, `K E`, and `Q_l E`, where `E` is an event atom. This is an explicit
 amendment to Figure 6's unrestricted scheme; finite histories and semantics are

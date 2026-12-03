@@ -1,4 +1,6 @@
-# Next questions: the best delivery depth on each topology
+# Questions on the best delivery depth of each topology
+
+These questions are answered in [`effective-topology-depth.md`](effective-topology-depth.md). For correlation rules that may depend on the history, no computable formula, effective optimal protocol or decidable speed-up test exists. Correlation rules that depend only on exposure remain open.
 
 The current results give a protocol that is best possible in the worst case, not on each topology. They also prove that a best protocol exists for each single topology, but only by a test over all finite runs, so it cannot be run and its depth cannot be read off. The next step is a formula for the best depth of a given topology, and one explicit protocol that reaches that depth on every topology. With both, the answer reads "this protocol is optimal on every topology, and its latency is this formula."
 

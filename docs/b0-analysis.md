@@ -24,6 +24,23 @@ below. [Value symmetry](../ModalDistribution/LowerBound/TopologyDepthSymmetry.le
 The earlier three-acceptor and asymmetric results remain valid at the scopes
 stated in the rest of this note.
 
+There is now also a topology whose **minimum is exactly three**, not merely an
+execution of depth three: three participants, total constant correlation, and
+the principal quorum `{0,1}` for every learner. The explicit echo protocol serves
+all targets within three. The lower bound uses participant `2` as deliverer in
+the eligible superset quorum consisting of all three participants and excludes
+depth two for arbitrary competing protocols. Thus each value in the zero-budget
+set `{2,3,4}` is realized as an instance optimum.
+[Principal.optimum_three](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean)
+
+The separate `HubFast` construction now attains two on the star while retaining
+the original fast-delivery contracts, arbitrary proposed values, a finite
+protected learner pool and the exact original environment with individual
+budgets. It restricts hub echoes to agree with earlier hub endorsements. It has
+actual fast-delivery witnesses; the no-fast statement above concerns the older
+slow-only star construction.
+[HubFast.Star.combined_budget and actual_fast](../ModalDistribution/LowerBound/HubFastStar.lean)
+
 
 
 Both protocol constructions are kernel-checked.
