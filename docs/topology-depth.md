@@ -4,6 +4,38 @@ Fix a topology T, its correlation rule κ, and the advertised budget B. Compare 
 
 For each target take the **minimum** delivery depth over its good executions. For one protocol take the **maximum** of these minima over all targets. Finally take the **minimum** over protocols. The protocol must serve all targets at once. Choosing a different protocol for each value exchanges two quantifiers. On the two-out-of-three topology a protocol can privilege one value at depth three, while the same swing acceptor cannot receive two different values on the two side quorums both within depth three. Maximizing the fixed-instance optimum over a class of topologies is another operation. The positive-budget B + 3 bound is sharp for that class and can overestimate a particular instance. [Asymmetric witness](../ModalDistribution/LowerBound/AsymmetricProtocol.lean) · [Three-acceptor lower and matching upper bounds](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean) · [Positive-budget upper bound](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) · [Fuse lower bound](../ModalDistribution/LowerBound/Theorem.lean)
 
+## Computability and additional exact instances
+
+The full history-dependent class has no computable exact optimum function, even
+when participants, values, quorums and budget are fixed and the correlation is
+given by a terminating finite-history program. A five-participant, two-value,
+budget-one family has exact optimum **three for nonhalting machines and five for
+halting machines**. Its stability, null invariance, exact standard environment,
+upper protocols and lower bounds are checked. The executable bounded interpreter
+and its correlation evaluator are also checked; the undecidability consequence
+uses the classical halting theorem. An effective uniformly optimal rule compiler
+would enumerate the nonhalting machines by its finite early-delivery prefixes.
+This argument needs only uniformly computably enumerable local permissions,
+not decidable fairness. [Reduction and operational assumptions](effective-topology-depth.md)
+
+This negative result concerns correlation programs that inspect event history.
+It does not establish undecidability of a finite exposure truth table. The
+following additional exact instances have constructive upper bounds:
+
+| Instance | Exact minimax | Checked result |
+|---|---:|---|
+| Principal quorum `{0,1}` on three participants; total correlation; zero budget | 3 | [Principal.optimum_three](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean) |
+| Repaired crossed-fuse topology; budget one | 4 | [Crossed.optimum_four](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean) |
+| Compulsory-hub star, now retaining the fast contracts and arbitrary values/individual budgets | 2 | [HubFast.Star.combined_budget](../ModalDistribution/LowerBound/HubFastStar.lean) |
+| Exposure star with one actual row change, now retaining fast contracts | 2 | [HubFast.Exposure.combined and exact_change](../ModalDistribution/LowerBound/HubFastExposure.lean) |
+
+The principal example's worst target uses a deliverer outside the minimal
+quorum, in an eligible superset quorum. The hub construction preserves the
+original fast-delivery guard while restricting hub echoes to agree with earlier
+hub endorsements. Its [local interpreter and replay](../ModalDistribution/LowerBound/HubFastExecutable.lean)
+are executable, with proved correspondence to the rules. The older slow-only
+star below remains a separate construction.
+
 ## An exact synthesis criterion
 
 For the finite, exposure-based class, `Synthesis.optimum_of_exposure` characterizes the instance optimum as the first feasible integer from 0 through B + 3. A nonempty target family raises the lower endpoint to two because `AfterProposal` gives the delivery a strict predecessor, and every world has depth at least one. With no eligible targets, the worst-target requirement is vacuous and its least bound is zero. The positive-budget theorem assumes a standard-environment seed and the original last-tuple environment stability. `Synthesis.optimum` also applies to the action-independent stable, null-invariant class. Both theorems quantify over every learner and value of the finite joint Lean sort. [Criterion and bounds](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean) · [Universal lower endpoint](../ModalDistribution/LowerBound/ZeroBudgetStar.lean)

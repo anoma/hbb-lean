@@ -5,6 +5,49 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
+## Effective per-instance optimality
+
+The new reduction fixes five participants, two values/protected learners,
+quorums and budget one. Each input is a finite program computing a total
+history-dependent correlation. All inputs have the original generic stability,
+null invariance, coherence and a nonempty exact standard environment. Their
+original slow minimax optimum is three for nonhalting inputs and five for
+halting inputs. The external halting theorem gives noncomputability; an
+additional checked finite-prefix equivalence gives the effective-compiler
+obstruction without requiring a fairness decider. This is not an undecidability
+claim about finite exposure truth tables. [Full statement and metatheory boundary](effective-topology-depth.md)
+
+All names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Original all-target `B+4` upper bound at every constant budget | `TopologyDepth.Synthesis.Legacy.upper` | [TopologyDepthLegacyUpper.lean](../ModalDistribution/LowerBound/TopologyDepthLegacyUpper.lean) |
+| Fixed finite family, uniform original premises, arbitrary-protocol depth-five exclusion | `HistoryOptimalityObstruction.Finite.stable`, `tickInvariant`, `seed`, `lower_bound` | [HistoryOptimalityObstruction.lean](../ModalDistribution/LowerBound/HistoryOptimalityObstruction.lean) |
+| Total correlation evaluator; no finite history-height cutoff | `HistoryOptimalityObstruction.Computable.correlationb_eq_true`, `finite_cutoff` | [HistoryOptimalityComputable.lean](../ModalDistribution/LowerBound/HistoryOptimalityComputable.lean) |
+| Exact success/optimum equivalence; effective compiler's finite-prefix equivalence | `HistoryOptimalityObstruction.Finite.optimum_five_iff`, `earlyPrefix_iff_none` | [HistoryOptimalityReduction.lean](../ModalDistribution/LowerBound/HistoryOptimalityReduction.lean) |
+| Exact three/five classification, with an explicit echo protocol in the non-success case | `HistoryOptimalityObstruction.Finite.Three.realizable_iff`, `optimum_three_iff` | [HistoryOptimalityThree.lean](../ModalDistribution/LowerBound/HistoryOptimalityThree.lean) |
+| Finite binary machine interpreter, exact halting reduction and executable certified bounds | `HistoryOptimalityObstruction.Machines.optimum_five_iff_halts`, `optimum_three_iff_not_halts`, `bounds_correct`, `loop_not_halts` | [HistoryOptimalityMachines.lean](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean) |
+| Non-success upper bound also retains original fast contracts | `HistoryOptimalityObstruction.Finite.fast_upper_of_none` | [HistoryOptimalityFast.lean](../ModalDistribution/LowerBound/HistoryOptimalityFast.lean) |
+| No pointwise best effective bounds for a noneffective target function | `DepthBoundSelection.no_least_upper`, `no_greatest_lower` | [DepthBoundSelection.lean](../ModalDistribution/LowerBound/DepthBoundSelection.lean) |
+| Exact crossed-topology and principal-topology minima | `TopologyDepth.Crossed.optimum_four`, `TopologyDepth.Principal.optimum_three` | [CrossedTopologyOptimum.lean](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean), [PrincipalTopologyOptimum.lean](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean) |
+| Fast-enabled star with arbitrary values and individual budgets, exact original environment, all targets at two | `HubFast.Star.combined_budget`, `actual_fast` | [HubFastStar.lean](../ModalDistribution/LowerBound/HubFastStar.lean) |
+| Same protocol on exposure star, with one actual row change and depth two | `HubFast.Exposure.combined`, `exact_change` | [HubFastExposure.lean](../ModalDistribution/LowerBound/HubFastExposure.lean) |
+| Executable permission tests, action execution and replay with preservation proofs | `HubFast.Executable.permittedCheck_spec`, `perform_spec`, `replay_preserves` | [HubFastExecutable.lean](../ModalDistribution/LowerBound/HubFastExecutable.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.HistoryOptimalityMachines
+lake build ModalDistribution.LowerBound.HistoryOptimalityFast
+lake build ModalDistribution.LowerBound.HubFastExecutable ModalDistribution.LowerBound.HubFastExposure
+```
+
+The runtime examples include a halting and a nonhalting machine, bounded clock
+evidence, and a star execution proposing value `1000000` for protected learners
+`[7,9]`. The latter produces eleven worlds, including six actual fast-delivery
+worlds, after a depth-two slow delivery. Their `#eval` outputs are guarded by
+the build. The protocol semantics and completion proofs are separate from the
+finite replay engine.
+
 ## The six follow-up questions
 
 The combined headline theorem is

@@ -1,8 +1,28 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
-## Resolution of the six follow-up questions
+## Further result: effective optimality on individual instances
 
-The questions are stated in [`follow-up-questions.md`](follow-up-questions.md).
+The subsequent request for a computable instance formula and one effective
+protocol compiler optimal throughout the original domain has a negative answer
+for history-dependent correlation programs. A checked family fixes five
+participants, two protected learners/values, the quorums and budget one, while
+varying only a total computable correlation rule. Its exact original slow
+minimax depth is **three when an encoded machine does not halt and five when it
+halts**. All instances satisfy the original generic stability and null-invariance
+premises. The reduction rules out a computable exact formula and a decidable
+strict-speedup test. A separate finite-prefix enumeration argument rules out an
+optimal compiler whose finite execution permissions are uniformly computably
+enumerable; it does not assume a fairness decider.
+
+There are also new positive exact results: the repaired crossed-fuse instance
+has optimum four; a three-participant principal-quorum instance has optimum
+three; and the star now has an explicit depth-two protocol with arbitrary
+values, individual budgets, the original fast contracts, executable permission
+checks and trace replay. The full-domain impossibility theorem does not classify
+every finite exposure truth table. That narrower algorithmic question is not
+proved here. [Complete answer, proofs and scope](effective-topology-depth.md)
+
+## Resolution of the six follow-up questions
 
 The replacement headline theorem is
 `HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant` in

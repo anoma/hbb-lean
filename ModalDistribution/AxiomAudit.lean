@@ -60,6 +60,14 @@ import ModalDistribution.LowerBound.HeterogeneousPooledExample
 import ModalDistribution.LowerBound.MatchingClockStability
 import ModalDistribution.LowerBound.UniversalRecovery
 import ModalDistribution.LowerBound.TopologyDepthZero
+import ModalDistribution.LowerBound.TopologyDepthLegacyUpper
+import ModalDistribution.LowerBound.CrossedTopologyOptimum
+import ModalDistribution.LowerBound.PrincipalTopologyOptimum
+import ModalDistribution.LowerBound.HistoryOptimalityMachines
+import ModalDistribution.LowerBound.HistoryOptimalityFast
+import ModalDistribution.LowerBound.DepthBoundSelection
+import ModalDistribution.LowerBound.HubFastExecutable
+import ModalDistribution.LowerBound.HubFastExposure
 
 /-!
 # Axiom audit
@@ -1049,4 +1057,79 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.tri_optimum_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.tri_optimum_four
+
+/-! ## Effective instance optimality and exact topology examples -/
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.Legacy.upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Synthesis.Legacy.upper
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.optimum_five_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.optimum_five_iff
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.Three.realizable_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.Three.realizable_iff
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.earlyPrefix_iff_none' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.earlyPrefix_iff_none
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.correlationb_eq_true' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.correlationb_eq_true
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.finite_cutoff' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.finite_cutoff
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.optimum_five_iff_halts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.optimum_five_iff_halts
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.optimum_three_iff_not_halts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.optimum_three_iff_not_halts
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.bounds_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.bounds_correct
+
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.fast_upper_of_none' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.fast_upper_of_none
+
+/-- info: 'ModalDistribution.LowerBound.DepthBoundSelection.no_least_upper' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.DepthBoundSelection.no_least_upper
+
+/-- info: 'ModalDistribution.LowerBound.DepthBoundSelection.no_greatest_lower' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.DepthBoundSelection.no_greatest_lower
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.optimum_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Crossed.optimum_four
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Principal.optimum_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Principal.optimum_three
+
+/-- info: 'ModalDistribution.LowerBound.HubFast.Star.combined_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HubFast.Star.combined_budget
+
+/-- info: 'ModalDistribution.LowerBound.HubFast.Star.actual_fast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HubFast.Star.actual_fast
+
+/-- info: 'ModalDistribution.LowerBound.HubFast.Exposure.exact_change' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HubFast.Exposure.exact_change
+
+/-- info: 'ModalDistribution.LowerBound.HubFast.Executable.permittedCheck_spec' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HubFast.Executable.permittedCheck_spec
+
 
