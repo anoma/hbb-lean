@@ -50,7 +50,7 @@ alone (Section 11.1). With budget `B ≥ MaxDepth(L)` it delivers at depth
 |---|---|---|---|
 | No correlation row changes (`MaxDepth(L) = 0`): three acceptors, any two a quorum, all learners always correlated | `4`, for two values | `4` | **Optimal.** Outcome 1 holds here. `Local.ThreeAcceptors.lower_bound`, `exact`, `tight` |
 | Fuse topologies, budget `B ≥ 1` | `B + 3` | `B + 4` | **Not optimal.** The own-vote recovery protocol delivers at `B + 3` with the same guarantees and network. `Local.fuse_gap` |
-| Every other setting in which rows can change | unknown | `B + 4` | **Open** |
+| Every other setting in which rows can change | unknown | `B + 4` | **Open.** The generalisation of own-vote recovery by voting orders fails on `T_X` (Section 11.6, SAT checker, not kernel-checked) |
 
 Three qualifications. The bound at `MaxDepth(L) = 0` is about two values: a
 protocol may favour one value and deliver it at depth `3`. The own-vote recovery
@@ -61,21 +61,31 @@ decides nothing: its correlation relation reads the depth of deliveries.
 
 *What is open, and the current reading of it.* For `MaxDepth(L) ≥ 1` either
 some class of topologies forces `B + 4`, or some protocol reaches `B + 3` on all
-of them. The evidence points to the second. One fact holds on every topology:
-delivering from certificates one rank below the budget is safe for Agreement
+of them. One fact holds on every topology: delivering from certificates one rank
+below the budget is safe for Agreement
 (`CertificateSafety.certificates_agree_of_backward`). What the top rank buys is
 Liveness 2: a live quorum that sees one decision vote must be able to follow it
-past any conflicting vote it has seen. And the two known lower-bound arguments
-do not combine: each exposure buys the adversary one round, and hiding buys one
+past any conflicting vote it holds. And the two known lower-bound arguments do
+not combine: each exposure buys the adversary one round, and hiding buys one
 more round only against one-round deliveries (Section 11.1, "Optimality of the
 depth", with two failed attempts at an adversarial topology).
 
-*The current line of work* is therefore outcome 2: generalise the own-vote
-recovery protocol to arbitrary topologies. If that succeeds, the optimal depth
-is `MaxDepth(L) + 3` whenever rows can change and `4` when they cannot, and
-HBB4CLocal is one round from optimal. If it gets stuck, the place where it gets
-stuck is the adversarial topology that outcome 1 needs. The state of that
-attempt is recorded in Section 11.6.
+*Where the work stands* (Section 11.6). The own-vote recovery protocol was
+generalised in the obvious way: early delivery, the own-vote side condition, and
+a voting order inside each quorum in place of "the hub follows the fuse". That
+generalisation works, in bounded checks, on a topology that is not a fuse
+topology (`T_A`). It fails on another (`T_X`, "crossed fuses", five learners and
+six participants, one exposure): for every voting order there is an explicit
+violating execution of Liveness 2, while HBB4CLocal has none in the same checks.
+This is a statement about one family of protocols in the model of a SAT checker,
+not a lower bound and not kernel-checked. It leaves both outcomes open and makes
+them concrete:
+
+* outcome 1 would now be a proof that no protocol at all delivers at depth `4`
+  on `T_X`, which is the first candidate we have for the adversarial topology;
+* outcome 2 would now be a protocol that reaches depth `B + 3` on `T_X` by some
+  means other than a voting order. Section 11.6 records one idea and why its
+  first form is unsafe.
 
 ## 0. About this document
 
@@ -2037,10 +2047,10 @@ witness of that shape to construct.
 
 ### 11.6 Generalising own-vote recovery: state of the attempt
 
-*Status: in progress. Nothing in this subsection is kernel-checked except where
-a Lean name is given. "Bounded check" means a SAT search over all executions
-with at most `N` events in the model of `tools/fuse_check`; it is evidence, not
-proof.*
+*Status: the generalisation by voting orders has been tried and fails on one
+topology, `T_X`. Nothing in this subsection is kernel-checked except where a
+Lean name is given. The rest comes from the SAT checker
+`tools/fuse_check/gen.py` and `cegar.py`, or is marked as hand analysis.*
 
 **The candidate.** The own-vote recovery protocol
 ([`own-vote-recovery.md`](own-vote-recovery.md)) names the hub and the fuses.
@@ -2053,53 +2063,156 @@ Stripped of those names its rules are, for a budget `B ≥ 1`:
    of every vote the participant has seen);
 4. a vote of any rank for a correlated learner licenses a rank-`0` vote, and a
    rank-`n` certificate licenses a rank-`n + 1` vote, as in HBB4;
-5. a *voting order*: for each learner, some members cast their votes of rank at
-   most `B − 1` only after named other members have cast theirs. On a fuse
-   topology this is "the hub follows the fuse".
+5. a *voting order*: for each learner a strict partial order on the members of
+   its quorum; a member casts its votes of rank at most `B − 1` for that learner
+   only after the members below it have cast theirs. On a fuse topology this is
+   "the hub follows the fuse".
 
-**What is known about it.**
+**Why an order is needed at all.** Agreement needs nothing new: certificates of
+rank `B − 1` for learners correlated at the end agree on every topology with
+`MaxDepth ≤ B` (`CertificateSafety.certificates_agree_of_backward`). Liveness 2
+is the difficulty. After a delivery for `a`, the live quorum of a correlated
+learner `b` must follow. A live member that holds a vote for the other value can
+be released only by a vote of rank `B`, and that needs a certificate of rank
+`B − 1` that some live participant can see. The last member of `Q_a` to vote
+sees the whole certificate when it votes. So the order has to arrange that this
+last voter lies in `Q_b`, or that no live member of `Q_b` can be holding a
+conflicting vote.
 
-* Agreement needs nothing new. Certificates of rank `B − 1` for learners
-  correlated at the end agree on every topology with `MaxDepth ≤ B`
-  (`CertificateSafety.certificates_agree_of_backward`).
-* Liveness 2 is where the voting order is needed. After a delivery for `a`,
-  the live quorum of a correlated learner `b` must be able to follow. Without
-  the top rank it can do so only if some live participant sees the whole
-  certificate. The order arranges that: the last voter of `a`'s quorum sees the
-  certificate when it votes, so it suffices that this last voter lies in `b`'s
-  quorum too. Hand analysis gives three conditions on the order, for every
-  source `a` and target `b` that can be correlated at the end: the last voter of
-  `Q_a` lies in `Q_b`; the members of `Q_b` outside `Q_a` cast no vote that the
-  followers cannot outrank; and a live target implies the exposure that would
-  break the argument has not happened. These conditions are not proved
-  sufficient, and whether every topology admits such an order is exactly the
-  open question.
+**The checker.** `gen.py` is `enc.py` for an arbitrary topology given on the
+command line (quorums, and for each learner the participants whose exposure
+removes it from the common row). `cegar.py` searches over all voting orders: it
+proposes an order, asks `gen.py`'s formula for a violating execution, and learns
+from the execution which other orders it also refutes. Two points about the
+model matter for reading the results.
 
-**Bounded checks so far** (generalised checker `tools/fuse_check/gen.py`; two
-values, budget one, delivery from rank `0`, up to 16 events unless noted):
+* *Environment.* The checker tests the environment rule at the end of the
+  execution, the Lean rule holds at every time. They differ on `T_X`, where the
+  end test would let the adversary expose `s` once a fuse is exposed. All runs
+  on `T_X` therefore use `--budget 1 --strict`: at most one participant is
+  exposed. (An earlier round of runs did not, and is void.)
+* *Fairness.* With `--common-view` the live participants end with the same
+  view. Without it a violation may rest on one live participant knowing
+  something another never learns. All results below hold with the flag.
+
+A run of `gen.py` that finds nothing is bounded evidence only. A run of
+`cegar.py` that ends with `UNSAT` is stronger in one respect: it has produced,
+for every order, an execution that violates a guarantee, and such an execution
+is a counterexample whatever the bound.
+
+**Results** (two values; budget one, so ranks `0, 1` and delivery from rank `0`,
+unless noted):
 
 | Topology | Rules | Result |
 |---|---|---|
-| fuse, two fuses | candidate, hub follows fuse | no violation |
+| fuse, two fuses | candidate, hub follows fuse | no violation up to 16 events |
 | fuse, two fuses | candidate, no order | Liveness 2 violated |
-| fuse, three fuses, budget two | candidate, hub follows fuse | no violation |
-| `T_A`: `a = {f, pab, pac}`, `b = {pab, pbc}`, `c = {pac, pbc}`, `cc = {f, pbc}` with fuse `f` | candidate, `pbc` votes last in `b` and `c` | no violation |
-| `T_A` | candidate, reverse order, or none | Liveness 2 violated |
-| `T_A` | HBB4CLocal | no violation |
+| fuse, three fuses, budget two | candidate, hub follows fuse | no violation up to 16 events |
+| `T_A` | candidate, `pbc` votes last in `b` and in `c` | no violation up to 16 events |
+| `T_A` | candidate, the reverse order, or none | Liveness 2 violated |
+| `T_A` | HBB4CLocal | no violation up to 15 events |
+| `T_X` | HBB4CLocal | no violation up to 15 events |
+| `T_X` | candidate, **every** voting order | violated, by an execution of at most 17 events for each order (1479 executions cover all orders) |
+| `T_X` without `c`, or without `a2`, or without `cc2` | candidate, some order | no violation up to 17 or 18 events |
 
-`T_A` is not a fuse topology (there is no hub, and three learners can never be
-separated), so the candidate does work beyond the family it was written for.
+`T_A` has learners `a = {f, pab, pac}`, `b = {pab, pbc}`, `c = {pac, pbc}` and
+`cc = {f, pbc}`, where exposing `f` removes `cc`. It is not a fuse topology:
+there is no hub, and `a`, `b`, `c` can never be separated. So the candidate does
+work beyond the family it was written for.
 
-**A topology under examination.** `T_X` ("crossed fuses"):
-`c = {x, y}`, `a1 = {f1, x, t}`, `a2 = {f2, y, t}`, `cc1 = {f1, y, s}` with fuse
-`f1`, `cc2 = {f2, x, s}` with fuse `f2`, and an environment that exposes at most
-one participant. The three hand conditions appear to be cyclic here: no order
-satisfies them. The bounded checks that were run on `T_X` before this subsection
-was written are void: the checker tested the environment assumption only at the
-end of the execution, which on `T_X` (and on no topology in the table above) let
-the adversary expose `s` as well as a fuse. The checks are being redone with
-every exposure counted. Until they are, `T_X` is a candidate for either outcome
-of Section "The goal" and evidence for neither.
+`T_X` ("crossed fuses") has participants `x, y, t, s, f1, f2` and learners
+
+```
+c   = {x, y}
+a1  = {f1, x, t}        a2  = {f2, y, t}
+cc1 = {f1, y, s}        cc2 = {f2, x, s}
+```
+
+where exposing `f1` removes `cc1`, exposing `f2` removes `cc2`, and the
+environment exposes at most one participant, so `MaxDepth = 1`. Every pair of
+quorums meets in exactly one participant.
+
+**How an order fails on `T_X`.** Take the order that hand analysis suggests
+(`y` last in `c`, `t` last in `a1`, `f2` last in `a2`, `x` first in `cc2`, `y`
+first in `cc1`). The checker's execution:
+
+1. Two values are proposed. `f2` echoes `w` towards `y` and `t` and echoes `v`
+   towards `x` and `s`. So `a2` has an echo quorum for `w` and `cc2` one for
+   `v`.
+2. `t`, `y` and then `f2` vote for `(a2, w)`. `a2` delivers `w`. The vote of
+   `f2` reaches no live participant.
+3. `x` votes for `(cc2, v)`. `f1` sees that vote and nothing of the
+   equivocation, and copies it to `(a1, v)` by rule 4. `x` then copies `f1`'s
+   vote to `(c, v)` and `(a1, v)`. By now `x` has seen both echoes of `f2`, but
+   that does not matter: `a1` never leaves the row, so a vote for it is a
+   licence.
+4. `x` and `y` are live, so `c` has a live quorum. `cc2` has left the row, `a2`
+   has not, and `c` must deliver `w`. But `x` holds its own votes for `v` in `c`
+   and `a1`. Only a rank-`1` vote for `w` would release it, and that needs a
+   rank-`0` certificate for `w` in view. The certificate of `a2` was closed by
+   `f2`.
+
+Putting `y` or `t` last in `a2` repairs this execution, and the search shows
+that every such repair admits another one. The general shape: `a2` reaches `c` and `cc1`
+through `y`, reaches `a1` through `t`, and reaches `cc2` through `f2`, and only
+one of the three can vote last. On a fuse topology a learner `Lᵢ = {qᵢ, hub}`
+has the same problem in principle, since it reaches `L` through `qᵢ` and the
+others through the hub. It escapes because `L`'s quorum is all the fuses: if `L`
+is live nothing has been exposed, so nobody holds a conflicting vote. On `T_X` a
+quorum can be live while a fuse outside it is exposed. Step 3 shows the second
+ingredient: a vote that started in a learner which then left the row is copied
+into the row before anyone can know, and goes on blocking whoever holds a copy.
+
+**What this does and does not show.** It refutes one family on one topology:
+early delivery, the own-vote side condition, and a static order inside each
+quorum, which is the natural general form of the own-vote recovery protocol. It
+is a result in the checker's model with two values, not a Lean theorem. It does
+not show that no protocol delivers at depth `4` on `T_X`, so it is not a lower
+bound. `T_X` is minimal in one sense: removing `c`, `a2` or `cc2` (or, by
+symmetry, `a1` or `cc1`) gives a topology on which the search finds an order
+with no violation up to 17 or 18 events.
+
+**What the search covered, for whoever continues.** The orders searched are
+strict partial orders on the members of each quorum, the same for both values
+and for every rank up to `B − 1`. Not covered: orders that depend on the value
+or the rank, conditions that refer to votes for *another* learner ("`x` votes
+for `c` only after `t` has voted for `a1`"), and any change to rules 1 to 4. Two
+cautions about the tool. A `FOUND` from `cegar.py` at a small bound is weak: on
+the two-fuse topology with 16 events it returns an order in which the hub
+follows only one of the fuses. And a topology on which exposing one participant
+makes the exposure of another legal needs `--budget k --strict`, or the checker
+is more generous to the adversary than the Lean environment rule.
+
+**Two ways on from here.**
+
+*Towards outcome 1: a lower bound on `T_X`.* The executions the checker finds
+use steps that only this family of rules allows (the copied votes of step 3), so
+they are not yet an argument about every protocol. A proof would have to show
+that any protocol which delivers at depth `4` in runs with one proposal can be
+driven to a state in which a live quorum cannot tell which of two learners
+correlated with it has delivered. The shape to aim for (hand analysis): a live
+quorum `Q_b`, two learners `a` and `a'` correlated with `b`, one live member of
+`Q_b` committed to each, and `Q_a ∩ Q_a'` outside `Q_b`, so that the participant
+who decides between them is hidden. On `T_X` such triples are `(c, a1; cc1)`
+with `x` hidden and `(c, a2; cc2)` with `y` hidden. Fuse topologies have such
+triples too, so the proof must also use that a fuse outside the live quorum is
+still available to the adversary. Nothing of this is proved.
+
+*Towards outcome 2: a fast path that needs no order.* One idea, hand analysis
+only and not run through the checker: keep HBB4CLocal with budget `B` as the
+slow path, and add delivery from a rank-`0` certificate (for `B = 1`) only when
+every vote in it rests on an echo quorum of the same learner, not on a copied
+vote. In a run with one proposal every certificate is of that kind, so the depth
+is `4`. Two such certificates for learners correlated at the end cannot carry
+different values, since the quorums share a participant that echoed once. And
+live participants holding such votes for different values together see the
+exposure that separates the two learners. So a live quorum is never left unable
+to tell which of two hidden fast deliveries happened. What remains is exactly
+step 3: copied votes that outlive the learner they started in. The obvious repair,
+to let a participant disregard its own copied vote once its source has left the
+row, is unsafe as it stands: combined with outranking it admits two deliveries
+of different values with one exposure. Whether a restricted form is safe, and
+what the analogue is for `B ≥ 2`, is open.
 
 ## 12. Working in the repository
 

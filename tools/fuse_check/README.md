@@ -64,3 +64,37 @@ three placements and fair completion for the last two; these runs only cross-che
 fails for `ThyHBB4C` as stated: with `seq` it finds an execution of the backward rules in which a sequential fuse has
 skipped an obligation and then voted otherwise; with `fair` it shows that no fair execution with at
 most `N` events contains that pattern with the fuse live.
+
+## Other topologies: `gen.py` and `cegar.py`
+
+`gen.py` is `enc.py` for a topology given on the command line, used in `docs/depth-gap.md`
+Section 11.6 to test whether the own-vote recovery protocol extends beyond fuse topologies. A
+topology is a list of learners, `name=quorum|quorum!fuses`, with members joined by `.`; exposing
+one of a learner's fuses removes it from the common row. `fuse2`, `fuse3`, `fuse4` are built in.
+Its header describes the rules, the environment test (`--budget`, `--strict`) and fairness
+(`--common-view`). `cegar.py` searches over all voting orders (strict partial orders on the members
+of each quorum) for one with no violation; `UNSAT` means it found a violating execution for every
+order.
+
+```
+TA='a=f.pab.pac; b=pab.pbc; c=pac.pbc; cc=f.pbc!f'
+TX='c=x.y; a1=f1.x.t; a2=f2.y.t; cc1=f1.y.s!f1; cc2=f2.x.s!f2'
+E='--budget 1 --strict --common-view'
+```
+
+| Command | Result |
+|---|---|
+| `gen.py --topo fuse2 -R 2 --dr 0 -N 16 --follow "L1:c<q1,L2:c<q2" --common-view` | UNSAT (1 min): early delivery with "hub follows fuse", two fuses |
+| `gen.py --topo fuse2 -R 2 --dr 0 -N 14 --common-view` | SAT: without the order, Cascade Termination fails |
+| `gen.py --topo fuse3 -R 3 --dr 1 -N 16 --follow "L1:c<q1,L2:c<q2,L3:c<q3" --common-view` | UNSAT (20 s): three fuses, budget two |
+| `gen.py --topo "$TA" -R 2 --dr 0 -N 16 --follow "b:pbc<pab,c:pbc<pac" $E` | UNSAT (20 s): the same rules with a voting order on a topology that is not a fuse topology |
+| `gen.py --topo "$TA" -R 2 --dr 0 -N 16 $E`, and with `--follow "b:pab<pbc,c:pac<pbc"` | SAT: no order, or the reverse order |
+| `gen.py --topo "$TA" -R 2 --dr 1 -N 15 --guard uoo --trig dec --all-vote $E` | UNSAT (7 s): `HBB4.Local`, budget 1 |
+| `gen.py --topo "$TX" -R 2 --dr 1 -N 15 --guard uoo --trig dec --all-vote $E` | UNSAT (45 s): `HBB4.Local`, budget 1 |
+| `gen.py --topo "$TX" -R 2 --dr 0 -N 17 $E` | SAT: early delivery, no order |
+| `cegar.py --topo "$TX" -R 2 --dr 0 -N 17 $E` | UNSAT (9 min, 1479 counterexamples): **every** voting order on `T_X` has a violating execution with at most 17 events |
+| `cegar.py --topo "$TA" -R 2 --dr 0 -N 16 $E` | FOUND: an order with no violation up to 16 events |
+| `cegar.py` on `T_X` without `cc2` (`-N 18`), without `a2` (`-N 18`), without `c` (`-N 17`) | FOUND in each case: `T_X` is minimal in that sense |
+
+A `FOUND` at a small `N` is weak evidence: on `fuse2` with `-N 16` the search returns an order in
+which the hub follows only one fuse.
