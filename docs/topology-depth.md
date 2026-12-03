@@ -2,7 +2,30 @@
 
 Fix a topology T, its correlation rule κ, and the advertised budget B. Compare protocols with the same standard environment, the original restricted `ThyLive` communication rules, agreement, both termination properties, and hiding completion. A target (a, v, Q, q) fixes the learner, application value, quorum and delivery author. The quorum must have a member distinct from q. Its honest good execution has exactly Q live, exactly one proposal world, the Happy Termination antecedent, and an explicit delivery whose cone is honest, uses only Q, and satisfies `AfterProposal`. The schedule may choose the proposal author. [Target and Within](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
 
-For each target take the **minimum** delivery depth over its good executions. For one protocol take the **maximum** of these minima over all targets. Finally take the **minimum** over protocols. The protocol must serve all targets at once. Choosing a different protocol for each value exchanges two quantifiers. On the two-out-of-three topology a protocol can privilege one value at depth three, while the same swing acceptor cannot receive two different values on the two side quorums both within depth three. Maximizing the fixed-instance optimum over a class of topologies is another operation. The positive-budget B + 3 bound is sharp for that class and can overestimate a particular instance. [Asymmetric witness](../ModalDistribution/LowerBound/AsymmetricProtocol.lean) · [Three-acceptor lower and matching upper bounds](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean) · [Positive-budget upper bound](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) · [Fuse lower bound](../ModalDistribution/LowerBound/Theorem.lean)
+For each target take the **minimum** delivery depth over its good executions. For one protocol take the **maximum** of these minima over all targets. Finally take the **minimum** over protocols. The protocol must serve all targets at once. This minimum does not impose
+`FastGuarantees`; attaining it while preserving those additional contracts
+requires a separate construction. Choosing a different protocol for each value exchanges two quantifiers. On the two-out-of-three topology a protocol can privilege one value at depth three, while the same swing acceptor cannot receive two different values on the two side quorums both within depth three. Maximizing the fixed-instance optimum over a class of topologies is another operation. The positive-budget B + 3 bound is sharp for that class and can overestimate a particular instance. [Asymmetric witness](../ModalDistribution/LowerBound/AsymmetricProtocol.lean) · [Three-acceptor lower and matching upper bounds](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean) · [Positive-budget upper bound](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) · [Fuse lower bound](../ModalDistribution/LowerBound/Theorem.lean)
+
+## Update 03: computation within the delivery-invariant class
+
+The new follow-up result stays within `DeliveryInvariant.Invariant` on **both**
+branches of a halting reduction. Four participants, six fixed learner/value
+names, fixed principal quorums and budget one give exact original slow optimum
+**three for nonhalting and four for halting**. A separate two-prefix argument
+excludes a uniform optimal compiler with computably enumerable finite
+permissions, including one additionally required to preserve the fast contracts.
+
+A second computable delivery-invariant instance has unrestricted optimum four,
+while every binary payload restriction admits all its targets within three.
+The comparison retains all learner names and quorums; it explicitly restricts
+admissible proposal payloads. This counterexample is proved not exposure-based.
+
+The finite exposure-table questions remain open here: neither a general exact
+optimum algorithm nor an optimal executable compiler is proved, and binary
+sufficiency in that narrower class is unresolved. The new executable finite
+profile test decides the original environment under its stability premise;
+it does not decide protocol feasibility.
+[Question-by-question results, proofs and remaining gap](delivery-invariant-depth.md)
 
 ## Computability and additional exact instances
 
@@ -54,6 +77,29 @@ The equivalence has two directions. Given a protocol, choose a concrete fair rep
 
 Only the range of candidate **depths** is finite. Requests include arbitrarily long finite histories and their reply histories have unbounded size. The criterion is an exact mathematical function of the instance. The proof supplies neither a terminating decision procedure for the existence of a passing table nor a closed-form invariant of the quorum hypergraph. The next example evaluates the criterion using an explicit construction and matching lower bound. [first and first_spec](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
 
+The fuse value is now stated directly for the same all-target objective:
+`TopologyDepth.Fuse.finite_optimum` proves `D* = B+3` on the canonical finite
+instance for every `B ≥ 1`. Its upper bound serves all targets with one
+protocol; its lower bound uses the distinguished main-quorum target.
+[Exact all-target fuse theorem](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean)
+
+## Finite exposure environments and payload scope
+
+Under the original stability premise, exposure-based environment validity
+depends only on the final set of sequential participants. A finite quorum
+basis, finite covers of all participants and values, the exposure truth table
+and individual budgets suffice for the executable `validProfiles` and
+`environmentCheck`. The proofs retain the entire original budget function.
+This finite environment test does not decide existence of a passing reply
+table. [Exact evaluator and limits](delivery-invariant-depth.md)
+· [finite_environment_spec](../ModalDistribution/LowerBound/ExposureProfileEnvironment.lean)
+
+No proved binary reduction removes the finite-value hypothesis of the synthesis
+theorems. For delivery-invariant programs, binary sufficiency is false even
+when every pair is considered and all learner names and quorums remain fixed.
+The analogous exposure-only question remains unresolved.
+[Precise input restriction and counterexample](delivery-invariant-depth.md)
+
 ## The zero-budget classification
 
 For any finite nonempty standard environment at budget zero satisfying the original last-tuple environment stability and null-layer invariance, the same synthesis test has an upper endpoint of four. Use the existing last-tuple protocol at budget zero. On each eligible quorum a proposer acts at depth one, the quorum echoes at depth two and votes at depth three, and the designated participant delivers at depth four. The generic backward-rule proof admits this prefix, stability admits its fully sequential history in the standard environment, and ordinary fair completion preserves its unique proposal and the chosen delivery. Thus for a nonempty target family the exact instance optimum is the first passing test among **2, 3, and 4**. The criterion leaves feasibility of a particular reply table as the unbounded problem described above. [Zero.prefix_backward, upper and optimum](../ModalDistribution/LowerBound/TopologyDepthZero.lean)
@@ -72,6 +118,8 @@ One protocol serves all application values. A proposal by 0 with no earlier worl
 | q = 0 | A distinct p ∈ Q proposes v, with empty past. | 0 observes the proposal and delivers v, with no earlier endorsement. |
 
 Fair completion retains the two worlds and adds no proposal. Every learner, value, quorum and designated deliverer attains the lower bound two. Inserting null observations of the proposal before delivery realizes every exact larger depth for the same protocol, including three. With total constant correlation all rows have depth zero. Swapping the two application values preserves executions, environments, and the entire fairness predicate, keeping learner names fixed. The HBB4 fast prerequisite fails at every possible view in these witnesses, since every possible view has a sequential 0 and the protocol never emits an echo. [Star.exact, Star.at_depth and Star.zero](../ModalDistribution/LowerBound/ZeroBudgetStar.lean) · [Permutation.star](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean)
+This symmetry result concerns the stated star protocol and environment; it is
+not a reduction from arbitrary payload domains to two values.
 
 For a genuinely positive exposure-based instance, retain these quorums and put a ⋈ₕ b exactly when a = b or participant 1 is sequential in h. This correlation is coherent and has at most one row change. The exact environment at budget one still requires precisely that 0 be sequential on the fixed topology and correlation. Use the good quorum {0,2}. Add two null worlds by silent participant 1, one with empty past and one observing only 0's proposal. They are distinct, incomparable, and outside the measured delivery cone. Their coexistence removes the off-diagonal correlation at the final world. The fair run therefore has row depth exactly one and a slow delivery at depth two. The instance optimum over **all** eligible targets is also two, proved as the literal equality `Synthesis.first (Environment T κ 0) T 4 = some 2`, where the Lean parameter zero represents budget 0 + 1. [Exposure.environment_eq, stable, exact_change and optimum_two](../ModalDistribution/LowerBound/TopologyDepthExposure.lean)
 

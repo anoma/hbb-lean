@@ -5,6 +5,51 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
+## Update 03: delivery-invariant computation and finite exposure environment
+
+The exact invariant-family slow optimum is three for nonhalting and four for
+halting, with invariance, original stability and null invariance on every input.
+The compiler obstruction concerns attainment of the original slow optimum;
+adding fast requirements strengthens that excluded contract. The payload
+counterexample compares the original unrestricted problem with explicit binary
+input-domain restrictions that retain all six learners. Finite exposure
+optimum computation, optimal compilation and binary sufficiency are not claimed.
+[Full statement](delivery-invariant-depth.md)
+
+All names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Original budgeted exposure environment depends only on sequentiality | `ExposureProfileEnvironment.environment_iff_same_sequential` | [ExposureProfileEnvironment.lean](../ModalDistribution/LowerBound/ExposureProfileEnvironment.lean) |
+| Literal finite table input and exact executable environment check | `ExposureProfileEnvironment.fromRows_spec`, `finite_environment_spec` | [ExposureProfileEnvironment.lean](../ModalDistribution/LowerBound/ExposureProfileEnvironment.lean) |
+| Exact all-target fuse optimum at every positive budget | `TopologyDepth.Fuse.finite_optimum` | [FuseTopologyOptimum.lean](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean) |
+| At most participants × depth distinct worlds in an honest cone | `HonestConeFinite.distinct_worlds_bound_of_cap` | [HonestConeFinite.lean](../ModalDistribution/LowerBound/HonestConeFinite.lean) |
+| Every bounded test satisfies invariance, stability and null invariance | `InvariantHistoryOptimality.invariant`, `stable`, `tickInvariant` | [InvariantHistoryOptimality.lean](../ModalDistribution/LowerBound/InvariantHistoryOptimality.lean) |
+| Total executable invariant correlation on raw prehistories | `InvariantHistoryOptimality.Computable.correlationb_eq_true` | [InvariantHistoryComputable.lean](../ModalDistribution/LowerBound/InvariantHistoryComputable.lean) |
+| Matching arbitrary-protocol lower bounds three and four | `InvariantHistoryOptimality.Lower.lower_three`, `lower_four` | [InvariantHistoryLower.lean](../ModalDistribution/LowerBound/InvariantHistoryLower.lean) |
+| One explicit repeated-echo protocol attaining every target within three in the no-hit case | `InvariantHistoryOptimality.upper_three` | [InvariantHistoryUpper.lean](../ModalDistribution/LowerBound/InvariantHistoryUpper.lean) |
+| Exact three/four reduction and c.e. compiler search equivalence | `InvariantHistoryOptimality.Computable.Machines.optimum_three_iff_not_halts`, `optimum_four_iff_halts`, `earlyPair_iff_not_halts` | [InvariantHistoryMachines.lean](../ModalDistribution/LowerBound/InvariantHistoryMachines.lean) |
+| Certified bounded-simulation intervals and bounded-query obstruction | `InvariantHistoryOptimality.Computable.Machines.bounds_correct`, `InvariantHistoryOptimality.Computable.finite_cutoff_optimum_gap` | [InvariantHistoryMachines.lean](../ModalDistribution/LowerBound/InvariantHistoryMachines.lean) |
+| Every binary input restriction admits three, but full optimum is four | `PayloadHistoryClock.Values.binary_restrictions_do_not_determine_optimum` | [PayloadPairUpper.lean](../ModalDistribution/LowerBound/PayloadPairUpper.lean) |
+| Payload counterexample is not exposure-only | `PayloadHistoryClock.Values.Scope.not_exposure` | [PayloadValueScope.lean](../ModalDistribution/LowerBound/PayloadValueScope.lean) |
+| Total executable three-payload correlation | `PayloadHistoryClock.Values.Computable.correlationb_eq_true` | [PayloadValueComputable.lean](../ModalDistribution/LowerBound/PayloadValueComputable.lean) |
+| Noninjective compression can change exposure; not a separation of exposure optima | `ValueRelabelObstruction.Compression.correlation_changes` | [ValueRelabelObstruction.lean](../ModalDistribution/LowerBound/ValueRelabelObstruction.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.InvariantHistoryMachines
+lake build ModalDistribution.LowerBound.PayloadPairUpper
+lake build ModalDistribution.LowerBound.PayloadValueComputable
+lake build ModalDistribution.LowerBound.ExposureProfileEnvironment
+lake build ModalDistribution.LowerBound.HonestConeFinite
+```
+
+The final integrated build completes with 267 jobs. The nineteen added root
+axiom guards and guarded executable examples are included. The final
+undecidability consequence still uses the external classical halting theorem;
+the checked endpoint is the reduction to that theorem.
+[Recorded output](verification-run.txt)
+
 ## Effective per-instance optimality
 
 The new reduction fixes five participants, two values/protected learners,

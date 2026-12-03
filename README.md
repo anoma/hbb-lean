@@ -29,6 +29,18 @@ New exact positive cases are the crossed topology at four, a principal-quorum
 topology at three, and a runnable fast-enabled star protocol at two with arbitrary
 values and individual budgets. [Effective optimality, proofs and limits](docs/effective-topology-depth.md)
 
+**Update 03: delivery-invariant computation.** A second reduction stays
+invariant under delivery-label rewriting for every machine input. With four
+participants, six fixed learners/values and budget one, the original slow
+optimum is three for nonhalting and four for halting. A separate enumeration
+argument excludes an effective compiler attaining that optimum. Another
+computable invariant instance has optimum four although every binary payload
+restriction admits depth three. The general finite exposure optimum, its
+optimal executable compiler, and exposure-only binary sufficiency remain
+unresolved. A new executable finite profile test characterizes the original
+exposure environment under its stability premise.
+[Results, exact scope and remaining questions](docs/delivery-invariant-depth.md)
+
 **Knowledge restriction on this branch:** `ThyLive` permits Knowledge bodies
 exactly `E`, `K E`, and `Q_l E`, where `E` is an event atom. This is an explicit
 amendment to Figure 6's unrestricted scheme; finite histories and semantics are
