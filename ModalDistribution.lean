@@ -42,6 +42,13 @@ import ModalDistribution.LowerBound.StableFairness
 import ModalDistribution.LowerBound.StableCompletion
 import ModalDistribution.LowerBound.StableSaturation
 import ModalDistribution.LowerBound.StableWitness
+import ModalDistribution.LowerBound.LocalFairness
+import ModalDistribution.LowerBound.LocalCompletion
+import ModalDistribution.LowerBound.LocalModal
+import ModalDistribution.LowerBound.LocalHiding
+import ModalDistribution.LowerBound.LocalHidingLimit
+import ModalDistribution.LowerBound.LocalThreeAcceptors
+import ModalDistribution.LowerBound.LocalFuseGap
 import ModalDistribution.LowerBound.B0Analysis
 import ModalDistribution.LowerBound.EarlyLiveness
 import ModalDistribution.LowerBound.EarlyDeliveryProtocol

@@ -1,0 +1,411 @@
+% Theory ThyHBB4Stable.
+%
+% A standalone document: `pdflatex hbb4-stable.tex` (twice, for the cross-references).
+% It presents the theory in the style of the paper's presentations of ThyHBB1--3
+% and of hbb4c.tex, and mirrors the Lean development
+%   ModalDistribution/LowerBound/StableFairness.lean   (namespace HBB4.Stable)
+% rule for rule; the Lean name of each rule and result is given alongside.
+%
+% The macros it needs are copied from the preamble of hbb-disc.tex (see below).
+% So that it can be read on its own, it repeats the signature and notation of
+% ThyHBB4C and, in the figure comparing the two theories, the three forward
+% rules of ThyHBB4C that differ.  The full presentation of ThyHBB4C is hbb4c.tex.
+
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.2in]{geometry}
+\sloppy % long \texttt names (Lean identifiers) do not hyphenate; allow loose lines instead of overfull ones
+
+% ---------------------------------------------------------------------------
+% Everything from here to "end of the macros copied from hbb-disc.tex" is taken
+% from the preamble of hbb-disc.tex, so that the notation is typeset as in the
+% paper.  Only what this document uses has been copied.
+% ---------------------------------------------------------------------------
+\usepackage{latexsym,xspace,calc,amsthm}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}   % \rotatebox, \scalebox
+\usepackage{xparse,xfp} % \NewDocumentCommand, \fpeval (already in recent LaTeX kernels)
+\usepackage{mdwlist}    % enumerate*, itemize*: compact lists
+\usepackage[colorlinks]{hyperref}
+
+% theorem-like environments
+\newtheoremstyle{jamiestyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\it}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamiestyle}
+\newtheorem{thrm}{Theorem}[subsection]
+\newtheorem{prop}[thrm]{Proposition}
+\newtheorem{lemm}[thrm]{Lemma}
+\newtheorem{corr}[thrm]{Corollary}
+\newtheorem{conj}[thrm]{Conjecture}
+\newtheoremstyle{jamienfstyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\normalfont}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamienfstyle}
+\newtheorem{nttn}[thrm]{Notation}
+\newtheorem{defn}[thrm]{Definition}
+\newtheorem{xmpl}[thrm]{Example}
+\newtheorem{rmrk}[thrm]{Remark}
+
+% modalities: the boxes and diamonds, with and without the "in the past" arrow
+\makeatletter
+\newcommand{\dotop}[1]{\raisebox{1pt}{$\mathpalette\dotop@{#1}$}}
+\newcommand{\dotop@}[2]{%
+  \vphantom{#2}%
+  \ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\hspace{0.2pt}\raisebox{1.2pt}{\scalebox{0.5}{$\pmb\downarrow$}}$\hidewidth\cr}%
+  %\ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\bigcdot$\hidewidth\cr}%
+}
+\makeatother
+\newcommand\jamiediamond{{\raisebox{-0.45pt}{\scalebox{1.35}[1]{$\lozenge$}}}}
+\newcommand{\ldiamond}{{\mathop\jamiediamond}}
+\newcommand{\lsquare}{{\mathop\square}}
+\newcommand{\lddiamond}{\dotop{\jamiediamond}}
+\newcommand{\ldsquare}{\dotop{\square}}
+\newcommand\atddot[1]{\ldsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\atedot[1]{\lddiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\atd[1]{\lsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\ate[1]{\ldiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\itp{{\downarrow}}
+\newcommand\allitp{{\Downarrow}}
+\def\tobar{\mathrel{\mkern14mu\vcenter{\hbox{$\scriptscriptstyle{\mid}$}}%
+                    \mkern-19mu{\to}}}
+\newcommand\EOT{\rotatebox[origin=c]{90}{$\tobar$}}
+\newcommand\sometime{{\updownarrow}}
+\newcommand\everytime{{\Updownarrow}}
+
+% figures of rules
+\newcommand\figunderline[1]{\text{\rlap{\underline{\emph{#1}}}}}
+\newcommand\figskip{\\}
+\newcommand\rulefont[1]{\ensuremath{{\mbox{\sf (#1)}}}}
+
+% fonts for names
+\newcommand\deffont[1]{{\bfseries #1}}
+\newcommand\f[1]{\mathit{#1}}
+\newcommand\tf[1]{\mathsf{#1}}
+\DeclareMathAlphabet{\mathsb}{OT1}{cmss}{sbc}{n}
+\newcommand\ns[1]{{\mathsb{#1}}}
+\newcommand\theory[1]{\ensuremath{\mathsf{#1}}}
+\newcommand\Value{\ns{Value}}
+
+% validity
+\newcommand\ment{\vDash}
+\newcommand\amodel{\mathbb M}
+\newcommand\aworld{w}
+\newcommand\mentLabel[1]{\vDash}
+\newcommand\mentH{\mentLabel{\amodel}}
+
+% the correlation relation
+\newcommand\mnta{{\compressthislight{\doteq}}}
+
+% bold connectives of the object logic
+% https://tex.stackexchange.com/questions/266890/redefining-pmb-for-nicer-results
+% improved pmb
+\makeatletter
+\def\pmb@#1#2{\setbox8\hbox{$\m@th#1{#2}$}%
+  \setboxz@h{$\m@th#1\mkern-.1mu$}\pmbraise@\wdz@
+  \binrel@{#2}%
+  \dimen@-\wd8 %
+  \binrel@@{%
+    \mkern-.1mu\copy8 %
+    \kern\dimen@\mkern-.2mu\copy8 %
+    \kern\dimen@\mkern-.3mu\copy8 %
+    \kern\dimen@\mkern-.4mu\copy8 %
+    \kern\dimen@\mkern.1mu\copy8 %
+    \kern\dimen@\mkern.2mu\copy8 %
+    \kern\dimen@\mkern.3mu\copy8 %
+    \kern\dimen@\mkern.0mu\raise\pmbraise@\copy8 %
+    \kern\dimen@\mkern.4mu\box8 % 
+           }%
+}
+\makeatother
+\makeatletter
+%%%% 1. raw PDF literal, engine-agnostic %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\protected\def\sb@lit#1{%
+  \ifdefined\pdfextension \pdfextension literal{#1}%
+  \else\ifdefined\pdfliteral \pdfliteral{#1}%
+  \else \special{pdf:code #1}\fi\fi}
+
+%%%% 2. stroke-emboldening %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% stroke width is given as a fraction of the current font size;
+%% \edef so \f@size is read now, not at shipout
+\protected\def\sb@on#1{%
+  \edef\sb@next{2 Tr \fpeval{#1*\f@size} w}%
+  \expandafter\sb@lit\expandafter{\sb@next}}
+
+%% \strokebold[<factor>]{<math>}  — braces keep it a single Ord atom,
+%% so a following _ or ^ still attaches to the symbol
+\NewDocumentCommand\strokebold{O{.025}m}{%
+  {\sb@on{#1}#2\sb@lit{0 Tr}}}
+
+%%%% 3. optical compression, style-aware %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\cmp@sc{.85}
+\newcommand\cmp@aux[2]{\raisebox{.04\dimexpr\f@size\p@}{%
+  \scalebox{\cmp@sc}{$\m@th#1#2$}}}
+\NewDocumentCommand\compressthislight{O{.85}m}{%
+  {\mkern.4mu\def\cmp@sc{#1}\mathpalette\cmp@aux{#2}\mkern.2mu}}
+
+\NewDocumentCommand\compressthis{O{.85}m}{%
+  \strokebold[.028]{\compressthislight[#1]{#2}}}
+\makeatother
+\makeatletter
+\NewDocumentCommand\sqz{O{0.72}O{1}m}{%
+  \raisebox{\dimexpr\fpeval{1-#2}\fontdimen22\scriptscriptfont2\relax}{%
+    \scalebox{#1}[#2]{$\m@th\scriptscriptstyle#3$}}}
+\makeatother
+\NewDocumentCommand\Ecnt{O{1}mm}{%
+  \compressthis{\exists}_{\scriptscriptstyle
+    \mkern-1.5mu\strokebold[.011]{\sqz[0.72][#1]{#2}\mkern-2mu#3}}}
+\newcommand\texiunique{\Ecnt{=}{1}}
+\newcommand\teq{{\pmb{\text{=}}}}
+\newcommand\tneq{{\pmb{\neq}}}
+\newcommand\tand{\mathbin{\pmb\wedge}}
+\newcommand\tor{\mathbin{\pmb\vee}}
+\newcommand\timp{\mathbin{\compressthis{\Rightarrow}}}
+\newcommand\tall{{\compressthis{\forall}}}
+\newcommand\texi{{\compressthis{\exists}}}
+
+% events
+\newcommand\Propose{\tf{propose}}
+\newcommand\Echo{\tf{echo}}
+\newcommand\Vote{\tf{vote}}
+\newcommand\Deliver{\tf{deliver}}
+% ---------------------------------------------------------------------------
+% end of the macros copied from hbb-disc.tex
+% ---------------------------------------------------------------------------
+
+\title{Theory \theory{ThyHBB4Stable}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\providecommand\DeliverSlow{\tf{deliverSlow}}
+\providecommand\DeliverFast{\tf{deliverFast}}
+\providecommand\Budget{\f{D}}
+\providecommand\MaxDepth{\f{MaxDepth}}
+\providecommand\UoO{\f{UoO}}
+\providecommand\SeqEchoes{\f{SeqEchoes}}
+\providecommand\SeqQuorum{\f{SeqQuorum}}
+\providecommand\lean[1]{\texttt{#1}}
+\providecommand\HBBStable{\theory{ThyHBB4Stable}\xspace}
+
+\section{Theory \HBBStable}
+\label{sect.HBB4Stable}
+
+\HBBStable has the vocabulary, the backward rules and the environment rules of \theory{ThyHBB4C} (see \texttt{hbb4c.tex}).
+It differs in the three forward rules that oblige a live participant to vote.
+In \theory{ThyHBB4C} the side condition $\UoO(l,v)$ of such a rule is judged at the event at which the participant sees the certificate that triggers the rule.
+In \HBBStable it is judged at the end of time.
+
+\subsection{Definition of the theory}
+\label{subsect.HBB4Stable.def}
+
+\begin{defn}[Signature and notation]
+\label{defn.HBB4Stable.signature}
+\leavevmode
+\begin{enumerate*}
+\item
+Assume a signature with event-symbols $\Propose$, $\Echo$, $\Vote_n$ for each $n\in\mathbb N$, $\DeliverSlow$, and $\DeliverFast$,\ and with predicate symbols $\tf{live}$ and $\mnta$.
+Assume a function $\Budget:\ns{Learner}\to\mathbb N$, the \deffont{depth budget}.
+\item
+The \deffont{correlation row} of $l$ at a world $\aworld$ is $\{l' \mid \aworld\ment l\mnta l'\}$.
+Write $\MaxDepth(l)$ for the greatest $n$ such that there exist possible worlds $\aworld_0\ll\aworld_1\ll\dots\ll\aworld_n$ at which the correlation rows of $l$ are pairwise distinct
+(so $\MaxDepth(l)$ counts row \emph{changes}; it is $0$ if the row of $l$ never changes).
+\item
+We use the following abbreviations:
+$$
+\begin{array}{r@{\ }l@{\qquad}l}
+\Deliver(l,v) =& \DeliverSlow(l,v)\tor\DeliverFast(l,v)
+& \lean{deliver}
+\\
+\SeqEchoes(v) =& \atd{}(\tf{seq}\timp\itp\Echo(v))
+& \lean{seqEchoes}
+\\
+\SeqQuorum(l) =& l\mnta l\timp\atd{l}\tf{seq}
+& \lean{seqQuorum}
+\\
+\UoO(l,v) =&
+\multicolumn{2}{l}{
+\tall l'{\mnta}l.\,\tall v'{\tneq}v.\,\tall n.\ \atedot{}\Vote_n(l',v')\timp\texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+}
+\\
+&& \lean{UncontestedOrOutranked}
+\end{array}
+$$
+In words:
+$\SeqEchoes(v)$ holds when everyone who has not been seen to equivocate has echoed $v$;
+$\SeqQuorum(l)$ holds when, if $l$ correlates with itself, some $l$-quorum is sequential;
+and $\UoO(l,v)$ (`uncontested or outranked') holds when every observed vote for a value other than $v$, for a learner correlated with $l$, is outranked by an observed vote for $v$, for a learner correlated with $l$.
+Note that $\UoO(l,v)$ is exactly the condition under which \rulefont{VoteNE} permits a participant to vote for $v$.
+\end{enumerate*}
+Rounds $n,m$ and the comparisons $n<m$ are at the meta-level: each rule below is a schema, with one instance for each choice of rounds, and $\texi m.\phi_m$ and $\tall n.\phi_n$ abbreviate the meta-level quantifiers.
+\end{defn}
+
+\begin{figure}
+$$
+\begin{array}{l@{\quad}r@{\ }l}
+\figunderline{Backward rules \quad\lean{BackwardRules} (as in \theory{ThyHBB4C})}
+\figskip
+\rulefont{Echo?}&&
+\Echo(v) \timp \atedot{}\Propose(v)
+\figskip
+\rulefont{Vote0?}&&
+\Vote_0(l,v) \timp (\atddot{l}\Echo(v) \ \tor\ \texi l'{\mnta}l.\,\texi m.\,\atedot{}\Vote_m(l',v))
+\figskip
+\rulefont{VoteN?}&&
+\Vote_{n+1}(l,v) \timp \atddot{l}\Vote_n(l,v)
+\figskip
+\rulefont{DeliverSlow?}&&
+\DeliverSlow(l,v) \timp \atddot{l}\Vote_{\Budget(l)}(l,v)
+\figskip
+\rulefont{DeliverFast?}&&
+\DeliverFast(l,v) \timp \atd{}(\tf{seq}\timp\itp\Echo(v))
+\figskip
+\rulefont{EchoNE}&&
+\Echo(v) \timp \itp\Echo(v') \timp v \teq v'
+\figskip
+\rulefont{VoteNE}&&
+\Vote_n(l,v) \timp \itp\Vote_n(l',v') \timp l\mnta l' \timp v\tneq v' \timp \texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+\\[2ex]
+\figunderline{Environment rules \quad\lean{EnvRules} (as in \theory{ThyHBB4C})}
+\figskip
+\rulefont{Depth}&&
+\MaxDepth(l)\leq\Budget(l)
+\figskip
+\rulefont{$\mnta\tf{seq}$}&&
+l\mnta l' \timp \ate{ll'}\tf{seq}
+\\
+\rulefont{$\mnta$symm}&&
+l\mnta l' \timp l'\mnta l
+\\
+\rulefont{$\mnta$tran}&&
+l\mnta l' \timp l'\mnta l'' \timp l\mnta l''
+\\
+\rulefont{$\mnta\allitp$}&&
+l\mnta l' \timp \allitp(l\mnta l')
+\\
+\rulefont{$\mnta$mono}&&
+l\mnta l' \timp \atd{}\allitp(l\mnta l')
+\\[2ex]
+\figunderline{Forward rules \quad\lean{Stable.ForwardRules}}
+\figskip
+\rlap{Include the axioms of \theory{ThyLive}, the paper's theory of liveness}
+\figskip
+\rulefont{Echo!}&&
+\sometime(\tf{live}\tand\atedot{}\Propose(v)) \timp \texi v'.\sometime\Echo(v')
+\figskip
+\rulefont{Vote0E!}&&
+\sometime(\tf{live}\tand\atddot{l}\Echo(v)) \timp \EOT\UoO(l,v) \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{Vote0V!}&&
+\sometime(\tf{live}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \EOT(\UoO(l,v)\tand l\mnta l') \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{VoteN!}&&
+\sometime(\tf{live}\tand\atddot{l}\Vote_n(l,v)) \timp \EOT\UoO(l,v) \timp \sometime\Vote_{n+1}(l,v)
+\qquad (n<\Budget(l))
+\figskip
+\rulefont{DeliverSlow!}&&
+\sometime(\tf{live}\tand\atddot{l}\Vote_{\Budget(l)}(l,v)) \timp \sometime\DeliverSlow(l,v)
+\figskip
+\rulefont{DeliverFast!}&&
+\sometime(\tf{live}\tand\atd{}(\tf{seq}\timp\itp\Echo(v))) \timp \sometime\DeliverFast(l,v)
+\end{array}
+$$
+Above, $\Budget$, $\MaxDepth$, $\UoO$ and the conventions on rounds are from Definition~\ref{defn.HBB4Stable.signature}, and the backward and environment rules are those of \theory{ThyHBB4C}, repeated for reference.
+$\EOT\phi$ is `$\phi$ at the end of time' (as in the Knowledge axioms of \theory{ThyLive}); so $\EOT\UoO(l,v)$ is $\UoO(l,v)$ judged with every event of the model in view, and $\EOT(l\mnta l')$ is the participant's correlation of $l$ and $l'$ at the end of time.
+The three voting rules have the shape $\sometime(\tf{live}\tand\phi)\timp\EOT\chi\timp\sometime\psi$: if at some event the participant is live and sees the certificate $\phi$, and the side condition $\chi$ holds at the end of time, then at some event $\psi$ holds.
+\rulefont{Echo!}, \rulefont{DeliverSlow!} and \rulefont{DeliverFast!} are unchanged.
+As for \theory{ThyHBB4C}, $\UoO$ quantifies over rounds and is not a formula; in the Lean the three voting rules are stated at the event where $\tf{live}\tand\phi$ holds, with $\UoO$ and $\mnta$ evaluated at the final world of that participant, which is equivalent.
+The Lean names of the forward rules are \lean{echo!}, \lean{vote0E!}, \lean{vote0V!}, \lean{voteN!}, \lean{deliverSlow!}, \lean{deliverFast!} in \lean{HBB4.Stable.ForwardRules}; the theory is \lean{HBB4.Stable.ProtocolRules}.
+\caption{Theory \HBBStable (Definition~\ref{defn.HBB4Stable})}
+\label{fig.HBB4Stable}
+\end{figure}
+
+\begin{figure}
+$$
+\begin{array}{l@{\quad}l@{\quad}l}
+\rulefont{Vote0E!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\atddot{l}\Echo(v)) \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \HBBStable &
+\sometime(\tf{live}\tand\atddot{l}\Echo(v)) \timp \underline{\EOT\UoO(l,v)} \timp \sometime\Vote_0(l,v)
+\\[3.5ex]
+\rulefont{Vote0V!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\underline{\everytime(l\mnta l')}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \HBBStable &
+\sometime(\tf{live}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \underline{\EOT(\UoO(l,v)\tand l\mnta l')} \timp \sometime\Vote_0(l,v)
+\\[3.5ex]
+\rulefont{VoteN!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\atddot{l}\Vote_n(l,v)) \timp \sometime\Vote_{n+1}(l,v)
+\\[1ex]
+& \HBBStable &
+\sometime(\tf{live}\tand\atddot{l}\Vote_n(l,v)) \timp \underline{\EOT\UoO(l,v)} \timp \sometime\Vote_{n+1}(l,v)
+\end{array}
+$$
+The side conditions that move are underlined; \rulefont{VoteN!} is for $n<\Budget(l)$ in both theories.
+All other rules of the two theories coincide.
+\caption{The voting obligations of \theory{ThyHBB4C} and \HBBStable compared}
+\label{fig.HBB4.compare}
+\end{figure}
+
+\begin{defn}[Theory \HBBStable]
+\label{defn.HBB4Stable}
+\leavevmode
+\begin{enumerate*}
+\item
+Assume the signature and notation of Definition~\ref{defn.HBB4Stable.signature}, which are those of \theory{ThyHBB4C}.
+\item
+Define \HBBStable to be the theory with axioms as per Figure~\ref{fig.HBB4Stable}.
+\end{enumerate*}
+\end{defn}
+
+\begin{rmrk}[What changes, and what does not]
+\label{rmrk.HBB4Stable.difference}
+Figure~\ref{fig.HBB4.compare} sets the three rules that differ side by side.
+\begin{enumerate*}
+\item
+\emph{The same events are permitted.}\quad
+The backward and environment rules are those of \theory{ThyHBB4C}, so the two theories allow exactly the same events and make the same assumptions on $\mnta$.
+Agreement, which uses only those rules, is the same theorem for both (\lean{VM.agreementSlow}, \lean{Stable.agreement}).
+\item
+\emph{Different runs are fair.}\quad
+In \theory{ThyHBB4C} an obligation is incurred when $\UoO(l,v)$ holds at the event at which the certificate is seen, and it then stands for ever, even if the participant later sees a conflicting vote and acts on it.
+In \HBBStable an obligation is incurred when $\UoO(l,v)$ holds at the end of time.
+Neither condition implies the other.
+For \rulefont{Vote0V!} the correlation premise becomes stronger: by \rulefont{$\mnta\allitp$}, $\EOT(l\mnta l')$ implies $\everytime(l\mnta l')$, and not conversely.
+\item
+\emph{The side condition is no longer local.}\quad
+Every forward rule of \theory{ThyHBB4C} has the shape $\sometime(\tf{live}\tand\phi)\timp\sometime\psi$, as in the paper's figure for \theory{ThyHBB3}, where $\phi$ concerns what the participant has seen at one event.
+$\EOT\UoO(l,v)$ concerns every vote in the completed run, including votes that the participant never observes.
+So the voting rules of \HBBStable say which completed runs count as fair; they do not, as they stand, tell a participant at an event whether it must vote.
+The forward rules of the specification \theory{ThyHBB4} have this same shape.
+\item
+\emph{What is proved.}\quad
+For \theory{ThyHBB4C}: Liveness~1 and Liveness~2 for slow deliveries (\lean{VM.livenessOne}, \lean{VM.livenessTwoSlow}); but not every run extends to a fair one, even on a finite topology (\lean{CompletionCounterexample.not\_completion}).
+For \HBBStable: Liveness~1 and Liveness~2 for slow deliveries (\lean{Stable.livenessOne}, \lean{Stable.livenessTwo}), and on finite fuse topologies every run extends to a fair one with any prescribed set of sequential participants live (\lean{Stable.Construction.completion}).
+\item
+\emph{A local alternative.}\quad
+The end of time is sufficient for these results but not necessary.
+\theory{ThyHBB4Local} (see \texttt{hbb4-local.tex}) judges the side condition over what the participant itself comes to see, using only $\sometime$, $\everytime$ and $\atedot{}$:
+it replaces $\EOT\atedot{}\Vote_n(l',v')$ by $\sometime\atedot{}\Vote_n(l',v')$ and $\EOT(l'\mnta l)$ by $\everytime(l'\mnta l)$ inside $\UoO$.
+It has the same correctness and completion theorems, and every model of \theory{ThyHBB4C} is a model of it.
+\end{enumerate*}
+\end{rmrk}
+
+\end{document}

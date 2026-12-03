@@ -122,6 +122,54 @@ restates the driver conflict lemma using only backward rules, the rank cap,
 checks the actual recursive schedule `Y`: `early_delivery_stops_schedule`
 combines its noncoverage with the honest exact `B + 3` delivery.
 
+## Voting obligations judged at the last tuple
+
+[`LocalFairness.lean`](../ModalDistribution/LowerBound/LocalFairness.lean)
+defines `HBB4.Local.ForwardRules`: the forward rules of `ThyHBB4C` with the
+voting obligations asked only at a participant's last tuple (`Terminal`). It
+exports `ForwardRules.of_original` (the original forward rules imply these),
+`agreement`, `livenessOne`, and `livenessTwo`.
+
+[`LocalCompletion.lean`](../ModalDistribution/LowerBound/LocalCompletion.lean)
+exports `Construction.completion` and `finite_completion` (fair completion on
+finite fuse topologies), `localProtocol_correct`, `finiteProtocol_correct`,
+`finiteProtocol_depth_bound_proposal` (`B + 3` lower bound), and
+`finite_live_exact_witness` (a fair execution with exactly `Q` live at depth
+`B + 4`). The completion reuses the `HBB4.Stable` construction through
+`seesAll_twice` and `ForwardRules.of_stable`.
+
+[`LocalModal.lean`](../ModalDistribution/LowerBound/LocalModal.lean) states the
+same obligations with `↕`, `⇕` and `♢↓` only (`UoOEver`, `ModalForwardRules`),
+and `modal_iff` proves them equivalent to the last-tuple rules in models of
+`ThyLive` and the environment rules.
+[`LocalHiding.lean`](../ModalDistribution/LowerBound/LocalHiding.lean) proves
+hiding completion for these rules, for finitely many participants and learners
+and an arbitrary type of values: `Hiding.hiding_extension`, `completion`, and
+`hidingCompletion` for every topology and correlation satisfying `EnvStable` and
+`TickInvariant`; `fuse_completion`, `fuse_hidingCompletion`, `fuse_protocol` and
+`finiteProtocol_hidingCompletion` for fuse topologies; `top_completion`,
+`top_hidingCompletion` and `top_protocol` for constant total correlation. The
+learners are the set `Λ` taken by `Local.ForwardRules`; `CorrectOn` and
+`localProtocol_correctOn` state correctness for them.
+[`LocalHidingLimit.lean`](../ModalDistribution/LowerBound/LocalHidingLimit.lean)
+proves `Hiding.Clock.not_hidingCompletion`: on the threshold clock with threshold
+above `B + 4` the same rules have no hiding completion.
+
+[`LocalThreeAcceptors.lean`](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean)
+proves that depth `4` is optimal for these rules when no correlation row
+changes: `ThreeAcceptors.maxDepth_zero`, `protocol`, `protocol_correctOn`,
+`protocol_hiding`, `protocol_covers`, `exact` (fair single-proposal executions
+delivering at depth exactly `4`), `lower_bound` (every protocol, two values) and
+`tight`. The bound is `one_round_depth_of` in
+[`OneRound.lean`](../ModalDistribution/LowerBound/OneRound.lean), which now
+assumes only Agreement and `Protocol.SelfCascade`.
+[`LocalFuseGap.lean`](../ModalDistribution/LowerBound/LocalFuseGap.lean) proves
+`Local.fuse_gap`: on the finite fuse topology with budget `B ≥ 1` the rules need
+`B + 4` and the own-vote recovery protocol delivers at `B + 3`.
+
+[`hbb4-local.tex`](hbb4-local.tex) presents this theory in the paper's style,
+next to [`hbb4c.tex`](hbb4c.tex) and [`hbb4-stable.tex`](hbb4-stable.tex).
+
 ## Build and trust boundary
 
 Run the complete development with the pinned toolchain:
@@ -135,7 +183,7 @@ The root module imports the protocol constructions and
 `#guard_msgs` blocks check the dependency axioms of the headline results;
 they permit only `propext`, `Classical.choice`, and `Quot.sound`.
 
-Validation on 2026-12-02: `lake build` exited successfully (164 jobs).
+Validation on 2026-12-02: `lake build` exited successfully (171 jobs).
 The source scan found no proof placeholders or custom axiom declarations in
 any new module; every new module is reachable from the root import.
 Documentation file links and `git diff --check` also passed.

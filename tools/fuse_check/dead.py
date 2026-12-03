@@ -3,10 +3,15 @@
     (so Vote0E! obliges it to cast Vote_0(L, v)), and
 (b) casts Vote_0(L, w)?
 If not, then an execution in which q1 has done (a) and (b) -- which the backward rules allow -- has
-no fair completion with q1 live."""
+no fair completion with q1 live.
+
+Usage: dead.py N seq|fair [event|terminal|global] [-v]
+The third argument says where the side condition of a voting obligation is tested (see enc.py);
+with 'terminal' or 'global' the stale obligation lapses and a fair execution exists."""
 import sys
 from enc import build, solve, show
 N = int(sys.argv[1]); mode = sys.argv[2]
+guard = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith('-') else 'event'
 def extra(ctx):
     f = ctx['f']; past = ctx['past']; lab = ctx['lab']; pl = ctx['pl']
     labels = ctx['labels']
@@ -21,12 +26,12 @@ def extra(ctx):
     else: f.add([-ctx['ex'][2]])                            # merely sequential
 # HBB4C: anyone may vote, no hub rule, UoO over all observed votes, transfer from any decision-rank vote
 def go():
-    ctx = build(2, 2, N, hf='none', members=False, uoo='all', trig='vote', viol=('none',), extra=extra, noop_any=(mode != 'fair'))
+    ctx = build(2, 2, N, hf='none', members=False, uoo='all', trig='vote', viol=('none',), extra=extra, noop_any=(mode != 'fair'), guard=guard, oblige_all=True)
     if mode != 'fair':
         # drop the "observation tuples only for live participants" normal form by declaring q1 live-free:
         pass
     return ctx
 ctx = go()
 r, m, dt = solve(ctx)
-print('N=%d %s: %s in %.1fs' % (N, mode, 'SAT' if r else 'UNSAT', dt), flush=True)
+print('N=%d %s guard=%s: %s in %.1fs' % (N, mode, guard, 'SAT' if r else 'UNSAT', dt), flush=True)
 if r and '-v' in sys.argv: print(show(ctx, m))

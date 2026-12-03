@@ -23,6 +23,13 @@ clashing obligations (--viol clash).  UNSAT means: no such execution with at mos
 Options (rule variants):
   --hf none|rank0|all   hub follows: c casts Vote_n(L_i, x) only after q_i has (rank 0 only / every rank)
   --all-vote            drop "only members of a learner's minimal quorum vote for it"
+  --all-oblige          voting obligations bind every live participant, not only the members of the
+                        learner's minimal quorum (as in ThyHBB4C; use together with --all-vote)
+  --guard G             where the side condition of a voting obligation is tested:
+                        event (at the tuple where the certificate is seen; ThyHBB4C, the default),
+                        terminal (at the participant's own last tuple; HBB4.Local),
+                        global (at the end of time, with every event in view; HBB4.Stable)
+                        always (at every tuple of the participant; for comparison only)
   --uoo all|seq|own|drv side condition of the obligations:
                           all  ThyHBB4C's UoO (every observed conflicting vote is outranked)
                           seq  the same, ignoring votes cast by participants exposed in the view
@@ -34,7 +41,7 @@ Options (rule variants):
   --force "..."         extra constraints, e.g. "x1 x2 live0 live3 w dl0v ndl3v" (see the code)
 
 The candidate protocol of docs/depth-gap.md is:  -R D-1 --hf all --uoo drv --trig voteseq
-ThyHBB4C with budget B is:                       -R B+1 --hf none --all-vote (default --uoo, --trig)
+ThyHBB4C with budget B is:                       -R B+1 --hf none --all-vote --all-oblige (default --uoo, --trig, --guard)
 
 The search space is cut down by a normal form (one proposal per value, by s, with empty past; the
 greedy listing of events by place; exposed fuses listed first, then live ones; observation-only
@@ -76,7 +83,7 @@ class CNF:
         s.add([-a, b])
 
 def build(D, R, N, hf='none', members=True, viol=('agree', 'happy', 'cascade'), extra=None, noswitch=False,
-          uoo='all', trig='vote', noop_any=False):
+          uoo='all', trig='vote', noop_any=False, guard='event', oblige_all=False):
     f = CNF(); T, F = f.T, f.F
     C, S = 0, D + 1
     parts = list(range(D + 2))
@@ -283,40 +290,60 @@ def build(D, R, N, hf='none', members=True, viol=('agree', 'happy', 'cascade'), 
     f.add([-ALL.exposed(C)])
     f.add([-ALL.exposed(q) for q in fuses])
     # ---- what a live member p of l's quorum is obliged to do at a tuple with view V ----
-    def driver(p, V, l, x):     # a decision-rank vote for x, by a voter not exposed in V, for a learner
-        return f.OR([f.AND([FV[p].corr(l, l2), V.trigger(l2, x)]) for l2 in learners])   # p always correlates with l
-    def obligation(p, V, l, x, n):
-        if p not in Q[l]: return F
+    def driver(p, V, l, x, C=None):   # a decision-rank vote for x (see --trig), for a learner l2 that p
+        C = C or FV[p]                 # correlates with l at all its tuples (or, with --guard global, at the end)
+        return f.OR([f.AND([C.corr(l, l2), V.trigger(l2, x)]) for l2 in learners])
+    def obligation(p, V, l, x, n, G=None, C=None):
+        """p must cast Vote_n(l, x): the certificate is seen at V, the side condition holds at G."""
+        G = G or V
+        if not oblige_all and p not in Q[l]: return F
         if uoo == 'drv':
             guard = f.OR([V.UoO(l, x, p), driver(p, V, l, x)])
             if n == 0: t = f.OR([f.AND([V.EQ(l, x), V.UoO(l, x, p)]), driver(p, V, l, x)])
             else: t = f.AND([V.cert(l, x, n - 1), guard])
             return f.AND([t, V.licence(p, l, x, n), V.hfpre(p, l, x, n)])
-        u = V.UoO(l, x, p)
-        if n == 0: t = f.OR([V.EQ(l, x), driver(p, V, l, x)])
+        u = G.UoO(l, x, p)
+        if n == 0: t = f.OR([V.EQ(l, x), driver(p, V, l, x, C)])
         else: t = V.cert(l, x, n - 1)
         return f.AND([u, t, V.hfpre(p, l, x, n)])
+    # where the side condition of a voting obligation is tested (--guard):
+    #   event     at the tuple where the certificate is seen           (ThyHBB4C)
+    #   terminal  at the participant's own last tuple, its final view  (participant-local)
+    #   global    at the end of time, with every event in view         (HBB4.Stable)
+    # Certificates, once seen, stay seen, so for 'terminal' and 'global' it is enough to look for
+    # the certificate in the final view.
+    def obligations_of(p):
+        if guard == 'event':
+            ts = [(pl[e][p], past[e], 'event %d' % e) for e in E] + [(T, FV[p], 'final view')]
+            return [(c, V, name_, None, None) for c, V, name_ in ts]
+        if guard == 'terminal':
+            return [(T, FV[p], 'final view', None, None)]
+        if guard == 'always':           # UoO at every tuple of p (not a proposed rule; for comparison)
+            class Always:
+                def UoO(v, l, x, q):
+                    return f.AND([FV[p].UoO(l, x, q)] + [f.OR([-pl[e][p], past[e].UoO(l, x, q)]) for e in E])
+            return [(T, FV[p], 'final view', Always(), None)]
+        return [(T, FV[p], 'final view', ALL, ALL)]
     # ---- fairness ----
     for p in parts[:-1]:
         f.add([-live[p], -ALL.exposed(p)])
-        tuples = [(pl[e][p], past[e]) for e in E] + [(T, FV[p])]
         echoed = f.OR([Did(p, ('E', x)) for x in (0, 1)])
-        for cond, V in tuples:
+        for e in list(E) + [None]:      # Echo! is unchanged by --guard
+            cond, V = (pl[e][p], past[e]) if e is not None else (T, FV[p])
+            f.add([-live[p], -cond, -f.OR([V.any(('P', 0)), V.any(('P', 1))]), echoed])
+        for cond, V, _, Gs, Cs in obligations_of(p):   # (not G, C: C is the hub)
             g = f.AND([live[p], cond])
-            f.add([-g, -f.OR([V.any(('P', 0)), V.any(('P', 1))]), echoed])
             for l in learners:
-                if p not in Q[l]: continue
                 for x in (0, 1):
                     for n in range(R):
-                        f.add([-g, -obligation(p, V, l, x, n), Did(p, ('V', l, x, n))])
+                        f.add([-g, -obligation(p, V, l, x, n, Gs, Cs), Did(p, ('V', l, x, n))])
     # ---- do two obligations ever clash?  (a sequential participant obliged, at one tuple, to cast
     #      same-rank votes for different values for learners correlated there) ----
     clash = []; clashinfo = []
     for p in parts[:-1]:
-        tuples = [(pl[e][p], past[e], 'event %d' % e) for e in E] + [(T, FV[p], 'final view')]
-        for cond, V, tname in tuples:
+        for cond, V, tname, Gs, Cs in obligations_of(p):
             def obl(l, x, n):
-                return f.AND([cond, obligation(p, V, l, x, n)])
+                return f.AND([cond, obligation(p, V, l, x, n, Gs, Cs)])
             for n in range(R):
                 for l in learners:
                     for l2 in learners:
@@ -415,6 +442,8 @@ if __name__ == '__main__':
     ap.add_argument('--uoo', default='all'); ap.add_argument('--trig', default='vote')
     ap.add_argument('--force', default='', help='e.g. "x1 x2 live0 live3 dl0v ndl3v nox3 w"')
     ap.add_argument('--solver', default='cadical153')
+    ap.add_argument('--guard', default='event', choices=['event', 'terminal', 'global', 'always'])
+    ap.add_argument('--all-oblige', action='store_true')
     a = ap.parse_args()
     t0 = time.time()
     def extra(ctx):
@@ -450,10 +479,10 @@ if __name__ == '__main__':
             elif tok.startswith('ndl'): f.add([-ctx['dl'][(int(tok[3:-1]), 'vw'.index(tok[-1]))]])
             else: raise SystemExit('bad token ' + tok)
     ctx = build(a.D, a.R, a.N, hf=a.hf, members=not a.all_vote, viol=tuple(a.viol.split(',')), noswitch=a.noswitch,
-                uoo=a.uoo, trig=a.trig, extra=extra)
+                uoo=a.uoo, trig=a.trig, extra=extra, guard=a.guard, oblige_all=a.all_oblige)
     f = ctx['f']
-    print('D=%d R=%d N=%d hf=%s members=%s uoo=%s trig=%s viol=%s: %d vars, %d clauses, built in %.1fs' %
-          (a.D, a.R, a.N, a.hf, not a.all_vote, a.uoo, a.trig, a.viol, f.n, len(f.cl), time.time() - t0), flush=True)
+    print('D=%d R=%d N=%d hf=%s members=%s uoo=%s trig=%s guard=%s viol=%s: %d vars, %d clauses, built in %.1fs' %
+          (a.D, a.R, a.N, a.hf, not a.all_vote, a.uoo, a.trig, a.guard, a.viol, f.n, len(f.cl), time.time() - t0), flush=True)
     r, m, dt = solve(ctx, solver=a.solver)
     print('SAT (violation found)' if r else 'UNSAT (no violation with %d events)' % a.N, 'in %.1fs' % dt)
     if r: print(show(ctx, m))

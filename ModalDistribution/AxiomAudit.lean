@@ -14,6 +14,10 @@ import ModalDistribution.LowerBound.Vacuity
 import ModalDistribution.LowerBound.BudgetDepth
 import ModalDistribution.LowerBound.CompletionAnalysis
 import ModalDistribution.LowerBound.StableWitness
+import ModalDistribution.LowerBound.LocalModal
+import ModalDistribution.LowerBound.LocalHidingLimit
+import ModalDistribution.LowerBound.LocalThreeAcceptors
+import ModalDistribution.LowerBound.LocalFuseGap
 import ModalDistribution.LowerBound.B0Analysis
 import ModalDistribution.LowerBound.EarlyDeliveryProtocol
 import ModalDistribution.LowerBound.OwnCompatibility
@@ -509,6 +513,138 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.HBB4.Stable.finite_live_exact_witness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Stable.finite_live_exact_witness
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_original' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_original
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.agreement
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.livenessOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.livenessOne
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.livenessTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.livenessTwo
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_stable
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Construction.seesAll_twice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Construction.seesAll_twice
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Construction.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Construction.completion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Construction.finite_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Construction.finite_completion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.localProtocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.localProtocol_correct
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.finiteProtocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.finiteProtocol_correct
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.finiteProtocol_depth_bound_proposal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.finiteProtocol_depth_bound_proposal
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.finite_live_exact_witness' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.finite_live_exact_witness
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.uooEver_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.uooEver_iff
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.modal_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.modal_iff
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.modal_of_fair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.modal_of_fair
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.rules_of_modal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.rules_of_modal
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.local_enabled' depends on axioms: [propext] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.local_enabled
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.forward_of_saturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.forward_of_saturated
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.hiding_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.hiding_extension
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.completion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.hidingCompletion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_envStable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_envStable
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_tickInvariant' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_tickInvariant
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_hidingCompletion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.finiteProtocol_hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.finiteProtocol_hidingCompletion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.top_envStable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.top_envStable
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.top_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.top_completion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.top_hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.top_hidingCompletion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.Clock.not_hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.Clock.not_hidingCompletion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.localProtocol_correctOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.localProtocol_correctOn
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.enabled_bounded' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.enabled_bounded
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_completion
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.fuse_protocol
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.top_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.top_protocol
+/-- info: 'ModalDistribution.LowerBound.one_round_impossible_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.one_round_impossible_of
+/-- info: 'ModalDistribution.LowerBound.one_round_depth_of' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.one_round_depth_of
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.maxDepth_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.maxDepth_zero
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_correctOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_correctOn
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_hiding
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_covers' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.protocol_covers
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.lower_bound
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.exact
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.tight' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.ThreeAcceptors.tight
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.fuse_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.fuse_gap
 /-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.votes_agree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.ZeroBudget.votes_agree

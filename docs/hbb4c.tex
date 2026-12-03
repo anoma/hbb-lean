@@ -1,8 +1,195 @@
 % Theory ThyHBB4C.
-% A section in the style of the presentations of ThyHBB1--3, to be \input into
-% hbb-disc.tex (it uses that file's macros).  It mirrors the Lean development
+%
+% A standalone document: `pdflatex hbb4c.tex` (twice, for the cross-references).
+% It presents the theory in the style of the paper's presentations of ThyHBB1--3,
+% and mirrors the Lean development
 %   ModalDistribution/Examples/ThyHBB4C/{Axioms,VM,FiniteModel}.lean
 % rule for rule; the Lean name of each rule and result is given alongside.
+%
+% The macros it needs are copied from the preamble of hbb-disc.tex (see below).
+% The same text, as a section to be \input into the paper, is hbb4c.tex in the
+% paper's own folder; the two should be kept in step.  References to the paper's
+% own figures (ThyLive, ThyHBB3) are made in words here.
+
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.2in]{geometry}
+\sloppy % long \texttt names (Lean identifiers) do not hyphenate; allow loose lines instead of overfull ones
+
+% ---------------------------------------------------------------------------
+% Everything from here to "end of the macros copied from hbb-disc.tex" is taken
+% from the preamble of hbb-disc.tex, so that the notation is typeset as in the
+% paper.  Only what this document uses has been copied.
+% ---------------------------------------------------------------------------
+\usepackage{latexsym,xspace,calc,amsthm}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}   % \rotatebox, \scalebox
+\usepackage{xparse,xfp} % \NewDocumentCommand, \fpeval (already in recent LaTeX kernels)
+\usepackage{mdwlist}    % enumerate*, itemize*: compact lists
+\usepackage[colorlinks]{hyperref}
+
+% theorem-like environments
+\newtheoremstyle{jamiestyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\it}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamiestyle}
+\newtheorem{thrm}{Theorem}[subsection]
+\newtheorem{prop}[thrm]{Proposition}
+\newtheorem{lemm}[thrm]{Lemma}
+\newtheorem{corr}[thrm]{Corollary}
+\newtheorem{conj}[thrm]{Conjecture}
+\newtheoremstyle{jamienfstyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\normalfont}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamienfstyle}
+\newtheorem{nttn}[thrm]{Notation}
+\newtheorem{defn}[thrm]{Definition}
+\newtheorem{xmpl}[thrm]{Example}
+\newtheorem{rmrk}[thrm]{Remark}
+
+% modalities: the boxes and diamonds, with and without the "in the past" arrow
+\makeatletter
+\newcommand{\dotop}[1]{\raisebox{1pt}{$\mathpalette\dotop@{#1}$}}
+\newcommand{\dotop@}[2]{%
+  \vphantom{#2}%
+  \ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\hspace{0.2pt}\raisebox{1.2pt}{\scalebox{0.5}{$\pmb\downarrow$}}$\hidewidth\cr}%
+  %\ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\bigcdot$\hidewidth\cr}%
+}
+\makeatother
+\newcommand\jamiediamond{{\raisebox{-0.45pt}{\scalebox{1.35}[1]{$\lozenge$}}}}
+\newcommand{\ldiamond}{{\mathop\jamiediamond}}
+\newcommand{\lsquare}{{\mathop\square}}
+\newcommand{\lddiamond}{\dotop{\jamiediamond}}
+\newcommand{\ldsquare}{\dotop{\square}}
+\newcommand\atddot[1]{\ldsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\atedot[1]{\lddiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\atd[1]{\lsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\ate[1]{\ldiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\itp{{\downarrow}}
+\newcommand\allitp{{\Downarrow}}
+\def\tobar{\mathrel{\mkern14mu\vcenter{\hbox{$\scriptscriptstyle{\mid}$}}%
+                    \mkern-19mu{\to}}}
+\newcommand\EOT{\rotatebox[origin=c]{90}{$\tobar$}}
+\newcommand\sometime{{\updownarrow}}
+\newcommand\everytime{{\Updownarrow}}
+
+% figures of rules
+\newcommand\figunderline[1]{\text{\rlap{\underline{\emph{#1}}}}}
+\newcommand\figskip{\\}
+\newcommand\rulefont[1]{\ensuremath{{\mbox{\sf (#1)}}}}
+
+% fonts for names
+\newcommand\deffont[1]{{\bfseries #1}}
+\newcommand\f[1]{\mathit{#1}}
+\newcommand\tf[1]{\mathsf{#1}}
+\DeclareMathAlphabet{\mathsb}{OT1}{cmss}{sbc}{n}
+\newcommand\ns[1]{{\mathsb{#1}}}
+\newcommand\theory[1]{\ensuremath{\mathsf{#1}}}
+\newcommand\Value{\ns{Value}}
+
+% validity
+\newcommand\ment{\vDash}
+\newcommand\amodel{\mathbb M}
+\newcommand\aworld{w}
+\newcommand\mentLabel[1]{\vDash}
+\newcommand\mentH{\mentLabel{\amodel}}
+
+% the correlation relation
+\newcommand\mnta{{\compressthislight{\doteq}}}
+
+% bold connectives of the object logic
+% https://tex.stackexchange.com/questions/266890/redefining-pmb-for-nicer-results
+% improved pmb
+\makeatletter
+\def\pmb@#1#2{\setbox8\hbox{$\m@th#1{#2}$}%
+  \setboxz@h{$\m@th#1\mkern-.1mu$}\pmbraise@\wdz@
+  \binrel@{#2}%
+  \dimen@-\wd8 %
+  \binrel@@{%
+    \mkern-.1mu\copy8 %
+    \kern\dimen@\mkern-.2mu\copy8 %
+    \kern\dimen@\mkern-.3mu\copy8 %
+    \kern\dimen@\mkern-.4mu\copy8 %
+    \kern\dimen@\mkern.1mu\copy8 %
+    \kern\dimen@\mkern.2mu\copy8 %
+    \kern\dimen@\mkern.3mu\copy8 %
+    \kern\dimen@\mkern.0mu\raise\pmbraise@\copy8 %
+    \kern\dimen@\mkern.4mu\box8 % 
+           }%
+}
+\makeatother
+\makeatletter
+%%%% 1. raw PDF literal, engine-agnostic %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\protected\def\sb@lit#1{%
+  \ifdefined\pdfextension \pdfextension literal{#1}%
+  \else\ifdefined\pdfliteral \pdfliteral{#1}%
+  \else \special{pdf:code #1}\fi\fi}
+
+%%%% 2. stroke-emboldening %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% stroke width is given as a fraction of the current font size;
+%% \edef so \f@size is read now, not at shipout
+\protected\def\sb@on#1{%
+  \edef\sb@next{2 Tr \fpeval{#1*\f@size} w}%
+  \expandafter\sb@lit\expandafter{\sb@next}}
+
+%% \strokebold[<factor>]{<math>}  — braces keep it a single Ord atom,
+%% so a following _ or ^ still attaches to the symbol
+\NewDocumentCommand\strokebold{O{.025}m}{%
+  {\sb@on{#1}#2\sb@lit{0 Tr}}}
+
+%%%% 3. optical compression, style-aware %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\cmp@sc{.85}
+\newcommand\cmp@aux[2]{\raisebox{.04\dimexpr\f@size\p@}{%
+  \scalebox{\cmp@sc}{$\m@th#1#2$}}}
+\NewDocumentCommand\compressthislight{O{.85}m}{%
+  {\mkern.4mu\def\cmp@sc{#1}\mathpalette\cmp@aux{#2}\mkern.2mu}}
+
+\NewDocumentCommand\compressthis{O{.85}m}{%
+  \strokebold[.028]{\compressthislight[#1]{#2}}}
+\makeatother
+\makeatletter
+\NewDocumentCommand\sqz{O{0.72}O{1}m}{%
+  \raisebox{\dimexpr\fpeval{1-#2}\fontdimen22\scriptscriptfont2\relax}{%
+    \scalebox{#1}[#2]{$\m@th\scriptscriptstyle#3$}}}
+\makeatother
+\NewDocumentCommand\Ecnt{O{1}mm}{%
+  \compressthis{\exists}_{\scriptscriptstyle
+    \mkern-1.5mu\strokebold[.011]{\sqz[0.72][#1]{#2}\mkern-2mu#3}}}
+\newcommand\texiunique{\Ecnt{=}{1}}
+\newcommand\teq{{\pmb{\text{=}}}}
+\newcommand\tneq{{\pmb{\neq}}}
+\newcommand\tand{\mathbin{\pmb\wedge}}
+\newcommand\tor{\mathbin{\pmb\vee}}
+\newcommand\timp{\mathbin{\compressthis{\Rightarrow}}}
+\newcommand\tall{{\compressthis{\forall}}}
+\newcommand\texi{{\compressthis{\exists}}}
+
+% events
+\newcommand\Propose{\tf{propose}}
+\newcommand\Echo{\tf{echo}}
+\newcommand\Vote{\tf{vote}}
+\newcommand\Deliver{\tf{deliver}}
+% ---------------------------------------------------------------------------
+% end of the macros copied from hbb-disc.tex
+% ---------------------------------------------------------------------------
+
+\title{Theory \theory{ThyHBB4C}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
 
 \providecommand\DeliverSlow{\tf{deliverSlow}}
 \providecommand\DeliverFast{\tf{deliverFast}}
@@ -124,7 +311,7 @@ l\mnta l' \timp \atd{}\allitp(l\mnta l')
 \\[2ex]
 \figunderline{Forward rules \quad\lean{ForwardRules}}
 \figskip
-\rlap{Include axioms of \theory{ThyLive} from Figure~\ref{fig.live}}
+\rlap{Include the axioms of \theory{ThyLive}, the paper's theory of liveness}
 \figskip
 \rulefont{Echo!}&&
 \sometime(\tf{live}\tand\atedot{}\Propose(v)) \timp \texi v'.\sometime\Echo(v')
@@ -149,7 +336,7 @@ $$
 Above, $\Budget$, $\MaxDepth$, $\UoO$ and the conventions on rounds are from Definition~\ref{defn.HBB4C.signature}.
 $\atd{}\allitp\phi$ means `$\phi$ held at every event in the causal past, at every participant'.
 \rulefont{Depth} is a condition on the model, not a formula.
-Each forward rule has the shape $\sometime(\tf{live}\tand\phi)\timp\sometime\psi$, as in Figure~\ref{fig.HBB3}: if at some event the participant is live and $\phi$ holds, then at some event $\psi$ holds.
+Each forward rule has the shape $\sometime(\tf{live}\tand\phi)\timp\sometime\psi$, as in the paper's figure for \theory{ThyHBB3}: if at some event the participant is live and $\phi$ holds, then at some event $\psi$ holds.
 $\UoO(l,v)$ is judged at that same event, and $\everytime(l\mnta l')$ in \rulefont{Vote0V!} means that $l\mnta l'$ at every event of the participant; no forward rule refers to the end of time.
 Since $\UoO$ quantifies over rounds it is not a formula, and in the Lean the three voting rules are stated at the event where $\tf{live}\tand\phi$ holds, which is equivalent.
 The Lean names of the rules are
@@ -246,7 +433,7 @@ $$
 
 \begin{rmrk}
 \label{rmrk.HBB4C.intuitive}
-As in Remark~\ref{rmrk.HBB3.intuitive}, we extract an abstract protocol from the axioms:
+As for \theory{ThyHBB3} in the paper, we extract an abstract protocol from the axioms:
 \begin{enumerate*}
 \item
 A proposer broadcasts $\Propose(v)$ for some value $v$.
@@ -319,3 +506,5 @@ Then everyone has echoed $v$ while live, so by the supposition every participant
 
 For Liveness~2 from a fast delivery, the live $l_2$-quorum is sequential, so it echoed $v$, and \rulefont{Vote0E!} starts the climb; $\UoO(l_2,v)$ holds vacuously at every event, as no conflicting vote exists (\lean{uoo\_of\_fast}).
 \end{proof}
+
+\end{document}

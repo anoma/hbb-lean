@@ -164,9 +164,25 @@ end Tri
 
 /-! ## The argument -/
 
+/-- Liveness 2 from a learner to itself: if `v` is delivered for `L`, `L` is
+correlated with itself at the end and has a live quorum, then every live
+participant delivers `v` for `L`. This and Agreement are all the argument uses
+of correctness. -/
+def Protocol.SelfCascade (Proto : Protocol S P σ) (L : S.Value) : Prop :=
+  ∀ M ∈ Proto.executions, Proto.env M → Proto.fair M → ∀ v : S.Value,
+    (∀ p, Correlated M σ.correlationSymb (finalWorld M p) L L) →
+    (∃ Q ∈ (M.learner L).quorums, ∀ p ∈ Q, ⟪finalWorld M p⟫ ⊨[M] σ.live) →
+    Occurs M (σ.deliver L v) →
+    ∀ p : P, (⟪finalWorld M p⟫ ⊨[M] σ.live) → OccursAt M p (σ.deliver L v)
+
+theorem Protocol.Correct.selfCascade {Proto : Protocol S P σ} (h : Proto.Correct)
+    (L : S.Value) : Proto.SelfCascade L :=
+  fun M hM he hf v => h.2.2 M hM he hf L L v
+
 /-- The core of the argument, for arbitrary sub-histories `C₀`, `C₁` of two
 executions in place of the cones of the two deliveries. -/
-theorem one_round_core (Proto : Protocol S P σ) (hProto : Proto.Correct)
+theorem one_round_core (Proto : Protocol S P σ) (hAgree : Proto.Agreement)
+    {L : S.Value} (hCascade : Proto.SelfCascade L)
     (hHide : Proto.HidingCompletion) (τ : Tri P)
     (henv : ∀ M : Model S P, M.learner = (fun _ => τ.sys) → EnvOK σ M → corrOf σ M = κTop →
       Proto.env M)
@@ -176,7 +192,7 @@ theorem one_round_core (Proto : Protocol S P σ) (hProto : Proto.Correct)
     (C0 C1 : History P S.EventType)
     (hC0M : ∀ t ∈ C0.val, t ∈ M0.history.val) (hC1M : ∀ t ∈ C1.val, t ∈ M1.history.val)
     {d0 d1 : World P S.EventType} (hd0 : d0 ∈ C0.val) (hd1 : d1 ∈ C1.val)
-    {L v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
+    {v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
     (hx0 : isSequential (Event := S.EventType) τ.x C0.val)
     (hz0 : isSequential (Event := S.EventType) τ.z C0.val)
     (hy1 : isSequential (Event := S.EventType) τ.y C1.val)
@@ -260,7 +276,7 @@ theorem one_round_core (Proto : Protocol S P σ) (hProto : Proto.Correct)
   have hd0M' : d0 ∈ M'.history.val := hsub d0 ((hH0 d0).mpr (Or.inl hd0))
   have hocc : Occurs M' (σ.deliver L v0) := ⟨d0, hd0M', ofEvent_transfer hdel0 hd0M'⟩
   -- Liveness 2: `x` delivers `v₀`
-  obtain ⟨e, he, hex, hdele⟩ := hProto.2.2 M' hM' henv' hfair L L v0
+  obtain ⟨e, he, hex, hdele⟩ := hCascade M' hM' henv' hfair v0
     (fun p => correlated_of_top hκM' _ L L) hq hocc τ.x hxlive
   -- forget the hidden events
   have hdown : ∀ t ∈ M'.history.val, (t ∈ H0.val → t ∈ Vis) →
@@ -315,7 +331,7 @@ theorem one_round_core (Proto : Protocol S P σ) (hProto : Proto.Correct)
     (hN e).mpr ⟨he, fun heH => Or.inl (mem_belowHist.mpr ⟨hxC0 e heH hex, Or.inl hex⟩)⟩
   have heF : e ∈ F.val := (hF e).mpr (Or.inl heN)
   have hd1F : d1 ∈ F.val := (hF d1).mpr (Or.inr hd1)
-  exact hProto.1 _ hexecF henvF L L v0 v1
+  exact hAgree _ hexecF henvF L L v0 v1
     (fun p => correlated_of_top (τ.model_corr F NoLive) _ L L)
     ⟨e, heF, ofEvent_transfer hdele heF⟩ ⟨d1, hd1F, ofEvent_transfer hdel1 hd1F⟩
 
@@ -324,7 +340,8 @@ correct protocol with the scheduling property cannot have, for two different
 values, an honest delivery `d₀` of `v₀` whose cone avoids `y` and in which `x`
 acted without having heard from `z`, and an honest delivery `d₁` of `v₁` whose
 cone avoids `x` and in which `y` acted without having heard from `z`. -/
-theorem one_round_impossible (Proto : Protocol S P σ) (hProto : Proto.Correct)
+theorem one_round_impossible_of (Proto : Protocol S P σ) (hAgree : Proto.Agreement)
+    {L : S.Value} (hCascade : Proto.SelfCascade L)
     (hHide : Proto.HidingCompletion) (τ : Tri P)
     (henv : ∀ M : Model S P, M.learner = (fun _ => τ.sys) → EnvOK σ M → corrOf σ M = κTop →
       Proto.env M)
@@ -332,7 +349,7 @@ theorem one_round_impossible (Proto : Protocol S P σ) (hProto : Proto.Correct)
     (hT0 : M0.learner = fun _ => τ.sys) (hT1 : M1.learner = fun _ => τ.sys)
     (hκ0 : corrOf σ M0 = κTop) (hκ1 : corrOf σ M1 = κTop)
     {d0 d1 : World P S.EventType} (hd0 : d0 ∈ M0.history.val) (hd1 : d1 ∈ M1.history.val)
-    {L v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
+    {v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
     (hHon0 : HonestCone d0) (hHon1 : HonestCone d1)
     (ha0 : ∀ t ∈ cone d0, t.place ≠ τ.y)
     (hb0 : ∀ e ∈ cone d0, e.place = τ.x → ∀ u, u ≪ e → u.place ≠ τ.z)
@@ -345,7 +362,7 @@ theorem one_round_impossible (Proto : Protocol S P σ) (hProto : Proto.Correct)
     rcases mem_cone.mp ht with h | h
     · rw [h]; exact hd
     · exact M.history.time_subset hd t h
-  exact one_round_core Proto hProto hHide τ henv hM0 hM1 hT0 hT1 hκ0 hκ1
+  exact one_round_core Proto hAgree hCascade hHide τ henv hM0 hM1 hT0 hT1 hκ0 hκ1
     (coneHist M0.history d0 hd0) (coneHist M1.history d1 hd1)
     (sub M0 d0 hd0) (sub M1 d1 hd1)
     (mem_cone.mpr (Or.inl rfl)) (mem_cone.mpr (Or.inl rfl)) hdel0 hdel1
@@ -361,7 +378,8 @@ The deliveries are as in `one_round_impossible`: `d₀` is backed by `x` and `z`
 are replaced by: the deliverer is not the side acceptor (`x`, respectively `y`),
 and `z` does not act first (its events have depth at least `2`, e.g. because
 they follow a proposal). -/
-theorem one_round_depth (Proto : Protocol S P σ) (hProto : Proto.Correct)
+theorem one_round_depth_of (Proto : Protocol S P σ) (hAgree : Proto.Agreement)
+    {L : S.Value} (hCascade : Proto.SelfCascade L)
     (hHide : Proto.HidingCompletion) (τ : Tri P)
     (henv : ∀ M : Model S P, M.learner = (fun _ => τ.sys) → EnvOK σ M → corrOf σ M = κTop →
       Proto.env M)
@@ -369,7 +387,7 @@ theorem one_round_depth (Proto : Protocol S P σ) (hProto : Proto.Correct)
     (hT0 : M0.learner = fun _ => τ.sys) (hT1 : M1.learner = fun _ => τ.sys)
     (hκ0 : corrOf σ M0 = κTop) (hκ1 : corrOf σ M1 = κTop)
     {d0 d1 : World P S.EventType} (hd0 : d0 ∈ M0.history.val) (hd1 : d1 ∈ M1.history.val)
-    {L v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
+    {v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
     (hv : v0 ≠ v1)
     (hHon0 : HonestCone d0) (hHon1 : HonestCone d1)
     (ha0 : ∀ t ∈ cone d0, t.place ≠ τ.y) (ha1 : ∀ t ∈ cone d1, t.place ≠ τ.x)
@@ -396,8 +414,47 @@ theorem one_round_depth (Proto : Protocol S P σ) (hProto : Proto.Correct)
       have h3 := worldDepth_lt_of_accessible hu
       have h4 := worldDepth_lt_of_accessible h
       omega
-  exact one_round_impossible Proto hProto hHide τ henv hM0 hM1 hT0 hT1 hκ0 hκ1 hd0 hd1
+  exact one_round_impossible_of Proto hAgree hCascade hHide τ henv hM0 hM1 hT0 hT1 hκ0 hκ1 hd0 hd1
     hdel0 hdel1 hHon0 hHon1 ha0 (shape M0 d0 hd0 τ.x hp0 hz0 h0)
     ha1 (shape M1 d1 hd1 τ.y hp1 hz1 h1)
+
+/-- `one_round_impossible_of` for a protocol that is correct for every learner. -/
+theorem one_round_impossible (Proto : Protocol S P σ) (hProto : Proto.Correct)
+    (hHide : Proto.HidingCompletion) (τ : Tri P)
+    (henv : ∀ M : Model S P, M.learner = (fun _ => τ.sys) → EnvOK σ M → corrOf σ M = κTop →
+      Proto.env M)
+    {M0 M1 : Model S P} (hM0 : M0 ∈ Proto.executions) (hM1 : M1 ∈ Proto.executions)
+    (hT0 : M0.learner = fun _ => τ.sys) (hT1 : M1.learner = fun _ => τ.sys)
+    (hκ0 : corrOf σ M0 = κTop) (hκ1 : corrOf σ M1 = κTop)
+    {d0 d1 : World P S.EventType} (hd0 : d0 ∈ M0.history.val) (hd1 : d1 ∈ M1.history.val)
+    {L v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
+    (hHon0 : HonestCone d0) (hHon1 : HonestCone d1)
+    (ha0 : ∀ t ∈ cone d0, t.place ≠ τ.y)
+    (hb0 : ∀ e ∈ cone d0, e.place = τ.x → ∀ u, u ≪ e → u.place ≠ τ.z)
+    (ha1 : ∀ t ∈ cone d1, t.place ≠ τ.x)
+    (hb1 : ∀ e ∈ cone d1, e.place = τ.y → ∀ u, u ≪ e → u.place ≠ τ.z) :
+    v0 = v1 :=
+  one_round_impossible_of Proto hProto.1 (hProto.selfCascade L) hHide τ henv hM0 hM1
+    hT0 hT1 hκ0 hκ1 hd0 hd1 hdel0 hdel1 hHon0 hHon1 ha0 hb0 ha1 hb1
+
+/-- `one_round_depth_of` for a protocol that is correct for every learner. -/
+theorem one_round_depth (Proto : Protocol S P σ) (hProto : Proto.Correct)
+    (hHide : Proto.HidingCompletion) (τ : Tri P)
+    (henv : ∀ M : Model S P, M.learner = (fun _ => τ.sys) → EnvOK σ M → corrOf σ M = κTop →
+      Proto.env M)
+    {M0 M1 : Model S P} (hM0 : M0 ∈ Proto.executions) (hM1 : M1 ∈ Proto.executions)
+    (hT0 : M0.learner = fun _ => τ.sys) (hT1 : M1.learner = fun _ => τ.sys)
+    (hκ0 : corrOf σ M0 = κTop) (hκ1 : corrOf σ M1 = κTop)
+    {d0 d1 : World P S.EventType} (hd0 : d0 ∈ M0.history.val) (hd1 : d1 ∈ M1.history.val)
+    {L v0 v1 : S.Value} (hdel0 : ⟪d0⟫ ⊨[M0] σ.deliver L v0) (hdel1 : ⟪d1⟫ ⊨[M1] σ.deliver L v1)
+    (hv : v0 ≠ v1)
+    (hHon0 : HonestCone d0) (hHon1 : HonestCone d1)
+    (ha0 : ∀ t ∈ cone d0, t.place ≠ τ.y) (ha1 : ∀ t ∈ cone d1, t.place ≠ τ.x)
+    (hp0 : d0.place ≠ τ.x) (hp1 : d1.place ≠ τ.y)
+    (hz0 : ∀ u ∈ cone d0, u.place = τ.z → 2 ≤ worldDepth u)
+    (hz1 : ∀ u ∈ cone d1, u.place = τ.z → 2 ≤ worldDepth u) :
+    4 ≤ worldDepth d0 ∨ 4 ≤ worldDepth d1 :=
+  one_round_depth_of Proto hProto.1 (hProto.selfCascade L) hHide τ henv hM0 hM1
+    hT0 hT1 hκ0 hκ1 hd0 hd1 hdel0 hdel1 hv hHon0 hHon1 ha0 ha1 hp0 hp1 hz0 hz1
 
 end ModalDistribution.LowerBound

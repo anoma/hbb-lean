@@ -39,7 +39,28 @@ Times are from a 4-core ARM machine.
 at least `r`, for learners correlated in a view, need `r + 1` exposed fuses in it), for example
 `star.py 3 2 16 1 none`.
 
-`dead.py N seq|fair` supports the result of `docs/depth-gap.md` Section 11.1 that fair completion
+## Where the side condition of a voting obligation is tested
+
+`--guard event|terminal|global` chooses where `UoO` (and, for transfers, the correlation) is
+tested: at the tuple where the certificate is seen (`ThyHBB4C`, the default), at the participant's
+own last tuple (`HBB4.Local`), or at the end of time with every event in view (`HBB4.Stable`).
+`--all-oblige` makes the voting obligations bind every live participant, as in `ThyHBB4C`, and not
+only the members of the learner's minimal quorum. The Lean development proves correctness for all
+three placements and fair completion for the last two; these runs only cross-check the encoding.
+
+| Command | Result |
+|---|---|
+| `enc.py -D 2 -R 2 -N 16 --all-vote --all-oblige --guard G` | UNSAT for `event` (20 s), `terminal` (16 s), `global` (5 s) |
+| `enc.py -D 2 -R 2 -N 18 --all-vote --all-oblige --guard terminal` | UNSAT (23 s) |
+| `enc.py -D 3 -R 3 -N 18 --all-vote --all-oblige --guard G` | UNSAT for `event` (32 s), `terminal` (32 s), `global` (12 s) |
+| `enc.py -D 3 -R 3 -N 20 --all-vote --all-oblige --guard terminal` | UNSAT (58 s) |
+| `enc.py -D 2 -R 2 -N 16 --all-vote --all-oblige --guard terminal --viol clash` | UNSAT: no clashing obligations (also `-D 3 -R 3 -N 16`) |
+| `enc.py -D 2 -R 2 -N 18 --all-vote --all-oblige --guard terminal --viol none --force "x1 live0 live2 w dl0v dl2v"` | SAT: fair executions with an exposed fuse and both live participants delivering exist |
+| `dead.py 14 fair event` / `terminal` / `global` | UNSAT / SAT / SAT: the stale obligation blocks fairness only for `event` |
+| `enc.py -D 2 -R 1 -N 12 --all-vote --all-oblige --guard terminal --viol cascade` | SAT: the last-tuple rules with one rank too few (budget `MaxDepth − 1`) lose Cascade Termination; `--viol agree` and `--viol happy` are UNSAT up to 14 events |
+| `enc.py -D 2 -R 2 -N 12 --all-vote --all-oblige --guard always --viol cascade` | SAT: requiring `UoO` at every tuple of the participant (a comparison, not a proposed rule) loses Cascade Termination |
+
+`dead.py N seq|fair [event|terminal|global]` supports the result of `docs/depth-gap.md` Section 11.1 that fair completion
 fails for `ThyHBB4C` as stated: with `seq` it finds an execution of the backward rules in which a sequential fuse has
 skipped an obligation and then voted otherwise; with `fair` it shows that no fair execution with at
 most `N` events contains that pattern with the fuse live.

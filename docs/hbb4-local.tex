@@ -1,0 +1,494 @@
+% Theory ThyHBB4Local.
+%
+% A standalone document: `pdflatex hbb4-local.tex` (twice, for the cross-references).
+% It presents the theory in the style of the paper's presentations of ThyHBB1--3
+% and of hbb4c.tex and hbb4-stable.tex, and mirrors the Lean development
+%   ModalDistribution/LowerBound/LocalModal.lean        (the rules as displayed here)
+%   ModalDistribution/LowerBound/LocalFairness.lean     (the same rules at the last event; correctness)
+%   ModalDistribution/LowerBound/LocalCompletion.lean   (fair completion)
+%   ModalDistribution/LowerBound/LocalHiding.lean       (hiding completion)
+% (namespace HBB4.Local); the Lean name of each rule and result is given alongside.
+%
+% The macros it needs are copied from the preamble of hbb-disc.tex (see below).
+% So that it can be read on its own, it repeats the signature and notation of
+% ThyHBB4C and, in the figure comparing the theories, the three forward rules of
+% ThyHBB4C and ThyHBB4Stable that differ.
+
+\documentclass[10pt]{article}
+\usepackage[a4paper,margin=1.2in]{geometry}
+\sloppy % long \texttt names (Lean identifiers) do not hyphenate; allow loose lines instead of overfull ones
+
+% ---------------------------------------------------------------------------
+% Everything from here to "end of the macros copied from hbb-disc.tex" is taken
+% from the preamble of hbb-disc.tex, so that the notation is typeset as in the
+% paper.  Only what this document uses has been copied.
+% ---------------------------------------------------------------------------
+\usepackage{latexsym,xspace,calc,amsthm}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}   % \rotatebox, \scalebox
+\usepackage{xparse,xfp} % \NewDocumentCommand, \fpeval (already in recent LaTeX kernels)
+\usepackage{mdwlist}    % enumerate*, itemize*: compact lists
+\usepackage[colorlinks]{hyperref}
+
+% theorem-like environments
+\newtheoremstyle{jamiestyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\it}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamiestyle}
+\newtheorem{thrm}{Theorem}[subsection]
+\newtheorem{prop}[thrm]{Proposition}
+\newtheorem{lemm}[thrm]{Lemma}
+\newtheorem{corr}[thrm]{Corollary}
+\newtheorem{conj}[thrm]{Conjecture}
+\newtheoremstyle{jamienfstyle}% name of the style to be used
+  {4pt}% measure of space to leave above the theorem. E.g.: 3pt
+  {0pt}% measure of space to leave below the theorem. E.g.: 3pt
+  {\normalfont}% name of font to use in the body of the theorem
+  {0pt}% measure of space to indent
+  {\sc}% name of head font
+  {.}% punctuation between head and body
+  { }% space after theorem head; " " = normal interword space
+  {}% Manually specify head
+\theoremstyle{jamienfstyle}
+\newtheorem{nttn}[thrm]{Notation}
+\newtheorem{defn}[thrm]{Definition}
+\newtheorem{xmpl}[thrm]{Example}
+\newtheorem{rmrk}[thrm]{Remark}
+
+% modalities: the boxes and diamonds, with and without the "in the past" arrow
+\makeatletter
+\newcommand{\dotop}[1]{\raisebox{1pt}{$\mathpalette\dotop@{#1}$}}
+\newcommand{\dotop@}[2]{%
+  \vphantom{#2}%
+  \ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\hspace{0.2pt}\raisebox{1.2pt}{\scalebox{0.5}{$\pmb\downarrow$}}$\hidewidth\cr}%
+  %\ooalign{$\m@th#1\mathop#2$\cr\hidewidth$\m@th#1\bigcdot$\hidewidth\cr}%
+}
+\makeatother
+\newcommand\jamiediamond{{\raisebox{-0.45pt}{\scalebox{1.35}[1]{$\lozenge$}}}}
+\newcommand{\ldiamond}{{\mathop\jamiediamond}}
+\newcommand{\lsquare}{{\mathop\square}}
+\newcommand{\lddiamond}{\dotop{\jamiediamond}}
+\newcommand{\ldsquare}{\dotop{\square}}
+\newcommand\atddot[1]{\ldsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\atedot[1]{\lddiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\atd[1]{\lsquare_{\hspace{-0.5pt}#1\hspace{1pt}}}
+\newcommand\ate[1]{\ldiamond_{\hspace{-.5pt}#1\hspace{1pt}}}
+\newcommand\itp{{\downarrow}}
+\newcommand\allitp{{\Downarrow}}
+\def\tobar{\mathrel{\mkern14mu\vcenter{\hbox{$\scriptscriptstyle{\mid}$}}%
+                    \mkern-19mu{\to}}}
+\newcommand\EOT{\rotatebox[origin=c]{90}{$\tobar$}}
+\newcommand\sometime{{\updownarrow}}
+\newcommand\everytime{{\Updownarrow}}
+
+% figures of rules
+\newcommand\figunderline[1]{\text{\rlap{\underline{\emph{#1}}}}}
+\newcommand\figskip{\\}
+\newcommand\rulefont[1]{\ensuremath{{\mbox{\sf (#1)}}}}
+
+% fonts for names
+\newcommand\deffont[1]{{\bfseries #1}}
+\newcommand\f[1]{\mathit{#1}}
+\newcommand\tf[1]{\mathsf{#1}}
+\DeclareMathAlphabet{\mathsb}{OT1}{cmss}{sbc}{n}
+\newcommand\ns[1]{{\mathsb{#1}}}
+\newcommand\theory[1]{\ensuremath{\mathsf{#1}}}
+\newcommand\Value{\ns{Value}}
+
+% validity
+\newcommand\ment{\vDash}
+\newcommand\amodel{\mathbb M}
+\newcommand\aworld{w}
+\newcommand\mentLabel[1]{\vDash}
+\newcommand\mentH{\mentLabel{\amodel}}
+
+% the correlation relation
+\newcommand\mnta{{\compressthislight{\doteq}}}
+
+% bold connectives of the object logic
+% https://tex.stackexchange.com/questions/266890/redefining-pmb-for-nicer-results
+% improved pmb
+\makeatletter
+\def\pmb@#1#2{\setbox8\hbox{$\m@th#1{#2}$}%
+  \setboxz@h{$\m@th#1\mkern-.1mu$}\pmbraise@\wdz@
+  \binrel@{#2}%
+  \dimen@-\wd8 %
+  \binrel@@{%
+    \mkern-.1mu\copy8 %
+    \kern\dimen@\mkern-.2mu\copy8 %
+    \kern\dimen@\mkern-.3mu\copy8 %
+    \kern\dimen@\mkern-.4mu\copy8 %
+    \kern\dimen@\mkern.1mu\copy8 %
+    \kern\dimen@\mkern.2mu\copy8 %
+    \kern\dimen@\mkern.3mu\copy8 %
+    \kern\dimen@\mkern.0mu\raise\pmbraise@\copy8 %
+    \kern\dimen@\mkern.4mu\box8 % 
+           }%
+}
+\makeatother
+\makeatletter
+%%%% 1. raw PDF literal, engine-agnostic %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\protected\def\sb@lit#1{%
+  \ifdefined\pdfextension \pdfextension literal{#1}%
+  \else\ifdefined\pdfliteral \pdfliteral{#1}%
+  \else \special{pdf:code #1}\fi\fi}
+
+%%%% 2. stroke-emboldening %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% stroke width is given as a fraction of the current font size;
+%% \edef so \f@size is read now, not at shipout
+\protected\def\sb@on#1{%
+  \edef\sb@next{2 Tr \fpeval{#1*\f@size} w}%
+  \expandafter\sb@lit\expandafter{\sb@next}}
+
+%% \strokebold[<factor>]{<math>}  — braces keep it a single Ord atom,
+%% so a following _ or ^ still attaches to the symbol
+\NewDocumentCommand\strokebold{O{.025}m}{%
+  {\sb@on{#1}#2\sb@lit{0 Tr}}}
+
+%%%% 3. optical compression, style-aware %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\def\cmp@sc{.85}
+\newcommand\cmp@aux[2]{\raisebox{.04\dimexpr\f@size\p@}{%
+  \scalebox{\cmp@sc}{$\m@th#1#2$}}}
+\NewDocumentCommand\compressthislight{O{.85}m}{%
+  {\mkern.4mu\def\cmp@sc{#1}\mathpalette\cmp@aux{#2}\mkern.2mu}}
+
+\NewDocumentCommand\compressthis{O{.85}m}{%
+  \strokebold[.028]{\compressthislight[#1]{#2}}}
+\makeatother
+\makeatletter
+\NewDocumentCommand\sqz{O{0.72}O{1}m}{%
+  \raisebox{\dimexpr\fpeval{1-#2}\fontdimen22\scriptscriptfont2\relax}{%
+    \scalebox{#1}[#2]{$\m@th\scriptscriptstyle#3$}}}
+\makeatother
+\NewDocumentCommand\Ecnt{O{1}mm}{%
+  \compressthis{\exists}_{\scriptscriptstyle
+    \mkern-1.5mu\strokebold[.011]{\sqz[0.72][#1]{#2}\mkern-2mu#3}}}
+\newcommand\texiunique{\Ecnt{=}{1}}
+\newcommand\teq{{\pmb{\text{=}}}}
+\newcommand\tneq{{\pmb{\neq}}}
+\newcommand\tand{\mathbin{\pmb\wedge}}
+\newcommand\tor{\mathbin{\pmb\vee}}
+\newcommand\timp{\mathbin{\compressthis{\Rightarrow}}}
+\newcommand\tall{{\compressthis{\forall}}}
+\newcommand\texi{{\compressthis{\exists}}}
+
+% events
+\newcommand\Propose{\tf{propose}}
+\newcommand\Echo{\tf{echo}}
+\newcommand\Vote{\tf{vote}}
+\newcommand\Deliver{\tf{deliver}}
+% ---------------------------------------------------------------------------
+% end of the macros copied from hbb-disc.tex
+% ---------------------------------------------------------------------------
+
+\title{Theory \theory{ThyHBB4Local}}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\providecommand\DeliverSlow{\tf{deliverSlow}}
+\providecommand\DeliverFast{\tf{deliverFast}}
+\providecommand\Budget{\f{D}}
+\providecommand\MaxDepth{\f{MaxDepth}}
+\providecommand\UoO{\f{UoO}}
+\providecommand\SeqEchoes{\f{SeqEchoes}}
+\providecommand\SeqQuorum{\f{SeqQuorum}}
+\providecommand\lean[1]{\texttt{#1}}
+\providecommand\HBBLocal{\theory{ThyHBB4Local}\xspace}
+\providecommand\UoOE{\UoO^{\sometime}}
+
+\section{Theory \HBBLocal}
+\label{sect.HBB4Local}
+
+\HBBLocal has the vocabulary, the backward rules and the environment rules of \theory{ThyHBB4C} (see \texttt{hbb4c.tex}).
+It differs in the three forward rules that oblige a live participant to vote.
+In \theory{ThyHBB4C} the side condition $\UoO(l,v)$ of such a rule is judged at the event at which the participant sees the certificate that triggers the rule, and in \theory{ThyHBB4Stable} (see \texttt{hbb4-stable.tex}) it is judged at the end of time, with every event of the run in view.
+In \HBBLocal it is judged over what the participant itself comes to see: in effect, at the participant's own last event.
+No new modality is needed to say this.
+
+\subsection{Definition of the theory}
+\label{subsect.HBB4Local.def}
+
+\begin{defn}[Signature and notation]
+\label{defn.HBB4Local.signature}
+\leavevmode
+\begin{enumerate*}
+\item
+Assume a signature with event-symbols $\Propose$, $\Echo$, $\Vote_n$ for each $n\in\mathbb N$, $\DeliverSlow$, and $\DeliverFast$,\ and with predicate symbols $\tf{live}$ and $\mnta$.
+Assume a function $\Budget:\ns{Learner}\to\mathbb N$, the \deffont{depth budget}.
+\item
+Assume a set $\Lambda$ of values, the \deffont{learners}.
+As in the paper, the logic has one sort of values and the model gives every value a set of quorums; $\Lambda$ says for which values $l$ participants are obliged to vote and to deliver.
+Values in general may be proposed, whether or not they are in $\Lambda$.
+\item
+The \deffont{correlation row} of $l$ at a world $\aworld$ is $\{l' \mid \aworld\ment l\mnta l'\}$.
+Write $\MaxDepth(l)$ for the greatest $n$ such that there exist possible worlds $\aworld_0\ll\aworld_1\ll\dots\ll\aworld_n$ at which the correlation rows of $l$ are pairwise distinct
+(so $\MaxDepth(l)$ counts row \emph{changes}; it is $0$ if the row of $l$ never changes).
+\item
+We use the following abbreviations:
+$$
+\begin{array}{r@{\ }l@{\qquad}l}
+\Deliver(l,v) =& \DeliverSlow(l,v)\tor\DeliverFast(l,v)
+& \lean{deliver}
+\\
+\SeqEchoes(v) =& \atd{}(\tf{seq}\timp\itp\Echo(v))
+& \lean{seqEchoes}
+\\
+\SeqQuorum(l) =& l\mnta l\timp\atd{l}\tf{seq}
+& \lean{seqQuorum}
+\\
+\UoO(l,v) =&
+\multicolumn{2}{l}{
+\tall l'{\mnta}l.\,\tall v'{\tneq}v.\,\tall n.\ \atedot{}\Vote_n(l',v')\timp\texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+}
+\\
+&& \lean{UncontestedOrOutranked}
+\\
+\UoOE(l,v) =&
+\multicolumn{2}{l}{
+\tall l'.\,\tall v'{\tneq}v.\,\tall n.\ \bigl(\everytime(l'\mnta l)\tand\sometime\atedot{}\Vote_n(l',v')\bigr)\timp
+}
+\\
+&
+\multicolumn{2}{l}{
+\qquad\texi l''.\,\texi m{>}n.\,\bigl(\everytime(l''\mnta l)\tand\sometime\atedot{}\Vote_m(l'',v)\bigr)
+}
+\\
+&& \lean{Local.UoOEver}
+\end{array}
+$$
+In words:
+$\SeqEchoes(v)$ holds when everyone who has not been seen to equivocate has echoed $v$;
+$\SeqQuorum(l)$ holds when, if $l$ correlates with itself, some $l$-quorum is sequential;
+$\UoO(l,v)$ (`uncontested or outranked') holds when every observed vote for a value other than $v$, for a learner correlated with $l$, is outranked by an observed vote for $v$, for a learner correlated with $l$;
+and $\UoOE(l,v)$ holds when every vote for a value other than $v$ that the participant \emph{ever} observes, for a learner that it \emph{always} considers correlated with $l$, is outranked by a vote for $v$ that it ever observes, for a learner that it always considers correlated with $l$.
+Note that $\UoO(l,v)$ is exactly the condition under which \rulefont{VoteNE} permits a participant to vote for $v$.
+\item
+$\UoOE$ is $\UoO$ with a modality in front of each of its atoms: $\sometime$ in front of each observation $\atedot{}\Vote_n(l',v')$, and $\everytime$ in front of each correlation $l'\mnta l$.
+Since $\sometime\phi$ and $\everytime\phi$ depend only on the participant, so does $\UoOE(l,v)$: it has the same truth value at every event of a given participant.
+\end{enumerate*}
+Rounds $n,m$ and the comparisons $n<m$ are at the meta-level: each rule below is a schema, with one instance for each choice of rounds, and $\texi m.\phi_m$ and $\tall n.\phi_n$ abbreviate the meta-level quantifiers.
+\end{defn}
+
+\begin{figure}
+$$
+\begin{array}{l@{\quad}r@{\ }l}
+\figunderline{Backward rules \quad\lean{BackwardRules} (as in \theory{ThyHBB4C})}
+\figskip
+\rulefont{Echo?}&&
+\Echo(v) \timp \atedot{}\Propose(v)
+\figskip
+\rulefont{Vote0?}&&
+\Vote_0(l,v) \timp (\atddot{l}\Echo(v) \ \tor\ \texi l'{\mnta}l.\,\texi m.\,\atedot{}\Vote_m(l',v))
+\figskip
+\rulefont{VoteN?}&&
+\Vote_{n+1}(l,v) \timp \atddot{l}\Vote_n(l,v)
+\figskip
+\rulefont{DeliverSlow?}&&
+\DeliverSlow(l,v) \timp \atddot{l}\Vote_{\Budget(l)}(l,v)
+\figskip
+\rulefont{DeliverFast?}&&
+\DeliverFast(l,v) \timp \atd{}(\tf{seq}\timp\itp\Echo(v))
+\figskip
+\rulefont{EchoNE}&&
+\Echo(v) \timp \itp\Echo(v') \timp v \teq v'
+\figskip
+\rulefont{VoteNE}&&
+\Vote_n(l,v) \timp \itp\Vote_n(l',v') \timp l\mnta l' \timp v\tneq v' \timp \texi l''{\mnta}l.\,\texi m{>}n.\,\atedot{}\Vote_m(l'',v)
+\\[2ex]
+\figunderline{Environment rules \quad\lean{EnvRules} (as in \theory{ThyHBB4C})}
+\figskip
+\rulefont{Depth}&&
+\MaxDepth(l)\leq\Budget(l)
+\figskip
+\rulefont{$\mnta\tf{seq}$}&&
+l\mnta l' \timp \ate{ll'}\tf{seq}
+\\
+\rulefont{$\mnta$symm}&&
+l\mnta l' \timp l'\mnta l
+\\
+\rulefont{$\mnta$tran}&&
+l\mnta l' \timp l'\mnta l'' \timp l\mnta l''
+\\
+\rulefont{$\mnta\allitp$}&&
+l\mnta l' \timp \allitp(l\mnta l')
+\\
+\rulefont{$\mnta$mono}&&
+l\mnta l' \timp \atd{}\allitp(l\mnta l')
+\\[2ex]
+\figunderline{Forward rules \quad\lean{Local.ModalForwardRules}}
+\figskip
+\rlap{Include the axioms of \theory{ThyLive}, the paper's theory of liveness}
+\figskip
+\rulefont{Echo!}&&
+\sometime(\tf{live}\tand\atedot{}\Propose(v)) \timp \texi v'.\sometime\Echo(v')
+\figskip
+\rulefont{Vote0E!}&&
+\sometime(\tf{live}\tand\atddot{l}\Echo(v)) \timp \UoOE(l,v) \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{Vote0V!}&&
+\sometime(\tf{live}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \UoOE(l,v)\tand\everytime(l\mnta l') \timp \sometime\Vote_0(l,v)
+\figskip
+\rulefont{VoteN!}&&
+\sometime(\tf{live}\tand\atddot{l}\Vote_n(l,v)) \timp \UoOE(l,v) \timp \sometime\Vote_{n+1}(l,v)
+\qquad (n<\Budget(l))
+\figskip
+\rulefont{DeliverSlow!}&&
+\sometime(\tf{live}\tand\atddot{l}\Vote_{\Budget(l)}(l,v)) \timp \sometime\DeliverSlow(l,v)
+\figskip
+\rulefont{DeliverFast!}&&
+\sometime(\tf{live}\tand\atd{}(\tf{seq}\timp\itp\Echo(v))) \timp \sometime\DeliverFast(l,v)
+\end{array}
+$$
+Above, $\Budget$, $\MaxDepth$, $\UoO$, $\UoOE$ and the conventions on rounds are from Definition~\ref{defn.HBB4Local.signature}, and the backward and environment rules are those of \theory{ThyHBB4C}, repeated for reference.
+The three voting rules have the shape $\sometime(\tf{live}\tand\phi)\timp\chi\timp\sometime\psi$: if at some event the participant is live and sees the certificate $\phi$, and the side condition $\chi$ holds, then at some event $\psi$ holds.
+The side condition $\chi$ is built from $\sometime$, $\everytime$ and $\atedot{}$ only; no rule refers to the end of time.
+\rulefont{Echo!}, \rulefont{DeliverSlow!} and \rulefont{DeliverFast!} are unchanged.
+In the five forward rules that mention a learner $l$ (the three voting rules and the two delivery rules), $l$ ranges over $\Lambda$; in all other places $l,l',l''$ range over all values.
+As for \theory{ThyHBB4C}, $\UoO$ and $\UoOE$ quantify over rounds and are not formulas; in the Lean $\UoOE$ is the definition \lean{Local.UoOEver}, whose atoms are the formulas shown.
+The Lean names of the forward rules are \lean{echo!}, \lean{vote0E!}, \lean{vote0V!}, \lean{voteN!}, \lean{deliverSlow!}, \lean{deliverFast!} in \lean{HBB4.Local.ModalForwardRules}.
+\caption{Theory \HBBLocal (Definition~\ref{defn.HBB4Local})}
+\label{fig.HBB4Local}
+\end{figure}
+
+\begin{figure}
+$$
+\begin{array}{l@{\quad}l@{\quad}l}
+\rulefont{Vote0E!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\atddot{l}\Echo(v)) \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \theory{ThyHBB4Stable} &
+\sometime(\tf{live}\tand\atddot{l}\Echo(v)) \timp \underline{\EOT\UoO(l,v)} \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \HBBLocal &
+\sometime(\tf{live}\tand\atddot{l}\Echo(v)) \timp \underline{\UoOE(l,v)} \timp \sometime\Vote_0(l,v)
+\\[3.5ex]
+\rulefont{Vote0V!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\underline{\everytime(l\mnta l')}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \theory{ThyHBB4Stable} &
+\sometime(\tf{live}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \underline{\EOT(\UoO(l,v)\tand l\mnta l')} \timp \sometime\Vote_0(l,v)
+\\[1ex]
+& \HBBLocal &
+\sometime(\tf{live}\tand\atedot{}\Vote_{\Budget(l')}(l',v)) \timp \underline{\UoOE(l,v)\tand\everytime(l\mnta l')} \timp \sometime\Vote_0(l,v)
+\\[3.5ex]
+\rulefont{VoteN!}
+& \theory{ThyHBB4C} &
+\sometime(\tf{live}\tand\underline{\UoO(l,v)}\tand\atddot{l}\Vote_n(l,v)) \timp \sometime\Vote_{n+1}(l,v)
+\\[1ex]
+& \theory{ThyHBB4Stable} &
+\sometime(\tf{live}\tand\atddot{l}\Vote_n(l,v)) \timp \underline{\EOT\UoO(l,v)} \timp \sometime\Vote_{n+1}(l,v)
+\\[1ex]
+& \HBBLocal &
+\sometime(\tf{live}\tand\atddot{l}\Vote_n(l,v)) \timp \underline{\UoOE(l,v)} \timp \sometime\Vote_{n+1}(l,v)
+\end{array}
+$$
+$$
+\begin{array}{l@{\quad}l@{\quad}l}
+& \text{an observation is read as} & \text{a correlation is read as}
+\\[1ex]
+\theory{ThyHBB4C} & \atedot{}\Vote_n(l',v') \ \text{at the certificate's event} & l'\mnta l \ \text{at that event}
+\\
+\theory{ThyHBB4Stable} & \EOT\atedot{}\Vote_n(l',v') & \EOT(l'\mnta l)
+\\
+\HBBLocal & \sometime\atedot{}\Vote_n(l',v') & \everytime(l'\mnta l)
+\end{array}
+$$
+The side conditions that differ are underlined; \rulefont{VoteN!} is for $n<\Budget(l)$ in all three theories.
+In \theory{ThyHBB4C} and \theory{ThyHBB4Stable} every value is a learner; in \HBBLocal the learner $l$ of these rules ranges over $\Lambda$.
+All other rules of the three theories coincide.
+The second table shows how the atoms of the side condition are read: $\EOT\atedot{}\phi$ is `$\phi$ happens in the run', $\sometime\atedot{}\phi$ is `the participant sees $\phi$'.
+\caption{The voting obligations of \theory{ThyHBB4C}, \theory{ThyHBB4Stable} and \HBBLocal compared}
+\label{fig.HBB4Local.compare}
+\end{figure}
+
+\begin{defn}[Theory \HBBLocal]
+\label{defn.HBB4Local}
+\leavevmode
+\begin{enumerate*}
+\item
+Assume the signature and notation of Definition~\ref{defn.HBB4Local.signature}, which extend those of \theory{ThyHBB4C} by $\UoOE$.
+\item
+Define \HBBLocal to be the theory with axioms as per Figure~\ref{fig.HBB4Local}.
+\end{enumerate*}
+\end{defn}
+
+\begin{rmrk}[The side condition at the last event]
+\label{rmrk.HBB4Local.last}
+Say that an event of a participant is its \deffont{last} when every other event of that participant in the run is in its past (\lean{Local.Terminal}).
+A live participant is sequential, by \theory{ThyLive}, so if it has any event it has a last one.
+\begin{enumerate*}
+\item
+Along the events of a sequential participant, an observation $\atedot{}\Vote_n(l',v')$ once true stays true, and a correlation $l'\mnta l$ once false stays false (by \rulefont{$\mnta\allitp$}).
+So $\sometime\atedot{}\Vote_n(l',v')$ holds precisely when the observation holds at the last event, and $\everytime(l'\mnta l)$ holds precisely when the correlation holds at the last event.
+\item
+Consequently $\UoOE(l,v)$ holds for a participant precisely when $\UoO(l,v)$ holds at its last event (\lean{Local.uooEver\_iff}).
+A certificate once seen stays seen, so the three voting rules of \HBBLocal say:
+\emph{if a live participant, at its last event, sees the certificate and $\UoO(l,v)$ holds, then it has cast the vote.}
+This is how the rules are stated in \lean{HBB4.Local.ForwardRules}, and \lean{Local.modal\_iff} proves that the two statements are equivalent in every model of \theory{ThyLive} and the environment rules.
+\item
+$\UoO$ as a whole is neither preserved nor reflected as a participant sees more: a new conflicting vote can falsify it and a new outranking vote can restore it.
+This is why the modalities go on its atoms.
+A single modality in front of $\UoO$ does not give a suitable rule.
+With $\sometime$ we have the rules of \theory{ThyHBB4C}, since $\sometime(\tf{live}\tand\UoO(l,v)\tand\phi)$ asks for $\UoO(l,v)$ at some one event; an obligation incurred there stands even after the participant has seen a conflicting vote and acted on it.
+With $\everytime$ the obligation lapses too easily: a live participant typically has an early event at which it has seen a conflicting vote and not yet the vote that outranks it, and then it is never obliged.
+A bounded model check on the two-fuse topology finds a run with twelve events in which Liveness~2 fails for this reason (\texttt{tools/fuse\_check/enc.py --guard always}; this is not checked in Lean).
+\end{enumerate*}
+\end{rmrk}
+
+\begin{rmrk}[What changes, and what does not]
+\label{rmrk.HBB4Local.difference}
+Figure~\ref{fig.HBB4Local.compare} sets the three rules that differ side by side.
+\begin{enumerate*}
+\item
+\emph{The same events are permitted.}\quad
+The backward and environment rules are those of \theory{ThyHBB4C}, so the three theories allow exactly the same events and make the same assumptions on $\mnta$.
+Agreement, which uses only those rules, is the same theorem for all three (\lean{VM.agreementSlow}, \lean{Stable.agreement}, \lean{Local.agreement}).
+\item
+\emph{The obligations are those of \theory{ThyHBB4C}, asked less often.}\quad
+By Remark~\ref{rmrk.HBB4Local.last}, a voting rule of \HBBLocal is the corresponding rule of \theory{ThyHBB4C} asked only at the participant's last event, not at every event.
+So every model of \theory{ThyHBB4C} is a model of \HBBLocal, for every choice of $\Lambda$ (\lean{Local.ForwardRules.of\_original} with \lean{Local.modal\_iff}), and an obligation of \theory{ThyHBB4C} lapses in \HBBLocal once the participant has in view a conflicting vote, its own included, that nothing it sees outranks.
+\item
+\emph{The side condition is local.}\quad
+$\UoOE(l,v)$ and $\everytime(l\mnta l')$ concern only what the participant itself observes in the course of the run and its own correlations.
+$\EOT\UoO(l,v)$, in \theory{ThyHBB4Stable}, concerns every vote in the completed run, including votes that the participant never observes.
+In general neither of these two side conditions implies the other: a participant's last event may lack a conflicting vote that exists, or the vote that outranks one (this observation is not checked in Lean).
+They agree in a run in which the last event of every live participant has every vote and every equivocation of the run in view (\lean{Local.ForwardRules.of\_stable}).
+\item
+\emph{Learners and values.}\quad
+In \theory{ThyHBB4C} a rule such as \rulefont{DeliverFast!} obliges a participant to act for every value $l$, since every value is a learner.
+A run is finite, so fair runs need not exist unless there are finitely many values, and in particular finitely many values that could be proposed.
+With $\Lambda$ the obligations are for finitely many learners, and the values that may be proposed are unrestricted: only values proposed in the run can be echoed, voted on or delivered (\lean{Local.Hiding.enabled\_bounded}).
+With $\Lambda$ the set of all values we recover the rules in which every value is a learner.
+\item
+\emph{What is proved.}\quad
+Liveness~1 and Liveness~2 for slow deliveries hold for \HBBLocal, for the learners in $\Lambda$ (\lean{Local.livenessOne}, \lean{Local.livenessTwo}, \lean{Local.localProtocol\_correctOn}; \lean{Local.rules\_of\_modal} supplies their hypothesis from the rules of Figure~\ref{fig.HBB4Local}).
+For Liveness~1, under a unique proposal no conflicting vote exists, so $\UoO$ holds at every event.
+For Liveness~2, a member of the live quorum that has seen the decision vote for a correlated learner still sees it at its last event, where that vote outranks every conflicting vote (\lean{Local.uoo\_observed}).
+On finite fuse topologies every run extends to a fair one with any prescribed set of sequential participants live (\lean{Local.Construction.completion}, \lean{Local.modal\_of\_fair}); for \theory{ThyHBB4C} this fails (\lean{CompletionCounterexample.not\_completion}).
+The same holds when the adversary also hides events: with finitely many participants and learners and any number of values, on every topology whose environment rules survive rule-respecting extensions that expose no further participant, and whose correlation is unaffected by null observations, every run extends to a fair one in which the new events see only a prescribed downward-closed part of the old run that contains the events of the live participants (\lean{Local.Hiding.hidingCompletion}).
+This covers the fuse topologies and every topology in which all learners are always correlated (\lean{Local.Hiding.fuse\_hidingCompletion}, \lean{Local.Hiding.top\_hidingCompletion}).
+Some condition on the environment is needed: on a correlation relation built to react to early deliveries, hiding completion fails for these rules as for any others (\lean{Local.Hiding.Clock.not\_hidingCompletion}).
+So, taking every value to be a learner on a finite fuse topology, \HBBLocal gives a correct protocol in the sense of the lower bound (\lean{Local.finiteProtocol\_correct}), in which a slow delivery by the main quorum has depth at least $B+3$ and, in a fair run with exactly that quorum live, depth exactly $B+4$, where $B$ is the budget (\lean{Local.finiteProtocol\_depth\_bound\_proposal}, \lean{Local.finite\_live\_exact\_witness}).
+\item
+\emph{Is the depth optimal?}\quad
+A slow delivery for $l$ has depth $\Budget(l)+4$: proposal, echo, the votes of ranks $0,\dots,\Budget(l)$, delivery.
+When no correlation row changes this cannot be improved for two values.
+Take three acceptors, let every learner's quorums be the sets containing two of them, and let all learners be always correlated, so that $\MaxDepth(l)=0$.
+Then no protocol with Agreement, Liveness~2 and the same assumptions on the network delivers two different values, one through each of two quorums that share a single acceptor, both at depth less than $4$, and \HBBLocal with budget $0$ delivers at depth exactly $4$ (\lean{Local.ThreeAcceptors.lower\_bound}, \lean{exact}, \lean{tight}).
+A protocol may still favour one value and deliver it at depth $3$.
+When rows can change, the depth is not optimal in general: on the fuse topologies with $\Budget\geq1$ another protocol with the same properties delivers at depth $\Budget+3$, which is the least possible there (\lean{Local.fuse\_gap}).
+\end{enumerate*}
+\end{rmrk}
+
+\end{document}
