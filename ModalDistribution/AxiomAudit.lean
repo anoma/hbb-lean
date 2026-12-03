@@ -44,6 +44,11 @@ import ModalDistribution.LowerBound.CausalWitness
 import ModalDistribution.LowerBound.FuseScheduleLimit
 import ModalDistribution.LowerBound.CappedVoteSafety
 import ModalDistribution.LowerBound.DriverCompletion
+import ModalDistribution.LowerBound.OrderedCertificateDepth
+import ModalDistribution.LowerBound.FrozenRecovery
+import ModalDistribution.LowerBound.FrozenRecoveryCrossed
+import ModalDistribution.LowerBound.FrozenRecoveryOptimality
+import ModalDistribution.LowerBound.LocalMatchingClock
 
 /-!
 # Axiom audit
@@ -903,3 +908,36 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.EncodedCausal.Witness.exists_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.EncodedCausal.Witness.exists_protocol
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.protocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.completion
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.hidingCompletion
+
+/-- info: 'ModalDistribution.LowerBound.OrderedCertificateDepth.early_certificate_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.OrderedCertificateDepth.early_certificate_depth
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.correct
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.hiding_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.hiding_completion
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.fair_exact
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.lower_bound
+

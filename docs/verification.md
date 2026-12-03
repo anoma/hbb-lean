@@ -5,6 +5,48 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
+## Positive budgets with the original communication rules
+
+Fix `B = r + 1`. Frozen-row recovery supplies one rule set for finite participant and learner/value types. For a fixed topology and correlation, the protocol has the standard environment at budget `B`, the original restricted `ThyLive`, and hiding completion under two environmental hypotheses. `Concrete.EnvStable` requires preservation of the standard environment by any history that keeps previously sequential participants sequential. `Local.Hiding.TickInvariant` requires that a parallel layer of null observations preserve correlation. In a nonempty such environment, each value and each quorum with distinct proposer and deliverer admits a fair execution with exactly that quorum live, one actual proposal world, and a slow delivery at depth `B + 3`. The delivery cone is honest and quorum-only, and satisfies `AfterProposal`. This is an existential schedule for each fixed value and quorum. [Protocol](../ModalDistribution/LowerBound/FrozenRecovery.lean) · [Exact witness and scope](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean)
+
+The names below are relative to `ModalDistribution.LowerBound.HBB4.FrozenRecovery` except where indicated.
+
+| Claim | Lean declaration | Source |
+|---|---|---|
+| Two observed conflicting decision-rank votes fix the correlated class at all later observers. A quorum of seals nominates the value of any normal decision in that class. | `frozen_class`, `handoff_iff_decided` | [FrozenRecoverySafety.lean](../ModalDistribution/LowerBound/FrozenRecoverySafety.lean) |
+| Concrete local permissions, certificate interpretation and Agreement for the external delivery atom | `Concrete.Permitted`, `safetyVM`, `agreement` in `Concrete` | [FrozenRecoveryProtocol.lean](../ModalDistribution/LowerBound/FrozenRecoveryProtocol.lean) |
+| Recoverable tags and the complete finite list of auxiliary actions | `Concrete.finiteCode`, `Concrete.mem_actions` | [FrozenRecoveryActions.lean](../ModalDistribution/LowerBound/FrozenRecoveryActions.lean) |
+| Dissemination of event labels and actual quorums, Happy Termination and Cascade Termination | `Concrete.Progress.disseminate`, `live_quorum_cert`, `livenessOne`, `livenessTwo` | [FrozenRecoveryLiveness.lean](../ModalDistribution/LowerBound/FrozenRecoveryLiveness.lean) |
+| Every admissible finite prefix extends under an arbitrary legal choice of live participants and visible old worlds. New worlds are live-authored, add no proposal and see only permitted old worlds. | `Concrete.completion`, `Concrete.protocol`, `Concrete.hidingCompletion` | [FrozenRecoveryCompletion.lean](../ModalDistribution/LowerBound/FrozenRecoveryCompletion.lean) |
+| One fixed protocol before all learner/value/quorum choices, exact environment equality, full `ThyLive`, hiding completion and every good-case witness | `Concrete.exists_protocol`, `exists_protocol_of_exposure` | [FrozenRecoveryOptimality.lean](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) |
+| A concrete `Protocol.Correct` with an explicit slow-delivery atom | `Concrete.protocol_correct`, `Concrete.no_fast` | [FrozenRecovery.lean](../ModalDistribution/LowerBound/FrozenRecovery.lean) |
+| Exact good-case depth on the constructed protocol itself, with one admitted seed model | `Concrete.goodCase`, using `Concrete.Witness.fair_exact` | [FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean) · [FrozenRecoveryWitness.lean](../ModalDistribution/LowerBound/FrozenRecoveryWitness.lean) |
+| Original last-tuple stability implies the new stability hypothesis when correlation depends on observer identity and the set of sequential participants | `Concrete.EnvironmentTransfer.of_exposure`, `tick_of_exposure` | [FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean) |
+
+The finite fuse lower bound gives a matching worst-topology lower bound of `B + 3` in the exposure-based stable class. For the broader class of history-sensitive correlations there is a different answer. At the matching threshold `N = B + 4`, the last-tuple HBB4 protocol itself has full correctness, hiding completion and a fair exact witness for each of two values. Its correlation inspects the external delivery atom and its depth. Every hiding-completable competitor covering the standard environments and implying `EnvOK` needs at least `B + 4` for the specified quorum-only honest delivery after a proposal. `Local.MatchingClock.correct`, `hiding_completion`, `fair_exact`, `lower_bound`. [LocalMatchingClock.lean](../ModalDistribution/LowerBound/LocalMatchingClock.lean)
+
+## Crossed fuses and static voting orders
+
+| Model or protocol family | Checked result | Source |
+|---|---|---|
+| Original five learners, unrestricted proposal authors, standard budget one | `CrossedFuseHiding.simultaneous_exposure` gives a standard prefix with both fuses exposed at final time. `not_hiding` excludes every protocol enforcing both standard coverage and the budget on all admitted models, with full `ThyLive`. It uses no delivery rule. | [CrossedFuseHiding.lean](../ModalDistribution/LowerBound/CrossedFuseHiding.lean) |
+| Seven learners, with two new self-correlated learners requiring a sequential signer from `{f1,f2}` and from `{s}` | `CrossedFuseStable.environment_iff` characterizes the exposure restriction. The last-tuple protocol has hiding completion and fair depth-five central deliveries with one realized central row change. Frozen-row recovery on the same topology has fair depth-four central deliveries for every value, also with exactly one realized central row change. The all-participant fast-path echo prerequisite fails at every possible time. | [CrossedFuseStable.lean](../ModalDistribution/LowerBound/CrossedFuseStable.lean) · [Concrete.Crossed.exact_one_change](../ModalDistribution/LowerBound/FrozenRecoveryCrossed.lean) |
+| Rank-based rules with compulsory same-rank voting precedence in every quorum that can support the delivery certificate | `OrderedCertificateDepth.early_certificate_depth` gives depth at least `B + 4` for an observer of the rank-`B − 1` certificate. This theorem assumes the HBB4 echo/vote prerequisites. | [OrderedCertificateDepth.lean](../ModalDistribution/LowerBound/OrderedCertificateDepth.lean) |
+
+For the five-learner voting-order candidate, 498 stored two-value traces cover all `3 × 19⁴ = 390,963` strict partial orders. Each violates Cascade Termination. The traces have at most 17 recorded events; expansion onto six participants gives actual deliveries and terminal observations with at most 27 worlds. The expanded verifier checks all three restricted Knowledge bodies for each live signer, all-time quorum intersections, and every learner's realized depth. Pointwise same-signer inclusion implies both outer Knowledge schemes for arbitrary learner lists. The coverage calculation needs only Python's standard library. A separate pinned ten-event regression refutes the proposed direct-echo rank-zero delivery when the existing voting obligations still require rank one for transfer. These executable checks concern the specified rules. [Audit, trace format, and SAT replay](../audits/crossed_fuses/README.md) · [Pinned regression tests](../tools/fuse_check/test_gen.py)
+
+From the repository root:
+
+```sh
+lake build ModalDistribution.LowerBound.FrozenRecoveryOptimality
+lake build ModalDistribution.LowerBound.CrossedFuseHiding ModalDistribution.LowerBound.CrossedFuseStable ModalDistribution.LowerBound.FrozenRecoveryCrossed
+lake build ModalDistribution.LowerBound.LocalMatchingClock ModalDistribution.LowerBound.OrderedCertificateDepth
+python audits/crossed_fuses/check.py
+python audits/crossed_fuses/expand.py
+# The SAT regression tests additionally require python-sat.
+python tools/fuse_check/test_gen.py
+```
+
 ## Original communication on the fuse topology
 
 [`OwnVoteWitness.lean`](../ModalDistribution/LowerBound/OwnVoteWitness.lean)
@@ -182,11 +224,6 @@ The root module imports the protocol constructions and
 [`AxiomAudit.lean`](../ModalDistribution/AxiomAudit.lean). Executable
 `#guard_msgs` blocks check the dependency axioms of the headline results;
 they permit only `propext`, `Classical.choice`, and `Quot.sound`.
-
-Validation on 2026-12-02: `lake build` exited successfully (171 jobs).
-The source scan found no proof placeholders or custom axiom declarations in
-any new module; every new module is reachable from the root import.
-Documentation file links and `git diff --check` also passed.
 
 The mathematical validation is the kernel-checked theorem statements and
 proofs. Finite Python certificates and SAT searches are separate evidence;

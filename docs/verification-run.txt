@@ -1,0 +1,158 @@
+Verification run: 2026-12-03
+Pinned Lean toolchain: leanprover/lean4:v4.24.0-rc1
+
+lake build
+Exit status: 0
+Build completed successfully (186 jobs).
+Guarded axiom audits accepted only propext, Classical.choice, and Quot.sound.
+
+$ python3 scripts/check-hub-follows.py --fixture audits/hub_follows/counterexample.json
+Exit status: 0
+{
+  "decision_rank": 1,
+  "environment_budget": 2,
+  "events": 38,
+  "fuses": 3,
+  "historical_forward_obligations_checked": 116,
+  "knowledge_obligations_checked": 1192,
+  "live_participants": [
+    0,
+    3
+  ],
+  "missing_delivery": {
+    "learner": 3,
+    "participants": [
+      0,
+      3
+    ],
+    "value": 0
+  },
+  "realized_depths": {
+    "0": 2,
+    "1": 1,
+    "2": 2,
+    "3": 2,
+    "4": 0
+  },
+  "stable_forward_obligations_checked": 113,
+  "status": "verified finite cascade-termination counterexample"
+}
+
+$ python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/counterexample.json
+Exit status: 0
+{
+  "decision_rank": 2,
+  "environment_budget": 2,
+  "events": 59,
+  "fast0_forward_obligations_checked": 1,
+  "fuses": 3,
+  "historical_forward_obligations_checked": 475,
+  "knowledge_obligations_checked": 1926,
+  "live_participants": [
+    0,
+    3
+  ],
+  "missing_delivery": {
+    "learner": 3,
+    "participants": [
+      0,
+      3
+    ],
+    "value": 1
+  },
+  "preferred_value": 0,
+  "quorum_voters": false,
+  "realized_depths": {
+    "0": 2,
+    "1": 1,
+    "2": 2,
+    "3": 2,
+    "4": 0
+  },
+  "stable_forward_obligations_checked": 470,
+  "status": "verified preferred-fast0 cascade counterexample"
+}
+
+$ python3 scripts/check-preferred-fast0.py --fixture audits/preferred_fast0/quorum-counterexample.json
+Exit status: 0
+{
+  "decision_rank": 2,
+  "environment_budget": 2,
+  "events": 50,
+  "fast0_forward_obligations_checked": 1,
+  "fuses": 3,
+  "historical_forward_obligations_checked": 233,
+  "knowledge_obligations_checked": 1674,
+  "live_participants": [
+    0,
+    3
+  ],
+  "missing_delivery": {
+    "learner": 3,
+    "participants": [
+      0,
+      3
+    ],
+    "value": 1
+  },
+  "preferred_value": 0,
+  "quorum_voters": true,
+  "realized_depths": {
+    "0": 2,
+    "1": 1,
+    "2": 2,
+    "3": 2,
+    "4": 0
+  },
+  "stable_forward_obligations_checked": 228,
+  "status": "verified preferred-fast0 cascade counterexample"
+}
+
+$ python3 scripts/check-own-compatible.py --fixture audits/own_compatible/recovery.json
+Exit status: 0
+{
+  "delivery_rank": 1,
+  "events": 55,
+  "knowledge_obligations_checked": 1838,
+  "realized_depths": {
+    "0": 2,
+    "1": 1,
+    "2": 2,
+    "3": 2,
+    "4": 0
+  },
+  "recovered_delivery": {
+    "learner": 3,
+    "participants": [
+      0,
+      3
+    ],
+    "value": 0
+  },
+  "recovery_rank": 2,
+  "status": "verified single-model own-compatible recovery regression",
+  "terminal_forward_obligations_checked": 29,
+  "universal_correctness_claim": false
+}
+
+$ python3 audits/crossed_fuses/check.py
+Exit status: 0
+498 cascade counterexamples with at most 17 events cover 390963 of 390963 static orders.
+
+$ python3 audits/crossed_fuses/expand.py
+Exit status: 0
+498 six-participant executions with actual deliveries and restricted Knowledge cover all 390963 orders; at most 27 worlds after expansion.
+
+$ python3 tools/fuse_check/test_gen.py (python-sat available through PYTHONPATH)
+Exit status: 0
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.894s
+
+OK
+
+Additional source checks
+- All new proof files: 15; no proof holes or custom axiom declarations.
+- All local links in the six changed documentation files resolve.
+- The source archive excludes generated Lake build output and Python caches.
+

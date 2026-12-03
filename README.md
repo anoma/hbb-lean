@@ -2,6 +2,8 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Good-case delivery depth.** With positive uniform budget `B`, frozen-row recovery attains `B + 3` in a fair single-proposal execution for every value and every nonsingleton quorum in a nonempty, scheduling-stable finite environment. It uses the original restricted `ThyLive` and has hiding completion. This covers exposure-based correlations satisfying the last-tuple HBB4 stability hypothesis. On a history-sensitive correlation that reads delivery depth, HBB4CLocal attains a matching `B + 4` lower bound. [Results and exact hypotheses](docs/depth-gap.md) · [Kernel-checked declarations and reproduction commands](docs/verification.md)
+
 **Knowledge restriction on this branch:** `ThyLive` permits Knowledge bodies
 exactly `E`, `K E`, and `Q_l E`, where `E` is an event atom. This is an explicit
 amendment to Figure 6's unrestricted scheme; finite histories and semantics are
