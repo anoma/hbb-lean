@@ -152,10 +152,9 @@ these local actions admitting the fully sequential witness prefix has a fair
 single-proposal execution attaining depth `(r + 1) + 3` with precisely that
 quorum live. The hypothesis on the environment is only about fully sequential
 histories on the specified topology and correlation. -/
-theorem fair_exact (Proto : Protocol (signature V) P (symbols r).toBase)
-    (includeExec : ∀ M : Model (signature V) P, Executions code r M → M ∈ Proto.executions)
-    (honestEnv : ∀ M : Model (signature V) P, M.learner = T → corrOf (symbols r).toBase M = κ →
-      (∀ b, isSequential b M.history.val) → Proto.env M)
+theorem fair_exact_of_prefix (Proto : Protocol (signature V) P (symbols r).toBase)
+    (includePrefix : Local.Hiding.model T κ ∅ (history ps p q a v r) ∈ Proto.executions)
+    (admitPrefix : Proto.env (Local.Hiding.model T κ ∅ (history ps p q a v r)))
     (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).quorums)
     (hp : p ∈ Q) (hq : q ∈ Q) (hne : p ≠ q) :
     ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ M.learner = T ∧
@@ -169,12 +168,8 @@ theorem fair_exact (Proto : Protocol (signature V) P (symbols r).toBase)
   let H := history ps p q a v r
   let M₀ := HBB4.Local.Hiding.model T κ ∅ H
   have hk : corrOf (symbols r).toBase M₀ = κ := HBB4.Local.Hiding.model_correlation T κ r _ _
-  have hN : M₀ ∈ Proto.executions := by
-    apply includeExec
-    intro w hw
-    rw [hk]
-    exact allowed ps p q a v r code hps hQ hw
-  have he := honestEnv M₀ rfl hk (sequential ps p q a v r)
+  have hN := includePrefix
+  have he := admitPrefix
   obtain ⟨M,hM,hfair,henv,hT,hκ,hLive,hsub,hnew⟩ := Proto.fair_completion M₀ hN he Q
     (fun b _ => sequential ps p q a v r b)
   have hd₀ : delivery ps p q a v r ∈ H.val := append_mem _ _ _
@@ -203,6 +198,48 @@ theorem fair_exact (Proto : Protocol (signature V) P (symbols r).toBase)
   exact ⟨M,hM,henv,hfair,hT,hκ.trans hk,hLive,happy,⟨proposal ps p a v,hs,rfl,
     fun _ hw _ he => (unique hw he).1⟩,delivery ps p q a v r,hd,ofEvent_iff.mpr ⟨rfl,hd⟩,
     rfl,only,hon,after,by omega⟩
+
+theorem fair_exact_of_executions (Proto : Protocol (signature V) P (symbols r).toBase)
+    (includeExec : ∀ M : Model (signature V) P, Executions code r M → M ∈ Proto.executions)
+    (honestEnv : ∀ M : Model (signature V) P, M.learner = T → corrOf (symbols r).toBase M = κ →
+      Executions code r M → (∀ b, isSequential b M.history.val) → Proto.env M)
+    (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).quorums)
+    (hp : p ∈ Q) (hq : q ∈ Q) (hne : p ≠ q) :
+    ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ M.learner = T ∧
+      corrOf (symbols r).toBase M = κ ∧ (∀ b h, IsLive (symbols r).toBase M b h ↔ b ∈ Q) ∧
+      PaddedEcho.HappyCase M a v ∧
+      (∃ s ∈ M.history.val, s.event = .some ⟨.propose,[v]⟩ ∧
+        ∀ w ∈ M.history.val, ∀ u, w.event = .some ⟨.propose,[u]⟩ → w = s) ∧
+      ∃ d ∈ M.history.val, (⟪d⟫ ⊨[M] (symbols r).deliverSlow a v) ∧ d.place = q ∧
+        UsesOnly Q d ∧ HonestCone d ∧ AfterProposal (symbols r).toBase d ∧
+        worldDepth d = (r+1)+3 := by
+  let H := history ps p q a v r
+  let M₀ := HBB4.Local.Hiding.model T κ ∅ H
+  have hk : corrOf (symbols r).toBase M₀ = κ := HBB4.Local.Hiding.model_correlation T κ r _ _
+  have hex : Executions code r M₀ := by
+    intro w hw
+    rw [hk]
+    exact allowed ps p q a v r code hps hQ hw
+  have hN := includeExec M₀ hex
+  have he := honestEnv M₀ rfl hk hex (sequential ps p q a v r)
+  exact fair_exact_of_prefix ps p q a v r Proto hN he hps hQ hp hq hne
+
+theorem fair_exact (Proto : Protocol (signature V) P (symbols r).toBase)
+    (includeExec : ∀ M : Model (signature V) P, Executions code r M → M ∈ Proto.executions)
+    (honestEnv : ∀ M : Model (signature V) P, M.learner = T → corrOf (symbols r).toBase M = κ →
+      (∀ b, isSequential b M.history.val) → Proto.env M)
+    (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).quorums)
+    (hp : p ∈ Q) (hq : q ∈ Q) (hne : p ≠ q) :
+    ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ M.learner = T ∧
+      corrOf (symbols r).toBase M = κ ∧ (∀ b h, IsLive (symbols r).toBase M b h ↔ b ∈ Q) ∧
+      PaddedEcho.HappyCase M a v ∧
+      (∃ s ∈ M.history.val, s.event = .some ⟨.propose,[v]⟩ ∧
+        ∀ w ∈ M.history.val, ∀ u, w.event = .some ⟨.propose,[u]⟩ → w = s) ∧
+      ∃ d ∈ M.history.val, (⟪d⟫ ⊨[M] (symbols r).deliverSlow a v) ∧ d.place = q ∧
+        UsesOnly Q d ∧ HonestCone d ∧ AfterProposal (symbols r).toBase d ∧
+        worldDepth d = (r+1)+3 :=
+  fair_exact_of_executions ps p q a v r code Proto includeExec
+    (fun M hT hk _ hseq => honestEnv M hT hk hseq) hps hQ hp hq hne
 
 /-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Witness.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

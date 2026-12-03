@@ -1,4 +1,6 @@
-# Open questions after frozen-row recovery
+# Follow-up questions after frozen-row recovery
+
+All six questions are answered in [`depth-gap.md`, Resolution of the six follow-up questions](depth-gap.md#resolution-of-the-six-follow-up-questions).
 
 Frozen-row recovery shows that a protocol faster than HBB4CLocal exists, so the handoff's outcome 1 is ruled out. It does not yet meet outcome 2, which asks for a protocol that works on every topology HBB4CLocal works on. The new protocol covers only exposure-based correlations, one budget shared by all learners, and finitely many values. Questions 1–3 ask for those three gaps to be closed. Questions 4–6 ask whether the result answers the right question.
 

@@ -1,12 +1,18 @@
 # Frozen-row recovery for a good-case delivery one rank early
 
+This note describes the original uniform-budget construction and its proof.
+The [combined construction](combined-recovery.md) now removes the finite-value
+and uniform-budget restrictions and retains the original fast path. The six
+follow-up questions, including per-topology optimality and zero budget, are
+answered in [depth-gap.md](depth-gap.md#resolution-of-the-six-follow-up-questions).
+
 For every uniform budget `B ≥ 1`, put `r = B − 1`. Frozen-row recovery delivers from a quorum of
 rank-`r` votes when each signer has seen an echo quorum of the same learner and value. If that
 early decision cannot propagate through ordinary votes, the live target can prove its correlation
 class is fixed, collect reports from a quorum, and recover the value. The protocol has no
 distinguished hub, signer, learner, quorum or value.
 
-**Checked theorem scope.** Fix finitely many participants and values/learners and arbitrary
+**Base theorem scope.** Fix finitely many participants and values/learners and arbitrary
 quorum systems. The environment requires the given interpretations together with `EnvOK`,
 `Coherent` and `DepthLE B`. Agreement and both termination results hold on this environment.
 Ordinary and hiding completion additionally use `Concrete.EnvStable` and
@@ -254,16 +260,38 @@ events visible. Free proposals preserve the execution; every non-proposal guard 
 tuple's strict past and equal `T,κ`, supplying local closure. Fairness projects to the required
 sequentiality and live-observation conditions by `ThyLive` itself.
 
-### Mathematical extension to a finite target set and arbitrary proposable values
+### Checked extension to a finite target set and arbitrary proposable values
 
-This extension has a hand proof. The packaged Lean protocol encodes every subset of the finite
-value sort. To extend the argument to the repository's `CorrectOn Λ` setting with a finite set
-`Λ` of target learners and arbitrary value sort, permit normal votes and external deliveries only
-for targets in `Λ`. In all rules use the finite tag `C={k∈Λ : κ(w,a,k)}`, with `a∈Λ`. The full
-row of each `k∈C` still freezes by the same full-row theorem, so its intersection with `Λ` equals
-`C` at all later observers. Class comparisons and candidate filtering use only `Λ`, since there
-are no other normal targets. Agreement outside `Λ` is vacuous for such a delivery; the two
-liveness conclusions quantify over targets in `Λ`. Action values owed during completion belong to
-the finite set of values actually proposed in the old prefix: normal provenance and the
-handoff/echo/ready derivation prove this for every possible new action and the construction adds
-no proposals. Only finitely many possible actor-label pairs remain in saturation. The recoding in `EnvironmentTransfer.of_local` works for arbitrary value sorts.
+The extension is now kernel-checked. `FrozenRecovery.Pooled.Run.goodCaseProtocol`
+in [PooledRecovery.lean](../ModalDistribution/LowerBound/PooledRecovery.lean)
+quantifies over arbitrary `V` and a finite learner list. The further combined
+`HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant` in
+[HeterogeneousPooledRecovery.lean](../ModalDistribution/LowerBound/HeterogeneousPooledRecovery.lean)
+allows a separate advertised bound `B(a)` and includes the actual original fast
+permission and all its correctness and liveness contracts.
+
+Only protected learners may receive protocol votes or decisions. Every tag is a
+subset of that finite pool. The projected correlation `Λ(a) ∧ Λ(b) ∧ κ(a,b)`
+is used only in local permissions; the theorem's environment and actual
+correlation remain original. Projection preserves coherence and cannot increase
+row depth. The code separates every supported tag from all unsupported tags,
+so an unsupported semantic tag cannot alias a permitted action.
+[Projection](../ModalDistribution/LowerBound/PooledRecoveryProjection.lean)
+· [Tag code](../ModalDistribution/LowerBound/PooledRecoveryActions.lean)
+
+The value set scheduled in a completion consists of the finitely many values
+actually proposed in the old prefix. Normal, handoff, recovery-echo, recovery-ready
+and fast-action provenance are proved in
+[HeterogeneousPooledProvenance.lean](../ModalDistribution/LowerBound/HeterogeneousPooledProvenance.lean).
+The extension adds no proposal. The finite saturation argument therefore needs
+no global enumeration of values, no injection of the value type into naturals,
+and no decidable equality assumption on the value type. The list of protected
+learners is fixed before the proposed value is chosen; a value outside that list
+is permitted in every proposed-value position.
+
+The combined witness has depth `max(1,B(a))+3`. Thus every positive-budget learner
+gets `B(a)+3` even when correlated with learners of larger budgets, while the
+zero-budget uniform guarantee is four. The fixed maximum of the protected
+learners' ranks is used only for the finite action vocabulary; it does not delay
+a small-budget learner's measured decision. The proof details and full
+hypotheses are in [combined-recovery.md](combined-recovery.md).

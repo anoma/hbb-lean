@@ -83,9 +83,9 @@ theorem tick_of_exposure {κ : Correlation (signature V) P} (h : ExposureBased �
     Local.Hiding.TickInvariant κ :=
   fun p _ _ => h p _ _ (fun _ => ObservationClosure.sequential_layer_iff)
 
-private theorem inert {H : History P (signature V).EventType} (T : Topology (signature V) P)
-    (κ : Correlation (signature V) P) (B : Nat) (Live : Set P) :
-    BackwardRules (Local.Hiding.model T κ Live (HistoryRelabel.map encode H)) (symbols B) := by
+theorem inertBudget {H : History P (signature V).EventType} (T : Topology (signature V) P)
+    (κ : Correlation (signature V) P) (B : V → Nat) (Live : Set P) :
+    BackwardRules (Local.Hiding.model T κ Live (HistoryRelabel.map encode H)) { symbols 0 with depthBound := B } := by
   apply Stable.Construction.backward_of_local
   intro w hw
   obtain ⟨u,_,rfl⟩ := (HistoryRelabel.mem_iff encode H.val w).mp hw
@@ -112,29 +112,31 @@ private theorem inert {H : History P (signature V).EventType} (T : Topology (sig
     fun a v he => (noTwo _ a v he).elim,fun v _ he => (noOne _ v he).elim,
     fun a _ v _ _ he => (noTwo _ a v he).elim⟩
 
-private theorem pull {T : Topology (signature V) P} {κ : Correlation (signature V) P}
-    (inv : Invariant κ) (B : Nat) (Live : Set P) (H : History P (signature V).EventType)
-    (he : Env (symbols B) (Local.Hiding.model T κ Live (HistoryRelabel.map encode H))) :
-    Env (symbols B) (PaddedEcho.run T κ Live H) := by
-  let N := Local.Hiding.model T κ Live (HistoryRelabel.map encode H)
+theorem pullBudget {T : Topology (signature V) P} {κ : Correlation (signature V) P}
+    (relabel : MaybeEvent (signature V).EventType → MaybeEvent (signature V).EventType)
+    (inj : Function.Injective relabel)
+    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : V → Nat) (Live : Set P) (H : History P (signature V).EventType)
+    (he : Env { symbols 0 with depthBound := B } (Local.Hiding.model T κ Live (HistoryRelabel.map relabel H))) :
+    Env { symbols 0 with depthBound := B } (PaddedEcho.run T κ Live H) := by
+  let N := Local.Hiding.model T κ Live (HistoryRelabel.map relabel H)
   let M := PaddedEcho.run T κ Live H
-  let f := HistoryRelabel.world (encode (V := V)) (P := P)
+  let f := HistoryRelabel.world relabel (P := P)
   have same (w : World P (signature V).EventType) (a b : V) :
-      Correlated N (symbols B).correlationSymb (f w) a b ↔
-        Correlated M (symbols B).correlationSymb w a b := by
-    change corrOf (symbols B).toBase N _ _ _ _ ↔ corrOf (symbols B).toBase M _ _ _ _
-    rw [show corrOf (symbols B).toBase N = κ from Local.Hiding.model_correlation T κ B _ _,
-      show corrOf (symbols B).toBase M = κ from PaddedEcho.run_corr ..]
-    change κ w.place (HistoryRelabel.history encode w.time) a b ↔ κ w.place w.time a b
+      Correlated N (symbols 0).correlationSymb (f w) a b ↔
+        Correlated M (symbols 0).correlationSymb w a b := by
+    change corrOf (symbols 0).toBase N _ _ _ _ ↔ corrOf (symbols 0).toBase M _ _ _ _
+    rw [show corrOf (symbols 0).toBase N = κ from Local.Hiding.model_correlation T κ 0 _ _,
+      show corrOf (symbols 0).toBase M = κ from PaddedEcho.run_corr ..]
+    change κ w.place (HistoryRelabel.history relabel w.time) a b ↔ κ w.place w.time a b
     rw [inv]
   have pos {w : World P (signature V).EventType} (hw : w.time ⪯ M.history.val) :
-      (f w).time ⪯ N.history.val := HistoryRelabel.possible_forward encode hw
-  have budget (a : V) : ThyHBB4.maxDepth M (Correlated M (symbols B).correlationSymb) a ≤ B := by
-    obtain ⟨ws,ps,ac,rows⟩ := ThyHBB4.maxDepth_attained M (Correlated M (symbols B).correlationSymb) a
-    apply Nat.le_trans (ThyHBB4.le_maxDepth (M := N) (R := Correlated N (symbols B).correlationSymb)
+      (f w).time ⪯ N.history.val := HistoryRelabel.possible_forward relabel hw
+  have budget (a : V) : ThyHBB4.maxDepth M (Correlated M (symbols 0).correlationSymb) a ≤ B a := by
+    obtain ⟨ws,ps,ac,rows⟩ := ThyHBB4.maxDepth_attained M (Correlated M (symbols 0).correlationSymb) a
+    apply Nat.le_trans (ThyHBB4.le_maxDepth (M := N) (R := Correlated N (symbols 0).correlationSymb)
       (a := a) ?_) (he.1.depthBound_dominates a)
     refine ⟨fun i => f (ws i),fun i => pos (ps i),fun i j ij =>
-      HistoryRelabel.accessible_forward encode (ac i j ij),?_⟩
+      HistoryRelabel.accessible_forward relabel (ac i j ij),?_⟩
     intro i j ij eq
     apply rows i j ij
     funext b
@@ -145,16 +147,24 @@ private theorem pull {T : Topology (signature V) P} {κ : Correlation (signature
     apply (sat_diamond_pair_iff M w a b Formula.seq).mpr
     intro Q hQ R hR
     obtain ⟨p,hp,hs⟩ := (sat_diamond_pair_iff N (f w) a b Formula.seq).mp henc Q hQ R hR
-    exact ⟨p,hp,(HistoryRelabel.sequential_iff encode encode_injective w.time p).mp hs⟩
+    exact ⟨p,hp,(HistoryRelabel.sequential_iff relabel inj w.time p).mp hs⟩
   · intro w hw a b hc
     exact (same _ _ _).mp (he.1.correlationSymm (pos hw) ((same _ _ _).mpr hc))
   · intro w hw a b c hab hbc
     exact (same _ _ _).mp (he.1.correlationTrans (pos hw) ((same _ _ _).mpr hab) ((same _ _ _).mpr hbc))
   · intro w hw a b hc u hu hp
     exact (same _ _ _).mp (he.1.correlationPast (pos hw) ((same _ _ _).mpr hc)
-      (HistoryRelabel.accessible_forward encode hu) hp)
+      (HistoryRelabel.accessible_forward relabel hu) hp)
   · intro w hw a b hc u hu
-    exact (same _ _ _).mp (he.2 (pos hw) ((same _ _ _).mpr hc) (HistoryRelabel.accessible_forward encode hu))
+    exact (same _ _ _).mp (he.2 (pos hw) ((same _ _ _).mpr hc) (HistoryRelabel.accessible_forward relabel hu))
+
+theorem pull {T : Topology (signature V) P} {κ : Correlation (signature V) P}
+    (relabel : MaybeEvent (signature V).EventType → MaybeEvent (signature V).EventType)
+    (inj : Function.Injective relabel)
+    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : Nat) (Live : Set P) (H : History P (signature V).EventType)
+    (he : Env (symbols B) (Local.Hiding.model T κ Live (HistoryRelabel.map relabel H))) :
+    Env (symbols B) (PaddedEcho.run T κ Live H) :=
+  pullBudget relabel inj inv (fun _ => B) Live H he
 
 /-- Every topology and relabeling-invariant correlation covered by the original
 last-tuple environment stability has action-independent stability at the same budget. -/
@@ -162,8 +172,8 @@ theorem of_local {T : Topology (signature V) P} {κ : Correlation (signature V) 
     (inv : Invariant κ) (stable : Local.Hiding.EnvStable T κ (r+1)) :
     EnvStable T κ r := by
   intro M hm Live H keep
-  apply pull inv (r+1) Live H
-  exact stable M hm.1 hm.2.1 hm.2.2 Live (HistoryRelabel.map encode H) (inert T κ (r+1) Live)
+  apply pull encode encode_injective inv (r+1) Live H
+  exact stable M hm.1 hm.2.1 hm.2.2 Live (HistoryRelabel.map encode H) (inertBudget T κ (fun _ => r+1) Live)
     (fun p hp => HistoryRelabel.sequential_forward encode (keep p hp))
 
 theorem of_exposure {T : Topology (signature V) P} {κ : Correlation (signature V) P} {r : Nat}

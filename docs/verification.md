@@ -5,7 +5,55 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
-## Positive budgets with the original communication rules
+## The six follow-up questions
+
+The combined headline theorem is
+`HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant`.
+One protocol supports arbitrary proposed values, a finite protected learner
+pool, separate budgets and the original fast path. It preserves the original
+raw environment, has ordinary and hiding completion, and implies the original
+restricted `ThyLive`. Its good slow witness for `a` has depth
+`max(1,B(a))+3`, for every value and every nonsingleton quorum/designated deliverer.
+Fast agreement and cascade keep the original source `seqQuorum` premise.
+The theorem assumes original scheduling stability, null invariance, nonempty
+standard environment, and invariance under the specified slow-label recoding.
+[Full quantifiers and proof](combined-recovery.md)
+
+All names in this table start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Non-exposure, delivery-independent correlations | `HBB4.FrozenRecovery.Concrete.DeliveryInvariant.invariant_of_mask`, `goodCaseProtocol` | [FrozenRecoveryDeliveryInvariant.lean](../ModalDistribution/LowerBound/FrozenRecoveryDeliveryInvariant.lean) |
+| Individual budgets, finite protected learners and arbitrary input values in one fixed protocol; original environment, hiding and fast contracts | `HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant`, `exists_protocol_of_exposure` | [HeterogeneousPooledRecovery.lean](../ModalDistribution/LowerBound/HeterogeneousPooledRecovery.lean) |
+| Actual finite value support for every enabled action, including recovery and fast actions | `HBB4.HeterogeneousRecovery.Pooled.permitted_value` | [HeterogeneousPooledProvenance.lean](../ModalDistribution/LowerBound/HeterogeneousPooledProvenance.lean) |
+| Hiding extension with no new proposals; finite enumeration only over protected learners and actual old proposal values | `HBB4.HeterogeneousRecovery.Pooled.Run.completionOfExecutionStable`, `hidingOfExecutionStable` | [HeterogeneousPooledCompletion.lean](../ModalDistribution/LowerBound/HeterogeneousPooledCompletion.lean) |
+| Exact single-proposal witness in the original environment | `HBB4.HeterogeneousRecovery.Pooled.Witness.goodCase_of_executionStable` | [HeterogeneousPooledWitness.lean](../ModalDistribution/LowerBound/HeterogeneousPooledWitness.lean) |
+| Unchanged fast backward condition, historical fast forwarding, fast/slow and fast/fast Agreement, cascade and all-live fast termination | `HBB4.HeterogeneousRecovery.Pooled.FastGuarantees`, `Run.protocol_fastGuarantees` | [HeterogeneousPooledFastContracts.lean](../ModalDistribution/LowerBound/HeterogeneousPooledFastContracts.lean) |
+| Genuine fast deliveries alongside the measured slow event in the same fair execution | `HBB4.HeterogeneousRecovery.Pooled.Run.allLive_both` | [HeterogeneousPooledAllLive.lean](../ModalDistribution/LowerBound/HeterogeneousPooledAllLive.lean) |
+| A budget-1 learner correlated with arbitrarily larger advertised budgets | `HBB4.HeterogeneousRecovery.Concrete.Crossed.paired_witnesses` | [HeterogeneousRecoveryCrossed.lean](../ModalDistribution/LowerBound/HeterogeneousRecoveryCrossed.lean) |
+| Matching clock lies in the original generic stability-and-tick class, excludes B+3 and attains B+4 with the same GoodCase predicate | `HBB4.Local.MatchingClock.genericEnvStable`, `tickInvariant`, `no_goodCase`, `not_deliveryInvariant`, `legacy_goodCase` | [MatchingClockStability.lean](../ModalDistribution/LowerBound/MatchingClockStability.lean) |
+| Protocol family retains the entire domain of the old protocol, improving only under the explicit sufficient conditions | `HBB4.UniversalRecovery.exists_protocol_everywhere`, `exists_protocol_constant` | [UniversalRecovery.lean](../ModalDistribution/LowerBound/UniversalRecovery.lean) |
+| Exact per-instance minimax characterization, no protocol variable in the finite-history reply test | `TopologyDepth.Synthesis.iff_protocol`, `optimum_of_exposure` | [TopologyDepthSynthesis.lean](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean) |
+| Exposure-based stable budget-one topology with instance optimum two and one actual row change | `TopologyDepth.Star.Exposure.optimum_two`, `exact_change`, `environment_eq` | [TopologyDepthExposure.lean](../ModalDistribution/LowerBound/TopologyDepthExposure.lean) |
+| Zero-budget star: exact two, every exact depth at least two, full correctness and hiding | `TopologyDepth.Star.exact`, `at_depth`, `correct`, `hidingCompletion`, `zero` | [ZeroBudgetStar.lean](../ModalDistribution/LowerBound/ZeroBudgetStar.lean) |
+| Concrete non-exposure instance with arbitrary natural values, two learners and different budgets | `HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs`, `not_exposure` | [HeterogeneousPooledExample.lean](../ModalDistribution/LowerBound/HeterogeneousPooledExample.lean) |
+| Zero-budget instance minimum is 2, 3 or 4; full two-out-of-three minimax is exactly 4 | `TopologyDepth.Synthesis.Zero.optimum`, `tri_optimum_four` | [TopologyDepthZero.lean](../ModalDistribution/LowerBound/TopologyDepthZero.lean) |
+| Value symmetry of executions, environment and fairness | `TopologyDepth.Permutation.star` | [TopologyDepthSymmetry.lean](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean) |
+
+The instance criterion has a finite range of candidate depth numbers, but each
+candidate asks an unbounded finite-history synthesis question. The construction
+uses classical choice. No decidability claim or terminating optimal-protocol
+algorithm follows. [Exact objective and examples](topology-depth.md)
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.HeterogeneousPooledAllLive
+lake build ModalDistribution.LowerBound.MatchingClockStability ModalDistribution.LowerBound.UniversalRecovery
+lake build ModalDistribution.LowerBound.TopologyDepthZero
+lake build ModalDistribution.LowerBound.HeterogeneousPooledExample
+```
+
+## Base uniform-budget construction
 
 Fix `B = r + 1`. Frozen-row recovery supplies one rule set for finite participant and learner/value types. For a fixed topology and correlation, the protocol has the standard environment at budget `B`, the original restricted `ThyLive`, and hiding completion under two environmental hypotheses. `Concrete.EnvStable` requires preservation of the standard environment by any history that keeps previously sequential participants sequential. `Local.Hiding.TickInvariant` requires that a parallel layer of null observations preserve correlation. In a nonempty such environment, each value and each quorum with distinct proposer and deliverer admits a fair execution with exactly that quorum live, one actual proposal world, and a slow delivery at depth `B + 3`. The delivery cone is honest and quorum-only, and satisfies `AfterProposal`. This is an existential schedule for each fixed value and quorum. [Protocol](../ModalDistribution/LowerBound/FrozenRecovery.lean) · [Exact witness and scope](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean)
 

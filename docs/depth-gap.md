@@ -1,116 +1,313 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
-## Resolution
+## Resolution of the six follow-up questions
 
-**For positive budgets, the finite depth gap is closed on exposure-based
-stable environments: a correct protocol with the original communication rules
-and hiding completion attains `B + 3` on every nonsingleton quorum.** It is
-`HBB4.FrozenRecovery.Concrete.protocol`, defined in
-[`FrozenRecoveryCompletion.lean`](../ModalDistribution/LowerBound/FrozenRecoveryCompletion.lean).
-Its full correctness is `protocol_correct` in
-[`FrozenRecovery.lean`](../ModalDistribution/LowerBound/FrozenRecovery.lean).
-`exists_protocol_of_exposure` in
-[`FrozenRecoveryOptimality.lean`](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean)
-packages one fixed protocol, original communication, exact environment equality,
-hiding completion, and all of the good-case witnesses.
-The fuse lower bound matches this upper bound in the worst topology in that
-class. HBB4CLocal's slow path still requires `B + 4`.
+The questions are stated in [`follow-up-questions.md`](follow-up-questions.md).
 
-The phrase “every topology where HBB4CLocal works” needs a qualification.
-If the correlation function may inspect delivery labels and their depths, a
-uniform `B + 3` theorem is **false**. The matching threshold clock admits a
-correct HBB4CLocal protocol with hiding completion and exact depth `B + 4`,
-and excludes every shallower honest delivery for its designated learner
-whose cone uses only the specified two-member quorum and satisfies
-`AfterProposal`, under the same standard coverage and hiding requirements. This is now checked directly for the local
-protocol in `Local.MatchingClock.correct`, `hiding_completion`, `fair_exact`,
-and `lower_bound`. Its correlation is deliberately sensitive to delivery depth;
-it is not an exposure-based lower bound.
+The replacement headline theorem is
+`HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant` in
+[HeterogeneousPooledRecovery.lean](../ModalDistribution/LowerBound/HeterogeneousPooledRecovery.lean).
+It supplies **one protocol combining separate learner budgets, arbitrary proposable
+values, a finite protected learner pool, the original fast path, and hiding
+completion**. For each protected learner `a`, its existential good-case slow
+delivery depth is
 
-Thus the original alternatives conflated two classes of environments. The
-precise results are:
+\[
+\max(1,B(a))+3
+=\begin{cases}B(a)+3 & B(a)\ge1,\\4 & B(a)=0.\end{cases}
+\]
 
-| Setting | Result | Checked evidence |
-|---|---|---|
-| Three acceptors, any two a quorum, constant total correlation, budget zero | Worst case over two values is exactly `4`; one distinguished value can have depth `3` | `Local.ThreeAcceptors.tight`; `Asymmetric.fair_depth_three` |
-| Fuse topology, uniform budget `B ≥ 1` | Optimum is `B + 3`; HBB4CLocal uses `B + 4` | `Local.fuse_gap` |
-| Arbitrary finite quorum systems, positive budget, nonempty action-independent stable environment and null-invariant correlation | Frozen-row recovery has exact `B + 3` good-case witnesses for every value and every nonsingleton quorum, with the full original `ThyLive` and hiding completion | `Concrete.protocol_correct`, `hidingCompletion`, `goodCase` |
-| Exposure-based correlations satisfying HBB4CLocal's original environment-stability hypothesis | The preceding result applies without an additional environment restriction | `Concrete.EnvironmentTransfer.of_exposure`, `tick_of_exposure` |
-| Original five-learner crossed-fuse topology `T_X`, exact budget one | No protocol covering the standard environment can have both original `ThyLive` fairness and hiding completion; in particular HBB4CLocal cannot | `CrossedFuseHiding.not_hiding`, `local_not_hiding` |
-| Seven-learner crossed-fuse repair | HBB4CLocal is correct with hiding completion and exact depth `5`; frozen-row recovery is correct with hiding completion and exact depth `4` | `CrossedFuseStable.correct`, `hidingCompletion`, `Witness.exact`; `Concrete.Crossed.exact_one_change` |
-| Arbitrary label-sensitive correlations, including the matching threshold clock | A universal `B + 3` improvement over every environment admitting HBB4CLocal is false | `Local.MatchingClock.lower_bound`, `fair_exact` |
+The original environment is unchanged: it uses the original topology and
+correlation, the original `EnvOK` and coherence conditions, and each learner's
+own budget. The protocol is chosen before the learner, proposed value, quorum,
+or deliverer. For every protected learner, every value, every nonsingleton
+quorum and every designated member of that quorum, there is a fair execution
+with exactly that quorum live, exactly one actual proposal, the Happy
+Termination antecedent, and an external `DeliverSlow` at the stated depth.
+Its causal cone is honest, uses only that quorum, and satisfies `AfterProposal`.
+This remains an existential good-schedule statement. It is not a bound on all
+asynchronous schedules. [Exact witness](../ModalDistribution/LowerBound/HeterogeneousPooledWitness.lean)
 
-### Exact scope of the general improvement
+The theorem requires finite participants and a finite list of protected
+learners; the value type can be infinite. It assumes the original
+backward-rule-dependent environment stability, null-observation invariance,
+nonemptiness of the standard environment, and the delivery invariance described
+below. `Local.CorrectOn` asks both termination properties for protected
+learners and Agreement for every actual pair of slow deliveries whose learners
+are finally correlated at every observer. The additional
+`FastGuarantees` states the original fast-path contracts explicitly.
+[Combined construction and proof](combined-recovery.md)
 
-Fix finite participant and learner/value types, a topology `T`, a correlation
-function `κ`, and a uniform budget `B = r + 1 ≥ 1`. Require the original
-standard environment: `EnvOK`, coherent correlation, and realized row-change
-depth at most `B`. Require these two structural conditions:
+### 1. Stable correlations beyond exposure
 
-1. Preserving every participant that was globally sequential in an admissible
-   history preserves the standard environment. This is the action-independent
-   predicate `Concrete.EnvStable`; it does not restrict any protocol action.
-2. Adding a parallel layer of null observations leaves each observer's
-   correlation relation unchanged (`Local.Hiding.TickInvariant`).
+**Yes, `B+3` is attainable for positive budgets when correlation does not read
+delivery events.** Exposure dependence is unnecessary. The sufficient
+property actually used is invariance under this one injective recoding:
+in a protocol execution, replace a slow-delivery label with arguments `[a,v]`
+by the same symbol with arguments `[a,v,v]`, recursively throughout the history.
+On arbitrary prehistories the injection pads every slow-symbol payload of length
+at least two by duplicating its second entry. It fixes all other event symbols,
+participants, predecessor lists and causal depth. The
+correlation relation at every observer must be identical before and after this
+recoding. `FrozenRecovery.Concrete.DeliveryInvariant.Invariant` is the exact
+predicate. `invariant_of_mask` covers every correlation factoring through the
+history with slow-delivery arguments erased. It therefore includes correlations
+which inspect non-delivery events, their authors, their order and their causal
+relations. It even permits some dependence on the presence of a delivery
+symbol, provided its arguments are ignored.
+[Recoding and transfer](../ModalDistribution/LowerBound/FrozenRecoveryDeliveryInvariant.lean)
 
-Assume at least one standard model exists for the fixed interpretations. Then
-there is one concrete protocol, correct on **all** its admissible executions,
-with ordinary and hiding completion. For every learner `a`, value `v`, quorum
-`Q` of `a`, and distinct `p,q ∈ Q`, it has a fair execution with exactly `Q`
-live, exactly one proposal event, the Happy Termination antecedent, and an
-actual delivery by `q` whose honest causal cone uses only `Q`, satisfies
-`AfterProposal`, and has depth exactly `B + 3`. The environment remains
-standard in both the prefix and the completed execution. This is an
-existential good-schedule statement, not an upper bound for every asynchronous
-schedule. `Concrete.goodCase` packages the witness and its nonvacuity premise.
-`exists_protocol` chooses one protocol before all learner, value and quorum
-choices; `exists_protocol_of_exposure` derives the environmental hypotheses
-from the old exposure-based stability assumption.
+A concrete example has participants `Fin 2`, arbitrary natural-number proposal
+values, protected learners `[0,1]`, and budgets `B(a)=a+1`. Its correlation is
+total before a visible proposal of `0` and equality afterwards. It is proved
+not exposure-based, while satisfying recoding invariance and both stability
+hypotheses. One protocol gives learners `0` and `1` depths four and five for
+every natural-number input, including inputs outside the learner pool.
+[Explicit joint example](../ModalDistribution/LowerBound/HeterogeneousPooledExample.lean)
 
-For exposure-based `κ`, the relation at a fixed observer depends only on which
-participants are sequential in its past. `EnvironmentTransfer.of_exposure`
-proves that HBB4CLocal's original, rule-dependent stability condition implies
-the action-independent condition above. Null invariance follows as well. This
-covers arbitrary quorum systems and does not assume a fuse structure, a common
-hub, a voting order, or observer-independent correlations. The slightly broader
-`EnvironmentTransfer.of_local` needs invariance under one specified injective
-relabeling instead of full exposure dependence. Section 11.7 gives the protocol
-and proofs; [`frozen-row-recovery.md`](frozen-row-recovery.md) gives the detailed
-argument.
+The ordinary echo/vote rules of the new protocol already satisfy the old
+backward constraints. The recoding makes an early slow decision an inert old
+label. The original stability premise then establishes the environment of the
+recoded execution, and injectivity plus correlation invariance transfers that
+environment back. This replaces the old action-independent stability assumption
+by the original HBB4CLocal assumption. The proof preserves the fast labels and
+their original guards as well.
+[Joint environment transfer](../ModalDistribution/LowerBound/HeterogeneousPooledCorrectness.lean)
 
-The packaged new Lean construction has finite learner/value type `V`. The old
-HBB4CLocal theorem for a finite learner pool and arbitrary proposable values
-remains unchanged. No theorem here silently upgrades the new finite-sort
-construction to that different quantification.
+Here “delivery-independent” concerns the entire delivery-symbol label,
+including malformed argument lists, at every prehistory. Merely ignoring one
+well-formed delivery formula does not by itself establish invariance. The
+criterion can also fail because of behavior outside admissible executions;
+such failure alone is not a lower bound.
 
-### Guarantees, communication, and measured event
+The distinction used by the proof is **whether the interpretation can detect
+the changed decision permission**, not whether it depends only on participant exposure or how many
+row changes a particular witness happens to realize. Recoding invariance is a
+sufficient property, not a claimed necessary characterization of every topology
+which admits an earlier protocol. When arbitrary delivery-sensitive
+correlations are admitted, the matching clock gives the opposite answer:
+it requires depth `B+4` for the specified honest quorum-only delivery after a
+proposal, even from a competitor with hiding completion and the exact standard
+environment. The original local protocol attains the bound. Moreover this
+clock satisfies both original generic hypotheses, `EnvStable` and
+`TickInvariant`, and fails the actual recoding-invariance test.
+`Local.MatchingClock.genericEnvStable`, `tickInvariant`, `no_goodCase`, and
+`not_deliveryInvariant` establish these facts.
+[Clock stability and exclusion](../ModalDistribution/LowerBound/MatchingClockStability.lean)
 
-Agreement relates deliveries for learners correlated at every final observer.
-Happy Termination applies when one value is proposed and a live participant
-observes it. Cascade Termination starts from **any actual delivery**, including
-one by a nonlive or equivocating participant, and propagates it to every live
-participant for each finally correlated learner with a live quorum.
-`Protocol.Correct` is the precise conjunction.
+Thus no non-delivery-reading counterexample forces `B+4` under these hypotheses.
+A single protocol family can nevertheless work on the entire original domain:
+choose the combined recovery rules on the invariant class and retain
+HBB4CLocal elsewhere. This choice is fixed for the topology and correlation;
+it never mixes the two protocols within an execution.
+`UniversalRecovery.exists_protocol_everywhere` proves this for every original
+local instance with completion and hiding completion. Its improvement clause
+requires the stated invariance, stability, null invariance and nonempty
+environment; outside that clause it returns the original protocol.
+`exists_protocol_constant` derives those original properties directly from the generic hypotheses at a
+constant budget. This is a mathematical selection of a rule set from the fixed
+interpretation; no algorithm deciding correlation invariance is asserted. It
+satisfies “works everywhere HBB4CLocal works and improves its slow path on the stated class.” If the intended alternative instead demands
+`B+3` on **every** original topology, that alternative is false by the clock.
+[Entire-domain protocol family](../ModalDistribution/LowerBound/UniversalRecovery.lean)
 
-The network is the original `ThyLive`: its restricted Knowledge schemes relate
-event atoms, observations of atoms, and quorum observations. They do not promise
-that a live participant receives a particular hidden signed tuple. The new
-proofs use exactly these schemes. Hiding completion preserves all old tuples and allows every permitted
-downward-closed visible subset. The constructed hiding extensions also add no
-proposal; that last property is stronger than the abstract hiding definition.
+### 2. Separate learner budgets
 
-Latency counts causal depth from one for an empty-past proposal. The new
-measured event is the original external `DeliverSlow`, not a renamed vote or
-an implicit certificate. It never uses the original `DeliverFast` symbol
-(`Concrete.no_fast`). On a proper quorum-only cone the original all-observers
-fast-path premise is unavailable as well. The improvement concerns this slow
-path; it is not a claim about accelerating every fast-path execution.
+**Under the invariance hypotheses above, a positive-budget learner gets
+`B(a)+3` independently of larger budgets in its correlation row.** Set its direct rank to `d(a)=B(a)-1`, with natural subtraction,
+and its high rank to `d(a)+1`. A trigger anchored at `a` is justified by two
+conflicting votes of ranks at least `d(a)`. That conflict exhausts the possible
+changes of `a`'s row. Symmetry and transitivity then freeze the complete
+protected correlation class, including protected members with larger advertised
+budgets.
+[Unequal-budget safety](../ModalDistribution/LowerBound/HeterogeneousRecoverySafety.lean)
+
+The handoff compares each learner's support at that learner's own rank. For
+unequal ranks, either descend the higher vote's certificate chain to the lower
+rank, or apply the conflict bound at the learner with the smaller threshold.
+For cascade from a small-budget source to a large-budget target, a conflicting
+vote at or above the observed source rank enables a trigger anchored at the
+**source**. Otherwise the observed source vote outranks that conflict, and the
+live target can ascend through its own ranks. No assumption orders budgets
+along correlation edges.
+[Progress proof](../ModalDistribution/LowerBound/HeterogeneousPooledLiveness.lean)
+
+`HeterogeneousRecovery.Concrete.Crossed.paired_witnesses k` exhibits a single
+correct protocol on a nonempty topology with two learners correlated at every
+observer: budgets `1` and `k+2` admit depths `4` and `k+5`, for every value.
+For every positive scalar budget, the fuse topology forces `B+3`; hence a
+universal bound depending only on the learner's own budget cannot be smaller.
+[Matching lower bound](../ModalDistribution/LowerBound/LocalFuseGap.lean)
+
+The zero-budget boundary is different: the universal bound is four, not
+`B(a)+3=3`, because the three-acceptor lower bound rules out depth three for
+both values and the required crossing quorums. This is a worst-topology bound;
+Question 6 gives a topology with a smaller optimum. Sharpness here concerns
+a bound depending on `B(a)` alone over the topology class, not each prescribed
+heterogeneous budget vector or every learner of the crossed example.
+[Mixed-budget example](../ModalDistribution/LowerBound/HeterogeneousRecoveryCrossed.lean)
+· [Detailed argument](heterogeneous-recovery.md)
+
+### 3. Infinite value types
+
+**Yes. The combined theorem quantifies over an arbitrary value type.** The
+finite parameter is the protected learner set `Λ`, not a list covering all
+proposable values. Local rules use the finite row
+`{b ∈ Λ | κ(p,h,a,b)}` for a protected anchor `a ∈ Λ`; an unprotected anchor
+has the empty projected row. Its code distinguishes every supported class tag from
+all other tags. The internal correlation projection preserves coherence and
+cannot increase any learner's row-change depth. The actual model, environment,
+correlation and communication theory in the theorem remain the original ones.
+[Projection](../ModalDistribution/LowerBound/PooledRecoveryProjection.lean)
+· [Original-environment correctness](../ModalDistribution/LowerBound/HeterogeneousPooledCorrectness.lean)
+
+Completion enumerates values proposed in the finite starting history. Normal
+votes trace to proposals; handoff candidates trace to normal votes; recovery
+echoes trace to candidates; ready relays trace to a recovery echo. An enabled
+fast action at a live participant has an echo witness and hence proposal
+provenance. These are proved, rather than assumed. Since the extension adds no
+proposal, it needs only finitely many actor/action pairs: finite participants,
+protected learners, class tags and rank ceiling, together with those finitely
+many proposed values. A measured execution may propose any `v : V`, including a
+value outside `Λ`.
+[Provenance](../ModalDistribution/LowerBound/HeterogeneousPooledProvenance.lean)
+· [Finite hiding construction](../ModalDistribution/LowerBound/HeterogeneousPooledCompletion.lean)
+
+### 4. Retaining the fast path
+
+**Yes, in the same combined protocol.** For a protected learner `a ∈ Λ`, its
+`DeliverFast(a,v)` permission is exactly the original `seqEchoes(v)` test.
+Terminal saturation implies the original historical fast-delivery obligation
+for protected learners. Under the same original
+`seqQuorum(a)` premise, a fast value agrees with both fast and slow deliveries
+for finally correlated learners, and propagates to every live participant for
+any protected correlated learner with a live quorum. All-live, unique-value
+fast termination also follows from the original `ThyLive` Knowledge schemes.
+[Fast proofs](../ModalDistribution/LowerBound/HeterogeneousPooledFast.lean)
+· [Contracts on the original model](../ModalDistribution/LowerBound/HeterogeneousPooledFastContracts.lean)
+
+The safety argument does not add ranks. Sequential-echo unanimity fixes every
+normal vote value in the relevant final row. Hence no conflicting pair can
+trigger recovery in that row. A recovery decision therefore cannot conflict
+with the fast decision; a normal decision agrees through its supporting votes.
+The slow witness and hiding construction are proved with fast actions enabled.
+The original finite construction's `Concrete.no_fast` remains a fact about that
+older construction, not a limitation of its replacement. `allLive_both` also
+exhibits genuine fast events and the measured slow event in one fair execution.
+[Nonvacuity](../ModalDistribution/LowerBound/HeterogeneousPooledAllLive.lean)
+
+### 5. Worst-topology optimality and the optimum of one topology
+
+The `B+3` headline uses **worst-topology optimality at a fixed positive budget**.
+The upper bound holds throughout the invariant stable class and a fuse topology
+forces that bound. It is not a claim that every topology needs that depth.
+A compulsory sequential signer can give a smaller optimum: on the star with
+minimal quorums `{0,1}` and `{0,2}`, the value-symmetric protocol below achieves
+**two**, simultaneously for all values, quorums and designated deliverers.
+`AfterProposal` itself excludes depth below two. This already refutes instance
+optimality at any positive advertised budget, including in the exposure class.
+[Exact star optimum](../ModalDistribution/LowerBound/ZeroBudgetStar.lean)
+
+The stronger exposure-based example has `a ~ b` exactly when `a=b` or
+participant `1` is sequential. The same star has exact original environment
+equality at budget one and the original stability hypotheses. A hidden fork
+of participant `1` produces exactly one actual change in every row while a
+proper-quorum honest decision still has depth two and the fast echo test is
+unavailable at every possible view. `Star.Exposure.exact_change` proves the
+witness; `Star.Exposure.optimum_two` proves that the minimax criterion below
+equals two for **all** eligible targets of this fixed instance.
+[Exposure example and evaluated optimum](../ModalDistribution/LowerBound/TopologyDepthExposure.lean)
+
+For a fixed topology and correlation, define the instance objective before
+optimizing. Here one protocol is chosen before all targets `(a,v,Q,q)`, and a
+target permits the proposal author to be chosen from `Q\{q}`. Each target must
+have the same single-proposal, exact-live-set, honest-cone and `AfterProposal`
+properties as above. Minimize the **maximum good-case depth over targets**.
+This differs from optimizing an individual preferred value or from prescribing
+the proposal author. `GoodCase` does not fix the proposal author in its result.
+The star's depth-two assertion uses that convention.
+
+There is now an exact characterization in terms of finite histories of the
+fixed instance. For a candidate depth `n`, choose a table giving a finite
+history for each target and each legal ordinary or hiding-completion request.
+Generate permissible non-null tuples by the *least* inductive closure of these
+replies and free proposals. Accept the table precisely when:
+
+1. every admissible finite history assembled from generated tuples has Agreement;
+2. every target reply is admissible, satisfies the original `ThyLive` and both
+   termination implications, and has the required geometry and depth at most `n`;
+3. every legal completion request on such a prefix has a reply preserving the
+   original environment, required live set and extension restriction, satisfying
+   the original `ThyLive` and both termination implications.
+
+No protocol or unknown permission/fairness predicate is quantified in this
+criterion. `Synthesis.iff_protocol` proves both directions: every accepted table
+constructs a correct hiding-completable abstract protocol, and every such
+protocol supplies an accepted table. Consequently, for the finite positive-
+budget exposure class, the exact answer is
+
+\[
+D^*(T,\kappa,B)=
+\min\{n\in\{0,\ldots,B+3\}:\text{the finite-history reply test passes at }n\}.
+\]
+
+`Synthesis.optimum_of_exposure` proves that the set is nonempty, that a single
+protocol attains its minimum, and that no competing protocol has a smaller
+uniform target bound. If at least one target exists, the minimum is at least
+two. An empty target family has minimum zero. This is a semantic synthesis
+characterization, not a closed-form quorum-graph invariant or a terminating
+decision algorithm: each candidate requires a table over unbounded finite
+histories. Its comparison class is the original abstract slow-correctness
+interface; adding mandatory fast guarantees or fixing the source changes that
+optimization problem. The construction theorem itself already provides the
+fast guarantees.
+[Exact criterion and minimum](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
+· [Proof and optimization conventions](topology-depth.md)
+
+### 6. Zero budget and value symmetry
+
+**Four is a sharp worst-topology bound, not the optimum on every topology.**
+On three acceptors with all two-member quorums, constant total correlation and
+two values, `Local.ThreeAcceptors.tight` rules out simultaneously achieving
+depth below four on the two crossing quorum/value targets. It does not say that
+every individual value has depth at least four. The earlier asymmetric depth-
+three construction is consistent with that statement.
+[Three-acceptor theorem](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean)
+
+The exact instance criterion also covers every finite nonempty zero-budget
+instance satisfying the original generic stability and null invariance. The
+original local protocol supplies depth-four good cases on every eligible
+quorum. Therefore a nonvacuous instance optimum is one of `2`, `3`, or `4`,
+selected exactly by the finite-history reply criterion. `Synthesis.Zero.optimum`
+proves that statement, and `tri_optimum_four` evaluates the criterion to four
+for the full two-out-of-three target family with two distinct values. No claim
+that some topology has minimum exactly three is required to establish a
+value-symmetric depth-three witness.
+[Zero-budget optimum and exact Tri evaluation](../ModalDistribution/LowerBound/TopologyDepthZero.lean)
+
+On the different three-participant star with constant total correlation, every
+quorum requires participant `0`, and `EnvOK` is equivalent to that participant
+being sequential. The new protocol uses its first proposal, or a delivery it has issued, to certify a value. Later
+proposals remain free and do not become competing initial certificates. The
+compulsory signer is live whenever any quorum is live, which supports both
+termination properties and hiding completion. The protocol distinguishes a
+participant but **no value**. `Permutation.star` proves equivariance of
+executions, environments and fairness under every permutation of application
+values with learner identifiers fixed. `Star.exact` achieves depth two;
+`Star.at_depth` gives every exact depth `n ≥ 2`, so it also supplies the requested
+value-symmetric depth-three executions. These witnesses use the external slow
+symbol; the original fast echo guard fails at every possible view.
+[Protocol and completion](../ModalDistribution/LowerBound/TopologyDepth.lean)
+· [Exact depths](../ModalDistribution/LowerBound/ZeroBudgetStar.lean)
+· [Formal value symmetry](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean)
 
 ## 0. About this document
 
-This document resolves the original finite-model questions, records
-counterexamples to earlier proposed claims, and states the exact scope of
-each result.
+This document resolves the original questions and the six follow-up questions
+above, records counterexamples to earlier proposed claims, and states the exact
+scope of each result. The original finite uniform-budget construction in
+Section 11.7 is retained as the base construction; the combined theorem above
+supersedes its restrictions on values, budgets and fast delivery.
 The resolution record is dated **2026-12-03**. Sections 2–4 give the framework;
 Sections 5–9 state the bounds and their hypotheses; Sections 10–11 explain the
 counterexamples and constructions; Section 12 gives the verification commands.
@@ -2453,14 +2650,22 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `LowerBound/FrozenRecoveryOptimality.lean` | One fixed correct protocol before all good-case choices, exact environment equality, original communication and the paired crossed-fuse depth gap |
 | `LowerBound/CrossedFuseHiding.lean`, `CrossedFuseStable.lean` | Original crossed-fuse hiding obstruction; stable seven-learner repair and exact HBB4CLocal witness |
 | `LowerBound/OrderedCertificateDepth.lean` | Causal depth added by a same-rank voting predecessor, using only normal prerequisites |
-| `LowerBound/LocalMatchingClock.lean` | Checked local protocol and matching lower bound on the delivery-sensitive clock |
+| `LowerBound/LocalMatchingClock.lean`, `MatchingClockStability.lean` | Checked local protocol, matching lower bound, generic stability and null invariance of the delivery-sensitive clock |
+| `LowerBound/HeterogeneousPooledRecovery.lean`, `HeterogeneousPooledCompletion.lean`, `HeterogeneousPooledWitness.lean` | Combined arbitrary-value, finite-learner, variable-budget protocol, hiding completion and exact witnesses |
+| `LowerBound/HeterogeneousPooledFast.lean`, `HeterogeneousPooledFastContracts.lean`, `HeterogeneousPooledAllLive.lean` | Original fast-path contracts and genuine fast-delivery executions in the combined construction |
+| `LowerBound/HeterogeneousPooledExample.lean` | One non-exposure, natural-valued, mixed-budget example of the full theorem |
+| `LowerBound/UniversalRecovery.lean` | Whole original-domain family with an explicit conditional improvement and original-protocol fallback |
+| `LowerBound/TopologyDepthSynthesis.lean`, `TopologyDepthZero.lean` | Exact finite-history criterion, attained per-instance minimum, and zero-budget classification |
+| `LowerBound/TopologyDepth.lean`, `ZeroBudgetStar.lean`, `TopologyDepthSymmetry.lean`, `TopologyDepthExposure.lean` | Value-symmetric star, exact depths, exposure-based genuine-change separation and evaluated optimum two |
 | `LowerBound/B0Analysis.lean` | Vote and echo-certificate uniqueness at constant total correlation |
 | `LowerBound/ZeroBudgetBatch.lean` | Generic zero-budget row equality and certificate agreement across a prospective parallel batch |
 | `LowerBound/GlobalCausalEnvironment.lean` | `EnvOK` for globally honest histories under globally causally monotone correlation |
 | `LowerBound/EnvironmentFilter.lean` | Arbitrary-depth exclusion under per-model coherence, and checked failure of global causal monotonicity |
 | `LowerBound/HidingClock.lean`, `HidingClockExclusion.lean` | Globally causal, coherent, depth-one correlation and the universal arbitrary-depth bound under hiding completion |
 | `docs/own-vote-recovery.md` | Explanation of `OwnVoteRecovery` and `OwnVoteWitness` |
-| `docs/frozen-row-recovery.md` | Complete general positive-budget protocol and proof, with exact scope |
+| `docs/frozen-row-recovery.md` | Base uniform-budget protocol and proof, plus checked generalization pointers |
+| `docs/combined-recovery.md` | Combined positive result, infinite value support, separate budgets and fast contracts |
+| `docs/topology-depth.md` | Per-instance minimax criterion, zero-budget answers and exact topology examples |
 | `audits/crossed_fuses/` | All-order static voting counterexamples, independent verification, explicit deliveries and restricted communication |
 | `docs/b0-analysis.md` | Explanation of `ZeroBudgetCompletion` and `AsymmetricProtocol` |
 | `docs/early-delivery-scope.md` | Explanation of `ExposureProtocol` and `ExposureWitness` |

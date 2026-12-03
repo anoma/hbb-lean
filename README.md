@@ -2,7 +2,21 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
-**Good-case delivery depth.** With positive uniform budget `B`, frozen-row recovery attains `B + 3` in a fair single-proposal execution for every value and every nonsingleton quorum in a nonempty, scheduling-stable finite environment. It uses the original restricted `ThyLive` and has hiding completion. This covers exposure-based correlations satisfying the last-tuple HBB4 stability hypothesis. On a history-sensitive correlation that reads delivery depth, HBB4CLocal attains a matching `B + 4` lower bound. [Results and exact hypotheses](docs/depth-gap.md) · [Kernel-checked declarations and reproduction commands](docs/verification.md)
+**Good-case delivery depth.** The combined frozen-row recovery protocol supports
+arbitrary proposed values, a finite learner pool, separate learner budgets and
+the original fast path. With the original environment-stability and null-
+invariance hypotheses, and invariance under the specified slow-delivery recoding,
+it has hiding completion and a fair single-proposal slow witness of depth
+`max(1,B(a))+3` for every protected learner, value and nonsingleton quorum.
+Exposure-based correlations satisfy the recoding condition. A delivery-sensitive
+matching clock satisfies the original generic hypotheses but forces `B+4`.
+The positive-budget `B+3` bound is sharp in the worst topology, while a
+value-symmetric star has exact instance optimum two, even with one actual row
+change. An exact finite-history synthesis characterization states the optimum
+for each fixed finite instance; it is not a terminating decision algorithm.
+[All six follow-up answers](docs/depth-gap.md) ·
+[Combined theorem](docs/combined-recovery.md) ·
+[Declarations and reproduction commands](docs/verification.md)
 
 **Knowledge restriction on this branch:** `ThyLive` permits Knowledge bodies
 exactly `E`, `K E`, and `Q_l E`, where `E` is an event atom. This is an explicit

@@ -4,10 +4,10 @@ import ModalDistribution.LowerBound.LocalHiding
 /-!
 # Finite hiding completion for frozen-row recovery
 
-The environment hypothesis is action independent: preserving every previously
-sequential participant preserves the original environment. No additional
-communication axiom is used. The extension preserves the hidden old history,
-adds no proposal, and satisfies the full original `ThyLive` theory.
+The completion proof uses environment preservation on histories satisfying
+the local permissions and preserving every previously sequential participant.
+Each extension retains the old tuples, preserves the specified visibility
+restriction, adds no proposals and satisfies the original `ThyLive` theory.
 -/
 
 namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete
@@ -33,6 +33,20 @@ def EnvStable (T : Topology (signature V) P) (κ : Correlation (signature V) P)
       (∀ p, isSequential (Event := (signature V).EventType) p M.history.val →
         isSequential (Event := (signature V).EventType) p H.val) →
       Env (symbols (r+1)) (PaddedEcho.run T κ Live H)
+
+/-- Environment preservation only on histories whose actual actions satisfy the
+new protocol's local permissions. -/
+def ExecutionStable (code : Code V) (T : Topology (signature V) P)
+    (κ : Correlation (signature V) P) (r : Nat) : Prop :=
+  ∀ M : Model (signature V) P, Environment T κ r M →
+    ∀ (Live : Set P) (H : History P (signature V).EventType),
+      Executions code r (PaddedEcho.run T κ Live H) →
+      (∀ p, isSequential p M.history.val → isSequential p H.val) →
+      Env (symbols (r+1)) (PaddedEcho.run T κ Live H)
+
+theorem EnvStable.onExecutions {T : Topology (signature V) P} {κ : Correlation (signature V) P}
+    {r : Nat} (h : EnvStable T κ r) (code : Code V) : ExecutionStable code T κ r :=
+  fun M hm Live H _ hs => h M hm Live H hs
 
 omit [Nonempty P] in
 theorem view_layer {κ : Correlation (signature V) P}
@@ -86,14 +100,15 @@ structure Good (ps : List P) (H : History P (signature V).EventType) : Prop wher
     ∀ v : V, t.event ≠ .some ⟨.propose, [v]⟩
   closed : ∃ J, H = ObservationClosure.twice J ps
 
-theorem environment_of_sequential (hstable : EnvStable T κ r)
+theorem environment_of_sequential (hstable : ExecutionStable code T κ r)
     (he : Environment T κ r M₀) (H : History P (signature V).EventType)
+    (hb : Executions code r (run T κ M₀ Live H))
     (hs : ∀ p, isSequential (Event := (signature V).EventType) p M₀.history.val →
       isSequential (Event := (signature V).EventType) p (unionHist M₀.history H).val) :
     Environment T κ r (run T κ M₀ Live H) :=
-  ⟨hstable M₀ he Live (unionHist M₀.history H) hs, rfl, PaddedEcho.run_corr ..⟩
+  ⟨hstable M₀ he Live (unionHist M₀.history H) hb hs, rfl, PaddedEcho.run_corr ..⟩
 
-theorem close_good (hstable : EnvStable T κ r) (he : Environment T κ r M₀)
+theorem close_good (hstable : ExecutionStable code T κ r) (he : Environment T κ r M₀)
     (ps : List P) (hps : ∀ p, p ∈ ps ↔ p ∈ Live)
     (hown : ∀ t ∈ M₀.history.val, t.place ∈ Live → t ∈ Vis)
     (H : History P (signature V).EventType)
@@ -113,9 +128,8 @@ theorem close_good (hstable : EnvStable T κ r) (he : Environment T κ r M₀)
         (unionHist M₀.history (ObservationClosure.twice H ps)).val ↔
       isSequential (Event := (signature V).EventType) p M₀.history.val :=
     fun p => (HiddenObservation.union_twice_sequential_iff hownps).trans (hs p)
-  refine ⟨?_, environment_of_sequential T κ r M₀ Live hstable he _
-    (fun p hp => (hseq p).mpr hp), ?_, ?_, hseq, ?_, ⟨H, rfl⟩⟩
-  · intro w hw
+  have hclosed : Executions code r (run T κ M₀ Live (ObservationClosure.twice H ps)) := by
+    intro w hw
     change Allowed code T (corrOf (symbols r).toBase (run T κ M₀ Live _)) r w
     rw [show corrOf (symbols r).toBase (run T κ M₀ Live _) = κ from PaddedEcho.run_corr ..]
     rcases w with ⟨p, ev, past⟩
@@ -129,6 +143,8 @@ theorem close_good (hstable : EnvStable T κ r) (he : Environment T κ r M₀)
       have hr := hb _ hold
       change Allowed code T (corrOf (symbols r).toBase (run T κ M₀ Live H)) r _ at hr
       rwa [show corrOf (symbols r).toBase (run T κ M₀ Live H) = κ from PaddedEcho.run_corr ..] at hr
+  refine ⟨hclosed, environment_of_sequential code T κ r M₀ Live hstable he _ hclosed
+    (fun p hp => (hseq p).mpr hp), ?_, ?_, hseq, ?_, ⟨H, rfl⟩⟩
   · intro t ht hp
     exact ObservationClosure.subset_twice H ps t (ho t ht hp)
   · intro t ht htold
@@ -141,7 +157,7 @@ theorem close_good (hstable : EnvStable T κ r) (he : Environment T κ r M₀)
     · obtain ⟨hp, hev⟩ := ObservationClosure.twice_new ht htH
       exact ⟨(hps _).mp hp, fun v he => by rw [hev] at he; cases he⟩
 
-theorem initial_good (hstable : EnvStable T κ r) (hb : Executions code r M₀)
+theorem initial_good (hstable : ExecutionStable code T κ r) (hb : Executions code r M₀)
     (he : Environment T κ r M₀) (ps : List P) (hps : ∀ p, p ∈ ps ↔ p ∈ Live)
     (hdown : ∀ t ∈ M₀.history.val, t ∈ Vis → ∀ u, u ≪ t → u ∈ Vis)
     (hown : ∀ t ∈ M₀.history.val, t.place ∈ Live → t ∈ Vis) :
@@ -172,7 +188,7 @@ theorem initial_good (hstable : EnvStable T κ r) (hb : Executions code r M₀)
   · intro t ht hn
     exact (hn (mem_filterHist.mp ht).1).elim
 
-theorem grow_good (hstable : EnvStable T κ r) (he : Environment T κ r M₀)
+theorem grow_good (hstable : ExecutionStable code T κ r) (he : Environment T κ r M₀)
     (ps : List P) (hps : ∀ p, p ∈ ps ↔ p ∈ Live)
     (hown : ∀ t ∈ M₀.history.val, t.place ∈ Live → t ∈ Vis)
     (H : History P (signature V).EventType) (hg : Good code T κ r M₀ Live Vis ps H)
@@ -267,9 +283,9 @@ end Completion
 
 /-- Finite completion from any admissible prefix, with arbitrary permitted
 hidden old worlds and the full original communication theory. -/
-theorem completion (code : Code V) (T : Topology (signature V) P)
+theorem completionOfExecutionStable (code : Code V) (T : Topology (signature V) P)
     (κ : Correlation (signature V) P) (r : Nat)
-    (hstable : EnvStable T κ r) (htick : Local.Hiding.TickInvariant κ)
+    (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (values : List V) (hvalues : ∀ v, v ∈ values)
     (M₀ : Model (signature V) P) (hb : Executions code r M₀)
@@ -314,9 +330,9 @@ theorem completion (code : Code V) (T : Topology (signature V) P)
   obtain ⟨hp, hprop⟩ := hg.newOnly w hwH hwold
   exact ⟨hp, hprop, fun u huw huold => hg.oldVisible u (H.time_subset hwH u huw) huold⟩
 
-def protocol (code : Code V) (T : Topology (signature V) P)
+def protocolOfExecutionStable (code : Code V) (T : Topology (signature V) P)
     (κ : Correlation (signature V) P) (r : Nat)
-    (hstable : EnvStable T κ r) (htick : Local.Hiding.TickInvariant κ)
+    (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (values : List V) (hvalues : ∀ v, v ∈ values) :
     Protocol (signature V) P (symbols r).toBase where
@@ -361,22 +377,58 @@ def protocol (code : Code V) (T : Topology (signature V) P)
     · exact Or.inr (Or.inl ⟨v, hev⟩)
   fair_completion := by
     intro M hb he Live hlive
-    obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completion code T κ r hstable htick
+    obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completionOfExecutionStable code T κ r hstable htick
       participants hparticipants values hvalues M hb he Live Set.univ hlive
       (fun _ _ _ _ _ => trivial) (fun _ _ _ => trivial)
     exact ⟨N, hN, hf, heN, hT, hκ, hl, hsub,
       fun w hw hold => ⟨(hn w hw hold).1, (hn w hw hold).2.1⟩⟩
+
+theorem hidingOfExecutionStable (code : Code V) (T : Topology (signature V) P)
+    (κ : Correlation (signature V) P) (r : Nat)
+    (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
+    (participants : List P) (hparticipants : ∀ p, p ∈ participants)
+    (values : List V) (hvalues : ∀ v, v ∈ values) :
+    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants values hvalues).HidingCompletion := by
+  intro M hb he Live Vis hlive hdown hown
+  obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completionOfExecutionStable code T κ r hstable htick
+    participants hparticipants values hvalues M hb he Live Vis hlive hdown hown
+  exact ⟨N, hN, hf, heN, hT, hκ, hl, hsub,
+    fun w hw hold => ⟨(hn w hw hold).1, (hn w hw hold).2.2⟩⟩
+
+theorem completion (code : Code V) (T : Topology (signature V) P)
+    (κ : Correlation (signature V) P) (r : Nat)
+    (hstable : EnvStable T κ r) (htick : Local.Hiding.TickInvariant κ)
+    (participants : List P) (hparticipants : ∀ p, p ∈ participants)
+    (values : List V) (hvalues : ∀ v, v ∈ values)
+    (M₀ : Model (signature V) P) (hb : Executions code r M₀)
+    (he : Environment T κ r M₀) (Live : Set P)
+    (Vis : Set (World P (signature V).EventType))
+    (hlive : ∀ p ∈ Live, isSequential (Event := (signature V).EventType) p M₀.history.val)
+    (hdown : ∀ t ∈ M₀.history.val, t ∈ Vis → ∀ u, u ≪ t → u ∈ Vis)
+    (hown : ∀ t ∈ M₀.history.val, t.place ∈ Live → t ∈ Vis) :
+    ∃ M, Executions code r M ∧ Fair code r M ∧ Environment T κ r M ∧
+      M.learner = M₀.learner ∧ corrOf (symbols r).toBase M = corrOf (symbols r).toBase M₀ ∧
+      (∀ p h, IsLive (symbols r).toBase M p h ↔ p ∈ Live) ∧
+      M₀.history.val ⊆ M.history.val ∧
+      ∀ w ∈ M.history.val, w ∉ M₀.history.val → w.place ∈ Live ∧
+        (∀ v : V, w.event ≠ .some ⟨.propose, [v]⟩) ∧
+        ∀ u, u ≪ w → u ∈ M₀.history.val → u ∈ Vis :=
+  completionOfExecutionStable code T κ r (hstable.onExecutions code) htick participants hparticipants values hvalues M₀ hb he Live Vis hlive hdown hown
+
+def protocol (code : Code V) (T : Topology (signature V) P)
+    (κ : Correlation (signature V) P) (r : Nat)
+    (hstable : EnvStable T κ r) (htick : Local.Hiding.TickInvariant κ)
+    (participants : List P) (hparticipants : ∀ p, p ∈ participants)
+    (values : List V) (hvalues : ∀ v, v ∈ values) :
+    Protocol (signature V) P (symbols r).toBase :=
+  protocolOfExecutionStable code T κ r (hstable.onExecutions code) htick participants hparticipants values hvalues
 
 theorem hidingCompletion (code : Code V) (T : Topology (signature V) P)
     (κ : Correlation (signature V) P) (r : Nat)
     (hstable : EnvStable T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (values : List V) (hvalues : ∀ v, v ∈ values) :
-    (protocol code T κ r hstable htick participants hparticipants values hvalues).HidingCompletion := by
-  intro M hb he Live Vis hlive hdown hown
-  obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completion code T κ r hstable htick
-    participants hparticipants values hvalues M hb he Live Vis hlive hdown hown
-  exact ⟨N, hN, hf, heN, hT, hκ, hl, hsub,
-    fun w hw hold => ⟨(hn w hw hold).1, (hn w hw hold).2.2⟩⟩
+    (protocol code T κ r hstable htick participants hparticipants values hvalues).HidingCompletion :=
+  hidingOfExecutionStable code T κ r (hstable.onExecutions code) htick participants hparticipants values hvalues
 
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete

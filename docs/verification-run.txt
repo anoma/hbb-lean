@@ -1,10 +1,36 @@
 Verification run: 2026-12-03
 Pinned Lean toolchain: leanprover/lean4:v4.24.0-rc1
 
-lake build
+Final full-project Lean build
+Command: lake build
 Exit status: 0
-Build completed successfully (186 jobs).
-Guarded axiom audits accepted only propext, Classical.choice, and Quot.sound.
+✔ [224/230] Built ModalDistribution.LowerBound.HeterogeneousPooledAllLive (725ms)
+✔ [225/230] Built ModalDistribution.LowerBound.PooledRecoveryCorrectness (825ms)
+✔ [226/230] Built ModalDistribution.LowerBound.UniversalRecovery (1.0s)
+✔ [227/230] Built ModalDistribution.LowerBound.PooledRecovery (421ms)
+✔ [228/230] Built ModalDistribution.AxiomAudit (9.0s)
+✔ [229/230] Built ModalDistribution (423ms)
+Build completed successfully (230 jobs).
+
+The full build includes ModalDistribution.AxiomAudit. Its guarded declarations
+accept only the standard propext, Classical.choice and Quot.sound axioms.
+The matching-clock TickInvariant theorem requires only propext and Quot.sound.
+
+Final source and documentation checks
+{
+  "lean_files_scanned": 231,
+  "proof_holes_or_declared_axioms": [],
+  "documents_checked": 8,
+  "relative_file_links_checked": 229,
+  "broken_file_links": []
+}
+The Lean scan excludes .lake output and strips comments and string literals
+before checking the sorry, admit and axiom tokens. Link checking excludes
+literal code and checks relative file targets, not Markdown heading anchors.
+
+Previously executed finite audits (unchanged scripts and fixtures)
+These outputs are retained from the earlier verification run in this task.
+The follow-up work changes Lean source and documentation only.
 
 $ python3 scripts/check-hub-follows.py --fixture audits/hub_follows/counterexample.json
 Exit status: 0
@@ -150,9 +176,4 @@ Exit status: 0
 Ran 3 tests in 0.894s
 
 OK
-
-Additional source checks
-- All new proof files: 15; no proof holes or custom axiom declarations.
-- All local links in the six changed documentation files resolve.
-- The source archive excludes generated Lake build output and Python caches.
 

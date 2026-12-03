@@ -17,7 +17,7 @@ noncomputable def encode : List V → Set V → Nat
     classical
     exact if v ∈ C then 2 * encode vs C + 1 else 2 * encode vs C
 
-private theorem same_on (vs : List V) {A B : Set V} (eq : encode vs A = encode vs B)
+theorem same_on (vs : List V) {A B : Set V} (eq : encode vs A = encode vs B)
     {v : V} (hv : v ∈ vs) : v ∈ A ↔ v ∈ B := by
   classical
   induction vs with
@@ -39,7 +39,7 @@ def tags : List V → List (Set V)
   | [] => [∅]
   | q :: qs => List.append (α := Set V) (tags qs) <| (tags qs).map (β := Set V) (fun C => (fun v => v = q ∨ C v : Set V))
 
-private theorem covers_subset (vs : List V) (C : Set V) (sub : ∀ v ∈ C, v ∈ vs) :
+theorem covers_subset (vs : List V) (C : Set V) (sub : ∀ v ∈ C, v ∈ vs) :
     C ∈ tags vs := by
   classical
   induction vs generalizing C with

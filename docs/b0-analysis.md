@@ -1,4 +1,30 @@
-# Zero budget: completion and a value-asymmetric shallow protocol
+# Zero budget: topology-dependent optimal depth
+
+## The zero-budget conclusion
+
+Four is the sharp worst-topology guarantee for the two-value problem. It is not
+the optimum on every topology. In the star whose minimal quorums are `{0,1}`
+and `{0,2}`, `EnvOK` with constant total correlation is equivalent to participant
+`0` being sequential. `TopologyDepth.Star.exact` gives one correct protocol with
+hiding completion, the original `ThyLive`, and depth-two honest quorum-only
+single-proposal deliveries for every value and designated quorum member.
+`AfterProposal` excludes depth below two. `Star.at_depth` also gives every exact
+depth at least two, including the requested depth three. The source may be
+chosen from the quorum other than the deliverer, as in `GoodCase`.
+[Protocol](../ModalDistribution/LowerBound/TopologyDepth.lean) ·
+[Environment and exact depths](../ModalDistribution/LowerBound/ZeroBudgetStar.lean)
+
+This protocol selects a participant but no application value. `Permutation.star`
+proves invariance of executions, environment and fairness under every value
+permutation, leaving learner identifiers fixed. The early events use the
+external slow-delivery symbol, and every possible view fails the original fast
+echo test. Thus this answer does not rely on the distinguished-value exception
+below. [Value symmetry](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean)
+
+The earlier three-acceptor and asymmetric results remain valid at the scopes
+stated in the rest of this note.
+
+
 
 Both protocol constructions are kernel-checked.
 [`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/ZeroBudgetCompletion.lean)

@@ -49,6 +49,17 @@ import ModalDistribution.LowerBound.FrozenRecovery
 import ModalDistribution.LowerBound.FrozenRecoveryCrossed
 import ModalDistribution.LowerBound.FrozenRecoveryOptimality
 import ModalDistribution.LowerBound.LocalMatchingClock
+import ModalDistribution.LowerBound.FrozenRecoveryDeliveryInvariant
+import ModalDistribution.LowerBound.HeterogeneousRecoveryCrossed
+import ModalDistribution.LowerBound.PooledRecovery
+import ModalDistribution.LowerBound.FastRecoveryEnvironment
+import ModalDistribution.LowerBound.HeterogeneousPooledRecovery
+import ModalDistribution.LowerBound.HeterogeneousPooledFastContracts
+import ModalDistribution.LowerBound.HeterogeneousPooledAllLive
+import ModalDistribution.LowerBound.HeterogeneousPooledExample
+import ModalDistribution.LowerBound.MatchingClockStability
+import ModalDistribution.LowerBound.UniversalRecovery
+import ModalDistribution.LowerBound.TopologyDepthZero
 
 /-!
 # Axiom audit
@@ -940,4 +951,102 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.lower_bound
+
+/-! ## Combined recovery and topology-specific counterexamples -/
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.DeliveryInvariant.goodCaseProtocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.DeliveryInvariant.goodCaseProtocol
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol_of_deliveryInvariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol_of_deliveryInvariant
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Crossed.paired_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Crossed.paired_witnesses
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run.goodCaseProtocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run.goodCaseProtocol
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.FastRecovery.Concrete.DeliveryInvariant.goodCaseProtocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.FastRecovery.Concrete.DeliveryInvariant.goodCaseProtocol
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.protocol_fastGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.protocol_fastGuarantees
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.correct
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.hidingCompletion
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Star.exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Star.exact
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Star.at_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Star.at_depth
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Star.changing_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Star.changing_exact
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Permutation.star' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Permutation.star
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.allLive_both' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.allLive_both
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.UniversalRecovery.exists_protocol_everywhere' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.UniversalRecovery.exists_protocol_everywhere
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.genericEnvStable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.genericEnvStable
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.no_goodCase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.no_goodCase
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.legacy_goodCase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.legacy_goodCase
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.optimum_of_exposure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Synthesis.optimum_of_exposure
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Star.Exposure.optimum_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Star.Exposure.optimum_two
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Star.Exposure.exact_change' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Star.Exposure.exact_change
+
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.optimum
+
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.tri_optimum_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.TopologyDepth.Synthesis.Zero.tri_optimum_four
 
