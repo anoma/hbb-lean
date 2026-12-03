@@ -23,20 +23,20 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
 
-def legacySymbols (B : V → Nat) : ThyHBB4C.ProtocolSignature (signature V) :=
+def localSymbols (B : V → Nat) : ThyHBB4C.ProtocolSignature (signature V) :=
   { symbols 0 with depthBound := B }
 
-theorem legacyDistinct (B : V → Nat) : DistinctSymbols (legacySymbols B) := by
-  constructor <;> intros <;> simp [legacySymbols,symbols]
+theorem localSymbols_distinct (B : V → Nat) : DistinctSymbols (localSymbols B) := by
+  constructor <;> intros <;> simp [localSymbols,symbols]
 
-def legacy (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+def hbb4cLocal (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : V → Nat) (learners : List V)
-    (comp : Local.Completion (legacySymbols B) (pool learners) T κ) :
+    (comp : Local.Completion (localSymbols B) (pool learners) T κ) :
     Protocol (signature V) P (symbols 0).toBase :=
-  Local.localProtocol (legacySymbols B) (pool learners) (legacyDistinct B) T κ comp
+  Local.localProtocol (localSymbols B) (pool learners) (localSymbols_distinct B) T κ comp
 
 /-- Sufficient hypotheses for selecting recovery, checked once for the fixed
-interpretations. They are not inferred merely from the old protocol working. -/
+interpretations. They are not inferred merely from HBB4CLocal working. -/
 def Accelerable (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : V → Nat) : Prop :=
   FrozenRecovery.Concrete.DeliveryInvariant.Invariant κ ∧ LocalEnvStable T κ B ∧
@@ -44,11 +44,11 @@ def Accelerable (T : Topology (signature V) P) (κ : Correlation (signature V) P
 
 /-- Literal entire-domain version: no generic stability, tick or nonemptiness
 premise is imposed on the old domain. All extra hypotheses occur only in the
-conditional improvement guarantee. Outside it the result is the old protocol. -/
+conditional improvement guarantee. Outside it the result is HBB4CLocal. -/
 theorem exists_protocol_everywhere (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : V → Nat) (participants : List P) (allP : ∀ p, p ∈ participants) (learners : List V)
-    (comp : Local.Completion (legacySymbols B) (pool learners) T κ)
-    (hide : (legacy T κ B learners comp).HidingCompletion) :
+    (comp : Local.Completion (localSymbols B) (pool learners) T κ)
+    (hide : (hbb4cLocal T κ B learners comp).HidingCompletion) :
     ∃ Proto : Protocol (signature V) P (symbols 0).toBase,
       Local.CorrectOn Proto (pool learners) ∧ Proto.HidingCompletion ∧
       Proto.env = Environment B T κ 0 ∧
@@ -56,27 +56,27 @@ theorem exists_protocol_everywhere (T : Topology (signature V) P) (κ : Correlat
       (Accelerable T κ B → FastGuarantees Proto (pool learners) ∧
         ∀ a ∈ learners, ∀ (v : V) Q, Q ∈ (T a).quorums →
           ∀ p q, p ∈ Q → q ∈ Q → p ≠ q → GoodCase (r := B a-1) Proto T κ Q q a v) ∧
-      (¬ Accelerable T κ B → Proto = legacy T κ B learners comp) := by
+      (¬ Accelerable T κ B → Proto = hbb4cLocal T κ B learners comp) := by
   by_cases accel : Accelerable T κ B
   · obtain ⟨inv,stable,tick,seed⟩ := accel
     obtain ⟨Proto,hc,hfast,hh,he,hfair,hgood⟩ :=
       HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant
         T κ B participants allP learners inv stable tick seed
     exact ⟨Proto,hc,hh,he,hfair,fun _ => ⟨hfast,hgood⟩,fun hn => (hn ⟨inv,stable,tick,seed⟩).elim⟩
-  · refine ⟨legacy T κ B learners comp,?_,hide,rfl,fun _ hf => hf.1,?_,fun _ => rfl⟩
-    · exact Local.localProtocol_correctOn (legacySymbols B) (pool learners) (legacyDistinct B) T κ comp
+  · refine ⟨hbb4cLocal T κ B learners comp,?_,hide,rfl,fun _ hf => hf.1,?_,fun _ => rfl⟩
+    · exact Local.localProtocol_correctOn (localSymbols B) (pool learners) (localSymbols_distinct B) T κ comp
     · exact fun h => (accel h).elim
 
 /-- On the original generic-stability-and-tick subclass, only delivery
 invariance remains conditional. The improvement implication
-has the exact sufficient invariance premise, with the baseline retained in
+has the exact sufficient invariance premise, with HBB4CLocal retained in
 the complementary case. -/
 theorem exists_protocol (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : V → Nat) (participants : List P) (allP : ∀ p, p ∈ participants) (learners : List V)
     (stable : LocalEnvStable T κ B) (tick : Local.Hiding.TickInvariant κ)
     (seed : ∃ M, Environment B T κ 0 M)
-    (comp : Local.Completion (legacySymbols B) (pool learners) T κ)
-    (hide : (legacy T κ B learners comp).HidingCompletion) :
+    (comp : Local.Completion (localSymbols B) (pool learners) T κ)
+    (hide : (hbb4cLocal T κ B learners comp).HidingCompletion) :
     ∃ Proto : Protocol (signature V) P (symbols 0).toBase,
       Local.CorrectOn Proto (pool learners) ∧ Proto.HidingCompletion ∧
       Proto.env = Environment B T κ 0 ∧
@@ -85,19 +85,19 @@ theorem exists_protocol (T : Topology (signature V) P) (κ : Correlation (signat
         FastGuarantees Proto (pool learners) ∧
         ∀ a ∈ learners, ∀ (v : V) Q, Q ∈ (T a).quorums →
           ∀ p q, p ∈ Q → q ∈ Q → p ≠ q → GoodCase (r := B a-1) Proto T κ Q q a v) ∧
-      (¬ FrozenRecovery.Concrete.DeliveryInvariant.Invariant κ → Proto = legacy T κ B learners comp) := by
+      (¬ FrozenRecovery.Concrete.DeliveryInvariant.Invariant κ → Proto = hbb4cLocal T κ B learners comp) := by
   by_cases inv : FrozenRecovery.Concrete.DeliveryInvariant.Invariant κ
   · obtain ⟨Proto,hc,hfast,hh,he,hfair,hgood⟩ :=
       HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant
         T κ B participants allP learners inv stable tick seed
     exact ⟨Proto,hc,hh,he,hfair,fun _ => ⟨hfast,hgood⟩,fun hn => (hn inv).elim⟩
-  · refine ⟨legacy T κ B learners comp,?_,hide,rfl,fun _ hf => hf.1,?_,fun _ => rfl⟩
-    · exact Local.localProtocol_correctOn (legacySymbols B) (pool learners) (legacyDistinct B) T κ comp
+  · refine ⟨hbb4cLocal T κ B learners comp,?_,hide,rfl,fun _ hf => hf.1,?_,fun _ => rfl⟩
+    · exact Local.localProtocol_correctOn (localSymbols B) (pool learners) (localSymbols_distinct B) T κ comp
     · intro h
       exact (inv h).elim
 
 /-- At a constant budget the original stability theorem already supplies the
-legacy completion and hiding premises. No extra baseline oracle is needed. -/
+HBB4CLocal's completion and hiding premises. No further premise is needed. -/
 theorem exists_protocol_constant (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : Nat) (participants : List P) (allP : ∀ p, p ∈ participants) (learners : List V)
     (stable : Local.Hiding.EnvStable T κ B) (tick : Local.Hiding.TickInvariant κ)

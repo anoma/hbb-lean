@@ -1022,9 +1022,9 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.no_goodCase
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.legacy_goodCase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.protocol_goodCase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.legacy_goodCase
+#print axioms ModalDistribution.LowerBound.HBB4.Local.MatchingClock.protocol_goodCase
 
 /-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.optimum_of_exposure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

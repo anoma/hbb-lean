@@ -81,7 +81,7 @@ theorem no_goodCase (B : Nat) (hB : 1 ≤ B) (Proto : Protocol Sig (Fin 4) (symb
 /-- Matching attainment in the very same good-case predicate: precisely the
 two-person quorum is live, the proposal tuple is unique and the designated
 second actor delivers at depth `B+4`, for either proposed value. -/
-theorem legacy_goodCase (B : Nat) (hB : 1 ≤ B) (v : Fin 2) :
+theorem protocol_goodCase (B : Nat) (hB : 1 ≤ B) (v : Fin 2) :
     FrozenRecovery.Concrete.GoodCase (r := B) (protocol B hB) T (κ (B+4)) Q 1 0 v := by
   have hb := Clock.Witness.backward B v
   have henv := Clock.environment hB hb rfl (Clock.Construction.model_correlation B _ _)
