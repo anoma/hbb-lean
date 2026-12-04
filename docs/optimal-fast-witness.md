@@ -1,5 +1,9 @@
 # Update 08: exact finite optimum with a depth-three fast witness
 
+**Update 09:** a payload-target cutoff reduces the depth tests and returns
+the same final protocol described here.
+[New cutoff and remaining payload questions](payload-target-cutoff.md)
+
 The finite-exposure compiler now attains the original optimum and has an
 actual all-live, honest fast delivery at depth three with exactly one
 proposal world. This closes the fast-witness issue left by update 07.
