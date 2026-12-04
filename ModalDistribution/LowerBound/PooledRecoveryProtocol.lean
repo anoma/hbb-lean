@@ -22,14 +22,6 @@ variable {P V : Type} [Nonempty P]
 abbrev Code.uniform (code : Code V) (r : Nat) : HeterogeneousRecovery.Pooled.Code V :=
   { code with budget := fun _ => r+1 }
 
-abbrev Permitted (code : Code V) (T : Topology (signature V) P) {r : Nat} (p : P)
-    (x : View P V) (act : Action V r) : Prop :=
-  HeterogeneousRecovery.Pooled.Permitted (code.uniform r) T p x act
-
-abbrev Enabled (code : Code V) (T : Topology (signature V) P) {r : Nat} (p : P)
-    (x : View P V) (act : Action V r) : Prop :=
-  HeterogeneousRecovery.Pooled.Enabled (code.uniform r) T p x act
-
 abbrev Allowed (code : Code V) (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (r : Nat) (w : World P (signature V).EventType) : Prop :=
   HeterogeneousRecovery.Pooled.Allowed (code.uniform r) T κ r w

@@ -62,10 +62,6 @@ theorem restrictModel_envBudget (Λ : Set V) {B : V → Nat} {M : Model (signatu
   · intro w hw a b hx u hu
     exact ⟨hx.1,hx.2.1,he.2 hw hx.2.2 hu⟩
 
-theorem restrictModel_env (Λ : Set V) {r : Nat} {M : Model (signature V) P}
-    (he : Env (symbols r) M) : Env (symbols r) (restrictModel Λ M) :=
-  restrictModel_envBudget Λ he
-
 private theorem restrict_check (Λ : Set V) (M : Model (signature V) P) (Q : P → Prop)
     (ls : List V) (acc : Set P) :
     Sat.check (restrictModel Λ M) Q ls acc = Sat.check M Q ls acc := by
