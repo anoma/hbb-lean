@@ -2,6 +2,23 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 10: an exact quorum formula and infinite payloads on constant total correlation.**
+For one quorum system used by every learner, the original nonvacuous optimum
+is two at the hub/pair boundary, three when every triple quorum intersection
+has at least two participants, and four otherwise. The test takes
+`O(b³ n)` bit operations on a normalized quorum basis of size `b ≤ 2^n`.
+The same formula is checked for `Nat` payloads and agrees with every finite
+payload type with at least two values. One executable selector returns
+optimal rules in every branch, with all original contracts and an actual
+depth-three fast run in the same protocol. General changing-exposure classification and its countable
+payload compiler remain open. Joint learner/payload restriction and
+uncountable payload enumeration have separate checked obstructions.
+[Classification](docs/constant-total-classification.md) ·
+[Countable compiler](docs/countable-constant-total-compiler.md) ·
+[Results and remaining scope](docs/remaining-questions-results.md)
+
+The following update sections retain their historical scopes.
+
 **Update 09: finite payload-target cutoff.** A checked computable threshold
 bounds how many distinct payloads must be scored at each candidate depth.
 The executable reduced search computes the same original optimum and

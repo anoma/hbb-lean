@@ -1,5 +1,20 @@
 # Optimal depth on a fixed topology
 
+## Update 10: exact constant-total classification and infinite payloads
+
+For one quorum system used by every learner and constant total correlation,
+the original optimum is two at the hub/pair boundary, three when every
+triple quorum intersection has two distinct participants, and four otherwise.
+The criterion has a single-exponential decision procedure. It is checked
+for finite types with at least two payloads and for `Nat` payloads, with
+equality of the two original minimax quantities. The infinite rich-seed
+compiler retains the original correctness, hiding, network and fast
+guarantees. General changing exposure remains outside this result.
+[Exact criterion and proofs](constant-total-classification.md) ·
+[Payload obstructions and exact guards](infinite-payload-results.md)
+
+The following update sections retain their historical scopes.
+
 ## Update 09: finite payload-target cutoff
 
 For each candidate depth, a computable number of distinct scored payloads

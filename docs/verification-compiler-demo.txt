@@ -1,0 +1,6 @@
+payload: 123456789012345678901234567890
+star: depth=2, branch=ModalDistribution.LowerBound.ConstantTotalRuleCompiler.Branch.hub 0, proposal=true, slow=true, fast=true
+two participants: depth=2, branch=ModalDistribution.LowerBound.ConstantTotalRuleCompiler.Branch.pair 0 1, proposal=true, slow=true, fast=true
+principal {0,1} with third participant: depth=3, branch=ModalDistribution.LowerBound.ConstantTotalRuleCompiler.Branch.rich, proposal=true, slow=true, fast=true
+four of five: depth=3, branch=ModalDistribution.LowerBound.ConstantTotalRuleCompiler.Branch.rich, proposal=true, slow=true, fast=true
+two of three: depth=4, branch=ModalDistribution.LowerBound.ConstantTotalRuleCompiler.Branch.recovery, proposal=true, slow=true, fast=true

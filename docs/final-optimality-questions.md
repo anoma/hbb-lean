@@ -1,5 +1,7 @@
 # Remaining questions: unbounded payloads and a usable optimum
 
+Answers are in [`remaining-questions-results.md`](remaining-questions-results.md). Both questions are answered for constant total correlation with one shared quorum system. They remain open for correlation that changes with exposure, for constant correlation that is not total, and for learners with different quorum systems.
+
 For every finite exposure table, the best delivery depth can now be computed, and one optimal runnable protocol can be built. Two gaps keep this from being a usable answer for a real deployment.
 
 - **Payloads.** The exact optimizer needs a finite value type. In this formalization learners and payloads share one type, so a deployment with arbitrary payloads is not covered.

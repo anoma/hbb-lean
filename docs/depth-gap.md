@@ -1,5 +1,34 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 10: exact quorum formula and infinite payloads under constant correlation
+
+The questions are stated in [`final-optimality-questions.md`](final-optimality-questions.md).
+
+Both questions are answered for constant total correlation with one quorum
+system used by every learner. With at least two values and a nonempty target
+family, the best depth is 2 when some participant is in every quorum and two
+quorums meet only there, or when there are exactly two participants and every
+quorum is both of them. Otherwise it is 3 when every three quorums share at
+least two participants, and 4 otherwise. The test takes `O(b³ n)` bit
+operations for a normalized basis of `b` quorums on `n` participants. The same
+answer holds for `Nat` payloads and for every finite payload type with at
+least two values. One executable selector returns optimal rules with all
+original guarantees and a depth-three fast run.
+
+Outside that subclass the questions remain open: correlation that changes
+with exposure, constant correlation that is not total, and learners with
+different quorum systems. No complexity lower bound is claimed. Two obstructions are
+checked: restricting the joint learner/payload type can change the optimum,
+and rules for an arbitrary infinite payload type cannot have computably
+enumerable permitted histories.
+
+[Results and remaining scope](remaining-questions-results.md) ·
+[Classification](constant-total-classification.md) ·
+[Depth-four lower bound](triple-quorum-lower.md) ·
+[Countable compiler](countable-constant-total-compiler.md) ·
+[Infinite-payload results](infinite-payload-results.md) ·
+[Review of the classification proofs](constant-depth-review.md)
+
 ## Update 09: finite payload-target cutoff
 
 The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
