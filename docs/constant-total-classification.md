@@ -1,5 +1,11 @@
 # Exact depth for a shared quorum system and constant total correlation
 
+When every learner uses one quorum system and every pair of learners is
+correlated, the optimal delivery depth is 2 if there is a compulsory hub or
+exactly two participants, 3 if every three quorums share at least two
+participants, and 4 otherwise. The test runs in time cubic in the quorum basis
+and holds for finite payload types and for `Nat`.
+
 ## The result
 
 Let `P` be a finite nonempty participant type, let `L` be a semifilter on
@@ -17,7 +23,7 @@ D^*=\begin{cases}
 \end{cases}
 \]
 
-Here the previously established alternatives are:
+The two depth-two alternatives are:
 
 - `Hub(L)`: some participant belongs to every quorum, and two quorums
   intersect in exactly that participant.
@@ -40,7 +46,7 @@ auxiliary initial actions, or changed latency definition is assumed.
 matching lower bound against every original protocol. `depthCheck_eq_firstOn`
 identifies the executable answer with the existing protected minimax
 definition. `depthCheck_optimum_budget` extends the equality to every
-individual advertised budget function. The latter uses the already checked
+individual advertised budget function. The latter uses the checked
 fact that constant total correlation makes the original budgeted environment
 equal to its zero-budget environment.
 
@@ -57,10 +63,13 @@ the payload type must additionally have an effective encoding/enumeration;
 imply countability.
 [Infinite optimum and equality with finite types](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
 
-This is a complete answer to the permitted constant-total, shared-quorum
-subcase of Question 2, and proves finite/infinite optimum equality in that
-same subcase of Question 1. It does not classify general changing exposure tables,
-or constant non-total correlation with multiple unrelated learner classes.
+This is a complete answer to the constant-total, shared-quorum subcase of
+Question 2 in [final-optimality-questions.md](final-optimality-questions.md),
+and proves finite/infinite optimum equality in that same subcase of
+Question 1. It gives no closed formula for general changing exposure tables
+or for constant non-total correlation with several unrelated learner classes.
+For finite exposure tables with finite values the optimum is still computable
+by a terminating search; see [changing-exposure-depth.md](changing-exposure-depth.md).
 
 ## The executable test and its cost
 
@@ -68,7 +77,7 @@ Supply a finite basis `B` for `L`: a set is a quorum exactly when it includes
 some listed basis quorum. Remove duplicate entries. A basis with `b` distinct
 subsets has `b ≤ 2^n`, where `n = |P|`.
 
-First test the two existing depth-two alternatives. If neither holds, test
+First test the two depth-two alternatives. If neither holds, test
 whether every three basis quorums have two distinct common participants.
 If so return three; otherwise return four. It suffices to test basis quorums:
 enlarging any of the three sets cannot remove either witness participant.
@@ -285,14 +294,16 @@ D^*=3\iff 3k\ge2n+2,
 \]
 
 The repaired crossed fuses and the `B+1`-fuse family have changing
-correlation and fall outside this classifier's scope. Their existing
-checked values, respectively four and `B+3`, are retained. No claim is
-made that the new constant-total formula evaluates those instances.
+correlation and fall outside this classifier's scope. Their checked
+values are four and `B+3` respectively
+([topology-depth.md](topology-depth.md)). The constant-total formula does
+not evaluate those instances.
 
 ## Verification
 
 ```sh
 lake build
+lake exe axiom-audit
 python3 tools/quorum_depth.py --self-test
 ```
 
@@ -305,5 +316,6 @@ enumeration is not used as a substitute for it.
 
 [Executable verification results](verification-quorum-classifier.json)
 
-The main new theorem dependencies use only `propext`, `Classical.choice`
-and `Quot.sound`. The implementation adds no declared axioms or proof holes.
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms.

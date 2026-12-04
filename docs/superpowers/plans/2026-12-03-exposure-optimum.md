@@ -72,7 +72,7 @@ fast protocol, and specified-author fast-depth-three witness are kernel checked.
 The entire original correlation program and budget environment are retained.
 All-zero budgets pass the check. Remaining research: changing admitted rows,
 exposure-only binary sufficiency, and an exact infinite-payload optimizer.
-See [the new result](../../static-exposure-depth.md).
+See [the result](../../changing-exposure-depth.md).
 
 ## Update 06 checkpoint
 

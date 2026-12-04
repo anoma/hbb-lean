@@ -1,5 +1,10 @@
 # Review of the constant-total classification
 
+A source review of the constant-total 2/3/4 classification and its
+infinite-payload compiler found that the theorem statements match the original
+protected correctness, hiding completion, target and fast-path conventions.
+This note records the exact scopes and computational qualifications.
+
 Reviewed modules:
 
 - `TripleQuorumLower.lean`
@@ -17,10 +22,6 @@ Reviewed modules:
 - `PairTokenFastCountable.lean` and `HubFastDepthThree.lean`
 - `EmptySeedFastProtocol.lean` and `EmptySeedFastExecutable.lean`
 
-The source review found no mismatch between these theorem statements and the
-original protected correctness, hiding completion, target, or fast-path
-conventions. The exact scopes and computational qualifications follow.
-
 ## Scope and conventions
 
 The lower bounds use the original `SeedProtectedOptimum.RealizableOn` predicate and require only one protected learner and two distinct payloads. The participant list is finite. Payload finiteness is not needed for the lower bounds.
@@ -31,9 +32,9 @@ The initial commitments are auxiliary `.vote 0 [v]` events. One initial world is
 
 `SeedTargetEnumeration.enumerate` enumerates all participant masks, tests whether each mask is a quorum, and retains every eligible designated deliverer. The compiler consequently covers quorum supersets, not only the supplied minimal basis.
 
-The new direct `seedHistory` definition computes the first distinct proposer per target key and unions the concrete histories. It performs no search over arbitrary history syntax. The correctness proofs invoke the existing seed-ready completion compiler after discharging its finite checks analytically.
+The direct `seedHistory` definition computes the first distinct proposer per target key and unions the concrete histories. It performs no search over arbitrary history syntax. The correctness proofs invoke the seed-ready completion compiler after discharging its finite checks analytically.
 
-The same returned protocol in `DoubleTripleFastCompiler.compile_fast` has the original environment with its whole budget function, hiding completion, the original `ThyLive`, all five `FastGuarantees`, slow depth-three target witnesses, and all-live one-proposal fast depth-three witnesses. The fast witnesses do not acquire the slow `AfterProposal` condition; that distinction matches the earlier convention.
+The same returned protocol in `DoubleTripleFastCompiler.compile_fast` has the original environment with its whole budget function, hiding completion, the original `ThyLive`, all five `FastGuarantees`, slow depth-three target witnesses, and all-live one-proposal fast depth-three witnesses. The fast witnesses do not acquire the slow `AfterProposal` condition; that distinction matches the original convention.
 
 ## Main proof check
 
@@ -47,7 +48,7 @@ The lower-bound exchange likewise uses two distinct sequential profiles when nec
 
 For a distinct quorum basis of size `b`, the depth classifier checks pairs for a compulsory hub and triples for two common participants. A bit-mask implementation uses `O(input size + b^3 n)` bit operations up to ordinary implementation constants, so `b ≤ 2^n` gives a single-exponential bound in the participant count after the finite input is read. Protected learner and payload counts do not enter the numerical test except for the empty-target and two-payload premises.
 
-The direct seed construction enumerates at most `ℓ m 2^n n` target keys for `ℓ` protected learners and `m` finite payloads. Every key contributes a three-layer history. This replaces the earlier arbitrary-history enumeration on this constant-total subclass. The running time of an individual interpreter permission check still depends on the finite seed history and supplied quorum table.
+The direct seed construction enumerates at most `ℓ m 2^n n` target keys for `ℓ` protected learners and `m` finite payloads. Every key contributes a three-layer history. No search over arbitrary history syntax is needed on this constant-total subclass. The running time of an individual interpreter permission check still depends on the finite seed history and supplied quorum table.
 
 The checked finite compiler does not by itself prove the general infinite-payload compiler or an efficient classification for changing exposure rows. Those require separate endpoints.
 
@@ -76,7 +77,7 @@ include the length of these lists.
 `depthCheck_optimum_budget` retains any advertised budget function on the
 whole ambient type. It uses equality of the original constant-total
 environments, not deletion of unprotected learner constraints.
-`depthCheck_eq_firstOn` identifies the answer with the existing minimax
+`depthCheck_eq_firstOn` identifies the answer with the protected minimax
 definition. `finite_payload_equality` equates that minimum with the finite
 value-type minimum for the same participant semifilter, provided the finite
 type has two distinct values and a nonempty protected target family.
@@ -111,7 +112,7 @@ bounded approximation.
 The protocol completes a finite execution using the pool
 `learners ++ arguments oldHistory`. It builds a finite seed slice with all
 payloads in that pool plus one unused payload. The extra payload is used
-only in seed-safety tests. The new value-pool scheduling theorems prove that
+only in seed-safety tests. The value-pool scheduling theorems prove that
 every argument in the completed history remains in the original finite
 pool. In particular, hiding completion does not insert a proposal for the
 extra seed-safety payload. Its absence therefore remains valid in every
@@ -138,23 +139,22 @@ Every actual target payload is then supplied to the selected template.
 
 | Branch | Same-protocol slow witness | Actual fast-depth-three witness | Executable permission specification |
 |---|---|---|---|
-| Compulsory hub with a singleton pair intersection | Existing `HubFast.within_two` | `HubFast.fast_three` | Existing `HubFast.Executable.permittedCheck_spec` |
-| Exactly two participants, universal quorum | Existing `PairToken.Fast.within_two` | `PairToken.Fast.fast_three` | `PairToken.Fast.Executable.rulesCheck_spec` |
+| Compulsory hub with a singleton pair intersection | `HubFast.within_two` | `HubFast.fast_three` | `HubFast.Executable.permittedCheck_spec` |
+| Exactly two participants, universal quorum | `PairToken.Fast.within_two` | `PairToken.Fast.fast_three` | `PairToken.Fast.Executable.rulesCheck_spec` |
 | Double triple intersections | `RichSeedFamilyFast.compiledProtocol_guarantees` | `RichSeedFamilyFast.compiledProtocol_fast_three` | `RichSeedFamilyFast.Executable.rulesCheck_spec` |
 | Remaining cases | `EmptySeedFast.within_four` | `EmptySeedFast.fast_three` | `EmptySeedFast.Executable.protocol_check_spec` |
 
-The exceptional pair protocol already scheduled only the finitely many
-values proposed in the input history. The new protected optimum wrapper
-removes a finite-value hypothesis that belonged only to the older
-full-correctness convenience wrapper.
+The exceptional pair protocol schedules only the finitely many values
+proposed in the input history, so its protected optimum
+(`PairToken.Fast.realizableOn_budget`) needs no finite value cover.
 
 The executable depth-four branch uses the empty seed history. Its late
 layers are a proposal at depth one, public echoes at depth two, ready
 messages at depth three, and slow delivery at depth four. The fresh tag is
 one, so the ready symbol is `vote 2` with one payload argument. Its empty
 seed-safety predicate is vacuous. The same protocol admits the proposal,
-parallel echo layer, and fast delivery at depth three. The earlier pooled
-recovery protocol remains a separate proof of the arbitrary-value
+parallel echo layer, and fast delivery at depth three. The pooled
+recovery protocol is a separate proof of the arbitrary-value
 depth-four upper bound; no executability claim for its noncomputable tag
 numbering is needed by this direct branch.
 
@@ -212,8 +212,10 @@ latency or correctness. This does not obstruct the positive `Nat` result.
 These endpoints settle the constant-total, one-quorum-system subcase for
 finite alphabets with at least two values and for effectively enumerable
 infinite payloads with decidable equality and effective freshness. They do
-not establish an infinite-payload cutoff, a compiler, or a complexity lower
-bound for arbitrary changing exposure tables. They also do not classify
+not establish an infinite-payload cutoff, an infinite-payload compiler, or a
+complexity lower bound for arbitrary changing exposure tables. With finite
+values those tables have an exact terminating optimizer; see
+[changing-exposure-depth.md](changing-exposure-depth.md). They also do not classify
 constant non-total correlation with several unrelated learner classes.
 The cardinality obstruction answers the literal unrestricted-type demand;
 it is not a computational hardness result for finite exposure input.

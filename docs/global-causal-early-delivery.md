@@ -1,5 +1,7 @@
 # Early delivery for arbitrary globally causal correlation
 
+For every globally causally monotone correlation function, one protocol satisfying the literal abstract interface delivers at depth `B + 3` on every quorum with two distinct members, for every value. So that interface, whose fairness includes observation of silent participants' events, cannot force `B + 4`.
+
 The full fixed-signature result is kernel-checked as
 `EncodedCausal.Witness.exists_protocol` in
 [`EncodedCausalWitness.lean`](../ModalDistribution/LowerBound/EncodedCausalWitness.lean).

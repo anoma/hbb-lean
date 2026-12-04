@@ -1,5 +1,12 @@
 # Zero budget: topology-dependent optimal depth
 
+At correlation budget zero, the best good-case delivery depth depends on the
+topology: four in the worst topology, two on a star, and exactly three on a
+three-participant principal topology. The original HBB4 rules have ordinary and
+hiding completion on every finite topology with constant total correlation, and a
+value-asymmetric protocol shows that hiding completion alone does not forbid an
+individual depth-three delivery on the two-out-of-three topology.
+
 ## The zero-budget conclusion
 
 Four is the sharp worst-topology guarantee for the two-value problem. It is not
@@ -21,10 +28,7 @@ external slow-delivery symbol, and every possible view fails the original fast
 echo test. Thus this answer does not rely on the distinguished-value exception
 below. [Value symmetry](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean)
 
-The earlier three-acceptor and asymmetric results remain valid at the scopes
-stated in the rest of this note.
-
-There is now also a topology whose **minimum is exactly three**, not merely an
+There is also a topology whose **minimum is exactly three**, not merely an
 execution of depth three: three participants, total constant correlation, and
 the principal quorum `{0,1}` for every learner. The explicit echo protocol serves
 all targets within three. The lower bound uses participant `2` as deliverer in
@@ -33,17 +37,16 @@ depth two for arbitrary competing protocols. Thus each value in the zero-budget
 set `{2,3,4}` is realized as an instance optimum.
 [Principal.optimum_three](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean)
 
-The separate `HubFast` construction now attains two on the star while retaining
+A separate `HubFast` construction also attains two on the star while retaining
 the original fast-delivery contracts, arbitrary proposed values, a finite
 protected learner pool and the exact original environment with individual
 budgets. It restricts hub echoes to agree with earlier hub endorsements. It has
-actual fast-delivery witnesses; the no-fast statement above concerns the older
-slow-only star construction.
+actual fast-delivery witnesses; the statement above that no view passes the
+fast echo test concerns only the slow-only `TopologyDepth.Star` protocol.
 [HubFast.Star.combined_budget and actual_fast](../ModalDistribution/LowerBound/HubFastStar.lean)
 
-
-
-Both protocol constructions are kernel-checked.
+The rest of this note proves two results on the two-out-of-three topology
+`Tri`. Both protocol constructions are kernel-checked.
 [`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/ZeroBudgetCompletion.lean)
 proves original HBB4 ordinary and hiding completion for every finite topology
 with constant total correlation, including `Tri`. Its concrete finite instance
@@ -130,9 +133,10 @@ equal values by `EchoNE`.
 
 Consequently a requested new rank-zero vote is compatible with every prior
 vote whenever its trigger is an echo certificate or an observed rank-zero
-vote. The earlier finite-fuse counterexample depended on two different vote
-values made possible by a correlation-row change; that situation cannot arise
-here.
+vote. The ten-world finite-fuse counterexample to fair completion of the
+original rules at positive budget (see [depth-gap.md](depth-gap.md)) depends on
+two different vote values made possible by a correlation-row change; that
+situation cannot arise here.
 
 ### 1.3 Finite saturation of the visible history
 
@@ -552,7 +556,7 @@ The three-acceptor witness above uses a two-member quorum and avoids that
 obstruction.
 
 The phrase "fairness no stronger than `ThyLive`" has no defined predicate on
-`Protocol` in the current statements. It must not be used to claim that the
+`Protocol` in the formal statements. It must not be used to claim that the
 counterexample settles a stronger operational model. Likewise, disproving a
 bound on this topology does not disprove the existence of a different
 topology with that bound. Those are separate quantifiers.

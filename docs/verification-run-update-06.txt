@@ -1,4 +1,0 @@
-Command: lake build
-Toolchain: leanprover/lean4:v4.24.0-rc1
-
-Build completed successfully (384 jobs).

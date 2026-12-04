@@ -1,41 +1,23 @@
 # Computing depth when correlation ignores delivery labels
 
-**Current result: update 07.** The exact optimizer now covers every finite
-exposure table and finite value type, with changing rows, individual budgets,
-original correctness/hiding/network guarantees and all fast contracts.
-Exposure-only binary/infinite-value sufficiency remains open. The earlier
-status statements below are historical.
-[Current formula, compiler and scope](changing-exposure-depth.md)
+For correlation programs that ignore delivery labels, the optimal depth is not
+computable: a halting reduction inside this class has optimum three when the
+machine runs forever and four when it halts, and no effective compiler can
+always produce an optimal runnable protocol. Two payload values also do not
+determine the optimum in this class. For finite exposure tables, by contrast,
+the optimum is computable; see [changing-exposure-depth.md](changing-exposure-depth.md).
 
-**Later result, update 06:** exact synthesis now needs fixed rows only on the
-protected scope and its related rows. Unrelated unprotected rows may change.
-[Latest scope and checked compiler](protected-exposure-depth.md)
-
-**Update 05:** finite exposure tables with fixed admitted rows now have an
-exact executable optimizer and fast compiler; every zero-budget instance is
-included. This does not change the negative program-class results below.
-[Static exposure synthesis](static-exposure-depth.md)
-
-Update 03, 2026-12-03. The questions are stated in
+The questions are stated in
 [`exposure-depth-questions.md`](exposure-depth-questions.md).
-
-The subsequent [finite-exposure update](finite-exposure-depth.md) proves exact
-computation and runnable synthesis for constant total correlation. It does
-not settle changing exposure rows; the update-03 negative results below are
-unchanged.
 
 ## Status of the four questions
 
-This update proves the negative answer for delivery-invariant correlation
-programs and disproves binary-payload sufficiency in that class. It does **not**
-settle the general finite exposure-table problem.
-
-| Question | Result in this update |
+| Question | Result |
 |---|---|
-| 1. Exact optimum from a finite exposure table | Unresolved. A checked finite environment evaluator is supplied; it is not an optimum algorithm. |
-| 2. Mechanically constructed optimum protocol for finite exposure tables | Unresolved. Neither a complete compiler nor an impossibility reduction for this class is established. |
-| 3. Exact optimum and optimum compiler for delivery-invariant programs | Impossible in general: every input in a new halting reduction satisfies delivery invariance, stability and null-observation invariance. |
-| 4. Reduction to two payload values | False for delivery-invariant programs, even when every pair is considered. Unresolved for exposure tables. |
+| 1. Exact optimum from a finite exposure table | Computable for finite participants and values, with changing rows and individual budgets. See [changing-exposure-depth.md](changing-exposure-depth.md). |
+| 2. Mechanically constructed optimum protocol for finite exposure tables | Constructed, with runnable rules, all fast guarantees and a depth-three fast witness. See [changing-exposure-depth.md](changing-exposure-depth.md) and [optimal-fast-witness.md](optimal-fast-witness.md). |
+| 3. Exact optimum and optimum compiler for delivery-invariant programs | Impossible in general: every input in the halting reduction below satisfies delivery invariance, stability and null-observation invariance. |
+| 4. Reduction to two payload values | False for delivery-invariant programs, even when every pair is considered. Open for exposure tables; a larger computable payload cutoff is proved in [payload-target-cutoff.md](payload-target-cutoff.md). |
 
 The optimum throughout is the original slow-delivery minimax in
 [topology-depth.md](topology-depth.md). A target fixes a learner, payload,
@@ -47,9 +29,9 @@ protect every learner of their finite type, so they also lie within the
 finite-protected-list scope. The only additional input restriction is the
 explicit binary-payload comparison in the final section.
 
-## 1. What is computable for finite exposure tables
+## 1. Environment evaluation and exact examples for finite exposure tables
 
-There is now an executable characterization of the **standard environment**.
+There is an executable characterization of the **standard environment**.
 Under the original `LocalEnvStable` premise, two well-formed finite histories
 with the same set of sequential participants have identical environment
 validity, at the fixed topology, exposure correlation and entire budget function
@@ -98,34 +80,22 @@ participant's chain, author and depth uniquely identify a tuple, giving an
 injection into the finite list of participant/depth pairs.
 [HonestConeFinite.distinct_worlds_bound_of_cap](../ModalDistribution/LowerBound/HonestConeFinite.lean)
 
-### The remaining synthesis question
+### From environment evaluation to the optimum
 
-These finite reductions do not decide whether `Synthesis.Passes` has a reply
-table. That condition quantifies over completion requests for unbounded
-finite histories and over all safe grafts of permitted tuples. An honest-cone
-bound alone bounds neither the history syntax used by arbitrary rules nor the
-length and compatibility of completion replies.
-
-In particular, separately finding a terminal reply for each visible history
-is insufficient. Two requests can have the same visible history while hiding
-different earlier decisions. Their answers become local permissions and can
-be grafted onto one another's prefixes. The safety test must handle those
-combinations. The existing three-acceptor hiding lower bound exhibits this
-obligation; it is already enforced by the `Built`, `Supported`, and `Passes`
-definitions. [Exact synthesis test](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
+The environment evaluator alone does not decide whether a protocol attains a
+given depth: that also requires completion replies for unboundedly many
+finite histories that stay safe when grafted onto each other's prefixes, as
+the three-acceptor hiding lower bound shows.
+[Exact synthesis test](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
 · [Three-acceptor obstruction](../ModalDistribution/LowerBound/LocalThreeAcceptors.lean)
+That step is solved by a terminating finite search, which computes the exact
+optimum and an optimal runnable protocol for every finite exposure table; see
+[changing-exposure-depth.md](changing-exposure-depth.md).
 
-No effective bound on a sufficient completion strategy, and no
-exposure-preserving undecidability reduction, is proved here. Thus no running
-time for computing the exposure optimum can be stated. Nor is there a proved
-implication from knowing the optimal number to constructing runnable optimal
-rules. A finite set of candidate answers does not decide any candidate.
-
-The exact exposure cases are as follows. The fuse row now has a direct
-all-target minimax theorem: `Fuse.upper` constructs one protocol for all
-targets, and `Fuse.lower` uses the existing main-quorum lower bound. This
-closes the quantifier gap left by citing only the pointwise `Local.fuse_gap`
-witness. [All-target fuse theorem](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean)
+The following exposure instances have exact optima. For the fuse row,
+`Fuse.upper` constructs one protocol for all targets, and `Fuse.lower` uses
+the main-quorum lower bound, giving a direct all-target minimax theorem
+rather than only the pointwise `Local.fuse_gap` witness. [All-target fuse theorem](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean)
 
 | Instance | Exact optimum | Checked result |
 |---|---:|---|
@@ -135,15 +105,14 @@ witness. [All-target fuse theorem](../ModalDistribution/LowerBound/FuseTopologyO
 | Repaired crossed fuses, budget one | 4 | [Crossed.optimum_four](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean) |
 | Fuse instance with `B+1` fuses, `B ≥ 1` | `B+3` | [Fuse.finite_optimum](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean) |
 
-For nonempty target families, the established general intervals remain
+For nonempty target families, the general class intervals are
 `2 ≤ D* ≤ B+3` at a positive common budget, and `2 ≤ D* ≤ 4` at zero budget.
-They do not supply the missing classification.
 [Positive budgets](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
 · [Zero budget](../ModalDistribution/LowerBound/TopologyDepthZero.lean)
 
 ## 2. Exact optimum within the delivery-invariant class
 
-The new reduction satisfies `FrozenRecovery.Concrete.DeliveryInvariant.Invariant` on **every machine input**, in both the halting and nonhalting branches. For the original slow-delivery minimax,
+The reduction satisfies `FrozenRecovery.Concrete.DeliveryInvariant.Invariant` on **every machine input**, in both the halting and nonhalting branches. For the original slow-delivery minimax,
 
 \[
 D^*(T,\kappa_{M,w},1)=
@@ -204,7 +173,7 @@ Null layers add no non-null action, so they add no trigger. Existing evidence pe
 
 ### Matching upper and lower bounds
 
-Without successful computation evidence, a true final clock implies that no trigger exists. The depth-three protocol uses principal-quorum echo certificates and requires a live participant `2` that has echoed to emit a later echo of the same value. This is a finite existential receipt requirement. For a cross-correlated pair, at least one principal quorum uses participant `2`. A delivery from that source observes a non-null echo by `2` and creates a trigger. If instead the live target quorum uses `2`, the source certificate supplies a live proposal observation; fairness forces an echo by `2`, and its receipt creates a trigger. Thus the problematic cross-cascade antecedents cannot all hold when the final clock is true. Principal quorums handle the remaining same-learner cascade obligations. `echo_correct`, `echo_hiding`, `echo_environment_eq`, and `upper_three` verify one protocol for all targets; `upper_four` applies the existing delivery-invariant recovery theorem to every input. See [InvariantHistoryUpper.lean](../ModalDistribution/LowerBound/InvariantHistoryUpper.lean) and [EchoRepeatProtocol.lean](../ModalDistribution/LowerBound/EchoRepeatProtocol.lean).
+Without successful computation evidence, a true final clock implies that no trigger exists. The depth-three protocol uses principal-quorum echo certificates and requires a live participant `2` that has echoed to emit a later echo of the same value. This is a finite existential receipt requirement. For a cross-correlated pair, at least one principal quorum uses participant `2`. A delivery from that source observes a non-null echo by `2` and creates a trigger. If instead the live target quorum uses `2`, the source certificate supplies a live proposal observation; fairness forces an echo by `2`, and its receipt creates a trigger. Thus the problematic cross-cascade antecedents cannot all hold when the final clock is true. Principal quorums handle the remaining same-learner cascade obligations. `echo_correct`, `echo_hiding`, `echo_environment_eq`, and `upper_three` verify one protocol for all targets; `upper_four` applies the delivery-invariant recovery theorem to every input. See [InvariantHistoryUpper.lean](../ModalDistribution/LowerBound/InvariantHistoryUpper.lean) and [EchoRepeatProtocol.lean](../ModalDistribution/LowerBound/EchoRepeatProtocol.lean).
 
 For the matching halting lower bound, consider learner `0`, value `0`, quorum `{0,2}` and learner `1`, value `1`, quorum `{1,2}`, both delivered by participant `2`. Suppose both honest, quorum-only cones have depth at most three and satisfy the original `AfterProposal` convention.
 
@@ -223,7 +192,7 @@ The compiler obstruction requires a separate argument. Assume a total compiler r
 
 For a nonhalting input, optimality supplies the two depth-three witnesses, and local closure transfers them to the canonical models with the fixed topology/correlation and an empty live set. For a halting input, the universal shallow-pair exclusion rules out every such pair, including pairs whose source execution histories fail the environment. This would enumerate nonhalting inputs; dovetailing that search with machine execution would decide halting. `EarlyPair`, `not_earlyPair_of_hit`, and `earlyPair_iff_none` are in [InvariantHistoryReduction.lean](../ModalDistribution/LowerBound/InvariantHistoryReduction.lean). The machine-level `earlyPair_iff_not_halts` in [InvariantHistoryMachines.lean](../ModalDistribution/LowerBound/InvariantHistoryMachines.lean) assumes only attainment of the selected optimum.
 
-The result is about the **original slow optimum**. A compiler required to attain that optimum and additionally preserve the fast contracts is also excluded, because it would satisfy the preceding premises. No separate undecidability claim is made for a minimax whose competitors are restricted in advance to fast-preserving protocols, and no depth-three fast-preserving optimizer is asserted here. The three-versus-four threshold also concerns improvement over the invariant class's four-step bound; it is not a new obstruction to the already available four-step improvement over the original five-step budget-one upper bound.
+The result is about the **original slow optimum**. A compiler required to attain that optimum and additionally preserve the fast contracts is also excluded, because it would satisfy the preceding premises. No separate undecidability claim is made for a minimax whose competitors are restricted in advance to fast-preserving protocols, and no depth-three fast-preserving optimizer is asserted here. The three-versus-four threshold also concerns improvement over the invariant class's four-step bound; it is not an obstruction to the available four-step improvement over the original five-step budget-one upper bound.
 
 
 ### Certified bounds and finite queries
@@ -255,7 +224,7 @@ evidence with the predicate
 \]
 
 where `Proposed(h,v)` means that an actual tuple of `h` has the well-formed
-proposal label for `v`. Retain the same trigger and hereditary clock, now
+proposal label for `v`. Retain the same trigger and hereditary clock, with
 `K(h) = (¬Trigger(h) ∨ Three(h)) ∧ ∀z∈h, K(z.time)`.
 [Payload evidence and delivery invariance](../ModalDistribution/LowerBound/PayloadValueEvidence.lean)
 
@@ -277,7 +246,7 @@ unrestricted instance has optimum four:
 The formal endpoint is
 `PayloadHistoryClock.Values.binary_restrictions_do_not_determine_optimum`.
 It proves an upper bound of three for each restricted problem, not equality
-with three. The displayed strict separation already follows from that upper
+with three. The displayed strict separation follows from that upper
 bound. [Binary separation theorem](../ModalDistribution/LowerBound/PayloadPairUpper.lean)
 
 ### What the binary restriction means
@@ -310,13 +279,13 @@ nonhalting case therefore gives the upper bound. In the unrestricted problem,
 three free initial proposals by participant `3`, with distinct payloads, give
 the crossing proof its evidence. These proposals lie outside the measured
 cones. The adversarial completion histories in a lower-bound argument need
-not be good-case one-proposal runs. The hiding/grafting contradiction now
+not be good-case one-proposal runs. The hiding/grafting contradiction then
 forces depth at least four, and the uniform recovery construction attains it.
 [Three-proposal extension](../ModalDistribution/LowerBound/PayloadValueEvidence.lean)
 · [Lower bound](../ModalDistribution/LowerBound/PayloadHistoryLower.lean)
 · [Full exact optimum](../ModalDistribution/LowerBound/PayloadValueLower.lean)
 
-### The exposure-only value question remains open
+### Two payloads for exposure tables: open
 
 The payload counterexample is proved **not exposure-based**.
 `Values.Scope.not_exposure` gives two admissible histories with exactly the
@@ -332,36 +301,25 @@ noninjective relabeling, changing participant sequentiality and hence an
 exposure correlation. `ValueRelabelObstruction.Compression.correlation_changes`
 checks such an example. Injective relabeling does preserve exposure. Neither
 fact proves that exposure optima differ between two and more payload values;
-a complete value-transfer theorem or an exposure-only counterexample is still
-required. [Relabeling scope](../ModalDistribution/LowerBound/ValueRelabelObstruction.lean)
+whether two payloads suffice for exposure tables needs a complete
+value-transfer theorem or an exposure-only counterexample, and is open. [Relabeling scope](../ModalDistribution/LowerBound/ValueRelabelObstruction.lean)
 
 ## 4. Reproduction and proof boundary
 
-Using the pinned `leanprover/lean4:v4.24.0-rc1` toolchain, run from the project
-root:
+From the project root:
 
 ```sh
 lake build
-lake build ModalDistribution.LowerBound.InvariantHistoryMachines
-lake build ModalDistribution.LowerBound.PayloadPairUpper
-lake build ModalDistribution.LowerBound.PayloadValueComputable
-lake build ModalDistribution.LowerBound.ExposureProfileEnvironment
-lake build ModalDistribution.LowerBound.HonestConeFinite
+lake exe axiom-audit
 ```
 
-The integrated build completes with 267 jobs. It imports all twenty-two added
-Lean modules and checks nineteen additional headline axiom declarations in
-`ModalDistribution.AxiomAudit`. Their dependencies are only `propext`,
-`Classical.choice`, and `Quot.sound`; selected evaluator and invariance proofs
-need only `propext` and `Quot.sound`. Guarded evaluations check the finite
-machine bounds, the payload-clock separation, and literal exposure-table
-inputs. [Verification record](verification-run.txt)
-· [Axiom audit](../ModalDistribution/AxiomAudit.lean)
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms. Guarded evaluations in the build check the finite machine
+bounds, the payload-clock separation, and literal exposure-table inputs.
 
 The kernel-checked statements establish the reductions, exact protocol minima,
 finite evaluator equivalences and compiler-search equivalence. The final
 undecidability conclusion invokes the explicitly identified external halting
-theorem. The remaining open work is the exact finite exposure optimum,
-mechanical construction of its runnable optimizer, and binary-payload
-sufficiency for that exposure-only class. None is marked resolved by this
-update.
+theorem. Whether two payloads determine the optimum for exposure tables is
+open.
