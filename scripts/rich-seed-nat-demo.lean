@@ -1,6 +1,6 @@
-import ModalDistribution.LowerBound.RichSeedFamilyCompiler
-import ModalDistribution.LowerBound.RichSeedFamilyExecutable
-import ModalDistribution.LowerBound.ConstantTotalEnvironmentCertificate
+import ModalDistribution.LowerBound.ConstantTotal.RichSeedFamilyCompiler
+import ModalDistribution.LowerBound.ConstantTotal.RichSeedFamilyExecutable
+import ModalDistribution.LowerBound.ConstantTotal.ConstantTotalEnvironmentCertificate
 
 /-! Run with `lake env lean --run scripts/rich-seed-nat-demo.lean 12345`.
 

@@ -1,5 +1,5 @@
-import ModalDistribution.LowerBound.ConstantTotalRuleCompiler
-import ModalDistribution.LowerBound.HubFastDepthThree
+import ModalDistribution.LowerBound.ConstantTotal.ConstantTotalRuleCompiler
+import ModalDistribution.LowerBound.ConstantTotal.HubFastDepthThree
 
 /-! Run with `lake env lean --run scripts/constant-total-compiler-demo.lean 12345`.
 
