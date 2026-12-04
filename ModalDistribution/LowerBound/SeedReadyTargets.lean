@@ -16,6 +16,7 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
+open ExposureSeedProjection
 open TopologyDepth.Synthesis (Target Within)
 open scoped Formula PreHistory
 
@@ -51,24 +52,17 @@ theorem seedTarget_of_witness
   · exact dM
   · exact M.history.time_subset dM w before
 
-variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
-
-theorem seed_target_attained
-    (F : History P (signature V).EventType)
-    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V) (anchor : V)
+/-- Any protocol that permits the seed tuples in the original environment
+attains every seed target: ordinary completion of the target's seed cone keeps
+its depth and adds no proposal. -/
+theorem target_attained (Proto : Protocol (signature V) P (symbols 0).toBase)
+    {F : History P (signature V).EventType}
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    (seed : SeedPermissions Proto T κ F) (env : Proto.env = Environment B T κ 0)
     (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (total : ∀ p h a b, κ p h a b)
-    (checks : ExposureSeedFiniteTest.Checks F participants values learners T κ B)
-    (seedInput : SeedInput F)
     (nonempty : ∃ M, Environment B T κ 0 M)
     {cap : Nat} {target : Target T} (witness : SeedTarget F cap target) :
-    let Proto := protocol F T κ B participants allP values allV learners anchor
-      exposure stable total checks seedInput
     ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ Within cap target M := by
-  let Proto := protocol F T κ B participants allP values allV learners anchor
-    exposure stable total checks seedInput
   obtain ⟨d,hd,label,author,only,honest,after,depth,s,sd,sl,one⟩ := witness
   let H := coneHist F d hd
   let M := PaddedEcho.run T κ ∅ H
@@ -77,9 +71,10 @@ theorem seed_target_attained
     rcases mem_coneHist.mp hw with rfl | before
     · exact hd
     · exact F.time_subset hd w before
-  have exec : M ∈ Proto.executions := fun w hw _ _ => .seed (within w hw)
+  have exec : M ∈ Proto.executions :=
+    generated_execution Proto T κ F seed H (fun w hw _ _ => Or.inl (within w hw)) ∅
   obtain ⟨M₀,valid₀⟩ := nonempty
-  have valid : Proto.env M :=
+  have valid : Proto.env M := env ▸
     ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid₀
       rfl (PaddedEcho.run_corr ..) (fun p _ => honest p)
   obtain ⟨N,execN,fairN,validN,topology,correlation,marks,sub,control⟩ :=
@@ -109,5 +104,26 @@ theorem seed_target_attained
       fun p hp => (marks p N.history.val).mpr hp⟩
   · exact ⟨d,dN,(marks d.place d.time).mpr (author.symm ▸ target.member),
       s,sd,ofEvent_iff.mpr ⟨sl,sN⟩⟩
+
+
+variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
+
+theorem seed_target_attained
+    (F : History P (signature V).EventType)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
+    (participants : List P) (allP : ∀ p, p ∈ participants)
+    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V) (anchor : V)
+    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
+    (total : ∀ p h a b, κ p h a b)
+    (checks : ExposureSeedFiniteTest.Checks F participants values learners T κ B)
+    (seedInput : SeedInput F)
+    (nonempty : ∃ M, Environment B T κ 0 M)
+    {cap : Nat} {target : Target T} (witness : SeedTarget F cap target) :
+    let Proto := protocol F T κ B participants allP values allV learners anchor
+      exposure stable total checks seedInput
+    ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ Within cap target M := by
+  intro Proto
+  exact target_attained Proto (protocol_preserves_seed F T κ B participants allP values allV
+    learners anchor exposure stable total checks seedInput) rfl exposure stable nonempty witness
 
 end ModalDistribution.LowerBound.SeedReady

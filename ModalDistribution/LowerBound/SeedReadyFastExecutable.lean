@@ -1,4 +1,5 @@
 import ModalDistribution.LowerBound.SeedReadyFastProtocol
+import ModalDistribution.LowerBound.SeedReadyExecutable
 
 /-! # Runnable finite-history permissions for the seed-ready compiler
 
@@ -17,6 +18,8 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open ExposureSeedExtension ExposureSeedSafety
 open ExposureProfileEnvironment (Table QuorumBasis fromTable environmentCheck environmentCheck_spec)
 open ExposureSeedFiniteTest.Executable (worldDecidableEq safeCheck safeCheck_spec checksCheck checksCheck_spec)
+open SeedReady.Executable (accepts_iff seedInputCheck seedInputCheck_spec earlyAgreementCheck
+  earlyAgreementCheck_spec)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]
@@ -30,9 +33,8 @@ def labelCheck (w : W P V) (A : (signature V).EventType) : Bool :=
 
 omit [Nonempty P] in
 theorem labelCheck_spec (w : W P V) (A : (signature V).EventType) :
-    labelCheck w A = true ↔ w.event = .some A := by
-  rcases w with ⟨p,e,h⟩
-  simp [labelCheck,World.place,World.time,World.event]
+    labelCheck w A = true ↔ w.event = .some A :=
+  SeedReady.Executable.labelCheck_spec w A
 
 def proposedCheck (h : PreHistory P (signature V).EventType) (v : V) : Bool :=
   h.toList.any fun w => labelCheck w ⟨.propose,[v]⟩
@@ -51,14 +53,8 @@ omit [Nonempty P] in
 theorem certificateCheck_spec (T : Topology (signature V) P)
     (bases : V → List (List P)) (basis : QuorumBasis T bases)
     (a : V) (w : W P V) (A : (signature V).EventType) :
-    certificateCheck bases a w A = true ↔ HBB4.HasCert T a w A := by
-  simp only [certificateCheck,decide_eq_true_eq,mem_toList,labelCheck_spec]
-  constructor
-  · rintro ⟨Q,hQ,members⟩
-    exact ⟨_,basis.sound a Q hQ,members⟩
-  · rintro ⟨Q,hQ,members⟩
-    obtain ⟨R,hR,inside⟩ := basis.covers a Q hQ
-    exact ⟨R,hR,fun p hp => members p (inside p hp)⟩
+    certificateCheck bases a w A = true ↔ HBB4.HasCert T a w A :=
+  SeedReady.Executable.certificateCheck_spec T bases basis a w A
 
 def echoNECheck (values : List V) (tag : Nat) (w : W P V) (v : V) : Bool :=
   decide (∀ t ∈ w.time.toList, t.place = w.place → ∀ u ∈ values,
@@ -152,79 +148,6 @@ theorem stepCheck_spec (T : Topology (signature V) P)
       exact Or.inl (Or.inr ⟨a,member,v,allV v,label,guard⟩)
     | startup label initial => exact Or.inr ⟨label,initial⟩
 
-def rulesCheck (F : H P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (anchor : V) (tag : Nat) (H₀ : H P V) : Bool :=
-  H₀.val.toList.attach.all fun entry =>
-    match entry.val.event with
-    | .none => true
-    | .some _ => stepCheck F participants values learners bases table B anchor tag
-        entry.val (H₀.time_hered (mem_toList.mp entry.property))
-
-theorem rulesCheck_spec (T : Topology (signature V) P)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
-    (bases : V → List (List P)) (basis : QuorumBasis T bases)
-    (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
-    (F : H P V) (anchor : V) (tag : Nat) (H₀ : H P V) :
-    rulesCheck F participants values learners bases table B anchor tag H₀ = true ↔
-      Rules F T (fromTable table) B (fun a => a ∈ learners) anchor tag H₀ := by
-  simp only [rulesCheck,List.all_eq_true]
-  constructor
-  · intro test w hw A label
-    have item := test ⟨w,mem_toList.mpr hw⟩ (List.mem_attach _ _)
-    simp only [label] at item
-    exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F anchor tag w (H₀.time_hered hw)).mp item
-  · intro rules entry _
-    cases label : entry.val.event with
-    | none => rfl
-    | some A =>
-      exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F anchor tag entry.val (H₀.time_hered (mem_toList.mp entry.property))).mpr
-        (rules entry.val (mem_toList.mp entry.property) A label)
-
-def seedInputCheck (F : H P V) (values : List V) : Bool :=
-  decide (∀ d ∈ F.val.toList, ∀ a ∈ values, ∀ v ∈ values,
-    labelCheck d ⟨.deliverSlow,[a,v]⟩ = true → proposedCheck d.time v = true)
-
-omit [Nonempty P] in
-theorem seedInputCheck_spec (F : H P V) (values : List V) (allV : ∀ v, v ∈ values) :
-    seedInputCheck F values = true ↔ SeedInput F := by
-  simp only [seedInputCheck,decide_eq_true_eq,mem_toList,labelCheck_spec,proposedCheck_spec,SeedInput]
-  exact ⟨fun h d hd a v => h d hd a (allV a) v (allV v),fun h d hd a _ v _ => h d hd a v⟩
-
-def earlyAgreementCheck (F : H P V) (participants : List P) (values : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat) : Bool :=
-  F.val.toList.attach.all fun left => F.val.toList.attach.all fun right =>
-    let D := coneHist F left.val (mem_toList.mp left.property)
-    let E := coneHist F right.val (mem_toList.mp right.property)
-    decide (∀ a ∈ values, ∀ b ∈ values, ∀ v ∈ values, ∀ u ∈ values,
-      labelCheck left.val ⟨.deliverSlow,[a,v]⟩ = true →
-      labelCheck right.val ⟨.deliverSlow,[b,u]⟩ = true →
-      environmentCheck participants values bases table B (unionHist D E) = true → v = u)
-
-theorem earlyAgreementCheck_spec (T : Topology (signature V) P)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values)
-    (bases : V → List (List P)) (basis : QuorumBasis T bases)
-    (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
-    (F : H P V) :
-    earlyAgreementCheck F participants values bases table B = true ↔
-      SeedAgreement F T (fromTable table) B := by
-  simp only [earlyAgreementCheck,List.all_eq_true,decide_eq_true_eq,labelCheck_spec]
-  constructor
-  · intro test d hd e he a b v u dl el valid
-    have item := test ⟨d,mem_toList.mpr hd⟩ (List.mem_attach _ _)
-      ⟨e,mem_toList.mpr he⟩ (List.mem_attach _ _)
-      a (allV a) b (allV b) v (allV v) u (allV u) dl el
-    exact item ((environmentCheck_spec T participants allP values allV bases basis table B stable
-      (PaddedEcho.run T (fromTable table) ∅ _) rfl (PaddedEcho.run_corr ..)).mpr valid)
-  · intro agreement left _ right _ a _ b _ v _ u _ dl el valid
-    exact agreement left.val (mem_toList.mp left.property) right.val (mem_toList.mp right.property)
-      a b v u dl el ((environmentCheck_spec T participants allP values allV bases basis table B stable
-        (PaddedEcho.run T (fromTable table) ∅ _) rfl (PaddedEcho.run_corr ..)).mp valid)
-
 def cleanCheck (F : H P V) (values : List V) : Bool :=
   decide (∀ w ∈ F.val.toList,
     (∀ v ∈ values, labelCheck w ⟨.echo,[v]⟩ = false) ∧
@@ -280,27 +203,17 @@ theorem perform_spec (T : Topology (signature V) P)
     perform F participants values learners bases table B anchor H₀ p A =
       some (HBB4.Stable.Construction.append H₀ p (.some A)) ↔
       Step F T (fromTable table) B (fun a => a ∈ learners) anchor (freshTag F)
-        (p,.some A,H₀.val) := by
-  simp only [perform]
-  split
-  · rename_i accepted
-    exact ⟨fun _ => (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F anchor (freshTag F) (p,.some A,H₀.val) H₀.hered).mp accepted,fun _ => rfl⟩
-  · rename_i rejected
-    constructor
-    · intro impossible
-      cases impossible
-    · intro step
-      exact (rejected ((stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F anchor (freshTag F) (p,.some A,H₀.val) H₀.hered).mpr step)).elim
+        (p,.some A,H₀.val) :=
+  accepts_iff (stepCheck_spec T participants allP values allV learners bases basis table B stable
+    F anchor (freshTag F)) H₀ p A
 
 /-- info: true -/
 #guard_msgs in
 #eval parametersCheck (P := Fin 1) (V := Fin 2) emptyHist [0] [0,1] [0,1]
   (fun _ => [[0]]) (fun _ _ _ _ => true) (fun _ => 0)
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.Executable.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.Executable.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms rulesCheck_spec
+#print axioms perform_spec
 
 end ModalDistribution.LowerBound.SeedReady.Fast.Executable

@@ -388,6 +388,23 @@ theorem safe_change_learner_total
   rw [PaddedEcho.run_corr]
   exact total ..
 
+/-- Under the network theory, a live participant observes every event of a
+live author. -/
+theorem observes_of_thyLive {M : Model (signature V) P}
+    (thy : M ⊨ᵀ ThyLive (symbols 0).liveSymb) (p : P)
+    (live : IsLive (symbols 0).toBase M p M.history.val)
+    {w : W P V} (hw : w ∈ M.history.val) {A : (signature V).EventType}
+    (label : w.event = .some A) (liveW : IsLive (symbols 0).toBase M w.place w.time) :
+    ∃ e ∈ M.history.val, e.place = p ∧ ObservedAt M e (.ofEvent A) := by
+  have knowledge := thyLive_knowledgeDiamond thy [] (.ofEvent A) (.event A)
+    (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _)
+  have known : ⟪finalWorld M p⟫ ⊨[M]
+      ⤒ᶠ (♢ᶠ↓[[]] ((symbols 0).toBase.live ∧ᶠ .ofEvent A)) := by
+    apply (Sat.atEnd ..).mpr
+    exact observedAt_iff.mp ⟨w,hw,Sat.and_intro M w liveW (ofEvent_iff.mpr ⟨label,hw⟩)⟩
+  obtain ⟨e,he,author,seen⟩ := (Sat.sometime ..).mp (knowledge known live)
+  exact ⟨e,he,author,observedAt_iff.mpr seen⟩
+
 /-- The terminal model: the old history together with the saturated history
 observed twice by the live participants `ps`. -/
 def terminal (T : Topology (signature V) P) (κ : Correlation (signature V) P)

@@ -121,16 +121,8 @@ def protocol
   fair_sequential := by
     intro M fair p live
     exact thyLive_liveSeq fair.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) live
-  fair_observes := by
-    intro M fair p live w hw A label liveW
-    have knowledge := thyLive_knowledgeDiamond fair.1 [] (.ofEvent A) (.event A)
-      (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _)
-    have known : ⟪finalWorld M p⟫ ⊨[M]
-        ⤒ᶠ (♢ᶠ↓[[]] ((symbols 0).toBase.live ∧ᶠ .ofEvent A)) := by
-      apply (Sat.atEnd ..).mpr
-      exact observedAt_iff.mp ⟨w,hw,Sat.and_intro M w liveW (ofEvent_iff.mpr ⟨label,hw⟩)⟩
-    obtain ⟨e,he,author,seen⟩ := (Sat.sometime ..).mp (knowledge known live)
-    exact ⟨e,he,author,observedAt_iff.mpr seen⟩
+  fair_observes := fun _ fair p live _ hw _ label liveW =>
+    SeedClass.Completion.observes_of_thyLive fair.1 p live hw label liveW
   local_closure := by
     intro M all w hw A label
     obtain ⟨N,run,_,_,mem⟩ := all w hw A label

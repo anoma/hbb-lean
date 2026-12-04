@@ -120,37 +120,49 @@ theorem stepCheck_spec (T : Topology (signature V) P)
     | slow a v label deep member cert =>
       exact Or.inr ⟨deep,Or.inr ⟨a,member,v,allV v,label,cert⟩⟩
 
-def rulesCheck (F : H P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (anchor : V) (tag : Nat) (H₀ : H P V) : Bool :=
+/-- Check every labelled world of a history with a local permission test. -/
+def rulesCheck (step : (w : W P V) → isHereditarilyTransitive w.time → Bool) (H₀ : H P V) : Bool :=
   H₀.val.toList.attach.all fun entry =>
     match entry.val.event with
     | .none => true
-    | .some _ => stepCheck F participants values learners bases table B anchor tag
-        entry.val (H₀.time_hered (mem_toList.mp entry.property))
+    | .some _ => step entry.val (H₀.time_hered (mem_toList.mp entry.property))
 
-theorem rulesCheck_spec (T : Topology (signature V) P)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
-    (bases : V → List (List P)) (basis : QuorumBasis T bases)
-    (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
-    (F : H P V) (anchor : V) (tag : Nat) (H₀ : H P V) :
-    rulesCheck F participants values learners bases table B anchor tag H₀ = true ↔
-      Rules F T (fromTable table) B (fun a => a ∈ learners) anchor tag H₀ := by
+omit [Nonempty P] [DecidableEq P] [DecidableEq V] in
+theorem rulesCheck_spec {Step : W P V → Prop}
+    {step : (w : W P V) → isHereditarilyTransitive w.time → Bool}
+    (spec : ∀ w past, step w past = true ↔ Step w) (H₀ : H P V) :
+    rulesCheck step H₀ = true ↔ SeedClass.Completion.Obeys Step H₀ := by
   simp only [rulesCheck,List.all_eq_true]
   constructor
   · intro test w hw A label
     have item := test ⟨w,mem_toList.mpr hw⟩ (List.mem_attach _ _)
     simp only [label] at item
-    exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F anchor tag w (H₀.time_hered hw)).mp item
+    exact (spec w (H₀.time_hered hw)).mp item
   · intro rules entry _
     cases label : entry.val.event with
     | none => rfl
     | some A =>
-      exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F anchor tag entry.val (H₀.time_hered (mem_toList.mp entry.property))).mpr
+      exact (spec entry.val (H₀.time_hered (mem_toList.mp entry.property))).mpr
         (rules entry.val (mem_toList.mp entry.property) A label)
+
+omit [Nonempty P] [DecidableEq P] [DecidableEq V] in
+/-- Running a selected local action succeeds exactly when its permission holds. -/
+theorem accepts_iff {Step : W P V → Prop}
+    {step : (w : W P V) → isHereditarilyTransitive w.time → Bool}
+    (spec : ∀ w past, step w past = true ↔ Step w) (H₀ : H P V) (p : P)
+    (A : (signature V).EventType) :
+    (if step (p,.some A,H₀.val) H₀.hered then
+      some (HBB4.Stable.Construction.append H₀ p (.some A)) else none) =
+      some (HBB4.Stable.Construction.append H₀ p (.some A)) ↔ Step (p,.some A,H₀.val) := by
+  split
+  · rename_i accepted
+    exact ⟨fun _ => (spec (p,.some A,H₀.val) H₀.hered).mp accepted,fun _ => rfl⟩
+  · rename_i rejected
+    constructor
+    · intro impossible
+      cases impossible
+    · intro step
+      exact (rejected ((spec (p,.some A,H₀.val) H₀.hered).mpr step)).elim
 
 def seedInputCheck (F : H P V) (values : List V) : Bool :=
   decide (∀ d ∈ F.val.toList, ∀ a ∈ values, ∀ v ∈ values,
@@ -231,27 +243,17 @@ theorem perform_spec (T : Topology (signature V) P)
     perform F participants values learners bases table B anchor H₀ p A =
       some (HBB4.Stable.Construction.append H₀ p (.some A)) ↔
       Step F T (fromTable table) B (fun a => a ∈ learners) anchor (freshTag F)
-        (p,.some A,H₀.val) := by
-  simp only [perform]
-  split
-  · rename_i accepted
-    exact ⟨fun _ => (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F anchor (freshTag F) (p,.some A,H₀.val) H₀.hered).mp accepted,fun _ => rfl⟩
-  · rename_i rejected
-    constructor
-    · intro impossible
-      cases impossible
-    · intro step
-      exact (rejected ((stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F anchor (freshTag F) (p,.some A,H₀.val) H₀.hered).mpr step)).elim
+        (p,.some A,H₀.val) :=
+  accepts_iff (stepCheck_spec T participants allP values allV learners bases basis table B stable
+    F anchor (freshTag F)) H₀ p A
 
 /-- info: true -/
 #guard_msgs in
 #eval parametersCheck (P := Fin 1) (V := Fin 2) emptyHist [0] [0,1] [0,1]
   (fun _ => [[0]]) (fun _ _ _ _ => true) (fun _ => 0)
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Executable.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.Executable.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms rulesCheck_spec
+#print axioms perform_spec
 
 end ModalDistribution.LowerBound.SeedReady.Executable
