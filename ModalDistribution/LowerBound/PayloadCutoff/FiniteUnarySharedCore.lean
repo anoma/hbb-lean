@@ -275,11 +275,13 @@ theorem private_shared_list (allP : ∀ p, p ∈ participants)
   private_shared_past allP same aligned sourceBound unary slow member absent
     (shared_list_predecessor same member past)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnarySharedCore.mapWorld_fixed' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnarySharedCore.mapWorld_fixed' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms mapWorld_fixed
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnarySharedCore.private_shared_past' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnarySharedCore.private_shared_past' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms private_shared_past
 

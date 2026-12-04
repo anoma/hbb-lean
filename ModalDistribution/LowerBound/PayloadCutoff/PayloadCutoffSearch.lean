@@ -182,11 +182,13 @@ theorem synthesize_optimal_protocol (T : Topology (signature V) P)
   refine ⟨original,result,?_,checked.2⟩
   exact (synthesize_eq T participants allP values allV learners bases basis table B stable nonempty _).trans checked.1
 
-/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.check_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms check_spec
 
-/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms synthesize_optimal_protocol
 

@@ -61,7 +61,8 @@ theorem parameters {source target : H P V} {sourceValue : V}
     participants allP values allV learners bases basis stable source copy.history
     (FactoredSeedGeometry.image_members copy.lists copy.events copy.payload source) normal accepted
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneTargets.serves' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneTargets.serves' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms serves
 

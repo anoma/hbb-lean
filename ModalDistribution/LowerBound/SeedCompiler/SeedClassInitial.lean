@@ -240,7 +240,6 @@ theorem saturated
   exact sat (p,A) (List.mem_flatMap.mpr ⟨p,allP p,
     List.mem_map.mpr ⟨A,member,rfl⟩⟩) ⟨member,live,permitted⟩
 
-
 theorem ordinary_initial
     (Step : W P V → Prop) (F Old : H P V)
     (participants : List P) (allP : ∀ p, p ∈ participants)

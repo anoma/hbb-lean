@@ -163,7 +163,8 @@ theorem transfer_cut_nonempty {F H J : History P E} (same : SameTypes F H J)
   obtain ⟨L,withinL,matching,preserves⟩ := transfer_cut_with_nonempty same K within
   exact ⟨L,withinL,matching,preserves nonempty⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierTypes.transfer_cut' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteFrontierTypes.transfer_cut' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms transfer_cut
 

@@ -96,7 +96,8 @@ theorem clean_of_assignment [DecidableEq V]
   exact clean_of_candidates (SeedHistoryFinite.build_sound built).1
     ((SeedHistoryFinite.boundedAssignments_spec participants values count cap seeds).mp member).2
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.compile' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.compile' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compile
 

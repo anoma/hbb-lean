@@ -133,7 +133,8 @@ theorem fresh (participants : List P) (allP : ∀ p, p ∈ participants)
     rw [FactoredSeedGeometry.world_eq]
     exact pastsFresh w ((nodes_mem source w).mpr member) privatePast z old
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryFreshCopy.fresh' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryFreshCopy.fresh' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fresh
 

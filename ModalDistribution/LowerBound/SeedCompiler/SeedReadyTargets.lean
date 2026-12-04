@@ -105,7 +105,6 @@ theorem target_attained (Proto : Protocol (signature V) P (symbols 0).toBase)
   · exact ⟨d,dN,(marks d.place d.time).mpr (author.symm ▸ target.member),
       s,sd,ofEvent_iff.mpr ⟨sl,sN⟩⟩
 
-
 variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
 
 theorem seed_target_attained

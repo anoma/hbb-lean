@@ -122,11 +122,13 @@ theorem upper_four (T : Topology (signature V) P)
     participants allP values allV learners (reduced_envStable exposure stable rows) exposure nonempty
     (fun a member => by rw [reducedBudget,if_pos member])
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Scoped.environment_eq_reduced' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Scoped.environment_eq_reduced' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms environment_eq_reduced
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Scoped.upper_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Scoped.upper_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upper_four
 

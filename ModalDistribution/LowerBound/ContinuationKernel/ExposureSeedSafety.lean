@@ -174,7 +174,6 @@ theorem safe_of_sealed_extension
     ⟨out,outG,ofEvent_iff.mpr ⟨labelOut,outG⟩⟩
     ⟨d,dG,ofEvent_iff.mpr ⟨label,dG⟩⟩
 
-
 /-- This conclusion holds for the whole exposure class, including changing
 correlation rows. The target learner's safety is derived directly from its
 required cascade; safety is not transferred along a correlation edge. -/
@@ -343,7 +342,8 @@ theorem safe_of_sealed_happy
     (fun p hp => Proto.fair_sequential N fairN p ((marks p N.history.val).mpr hp))
     ⟨out,hout,(ofEvent_iff.mp labelOut).1⟩
 
-/-- info: 'ModalDistribution.LowerBound.ExposureSeedSafety.safe_of_hidden_seed_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ExposureSeedSafety.safe_of_hidden_seed_cascade' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms safe_of_hidden_seed_cascade
 

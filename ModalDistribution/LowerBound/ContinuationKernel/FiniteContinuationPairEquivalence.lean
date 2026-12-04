@@ -46,7 +46,8 @@ theorem checks_iff_pairs (T : Topology (signature V) P)
   · exact checks_of_pairs T participants allP values allV learners bases basis table B stable
       A F seedWithin family within covers
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_iff_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_iff_pairs' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checks_iff_pairs
 

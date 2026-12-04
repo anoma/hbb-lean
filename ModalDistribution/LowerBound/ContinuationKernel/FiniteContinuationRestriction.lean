@@ -84,7 +84,8 @@ theorem restrict_checks (T : Topology (signature V) P)
     (restrict_checks_same_anchors T participants allP values allV learners bases basis table B stable
       A F F' within checks)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRestriction.restrict_checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRestriction.restrict_checks' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms restrict_checks
 

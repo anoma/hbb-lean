@@ -213,11 +213,13 @@ theorem check_spec (keys : List Key) (key : Rep → Key) (allKeys : ∀ r, key r
 example : explore ([0,1,2] : List Nat) (fun n : Nat => n % 3) 0
     (fun n => [n+1]) = [2,1,0] := by decide
 
-/-- info: 'ModalDistribution.LowerBound.FiniteRepresentativeReachability.explore_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteRepresentativeReachability.explore_spec' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms explore_spec
 
-/-- info: 'ModalDistribution.LowerBound.FiniteRepresentativeReachability.check_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteRepresentativeReachability.check_spec' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms check_spec
 

@@ -105,7 +105,8 @@ theorem simulate_seed {F H J K : History P E} {p : P} {label : MaybeEvent E}
     seed within withinJ fresh freshJ
   exact ⟨withinJ,freshJ,⟨types,summary,outside⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.simulate_nonseed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.simulate_nonseed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms simulate_nonseed
 

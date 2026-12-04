@@ -87,7 +87,8 @@ theorem correlation_changes :
 
 end Compression
 
-/-- info: 'ModalDistribution.LowerBound.ValueRelabelObstruction.Compression.correlation_changes' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ValueRelabelObstruction.Compression.correlation_changes' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Compression.correlation_changes
 

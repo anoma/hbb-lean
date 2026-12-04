@@ -177,7 +177,8 @@ theorem hidden_supported
   · exact quorum
   · exact decision
 
-/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.hidden_supported' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.hidden_supported' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hidden_supported
 

@@ -215,7 +215,8 @@ theorem summary_mem (participants : List P) (F H : History P E) :
     summary participants F H ∈ allStates participants.length F.val.toList.length :=
   (allStates_spec _ _ _).mpr (summary_shape participants F H)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationState.summary_eq_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationState.summary_eq_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms summary_eq_iff
 

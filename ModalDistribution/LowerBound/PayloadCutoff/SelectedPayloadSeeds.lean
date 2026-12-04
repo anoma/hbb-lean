@@ -124,7 +124,8 @@ theorem normalized_seed
   · intro x member value
     exact SeedNormalizationTransport.seedTarget f e image (serves x member value)
 
-/-- info: 'ModalDistribution.LowerBound.SelectedPayloadSeeds.normalized_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SelectedPayloadSeeds.normalized_seed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms normalized_seed
 

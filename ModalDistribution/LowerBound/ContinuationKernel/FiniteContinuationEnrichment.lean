@@ -116,7 +116,8 @@ theorem enrich (T : Topology (signature V) P)
     (InitialContinuationAnchors.seed_subset participants values F)
     (InitialContinuationAnchors.null_initial participants allP values F) noNewSlow checks
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationEnrichment.enrich' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationEnrichment.enrich' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms enrich
 

@@ -92,7 +92,8 @@ theorem protocol_hiding
     (checks : ∀ values : List V, ExposureSeedFiniteTest.Checks F participants values learners T κ B)
     (clean : Clean F)
     (seedInput : SeedInput F) :
-    (protocol F T κ B participants allP learners anchor exposure stable total checks clean seedInput).HidingCompletion :=
+    (protocol F T κ B participants allP learners anchor exposure stable total checks clean
+      seedInput).HidingCompletion :=
 by
   intro M run valid Live Vis sequential down visible
   let values := learners ++ arguments M.history
@@ -120,7 +121,8 @@ theorem protocol_preserves_seed
   intro w hw A _
   exact ⟨PaddedEcho.run T κ ∅ F,fun _ ht _ _ => .seed ht,rfl,PaddedEcho.run_corr ..,hw⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
 
@@ -149,7 +151,8 @@ theorem protocol_fastGuarantees
   · intro M _ fair allLive unique a member v proposed p
     exact fair.2.2.2.2.2 allLive unique a member v proposed p
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_fastGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_fastGuarantees' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_fastGuarantees
 

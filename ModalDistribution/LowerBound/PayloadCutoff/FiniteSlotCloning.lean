@@ -270,11 +270,13 @@ theorem select_complete [DecidableEq F] [DecidableEq T] [DecidableEq L]
       ((FiniteHomogeneousTriple.mem_triples families a b c).mpr ⟨ha,hb,hc⟩)
     exact (absent checked).elim
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSlotCloning.extract' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSlotCloning.extract' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms extract
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSlotCloning.select_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSlotCloning.select_complete' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_complete
 

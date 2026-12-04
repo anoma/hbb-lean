@@ -131,7 +131,8 @@ theorem rejected_seed (T : Topology (signature V) P)
       change corrOf (symbols 0).toBase _ p _ _ _ at original
       simp only [PaddedEcho.run_corr] at original; exact original⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.rejected_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.rejected_seed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms rejected_seed
 

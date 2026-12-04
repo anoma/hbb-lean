@@ -180,7 +180,8 @@ theorem transfer_nonempty_of_summary (participants : List P) (allP : ∀ p, p �
     ∃ L : History P E, L.val ⊆ J.val ∧ SameCut F H J K L ∧ ∃ z, z ∈ L.val :=
   transfer_cut_nonempty (summary_spec participants allP same) K within nonempty
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierTypes.Executable.transfer_of_summary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteFrontierTypes.Executable.transfer_of_summary' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms transfer_of_summary
 

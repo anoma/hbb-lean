@@ -122,7 +122,8 @@ theorem parameters (f : HistoryListAutomorphism.ListIso (W P V))
   exact PayloadSeedTransport.parameters_of_protocol payload Next T participants allP values allV learners
     bases basis table B stable environment correct hidden H G (payload_image f e payload image) transformed input
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedAcceptanceTransport.parameters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedAcceptanceTransport.parameters' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms parameters
 

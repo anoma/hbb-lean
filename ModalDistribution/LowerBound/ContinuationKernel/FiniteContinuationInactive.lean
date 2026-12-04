@@ -143,7 +143,8 @@ theorem guard_of_inactive
     (successors participants values learners bases table B A) X subset postfixed
     (atHistory participants A H a v) (ofHistory initial valid)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationInactive.guard_of_inactive' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationInactive.guard_of_inactive' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms guard_of_inactive
 

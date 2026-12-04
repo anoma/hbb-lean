@@ -172,7 +172,8 @@ theorem fast_agreement
     exact public_echoes_agree clean rules seq (fast_public_echo clean rules seq hd label)
       (fast_public_echo clean rules seq he (ofEvent_iff.mp el).1)
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Fast.fast_agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Fast.fast_agreement' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fast_agreement
 

@@ -69,7 +69,6 @@ def Rules (F : History P (signature V).EventType)
     (H : History P (signature V).EventType) : Prop :=
   ∀ w ∈ H.val, ∀ A, w.event = .some A → Step F T κ B learners code tag w
 
-
 theorem echo_rule
     {F H : History P (signature V).EventType} {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
@@ -155,7 +154,8 @@ theorem agreement
     (fun _ mem _ _ label => ready_rule fresh rules mem label)
     (fun _ mem _ _ label => slow_rule rules mem label) edge left right
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Fast.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Fast.agreement' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms agreement
 

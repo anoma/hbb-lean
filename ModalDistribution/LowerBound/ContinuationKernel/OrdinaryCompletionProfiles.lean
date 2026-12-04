@@ -68,7 +68,8 @@ theorem final_correlation_eq
     κ observer H.val = κ observer J.val :=
   exposure observer _ _ (sequential_iff sub newOnly liveSequential)
 
-/-- info: 'ModalDistribution.LowerBound.OrdinaryCompletionProfiles.fair_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.OrdinaryCompletionProfiles.fair_completion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_completion
 

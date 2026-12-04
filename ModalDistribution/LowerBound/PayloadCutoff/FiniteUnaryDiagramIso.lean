@@ -208,7 +208,8 @@ theorem realized (allP : ∀ p, p ∈ participants)
     e (fun w hw => labels w ((nodes_mem source w).mp hw))
   exact ⟨f,fun w hw => agrees w ((nodes_mem source w).mpr hw)⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryDiagramIso.realized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryDiagramIso.realized' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realized
 

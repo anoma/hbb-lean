@@ -100,11 +100,13 @@ theorem originalAgreementCheck_spec (T : Topology (signature V) P)
 
 end Executable
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.originalSeedAgreement_of_extension' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.originalSeedAgreement_of_extension' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms originalSeedAgreement_of_extension
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.originalAgreementCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.originalAgreementCheck_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Executable.originalAgreementCheck_spec
 

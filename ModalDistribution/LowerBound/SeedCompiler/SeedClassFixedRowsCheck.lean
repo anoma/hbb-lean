@@ -100,7 +100,8 @@ theorem check_of_zero (T : Topology (signature V) P)
   intro M valid p
   exact ZeroBudgetExposureRows.correlation_eq_relation (table_exposure table) stable zero valid p observer
 
-/-- info: 'ModalDistribution.LowerBound.SeedClassFixedRowsCheck.check_iff_fixedRows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClassFixedRowsCheck.check_iff_fixedRows' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms check_iff_fixedRows
 

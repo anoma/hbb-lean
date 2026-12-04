@@ -346,11 +346,13 @@ theorem finite_family (participants : List P) (allP : ∀ p, p ∈ participants)
           exact patterns left oldLeft
         · exact coherent left oldLeft right oldRight unequal
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCopies.PairPattern.of_fresh' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCopies.PairPattern.of_fresh' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms PairPattern.of_fresh
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCopies.finite_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCopies.finite_family' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms finite_family
 

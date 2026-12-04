@@ -144,7 +144,8 @@ theorem sameState_add_seed {F H J K : History P E} {p : P} {label : MaybeEvent E
     rw [outside_add_seed_iff withinH seed,outside_add_seed_iff withinJ seed]
     exact outside q
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.sameState_add_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.sameState_add_seed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms sameState_add_seed
 

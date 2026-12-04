@@ -117,11 +117,13 @@ theorem exposureCode_supported (κ : Correlation (signature V) P) (exposure : Ex
     κ p H.val a ∈ (exposureCode κ participants learners).rows :=
   rows_complete κ exposure participants allP learners H p member
 
-/-- info: 'ModalDistribution.LowerBound.FiniteExposureRows.exposureCode_supported' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteExposureRows.exposureCode_supported' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exposureCode_supported
 
-/-- info: 'ModalDistribution.LowerBound.FiniteExposureRows.Code.ofList' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteExposureRows.Code.ofList' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Code.ofList
 

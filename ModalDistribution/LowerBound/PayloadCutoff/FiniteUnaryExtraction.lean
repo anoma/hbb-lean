@@ -72,7 +72,8 @@ theorem select_complete (participants : List P) (allP : ∀ p, p ∈ participant
     exact token_injective bound (histories i) equal
   · simp only [slots_length] at large ⊢; exact large
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryExtraction.select_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryExtraction.select_complete' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_complete
 

@@ -281,11 +281,13 @@ theorem synthesized_depth_eq_firstOn (T : Topology (signature V) P)
     (firstCap_eq_firstOn T participants allP values allV learners anchor bases basis table B
       stable total nonempty bound)
 
-/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.complete' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms complete
 
-/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.select_iff_realizableOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.select_iff_realizableOn' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_iff_realizableOn
 

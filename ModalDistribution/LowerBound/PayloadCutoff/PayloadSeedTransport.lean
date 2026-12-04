@@ -122,7 +122,8 @@ theorem parameters_of_protocol (f : V ≃ V)
     (InitialContinuationAnchors.permissions Q T (fromTable table) participants values G renamedSeed)
     renamedEnv renamedCorrect (PayloadProtocolTransport.hiding_completion f Proto hide)
 
-/-- info: 'ModalDistribution.LowerBound.PayloadSeedTransport.parameters_of_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadSeedTransport.parameters_of_protocol' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms parameters_of_protocol
 

@@ -210,11 +210,13 @@ theorem select_all_targets
     participants allP values allV learners x hx
   exact SeedTargetEnumeration.target_eq matching (eligible k hk) ▸ serves k hk
 
-/-- info: 'ModalDistribution.LowerBound.SeedWitnessExtraction.select_and_build' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedWitnessExtraction.select_and_build' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_and_build
 
-/-- info: 'ModalDistribution.LowerBound.SeedWitnessExtraction.select_all_targets' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedWitnessExtraction.select_all_targets' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_all_targets
 

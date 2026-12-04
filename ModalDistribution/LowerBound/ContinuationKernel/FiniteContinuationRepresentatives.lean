@@ -119,11 +119,13 @@ theorem normalized_representative (participants : List P) (allP : ∀ p, p ∈ p
       (FiniteContinuationState.summary participants A (normalized A H ps)) = some J :=
   normalized_covered participants allP A H (reps_initial participants A member) nonempty ps
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentatives.lookup_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentatives.lookup_complete' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms lookup_complete
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentatives.normalized_representative' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentatives.normalized_representative' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms normalized_representative
 

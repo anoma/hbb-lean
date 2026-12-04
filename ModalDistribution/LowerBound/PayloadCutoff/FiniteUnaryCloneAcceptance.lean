@@ -240,11 +240,13 @@ theorem parameters
   exact FiniteSeedAcceptanceTransport.parameters f e payload T table B participants allP values allV
     learners bases basis stable _ _ image normal accepted
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.realized' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.realized' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realized
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.parameters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.parameters' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms parameters
 

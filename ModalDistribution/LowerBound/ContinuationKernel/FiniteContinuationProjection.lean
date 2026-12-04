@@ -193,11 +193,13 @@ theorem guard_of_projection (T : Topology (signature V) P)
       exact edgeL p)
     exact (different (valueEq.symm.trans equal)).elim
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationProjection.Tracking.path' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationProjection.Tracking.path' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Tracking.path
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationProjection.guard_of_projection' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationProjection.guard_of_projection' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms guard_of_projection
 

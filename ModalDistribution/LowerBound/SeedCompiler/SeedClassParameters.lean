@@ -42,7 +42,8 @@ theorem seedInput_of_image
     (SeedNormalizationTransport.past_member f e u _).mpr ⟨s,sd,rfl⟩,
     (SeedNormalizationTransport.critical_label f e s ⟨.propose,[v]⟩ trivial).mpr sl⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.seedAgreement_of_extension' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.seedAgreement_of_extension' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms seedAgreement_of_extension
 

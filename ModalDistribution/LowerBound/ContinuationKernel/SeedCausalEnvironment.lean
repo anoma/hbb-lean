@@ -90,7 +90,8 @@ theorem Projection.graft_correlation {F H J : History P (signature V).EventType}
   ExposureProfileOrder.correlation_of_sequential_mono exposure stable participants allP
     valid (fun _ => proj.graft_sequential D within) p q edge
 
-/-- info: 'ModalDistribution.LowerBound.SeedCausalProjection.Projection.graft_correlation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedCausalProjection.Projection.graft_correlation' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Projection.graft_correlation
 

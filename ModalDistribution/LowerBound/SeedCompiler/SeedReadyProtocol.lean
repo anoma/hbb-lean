@@ -164,7 +164,8 @@ theorem protocol_hiding
     (total : ∀ p h a b, κ p h a b)
     (checks : ExposureSeedFiniteTest.Checks F participants values learners T κ B)
     (seedInput : SeedInput F) :
-    (protocol F T κ B participants allP values allV learners anchor exposure stable total checks seedInput).HidingCompletion :=
+    (protocol F T κ B participants allP values allV learners anchor exposure stable total checks
+      seedInput).HidingCompletion :=
   complete_hidden F T κ B participants allP values allV learners anchor exposure stable total checks
 
 theorem protocol_preserves_seed
@@ -182,7 +183,8 @@ theorem protocol_preserves_seed
   intro w hw A _
   exact ⟨PaddedEcho.run T κ ∅ F,fun _ ht _ _ => .seed ht,rfl,PaddedEcho.run_corr ..,hw⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedReady.protocol_correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
 

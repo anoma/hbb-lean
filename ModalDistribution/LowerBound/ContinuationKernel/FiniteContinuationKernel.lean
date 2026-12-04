@@ -21,7 +21,8 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
-open ExposureProfileEnvironment (Table QuorumBasis fromTable table_exposure environmentCheck environmentCheck_spec rowCheck)
+open ExposureProfileEnvironment (Table QuorumBasis fromTable table_exposure environmentCheck environmentCheck_spec
+  rowCheck)
 open ExposureSeedFiniteTest (liveLists)
 open ExposureSeedFiniteTest.Executable (worldDecidableEq safeCheck safeCheck_spec quorumCheck quorumCheck_spec)
 open FiniteFrontierExtension FiniteContinuationRepresentatives ExposureContinuationSupport
@@ -187,7 +188,6 @@ theorem baseSafe_spec (T : Topology (signature V) P)
   simp only [baseSafe,found]
   exact safeCheck_spec T participants allP values allV bases basis table B stable F H n.learner n.value
 
-
 /-- Support is a semantic invariant used only to prove necessity of the
 computed kernel. It is not queried by any executable definition above. -/
 def SupportedNode (Proto : Protocol (signature V) P (symbols 0).toBase)
@@ -312,7 +312,8 @@ theorem supported_check
     A F within permissions environment correct
     (supportedNode_of_history Proto participants allP A T (fromTable table) B found supported)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.supported_check' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.supported_check' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms supported_check
 

@@ -120,7 +120,8 @@ theorem execution (Proto : Protocol (signature V) P (symbols 0).toBase)
     cases null.symm.trans label
   exact ⟨M,old,rfl,(PaddedEcho.run_corr ..).symm,prior⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedFamilySeals.graft_environment_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedFamilySeals.graft_environment_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms graft_environment_iff
 

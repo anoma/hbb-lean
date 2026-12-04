@@ -132,7 +132,8 @@ theorem checksCheck_spec (T : Topology (signature V) P)
       · exact (quorumCheck_spec T bases basis live b).mp quorum
       · exact fun w hw u label => unique w (mem_toList.mpr hw) u (allV u) label
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationChecks.Executable.checksCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationChecks.Executable.checksCheck_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checksCheck_spec
 

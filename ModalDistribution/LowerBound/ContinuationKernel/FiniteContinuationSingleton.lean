@@ -106,7 +106,8 @@ theorem checks (T : Topology (signature V) P)
     exact guarded T participants allP values allV learners bases basis table B stable A F
       (normalized A H live) (normalized_initial (reps_initial participants A member) nonempty live) b v
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationSingleton.checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationSingleton.checks' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checks
 

@@ -162,7 +162,8 @@ theorem Supported.normalize
     null_extension_execution Proto T κ A permissions execution extension,validN,
     delivery_mono extension.1 delivery⟩
 
-/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.Supported.extend' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.Supported.extend' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Supported.extend
 

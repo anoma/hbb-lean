@@ -168,7 +168,8 @@ theorem seedInput_of_cover (F : History P (Event V))
   obtain ⟨d,member,input⟩ := covers t ht
   exact input t member a v label
 
-/-- info: 'ModalDistribution.LowerBound.SeedProvenance.target_cone_input' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedProvenance.target_cone_input' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms target_cone_input
 

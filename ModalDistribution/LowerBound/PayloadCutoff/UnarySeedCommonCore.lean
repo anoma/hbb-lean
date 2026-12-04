@@ -167,7 +167,8 @@ theorem shared_payload_fixed (payload : V ≃ V) {H K : Hist P V} {v u : V}
       payload_world_fixed payload normal left right different w (shared_members H K member listed)
     _ = xs := List.map_id _
 
-/-- info: 'ModalDistribution.LowerBound.UnarySeedCommonCore.payload_world_fixed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.UnarySeedCommonCore.payload_world_fixed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms payload_world_fixed
 

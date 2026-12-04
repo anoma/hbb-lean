@@ -198,7 +198,8 @@ theorem relationCheck_spec [DecidableEq P] [DecidableEq V]
     relationCheck table anchor a b = true ↔ relation (ExposureProfileEnvironment.fromTable table) anchor a b := by
   rfl
 
-/-- info: 'ModalDistribution.LowerBound.ZeroBudgetExposureRows.correlation_eq_relation' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ZeroBudgetExposureRows.correlation_eq_relation' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correlation_eq_relation
 

@@ -141,11 +141,13 @@ theorem reverse_auxiliary_common_iff
   rw [FiniteUnaryFreshCopy.commonLabels_mem]
   exact reverse_auxiliary_iff same aligned sourceBound left right
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairAlignment.reverse_world_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairAlignment.reverse_world_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms reverse_world_iff
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairAlignment.reverse_past_iff' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairAlignment.reverse_past_iff' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms reverse_past_iff
 

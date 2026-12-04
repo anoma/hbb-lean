@@ -42,7 +42,6 @@ theorem clean_of_alphabet
   · intro a v label
     exact FiniteSeedLabels.alphabet_no_fast values bound a v (label ▸ listed w hw)
 
-
 def Fresh (F : History P (signature V).EventType) (tag : Nat) : Prop :=
   ∀ w ∈ F.val, ∀ v : V,
     w.event ≠ .some (echoAtom tag v) ∧ w.event ≠ .some (readyAtom tag v)

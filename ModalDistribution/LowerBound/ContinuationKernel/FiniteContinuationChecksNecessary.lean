@@ -64,7 +64,8 @@ theorem checks_of_protocol
       A F within permissions environment correct
       (normalized_initial (reps_initial participants A represented) nonempty live) supported
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationChecks.checks_of_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationChecks.checks_of_protocol' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checks_of_protocol
 

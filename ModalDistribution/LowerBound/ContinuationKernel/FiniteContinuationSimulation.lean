@@ -251,7 +251,8 @@ theorem simulate_extension {F H J Target : History P E}
   simulate_extension_bounded F Target (missing Target H).length H J same subset initial
     (Nat.le_refl _)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.simulate_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.simulate_extension' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms simulate_extension
 

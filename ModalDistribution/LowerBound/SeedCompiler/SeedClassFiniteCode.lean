@@ -90,7 +90,8 @@ theorem fixedRows (T : Topology (signature V) P) (table : Table P V) (B : V → 
     (ExposureProfileEnvironment.table_exposure table) stable zero valid p observer]
   exact (code_related T table B admitted observer values allV defaultValue a b).symm
 
-/-- info: 'ModalDistribution.LowerBound.SeedClassFiniteCode.fixedRows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClassFiniteCode.fixedRows' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fixedRows
 

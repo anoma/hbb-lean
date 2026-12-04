@@ -440,11 +440,13 @@ def parameters (F D : History P E) (sub : F.val ⊆ D.val)
   retain := retain
   initial := initial
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedErasure.image_summary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedErasure.image_summary' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms image_summary
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedErasure.encode_height' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedErasure.encode_height' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms encode_height
 

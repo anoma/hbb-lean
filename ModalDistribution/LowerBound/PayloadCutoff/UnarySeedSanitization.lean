@@ -237,7 +237,8 @@ theorem slow_payload_of_unique {F : Hist P V} (input : SeedReady.SeedInput F)
   simp at hs
   exact hs
 
-/-- info: 'ModalDistribution.LowerBound.UnarySeedSanitization.full_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.UnarySeedSanitization.full_seed' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms full_seed
 

@@ -108,7 +108,8 @@ theorem safe_of_summary_eq {T : Topology (signature V) P}
   safe_iff exposure stable
     ((FiniteContinuationState.summary_eq_iff participants allP A J K).mp same).summary within a v
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationSemantics.safe_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationSemantics.safe_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms safe_iff
 

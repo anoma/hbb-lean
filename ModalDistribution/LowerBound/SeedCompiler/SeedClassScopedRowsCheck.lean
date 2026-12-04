@@ -79,7 +79,8 @@ theorem check_of_protected_zero (T : Topology (signature V) P)
     (SeedClass.fixedRowsOn_of_protected_zero T table B admitted observer
       values allV learners defaultValue stable zero)
 
-/-- info: 'ModalDistribution.LowerBound.SeedClassScopedRowsCheck.check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClassScopedRowsCheck.check_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms check_spec
 

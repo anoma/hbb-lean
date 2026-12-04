@@ -108,7 +108,6 @@ theorem anchorNext_spec (F H₀ N : H P E) :
     have enabled := (anchorEnabled_spec H₀ d).mpr ⟨within,fresh⟩
     simp only [enabled,if_true,List.mem_singleton]
 
-
 def freshNull (F H₀ K : H P E) (p : P) : H P E :=
   add H₀ (freshPast F H₀ K) p †
 
@@ -212,7 +211,8 @@ theorem step_complete (participants : List P) (allP : ∀ p, p ∈ participants)
     apply (anchorNext_spec F J _).mpr
     exact ⟨(p,label,K.val),anchor,withinJ,freshJ,rfl⟩
   · have nonempty := initial.resolve_left anchor
-    obtain ⟨L,withinJ,nonemptyL,freshL,matching⟩ := simulate_nonseed same within nonempty fresh anchor († : MaybeEvent E)
+    obtain ⟨L,withinJ,nonemptyL,freshL,matching⟩ :=
+      simulate_nonseed same within nonempty fresh anchor († : MaybeEvent E)
     have freshJ : (p,†,L.val) ∉ J.val := fun old => freshL (mem_unionHist.mpr (Or.inr old))
     have outsideJ : (p,†,L.val) ∉ F.val := fun old => freshL (mem_unionHist.mpr (Or.inl old))
     obtain ⟨N',member,matching'⟩ := nonseed_complete participants allP withinJ nonemptyL freshJ outsideJ
@@ -247,7 +247,8 @@ theorem next_keys_iff (participants : List P) (allP : ∀ p, p ∈ participants)
     obtain ⟨N',hN',matching⟩ := next_same_key participants allP same.symm hN
     exact List.mem_map.mpr ⟨N',hN',matching.symm.trans equal⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationTransitions.next_same_key' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationTransitions.next_same_key' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms next_same_key
 

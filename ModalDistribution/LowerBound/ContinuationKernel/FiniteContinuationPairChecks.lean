@@ -116,7 +116,8 @@ theorem checks_of_pairs (T : Topology (signature V) P)
       mem_unionHist.mpr (Or.inl opponentInG),
       ⟨proj.normalized A A' (pairWithin G inFamily G inFamily) nonempty live⟩,guarded⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checks_of_pairs
 
