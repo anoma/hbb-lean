@@ -125,17 +125,6 @@ theorem fast_public_echo
     (isSequential_of_events_in (fun w hw _ => H.time_subset hd w hw) sequential)
   exact ⟨e,H.time_subset hd e he,author,el⟩
 
-theorem related_of_edge
-    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
-    (rows : FixedRows T κ B code) {M : Model (signature V) P} (valid : Environment B T κ 0 M)
-    {a b : V} (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b) :
-    code.Related a b := by
-  let p : P := Classical.ofNonempty
-  apply (rows M valid p a b).mp
-  have corr := edge p
-  change corrOf (symbols 0).toBase M p M.history.val a b at corr
-  rwa [valid.2.2] at corr
-
 theorem sequential_in_class_quorum
     {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
     (rows : FixedRows T κ B code) {M : Model (signature V) P} (valid : Environment B T κ 0 M)
@@ -186,7 +175,8 @@ theorem fast_agreement
           cases none
         · obtain rfl := Option.some.inj (keyB.symm.trans key)
           exact cert
-      obtain ⟨w,hw,f,_,keyF,R,hR,members⟩ := ready_cert_has_echo_cert fresh rules he cert
+      obtain ⟨w,hw,f,_,keyF,R,hR,members⟩ :=
+        ready_cert_has_echo_cert (fun _ mem _ label => ready_rule fresh rules mem label) he cert
       obtain ⟨q,hq,seqQ⟩ := sequential_in_class_quorum rows valid keyF hR
       obtain ⟨s,hs,author,sl⟩ := members q hq
       exact public_private_agree clean fresh rules seqQ (fast_public_echo clean rules seqQ hd label)

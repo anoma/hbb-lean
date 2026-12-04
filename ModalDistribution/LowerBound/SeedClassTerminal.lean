@@ -181,13 +181,7 @@ theorem terminal_from_sealed
       ∀ p, IsLive (symbols 0).toBase N p N.history.val →
         OccursAt N p ((symbols 0).toBase.deliver b v) := by
     intro a b v member corrN quorum delivery
-    have related : code.Related a b := by
-      let observer : P := Classical.ofNonempty
-      apply (rows N frame.valid observer a b).mp
-      have edge := corrN observer
-      change corrOf (symbols 0).toBase N observer N.history.val a b at edge
-      rwa [frame.valid.2.2] at edge
-    obtain ⟨c,keyA,keyB⟩ := related
+    obtain ⟨c,keyA,keyB⟩ := related_of_edge rows frame.valid corrN
     have class_mem := code.cover b c keyB
     obtain ⟨R,hR,rlive⟩ := quorum
     have rLive : R ⊆ Live := fun _ hr => (frame.marks _ _).mp (rlive _ hr)
