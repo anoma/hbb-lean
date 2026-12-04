@@ -12,6 +12,9 @@ package "ModalDistribution" where
     ⟨`weak.linter.unnecessarySimpa, true⟩, -- Warn about unnecessary use of simp
   ]
 
+require axiomAudit from git
+  "https://github.com/leanprover-community/axiom-audit" @ "0b885d88a69982cd76990b502742690b80b1a685"
+
 @[default_target]
 lean_lib «ModalDistribution» where
   -- add any library configuration options here

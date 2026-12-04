@@ -833,7 +833,7 @@ theorem correlationImpliesPairwiseQuorumIntersection
       (ts := [l₁, l₂])
       (h := fun r _ => Sat.top (M := M) (w := ⟨r, †, wq.time⟩))
       hSeqDiamond
-  simpa [wq, wTop] using hTopDiamond
+  exact hTopDiamond
 
 /-- Paper: Lemma 8.4.4(2). Universal correlation implies quorum intersection. This is the paper's
 Lemma 8.4.4(2), derived from part 1 by weakening `□` to `♢`. -/

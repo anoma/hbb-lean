@@ -189,7 +189,7 @@ theorem agreement
             (valNow := v₂) (valPast := v₁)
             hRight
         simpa [Sat] using hEq.symm
-  simpa [wTop] using hEquality
+  exact hEquality
 
 /-- Paper-facing modal form of agreement. -/
 theorem agreement_modal

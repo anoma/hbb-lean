@@ -177,7 +177,7 @@ theorem happensBefore_of_accessible {t' t : World P Event}
     (h : t' ≪ t) :
     happensBefore (World.time t') (World.time t) := by
   rcases t' with ⟨p, e, h'⟩
-  exact ⟨p, e, by simpa [happensBefore] using h⟩
+  exact ⟨p, e, h⟩
 
 /-- Accessibility: the non-strict happens-before relation absorbs
 the strict case obtained from accessibility. -/

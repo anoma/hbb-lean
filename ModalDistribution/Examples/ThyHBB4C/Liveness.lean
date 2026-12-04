@@ -42,7 +42,7 @@ theorem live_step (hLive : M ⊨ᵀ ThyLive σ.liveSymb) {φ ψ : Formula S} {p 
     have hlEnd : ⟪t⟫ ⊨[M] ⤒ᶠ σ.live := by
       apply (Sat.atEnd M t _).mpr
       have htp' : t.place = p := htp
-      simpa only [htp'] using hl
+      rw [htp']; exact hl
     exact Sat.iff_mpr M t (thyLive_liveAlways hLive (M.time_le_of_mem ht)) hlEnd
   exact hRule (PreHistory.happensBeforeEq_refl _)
     ((Sat.sometime M _ _).mpr ⟨t, ht, htp, Sat.and_intro M t hlt hs⟩)
@@ -53,7 +53,7 @@ theorem live_at_event (hLive : M ⊨ᵀ ThyLive σ.liveSymb) {p : P}
     (ht : t ∈ M.history.val) (htp : t.place = p) : ⟪t⟫ ⊨[M] σ.live := by
   have hlEnd : ⟪t⟫ ⊨[M] ⤒ᶠ σ.live := by
     apply (Sat.atEnd M t _).mpr
-    simpa only [htp] using hl
+    rw [htp]; exact hl
   exact Sat.iff_mpr M t (thyLive_liveAlways hLive (M.time_le_of_mem ht)) hlEnd
 
 /-- The events at which a voting rule can fire for the members of a quorum `Q`:

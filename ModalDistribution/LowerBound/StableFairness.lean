@@ -236,7 +236,7 @@ theorem livenessTwo (hdist : DistinctSymbols σ) (h : ProtocolRules M σ) {a b v
     have hl := ((Sat.and M t _ _).mp hs).1
     have hEnd := Sat.iff_mp M t (thyLive_liveAlways h.thyLive (M.time_le_of_mem ht)) hl
     have hfinal := (Sat.atEnd M t _).mp hEnd
-    simpa only [htp] using hfinal
+    rw [htp] at hfinal; exact hfinal
   have hzero : ⊨[M] □ᶠ↓[[b]] (σ.live ∧ᶠ σ.vote b v 0) := by
     intro p0
     refine quorum_exists_iff.mpr ⟨Q, hQ, fun q hq => ?_⟩

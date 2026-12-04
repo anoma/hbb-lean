@@ -160,8 +160,8 @@ theorem envOK_of_no_z (σ : ProtocolSignature S) (N : Nat)
     have hs := Params.isSequential_mono hsub (hseq p hp)
     change Sat.check M (fun q => isSequential (Event := S.EventType) q w.time) [L,L] Set.univ
     intro U hU V hV
-    have hU' : ∀ p ∈ Q, p ∈ U := by simpa [hT, topology, hLO, principal] using hU
-    have hV' : ∀ p ∈ Q, p ∈ V := by simpa [hT, topology, hLO, principal] using hV
+    have hU' : ∀ p ∈ Q, p ∈ U := by exact hU
+    have hV' : ∀ p ∈ Q, p ∈ V := by exact hV
     exact ⟨p, ⟨⟨trivial, hU' p hp⟩, hV' p hp⟩, hs⟩
   · subst a
     subst b

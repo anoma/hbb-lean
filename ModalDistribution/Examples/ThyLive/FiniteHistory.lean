@@ -75,7 +75,7 @@ theorem no_live_event
       obtain ⟨f, hf, hfPlace, hfDepth⟩ := (Sat.sometime M wEnd _).mp hSome
       have hfEnd : ⟪f⟫ ⊨[M] ⤒ᶠ (Formula.predicate0 liveSymb) := by
         apply (Sat.atEnd M f _).mpr
-        simpa only [hfPlace] using hEnd
+        rw [hfPlace]; exact hEnd
       have hfLive : ⟪f⟫ ⊨[M] Formula.predicate0 liveSymb :=
         Sat.iff_mpr M f (hAlways (M.time_le_of_mem hf)) hfEnd
       exact ⟨f, hf, hfLive, hfDepth⟩
