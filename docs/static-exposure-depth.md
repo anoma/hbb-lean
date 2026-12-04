@@ -1,5 +1,9 @@
 # Exact synthesis when admitted exposure rows are fixed
 
+**Later result, update 06:** exact synthesis now needs fixed rows only on the
+protected scope and its related rows. Unrelated unprotected rows may change.
+[Latest scope and checked compiler](protected-exposure-depth.md)
+
 Update 05. Archive:
 `hbb-lean-impossibility-2026-12-03-update-05-static-exposure.zip`.
 

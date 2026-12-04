@@ -1,9 +1,42 @@
 # Verification and proof map
 
+## Update 06: exact synthesis with fixed protected exposure rows
+
+The exact finite optimizer now permits changing unprotected rows. Zero
+budgets on protected learners suffice even when other budgets are positive.
+A finite scope check recognizes the more general case of fixed protected
+rows and fixed rows related to them. The actual returned protocol attains
+the original protected optimum with the original environment, hiding,
+`ThyLive`, `FastGuarantees` and depth-three fast witnesses. General changing
+protected rows and exposure-only binary sufficiency remain open.
+[Algorithm, strict extension example and proofs](protected-exposure-depth.md)
+
 The protocol constructions listed here are kernel-checked Lean developments.
 They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
+
+All names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Exact optimizer and fast compiler under the scoped check | `ProtectedExposureSynthesis.checked_rows` | [ProtectedExposureSynthesis.lean](../ModalDistribution/LowerBound/ProtectedExposureSynthesis.lean) |
+| Automatic case with zero protected budgets | `ProtectedExposureSynthesis.protected_zero` | [ProtectedExposureSynthesis.lean](../ModalDistribution/LowerBound/ProtectedExposureSynthesis.lean) |
+| Finite scope test equivalent to the row condition | `SeedClassScopedRowsCheck.check_spec` | [SeedClassScopedRowsCheck.lean](../ModalDistribution/LowerBound/SeedClassScopedRowsCheck.lean) |
+| Unchanged original environment after reducing only protected budgets | `SeedClass.Scoped.environment_eq_reduced` | [SeedClassScopedBounds.lean](../ModalDistribution/LowerBound/SeedClassScopedBounds.lean) |
+| Original arbitrary-protocol feasibility equals finite acceptance | `SeedClassScopedOptimum.select_iff_realizableOn` | [SeedClassScopedOptimum.lean](../ModalDistribution/LowerBound/SeedClassScopedOptimum.lean) |
+| Actual returned fast protocol, witnesses and local evaluator | `SeedClassScopedOptimumSearch.Fast.compiled`; `compiled_fast_three`; `perform_spec` | [SeedClassScopedOptimumFast.lean](../ModalDistribution/LowerBound/SeedClassScopedOptimumFast.lean) |
+| Checked instance outside the all-rows-fixed class | `ProtectedExposureExecution.scoped_passes`; `not_fixed_rows` | [ProtectedExposureExecution.lean](../ModalDistribution/LowerBound/ProtectedExposureExecution.lean) |
+| Seed completion tests reduce to exact cone pairs | `SeedPairLocality.checks_of_pairs`; `pairs_of_extension` | [SeedPairLocality.lean](../ModalDistribution/LowerBound/SeedPairLocality.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.ProtectedExposureExecution
+python3 scripts/check-update-06.py
+```
+
+[Update-06 build record](verification-run-update-06.txt) ·
+[Update-06 source and documentation audit](verification-source-update-06.json)
 
 ## Update 05: exact synthesis for fixed admitted exposure rows
 

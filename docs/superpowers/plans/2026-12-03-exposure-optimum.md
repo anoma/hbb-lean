@@ -73,3 +73,12 @@ The entire original correlation program and budget environment are retained.
 All-zero budgets pass the check. Remaining research: changing admitted rows,
 exposure-only binary sufficiency, and an exact infinite-payload optimizer.
 See [the new result](../../static-exposure-depth.md).
+
+## Update 06 checkpoint
+
+- Completed exact finite synthesis for fixed protected and coded rows; unrelated unprotected rows may change.
+- Completed automatic entry point with zero budgets only on protected learners.
+- Completed actual-output fast compiler and specified-author honest depth-three fast witnesses.
+- Checked a two-participant example satisfying the original stability/environment assumptions that passes the scoped check and fails the all-row check.
+- Added cut-transfer finite summaries and pair-locality of seed completion tests as supporting results.
+- Still open: exact general changing-protected-row synthesis and exposure-only binary/infinite-payload sufficiency.

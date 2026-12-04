@@ -2,6 +2,15 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 06: exact synthesis with fixed protected exposure rows.** Only
+protected rows and their related rows need be fixed. Unrelated unprotected
+rows may change and have positive budgets. Zero protected budgets suffice.
+The finite optimizer returns the original optimum and runnable rules with
+all original contracts and the fast path. A checked two-participant example
+passes the new scope test and fails update 05's test. General changing
+protected rows and exposure-only binary sufficiency remain open.
+[New scope, algorithm and proofs](docs/protected-exposure-depth.md)
+
 **Update 05: exact synthesis for fixed admitted exposure rows.** A finite
 check selects this class, including every zero-budget exposure instance.
 The compiler now handles non-total correlation and empty rows while retaining

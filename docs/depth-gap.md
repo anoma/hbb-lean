@@ -1,5 +1,16 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 06: exact synthesis with fixed protected exposure rows
+
+The exact finite optimizer now permits changing unprotected rows. Zero
+budgets on protected learners suffice even when other budgets are positive.
+A finite scope check recognizes the more general case of fixed protected
+rows and fixed rows related to them. The actual returned protocol attains
+the original protected optimum with the original environment, hiding,
+`ThyLive`, `FastGuarantees` and depth-three fast witnesses. General changing
+protected rows and exposure-only binary sufficiency remain open.
+[Algorithm, strict extension example and proofs](protected-exposure-depth.md)
+
 ## Update 05: exact synthesis for fixed admitted exposure rows
 
 A finite profile check now selects every exposure instance whose admitted

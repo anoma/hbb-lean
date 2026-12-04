@@ -1,5 +1,9 @@
 # Computing depth when correlation ignores delivery labels
 
+**Later result, update 06:** exact synthesis now needs fixed rows only on the
+protected scope and its related rows. Unrelated unprotected rows may change.
+[Latest scope and checked compiler](protected-exposure-depth.md)
+
 **Update 05:** finite exposure tables with fixed admitted rows now have an
 exact executable optimizer and fast compiler; every zero-budget instance is
 included. This does not change the negative program-class results below.

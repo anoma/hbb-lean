@@ -1,5 +1,9 @@
 # Computing optimum depth for finite exposure instances
 
+**Later result, update 06:** exact synthesis now needs fixed rows only on the
+protected scope and its related rows. Unrelated unprotected rows may change.
+[Latest scope and checked compiler](protected-exposure-depth.md)
+
 **Update 05 extends this result to every exposure table with fixed admitted
 rows, including all zero-budget instances, non-total correlations and empty
 rows.** The remainder of this page records the constant-total construction
