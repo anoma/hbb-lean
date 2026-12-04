@@ -130,9 +130,6 @@ def Env (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (M : Mdl P V) : Prop :=
   M.learner = T ∧ corrOf (base V) M = κ ∧ ∃ p, isSequential p M.history.val
 
-def Present (H : H P V) (p : P) (l v : V) : Prop :=
-  ∃ w ∈ H.val, w.place = p ∧ w.event = .some ⟨.deliverSlow,[l,v]⟩
-
 /-- Terminal obligations are relevant precisely when both participants are live. -/
 def Fair (ls : List V) (M : Mdl P V) : Prop :=
   (M ⊨ᵀ ThyLive (base V).liveSymb) ∧

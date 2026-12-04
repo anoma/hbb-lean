@@ -13,11 +13,10 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (View view Matches signs Seen Own Cert)
+open GuardedLearner (Hist echoAtom)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
-
-abbrev Hist (P V : Type) := History P (signature V).EventType
 
 structure Config (P V : Type) [Nonempty P] where
   seed : History P (signature V).EventType
@@ -56,8 +55,6 @@ inductive Action (V : Type) (r : Nat) where
   | seal (C : Set V)
   | echoR (C : Set V) (v : V)
   | readyR (C : Set V) (v : V)
-
-def echoAtom (a v : V) : (signature V).EventType := ⟨.echo,[a,v]⟩
 
 def Action.atom {r : Nat} (act : Action V r)
     (code : HBB4.FrozenRecovery.Concrete.Code V) (tag : Nat) : (signature V).EventType :=

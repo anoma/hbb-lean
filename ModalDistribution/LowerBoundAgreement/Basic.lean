@@ -43,22 +43,4 @@ abbrev Correlation (S : Signature) (P : Type) :=
 def corrOf (σ : ProtocolSignature S) (M : Model S P) : Correlation S P :=
   fun p h a b => ⟨σ.correlationSymb, [a, b]⟩ ∈ M.predInterp p h
 
-/-- Causal monotonicity of a correlation relation: `CausalMonotonicity M σ` for
-every model carrying it. -/
-def CausallyMonotone (σ : ProtocolSignature S) (κ : Correlation S P) : Prop :=
-  ∀ M : Model S P, corrOf σ M = κ →
-    ModalDistribution.Examples.ThyAgreement.CausalMonotonicity M σ
-
-/-- Whether a participant is marked live by a model at a prehistory. -/
-def IsLive (σ : ProtocolSignature S) (M : Model S P)
-    (p : P) (h : PreHistory P S.EventType) : Prop :=
-  ⟨σ.liveSymb, []⟩ ∈ M.predInterp p h
-
-/-- The environment's safety assumption, ThyAgreement's `correlationSeq`: at every possible
-world, quorums of correlated learners share a participant sequential at that
-world. -/
-def EnvOK (σ : ProtocolSignature S) (M : Model S P) : Prop :=
-  ∀ {w : World P S.EventType}, w.time ⪯ M.history.val → ∀ {a b : S.Value},
-    Correlated M σ.correlationSymb w a b → (⟪w⟫ ⊨[M] ♢ᶠ[[a, b]] Formula.seq)
-
 end ModalDistribution.LowerBoundAgreement

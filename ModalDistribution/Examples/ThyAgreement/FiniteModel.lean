@@ -193,74 +193,16 @@ private def symbols : ProtocolSignature signature where
 private theorem corr (w : World Unit signature.EventType) (a b : signature.Value) :
     Correlated model symbols.correlationSymb w a b := Set.mem_univ _
 
-private theorem uod (w : World Unit signature.EventType) (l v : signature.Value) :
-    UncontestedOrDelivered model symbols w l v := by
-  intro b u n _ hne _
-  exact False.elim (hne (by cases u; cases v; rfl))
-
 private theorem depth (a : signature.Value) : maxDepth model (Correlated model symbols.correlationSymb) a = 0 := by
   apply maxDepth_eq_zero_of_constant
   intro w u
   funext b
   exact propext ⟨fun _ => corr u a b, fun _ => corr w a b⟩
 
-private theorem event_index {w : World Unit signature.EventType} {E : signature.EventType}
-    (h : ⟪w⟫ ⊨[model] Formula.ofEvent E) :
-    ∃ i, i < 8 ∧ w = event i ∧ label i = .some E := by
-  obtain ⟨he, hm⟩ := (Sat.ofEvent model w E).mp h
-  have hw : w ∈ time 8 := by
-    rcases w with ⟨p, e, H⟩
-    change e = .some E at he
-    subst e
-    exact hm
-  obtain ⟨i, hi, rfl⟩ := (mem_time _ 8).mp hw
-  exact ⟨i, hi, rfl, he⟩
-
-private theorem echo_world {w : World Unit signature.EventType} {v : signature.Value}
-    (h : ⟪w⟫ ⊨[model] symbols.echo v) : w = event 1 := by
-  cases v
-  obtain ⟨i, hi, rfl, he⟩ := event_index h
-  have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
-  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [symbols, label, atom] at he ⊢
-
-private theorem deliver_world {w : World Unit signature.EventType} {l v : signature.Value}
-    (h : ⟪w⟫ ⊨[model] symbols.deliver l v) : w = event 3 := by
-  cases l; cases v
-  obtain ⟨i, hi, rfl, he⟩ := event_index h
-  have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
-  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [symbols, label, atom] at he ⊢
-
-private theorem vote_world {w : World Unit signature.EventType} {l v : signature.Value} {n : Nat}
-    (h : ⟪w⟫ ⊨[model] symbols.vote l v n) : w = event 2 ∧ n = 0 := by
-  cases l; cases v
-  obtain ⟨i, hi, rfl, he⟩ := event_index h
-  have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
-  rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
-    simp [symbols, label, atom] at he ⊢
-  all_goals injection he.1 with hn; subst n; simp
-
 private theorem propose_actual : ⟪event 0⟫ ⊨[model] symbols.propose () :=
   (event_actual 0 (by omega) _).mpr rfl
-private theorem echo_actual : ⟪event 1⟫ ⊨[model] symbols.echo () :=
-  (event_actual 1 (by omega) _).mpr rfl
 private theorem deliver_actual : ⟪event 3⟫ ⊨[model] symbols.deliver () () :=
   (event_actual 3 (by omega) _).mpr rfl
-private theorem vote_actual : ⟪event 2⟫ ⊨[model] symbols.vote () () 0 :=
-  (event_actual 2 (by omega) _).mpr rfl
-
-private theorem sometime_actual (w : World Unit signature.EventType)
-    (i : Nat) (hi : i < 8) {φ : Formula signature} (h : ⟪event i⟫ ⊨[model] φ) :
-    ⟪w⟫ ⊨[model] ↕ᶠ φ :=
-  (Sat.sometime model w φ).mpr
-    ⟨event i, (mem_time _ 8).mpr ⟨i, hi, rfl⟩, Subsingleton.elim _ _, h⟩
-
-private theorem cert_at (k : Nat) (hk : 2 < k) :
-    ⟪event k⟫ ⊨[model] symbols.voteCertificate () () 0 := by
-  apply (boxPast (event k) [()] _).mpr
-  exact ⟨event 2, (mem_time _ k).mpr ⟨2, hk, rfl⟩, vote_actual⟩
-
 private theorem protocol : ProtocolCM model symbols := by
   have hdel : ∀ p : Unit, OccursAt model p (symbols.deliver () ()) :=
     fun _ => ⟨event 3, (mem_time _ 8).mpr ⟨3, by omega, rfl⟩, Subsingleton.elim _ _, deliver_actual⟩

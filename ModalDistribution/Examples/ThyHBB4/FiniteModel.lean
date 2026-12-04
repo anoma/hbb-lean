@@ -192,11 +192,6 @@ private def symbols : ProtocolSignature signature where
 private theorem corr (w : World Unit signature.EventType) (a b : signature.Value) :
     Correlated model symbols.correlationSymb w a b := Set.mem_univ _
 
-private theorem uod (w : World Unit signature.EventType) (l v : signature.Value) :
-    UncontestedOrDelivered model symbols w l v := by
-  intro b u n _ hne _
-  exact False.elim (hne (by cases u; cases v; rfl))
-
 private theorem depth (a : signature.Value) : maxDepth model (Correlated model symbols.correlationSymb) a = 0 := by
   apply maxDepth_eq_zero_of_constant
   intro w u

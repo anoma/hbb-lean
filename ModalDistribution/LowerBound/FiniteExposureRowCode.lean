@@ -102,11 +102,6 @@ theorem ofList_unsupported (items : List (Set V)) {C : Set V} (outside : C ∉ i
   classical
   simp [ofList,outside]
 
-/-- Existing finite-value codes embed without changing a single event label. -/
-def ofConcrete (items : List (Set V))
-    (code : HBB4.FrozenRecovery.Concrete.Code V) : Code V :=
-  ⟨items,code.index,fun _ same => code.injective same⟩
-
 end Code
 
 /-- The finite range uses the original correlation rows, not their

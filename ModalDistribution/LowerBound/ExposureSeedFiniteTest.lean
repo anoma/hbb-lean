@@ -455,14 +455,14 @@ private theorem sequential_of_empty_graft {K J F : H P V}
 /-- The finite happy tests imply safety for any single-value proposal history
 after its live participants are sealed. The original proposal may have any
 finite past and need not belong to the seed family. -/
-theorem happy_of_checks
+theorem happy_of_checks_mem
     (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
     (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
     (F : H P V) (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
+    (values : List V) (learners : List V)
     (checks : Checks F participants values learners T κ B)
     (K : H P V) (Live : Set P) (seals : DeepSeals F.val.toList K Live)
-    {b v : V} (learner : b ∈ learners)
+    {b v : V} (learner : b ∈ learners) (value : v ∈ values)
     (valid : Environment B T κ 0 (PaddedEcho.run T κ ∅ K))
     (liveSequential : ∀ p ∈ Live, isSequential p K.val)
     (quorum : ∃ Q ∈ (T b).quorums, Q ⊆ Live)
@@ -493,7 +493,7 @@ theorem happy_of_checks
       fun p hp => keepBase p (liveSequential p ((listed p).mp hp))
     obtain ⟨s,hs,label⟩ := proposal
     have safe : Safe F J T κ B b v :=
-      checks.happy J₀ member rs hrs r hr b learner v (allV v)
+      checks.happy J₀ member rs hrs r hr b learner v value
         jValid jSequential qrs (sealed_unique one r rs hr)
         (sealed_observes hs label r rs hr)
     exact safe_of_graft_mono T κ B exposure stable participants allP keep safe
@@ -509,7 +509,7 @@ theorem happy_of_checks
       apply List.mem_append.mpr
       apply Or.inr
       exact List.mem_flatMap.mpr ⟨E,he,List.mem_flatMap.mpr ⟨A,ha,
-        List.mem_flatMap.mpr ⟨s.place,allP s.place,List.mem_map.mpr ⟨v,allV v,rfl⟩⟩⟩⟩
+        List.mem_flatMap.mpr ⟨s.place,allP s.place,List.mem_map.mpr ⟨v,value,rfl⟩⟩⟩⟩
     apply finish (withProposal E A s.place v) jMember
     · intro w hw u lab
       rcases mem_unionHist.mp hw with old | extra
@@ -522,6 +522,23 @@ theorem happy_of_checks
     · exact ⟨_,mem_unionHist.mpr (Or.inr (append_mem A s.place (.some ⟨.propose,[v]⟩))),rfl⟩
     · exact fun D within p =>
         reseal_after_proposal_graft_mono seals intersection past sk sf within r rs listed hr p
+
+theorem happy_of_checks
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
+    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
+    (F : H P V) (participants : List P) (allP : ∀ p, p ∈ participants)
+    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
+    (checks : Checks F participants values learners T κ B)
+    (K : H P V) (Live : Set P) (seals : DeepSeals F.val.toList K Live)
+    {b v : V} (learner : b ∈ learners)
+    (valid : Environment B T κ 0 (PaddedEcho.run T κ ∅ K))
+    (liveSequential : ∀ p ∈ Live, isSequential p K.val)
+    (quorum : ∃ Q ∈ (T b).quorums, Q ⊆ Live)
+    (unique : ∀ s ∈ K.val, ∀ u : V, s.event = .some ⟨.propose,[u]⟩ → u = v)
+    (proposed : ∃ s ∈ K.val, s.event = .some ⟨.propose,[v]⟩) :
+    Safe F K T κ B b v :=
+  happy_of_checks_mem T κ B exposure stable F participants allP values learners checks K Live seals
+    learner (allV v) valid liveSequential quorum unique proposed
 
 end Transfer
 

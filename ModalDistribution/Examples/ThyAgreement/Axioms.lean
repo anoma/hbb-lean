@@ -60,9 +60,6 @@ def live (σ : ProtocolSignature S) : Formula S := predicate0 σ.liveSymb
 def voteCertificate (σ : ProtocolSignature S) (l v : S.Value) (n : Nat) : Formula S :=
   □ᶠ↓[[l]] (σ.vote l v n)
 
-def echoCertificate (σ : ProtocolSignature S) (l v : S.Value) : Formula S :=
-  □ᶠ↓[[l]] (σ.echo v)
-
 end ProtocolSignature
 
 variable {P : Type} [Nonempty P]

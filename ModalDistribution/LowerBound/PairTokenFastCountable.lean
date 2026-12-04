@@ -122,7 +122,7 @@ namespace Executable
 
 open HubFast.Executable (args proposedCheck proposedCheck_spec allTokenCheck allTokenCheck_spec
   seenCheck seenCheck_spec sequentialCheck sequentialCheck_spec ownEchoCheck ownEchoCheck_spec)
-open SeedReady.Fast.Executable (labelCheck labelCheck_spec)
+open SeedReady.Executable (labelCheck labelCheck_spec)
 
 variable [DecidableEq V]
 

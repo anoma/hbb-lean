@@ -90,10 +90,6 @@ end World
 namespace PreHistory
 def empty : PreHistory P Event := mk []
 
--- Singleton prehistory
-def singleton (t : World P Event) : PreHistory P Event :=
-  mk [t]
-
 -- Construct from a list (allows duplicates)
 /-- Paper: Definition 2.2.6(5) (the "knows of" relation). -/
 def mem (tuple : World P Event) (h : PreHistory P Event) : Prop :=

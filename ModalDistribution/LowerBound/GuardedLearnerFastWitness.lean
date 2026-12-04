@@ -21,6 +21,7 @@ open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
 open HBB4.FrozenRecovery.Concrete (own_iff)
 open HBB4.Stable.Construction (append mem_append append_mem append_subset)
 open SeedReady.Fast.Witness
+open GuardedLearner (Hist)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]

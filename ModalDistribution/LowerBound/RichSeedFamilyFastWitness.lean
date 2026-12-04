@@ -19,7 +19,8 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.Stable.Construction (append_mem append_subset mem_append)
 open RichSeedFamilySafety (Template RootSafe)
 open RichSeedFiniteSlices (Eligible)
-open SeedReady.Fast (echoAtom readyAtom startupAtom)
+open SeedReady (readyAtom)
+open SeedReady.Fast (echoAtom startupAtom)
 open SeedReady.Fast.Witness (parallel_mem parallel_subset mem_parallel initialLabel initial initial_present
   runHistory delivery prefix_proposal prefix_sequential delivery_depth)
 open scoped Formula PreHistory

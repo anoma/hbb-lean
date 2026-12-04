@@ -20,6 +20,7 @@ open ExposureProfileEnvironment (Table QuorumBasis fromTable table_exposure)
 open InitialContinuationAnchors (anchors)
 open ChangingExposureParameters (Parameters)
 open TopologyDepth.Synthesis (Target Within)
+open GuardedLearner (Hist)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
@@ -53,7 +54,7 @@ theorem assumptions (F : Hist P V) (T : Topology (signature V) P)
     (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
     (normal : NormalizedSeed F) (parameters : Parameters T table B participants values learners bases F) :
     Assumptions (config F T participants values allV learners bases table B)
-      (anchors participants values F) participants values learners := by
+      (anchors participants values F) participants learners := by
   let cfg := config F T participants values allV learners bases table B
   refine ⟨allP,fun _ => Iff.rfl,
     (fresh_iff _).mpr

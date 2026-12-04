@@ -52,8 +52,8 @@ def inputCheck (values : List V) (h : PreHistory P (signature V).EventType) (v :
 
 theorem inputCheck_spec (values : List V) (allV : ∀ v, v ∈ values)
     (h : PreHistory P (signature V).EventType) (v : V) :
-    inputCheck values h v = true ↔ GuardedLearnerRecovery.Input h v := by
-  simp only [inputCheck,Bool.or_eq_true,decide_eq_true_eq,proposedCheck_spec,GuardedLearnerRecovery.Input]
+    inputCheck values h v = true ↔ GuardedLearner.Input h v := by
+  simp only [inputCheck,Bool.or_eq_true,decide_eq_true_eq,proposedCheck_spec,GuardedLearner.Input]
   constructor
   · rintro (proposal | ⟨x,_,y,_,different,px,py⟩)
     · exact Or.inl proposal

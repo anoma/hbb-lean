@@ -71,7 +71,7 @@ theorem MaskAction.slow_atom (values : List V) (allV : ∀ v, v ∈ values) (tag
     action.slow.atom (HBB4.FrozenRecovery.Concrete.finiteCode values allV) tag =
       action.atom values tag := by
   cases action <;>
-    simp only [slow,atom,GuardedLearnerRecovery.Action.atom,GuardedLearnerRecovery.echoAtom,
+    simp only [slow,atom,GuardedLearnerRecovery.Action.atom,GuardedLearner.echoAtom,
       HBB4.FrozenRecovery.Concrete.finiteCode,FiniteRecoveryExecutable.encodeMask_spec]
 
 theorem MaskAction.fast_atom (values : List V) (allV : ∀ v, v ∈ values) (tag : Nat)
@@ -79,7 +79,7 @@ theorem MaskAction.fast_atom (values : List V) (allV : ∀ v, v ∈ values) (tag
     action.fast.atom (HBB4.FrozenRecovery.Concrete.finiteCode values allV) tag =
       action.atom values tag := by
   cases action <;>
-    simp only [fast,atom,GuardedLearnerFast.Action.atom,GuardedLearnerFast.echoAtom,
+    simp only [fast,atom,GuardedLearnerFast.Action.atom,GuardedLearner.echoAtom,
       HBB4.FrozenRecovery.Concrete.finiteCode,FiniteRecoveryExecutable.encodeMask_spec]
 
 def enumerate [DecidableEq V] (values : List V) (r : Nat) : List (MaskAction V r) :=

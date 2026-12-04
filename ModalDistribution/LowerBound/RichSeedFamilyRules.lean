@@ -17,7 +17,8 @@ open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open ExposureSeedProjection ExposureSeedExtension
 open RichSeedFamilySafety (Template family)
-open SeedReady.Fast (echoAtom readyAtom startupAtom EchoNE AnyEchoCert CanFast)
+open SeedReady (readyAtom)
+open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert CanFast)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]

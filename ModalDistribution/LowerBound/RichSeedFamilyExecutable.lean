@@ -17,9 +17,11 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open ExposureProfileEnvironment (QuorumBasis)
 open RichSeedFamilySafety (Template)
 open PayloadEnumerationObstruction (eventValues historyValues)
-open SeedReady.Fast (echoAtom readyAtom startupAtom EchoNE AnyEchoCert CanFast)
-open SeedReady.Fast.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec
-  certificateCheck certificateCheck_spec fastCheck fastCheck_spec initialCheck initialCheck_spec)
+open SeedReady (readyAtom)
+open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert CanFast)
+open SeedReady.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec
+  certificateCheck certificateCheck_spec)
+open SeedReady.Fast.Executable (fastCheck fastCheck_spec initialCheck initialCheck_spec)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]

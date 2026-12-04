@@ -21,7 +21,7 @@ open RichSeedFamilySafety (Template family)
 open RichSeedFiniteSlices (finiteHistory Eligible)
 open GuardedLearnerFast.ValuePool (ArgumentsIn arguments arguments_cover)
 open PayloadEnumerationObstruction (eventValues historyValues)
-open SeedReady.Fast.Completion (Fair)
+open SeedClass.Fast.Completion (Fair)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]

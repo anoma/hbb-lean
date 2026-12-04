@@ -19,7 +19,8 @@ open ExposureSeedExtension ExposureSeedSafety
 open ExposureProfileEnvironment (Table QuorumBasis fromTable environmentCheck environmentCheck_spec)
 open ExposureSeedFiniteTest.Executable (worldDecidableEq safeCheck safeCheck_spec checksCheck checksCheck_spec)
 open SeedReady.Executable (accepts_iff seedInputCheck seedInputCheck_spec earlyAgreementCheck
-  earlyAgreementCheck_spec)
+  earlyAgreementCheck_spec labelCheck labelCheck_spec proposedCheck proposedCheck_spec
+  certificateCheck certificateCheck_spec)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]
@@ -27,34 +28,6 @@ local instance : DecidableEq (World P (signature V).EventType) := worldDecidable
 
 abbrev W (P V : Type) := World P (signature V).EventType
 abbrev H (P V : Type) := History P (signature V).EventType
-
-def labelCheck (w : W P V) (A : (signature V).EventType) : Bool :=
-  decide (w = (w.place,.some A,w.time))
-
-omit [Nonempty P] in
-theorem labelCheck_spec (w : W P V) (A : (signature V).EventType) :
-    labelCheck w A = true ↔ w.event = .some A :=
-  SeedReady.Executable.labelCheck_spec w A
-
-def proposedCheck (h : PreHistory P (signature V).EventType) (v : V) : Bool :=
-  h.toList.any fun w => labelCheck w ⟨.propose,[v]⟩
-
-omit [Nonempty P] in
-theorem proposedCheck_spec (h : PreHistory P (signature V).EventType) (v : V) :
-    proposedCheck h v = true ↔ PaddedEcho.Proposed h v := by
-  simp only [proposedCheck,List.any_eq_true,labelCheck_spec,mem_toList,PaddedEcho.Proposed]
-
-def certificateCheck (bases : V → List (List P)) (a : V) (w : W P V)
-    (A : (signature V).EventType) : Bool :=
-  decide (∃ Q ∈ bases a, ∀ p ∈ Q, ∃ t ∈ w.time.toList,
-    t.place = p ∧ labelCheck t A = true)
-
-omit [Nonempty P] in
-theorem certificateCheck_spec (T : Topology (signature V) P)
-    (bases : V → List (List P)) (basis : QuorumBasis T bases)
-    (a : V) (w : W P V) (A : (signature V).EventType) :
-    certificateCheck bases a w A = true ↔ HBB4.HasCert T a w A :=
-  SeedReady.Executable.certificateCheck_spec T bases basis a w A
 
 def echoNECheck (values : List V) (tag : Nat) (w : W P V) (v : V) : Bool :=
   decide (∀ t ∈ w.time.toList, t.place = w.place → ∀ u ∈ values,

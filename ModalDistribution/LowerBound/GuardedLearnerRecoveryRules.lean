@@ -13,11 +13,10 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (View view Matches signs Seen Own Cert)
+open GuardedLearner (Hist echoAtom Input)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
-
-abbrev Hist (P V : Type) := History P (signature V).EventType
 
 structure Config (P V : Type) [Nonempty P] where
   seed : History P (signature V).EventType
@@ -47,8 +46,6 @@ inductive Action (V : Type) (r : Nat) where
   | echoR (C : Set V) (v : V)
   | readyR (C : Set V) (v : V)
 
-def echoAtom (a v : V) : (signature V).EventType := ⟨.echo,[a,v]⟩
-
 def Action.atom {r : Nat} (act : Action V r)
     (code : HBB4.FrozenRecovery.Concrete.Code V) (tag : Nat) : (signature V).EventType :=
   match act with
@@ -77,10 +74,6 @@ theorem Action.core_atom {r : Nat} (act : Action V r)
     (code : HBB4.FrozenRecovery.Concrete.Code V) (tag : Nat) :
     act.core.atom code.index tag = act.atom code tag := by
   cases act <;> rfl
-
-def Input (H : PreHistory P (signature V).EventType) (v : V) : Prop :=
-  PaddedEcho.Proposed H v ∨
-    ∃ x y : V, x ≠ y ∧ PaddedEcho.Proposed H x ∧ PaddedEcho.Proposed H y
 
 def Permitted (cfg : Config P V) (p : P) (H : History P (signature V).EventType)
     (act : Action V cfg.ceiling) : Prop :=

@@ -26,7 +26,6 @@ local instance : DecidableEq (World P (signature V).EventType) :=
   ExposureSeedFiniteTest.Executable.worldDecidableEq
 
 abbrev Hist (P V : Type) := History P (signature V).EventType
-abbrev W (P V : Type) := World P (signature V).EventType
 
 /-- This selection requires target witnesses only at the specified payload. -/
 theorem choose_family (T : Topology (signature V) P) (F : Hist P V)

@@ -231,15 +231,9 @@ theorem synthesize_sound (T : Topology (signature V) P)
         dsimp only
         exact ⟨rfl,by omega,built,input,agreement,checks,targets⟩
 
-/-- Execute an action using the synthesized finite seed parameters. -/
-def perform (output : Output P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat) (anchor : V)
-    (past : H P V) (p : P) (event : (signature V).EventType) : Option (H P V) :=
-  SeedReady.Executable.perform output.history participants values learners bases table B anchor past p event
-
 /-- Completeness requires normalization of arbitrary original witnesses into
 the explicit candidate list. It is a mathematical premise, never an oracle
-used by `select`, `firstCap`, `synthesize`, or `perform`. -/
+used by `select`, `firstCap`, or `synthesize`. -/
 def Complete (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
     (participants : List P) (values : List V) (bases : V → List (List P)) : Prop :=
   ∀ cap, Realizable (Environment B T κ 0) (Within (T := T) cap) →

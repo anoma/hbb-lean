@@ -19,13 +19,13 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
 open TopologyDepth.Synthesis (Target Within)
 open ExposureSeedProjection
-open GuardedLearner (GuardLaws)
+open GuardedLearner (GuardLaws Hist)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]
 
 structure Assumptions (cfg : Config P V) (A : Hist P V)
-    (participants : List P) (values learners : List V) : Prop where
+    (participants : List P) (learners : List V) : Prop where
   allP : ∀ p, p ∈ participants
   learnerEq : ∀ b, b ∈ cfg.learners ↔ b ∈ learners
   fresh : Fresh cfg
@@ -36,14 +36,14 @@ structure Assumptions (cfg : Config P V) (A : Hist P V)
   laws : ∀ live ∈ ExposureSeedFiniteTest.liveLists participants, GuardLaws cfg.core A live
   seedInput : HonestExposureProvenance.SeedInput cfg.correlation cfg.seed cfg.learners
 
-variable {cfg : Config P V} {A : Hist P V} {participants : List P} {values learners : List V}
+variable {cfg : Config P V} {A : Hist P V} {participants : List P} {learners : List V}
 
-theorem Assumptions.core (h : Assumptions cfg A participants values learners) :
+theorem Assumptions.core (h : Assumptions cfg A participants learners) :
     GuardedLearner.Completion.Assumptions cfg.core A participants learners :=
   ⟨h.allP,h.learnerEq,(fresh_iff cfg).mp h.fresh,fun _ => trivial,h.bound,h.exposure,
     h.stable,h.anchors,h.laws,h.seedInput⟩
 
-def protocol (h : Assumptions cfg A participants values learners) :
+def protocol (h : Assumptions cfg A participants learners) :
     Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => Rules cfg M.history
   env := Environment cfg.budget cfg.topology cfg.correlation 0
@@ -76,7 +76,7 @@ def protocol (h : Assumptions cfg A participants values learners) :
       ((rules_iff cfg _).mp rules) valid Live sequential
     exact ⟨N,(rules_iff cfg _).mpr run,fair,rest⟩
 
-theorem protocol_correct (h : Assumptions cfg A participants values learners)
+theorem protocol_correct (h : Assumptions cfg A participants learners)
     (early : SeedClass.OriginalSeedAgreement cfg.seed cfg.topology cfg.correlation cfg.budget) :
     HBB4.Local.CorrectOn (protocol h) cfg.learners := by
   refine ⟨?_,?_,?_⟩
@@ -89,20 +89,20 @@ theorem protocol_correct (h : Assumptions cfg A participants values learners)
   · intro M _ _ fair a b v member edge quorum delivery
     exact fair.2.2 a b v ((h.learnerEq b).mp member) edge quorum delivery
 
-theorem protocol_hiding (h : Assumptions cfg A participants values learners) :
+theorem protocol_hiding (h : Assumptions cfg A participants learners) :
     (protocol h).HidingCompletion := by
   intro M rules valid Live Vis sequential down visible
   obtain ⟨N,run,fair,_,rest⟩ := GuardedLearner.Completion.complete_hidden h.core M
     ((rules_iff cfg _).mp rules) valid Live Vis sequential down visible
   exact ⟨N,(rules_iff cfg _).mpr run,fair,rest⟩
 
-theorem protocol_preserves_seed (h : Assumptions cfg A participants values learners) :
+theorem protocol_preserves_seed (h : Assumptions cfg A participants learners) :
     SeedPermissions (protocol h) cfg.topology cfg.correlation cfg.seed := by
   intro w member E _
   exact ⟨PaddedEcho.run cfg.topology cfg.correlation ∅ cfg.seed,
     fun _ inside _ _ => .seed inside,rfl,PaddedEcho.run_corr ..,member⟩
 
-theorem seed_target_attained (h : Assumptions cfg A participants values learners)
+theorem seed_target_attained (h : Assumptions cfg A participants learners)
     (nonempty : ∃ M, Environment cfg.budget cfg.topology cfg.correlation 0 M)
     {cap : Nat} {target : Target cfg.topology} (witness : SeedReady.SeedTarget cfg.seed cap target) :
     ∃ M ∈ (protocol h).executions, (protocol h).env M ∧ (protocol h).fair M ∧ Within cap target M :=

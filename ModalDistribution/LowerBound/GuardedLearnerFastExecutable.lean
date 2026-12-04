@@ -71,7 +71,7 @@ theorem permittedCheck_spec (cfg : Config P V)
   cases action with
   | publicEcho v =>
     simp only [permittedCheck,FastAction.semantic,Permitted,GuardedLearner.Permitted,Action.core,
-      true_and,decide_eq_true_eq,inputCheck_spec values allV,GuardedLearnerRecovery.Input,
+      true_and,decide_eq_true_eq,inputCheck_spec values allV,GuardedLearner.Input,
       GuardedLearner.Input,guardSpec,allPrivateNECheck_spec values allV cfg.correlation p,
       publicNECheck_spec values allV cfg.correlation p,learnerEq]
   | fast a v =>
@@ -82,7 +82,7 @@ theorem permittedCheck_spec (cfg : Config P V)
     | echo a v =>
       simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
         GuardedLearner.Permitted,Action.core,true_implies,decide_eq_true_eq,
-        inputCheck_spec values allV,GuardedLearnerRecovery.Input,GuardedLearner.Input,guardSpec,
+        inputCheck_spec values allV,GuardedLearner.Input,guardSpec,
         privateNECheck_spec values allV,publicNECheck_spec values allV (fromTable table) p,
         correlation,learnerEq]
       rfl
@@ -140,22 +140,6 @@ theorem continuationGuardCheck_spec (participants : List P) (values learners : L
     (A F history : H P V) (a v : V) :
     continuationGuardCheck participants values learners bases table B A F history a v = true ↔
       FiniteContinuationGuard.Guard participants values learners bases table B A F history a v := Iff.rfl
-
-/-- Check the entire finite execution of the actual finite-kernel compiler. -/
-def continuationRulesCheck (F A : H P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat) (tag ceiling : Nat)
-    (history : H P V) : Bool :=
-  rulesCheck F values tag ceiling
-    (permittedCheck F participants values learners bases table B tag ceiling
-      (continuationGuardCheck participants values learners bases table B A F)) history
-
-/-- Perform one permitted action, using the actual finite continuation kernel. -/
-def continuationPerform (F A : H P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat) (tag ceiling : Nat)
-    (history : H P V) (p : P) (event : (signature V).EventType) : Option (H P V) :=
-  perform F values tag ceiling
-    (permittedCheck F participants values learners bases table B tag ceiling
-      (continuationGuardCheck participants values learners bases table B A F)) history p event
 
 def kernelGuardCheck (F : H P V) (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)

@@ -16,7 +16,6 @@ open HBB4.Stable.Construction (append mem_append)
 open HBB4.FrozenRecovery.Concrete (Environment)
 open scoped Formula PreHistory
 
-abbrev H := History Participant (Event Value)
 abbrev W := World Participant (Event Value)
 abbrev Mdl := Model (signature Value) Participant
 

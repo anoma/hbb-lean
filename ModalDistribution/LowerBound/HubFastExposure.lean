@@ -24,7 +24,6 @@ abbrev T := TopologyDepth.Star.T
 abbrev κ := TopologyDepth.Star.Exposure.κ
 abbrev right := TopologyDepth.Star.right
 abbrev ps := TopologyDepth.Star.ps
-abbrev H := History Participant (Event Value)
 abbrev W := World Participant (Event Value)
 
 abbrev broadcast (ls : List Value) := protocol T κ 0 ps TopologyDepth.Star.allP ls

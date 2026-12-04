@@ -1,5 +1,5 @@
 import ModalDistribution.LowerBound.SeedReadyRules
-import ModalDistribution.LowerBound.SeedClassInitial
+import ModalDistribution.LowerBound.SeedClassTerminal
 
 /-! # Terminal completions for the seed-protected ready layer
 
@@ -48,18 +48,6 @@ theorem actions_not_proposal (tag : Nat) (learners values : List V) :
   subst same
   simp [actions,echoAtom,readyAtom] at member
 
-def Fair (learners : List V) (M : Model (signature V) P) : Prop :=
-  (M ⊨ᵀ ThyLive (symbols 0).liveSymb) ∧
-  (∀ b ∈ learners, ∀ v, PaddedEcho.HappyCase M b v →
-    ∀ p, IsLive (symbols 0).toBase M p M.history.val →
-      OccursAt M p ((symbols 0).toBase.deliver b v)) ∧
-  (∀ a b v, b ∈ learners →
-    (∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b) →
-    (∃ Q ∈ (M.learner b).quorums, ∀ p ∈ Q, IsLive (symbols 0).toBase M p M.history.val) →
-    Occurs M ((symbols 0).toBase.deliver a v) →
-    ∀ p, IsLive (symbols 0).toBase M p M.history.val →
-      OccursAt M p ((symbols 0).toBase.deliver b v))
-
 variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
 
 theorem terminal_from_sealed
@@ -81,7 +69,7 @@ theorem terminal_from_sealed
       d.event = .some ⟨.deliverSlow,[a,v]⟩ → (∃ p, p ∈ Live) →
       PaddedEcho.Proposed Start.val v) :
     ∃ H ps, Terminal (Step F T κ B (fun a => a ∈ learners) anchor tag) F Old Start H T κ B Live ps ∧
-      Fair learners (terminal T κ Live Old H ps) := by
+      SeedClass.Completion.Fair learners (terminal T κ Live Old H ps) := by
   classical
   obtain ⟨H,good,sat⟩ := saturated (Step F T κ B (fun a => a ∈ learners) anchor tag) F Old Start
     Live participants allP values (actions tag learners values) (actions_not_proposal tag learners values)

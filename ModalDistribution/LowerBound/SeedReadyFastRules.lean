@@ -25,7 +25,6 @@ open scoped Formula PreHistory
 variable {P V : Type} [Nonempty P]
 
 def echoAtom (_tag : Nat) (v : V) : (signature V).EventType := ⟨.echo,[v]⟩
-def readyAtom (tag : Nat) (v : V) : (signature V).EventType := ⟨.vote (tag+1),[v]⟩
 def startupAtom (tag : Nat) : (signature V).EventType := ⟨.vote (tag+2),[]⟩
 
 def Clean (F : History P (signature V).EventType) : Prop :=

@@ -15,9 +15,11 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (LocalEnvStable)
 open ExposureProfileEnvironment (QuorumBasis)
-open SeedReady.Fast (Step Rules echoAtom readyAtom startupAtom EchoNE)
-open SeedReady.Fast.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec
-  certificateCheck certificateCheck_spec fastCheck fastCheck_spec initialCheck initialCheck_spec)
+open SeedReady (readyAtom)
+open SeedReady.Fast (Step Rules echoAtom startupAtom EchoNE)
+open SeedReady.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec
+  certificateCheck certificateCheck_spec)
+open SeedReady.Fast.Executable (fastCheck fastCheck_spec initialCheck initialCheck_spec)
 open HubFast.Executable (args allEchoCheck allEchoCheck_spec)
 open scoped Formula PreHistory
 

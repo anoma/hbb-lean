@@ -175,7 +175,7 @@ theorem complete
     (Live : Set P) (sequential : ∀ p ∈ Live, isSequential p M.history.val) :
     ∃ N : Model (signature V) P,
       Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
+      SeedClass.Fast.Completion.Fair learners N ∧ Environment B T κ 0 N ∧
       N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
       (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
       M.history.val ⊆ N.history.val ∧
@@ -232,7 +232,7 @@ theorem complete_hidden
     (visible : ∀ w ∈ M.history.val, w.place ∈ Live → w ∈ Vis) :
     ∃ N : Model (signature V) P,
       Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
+      SeedClass.Fast.Completion.Fair learners N ∧ Environment B T κ 0 N ∧
       N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
       (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
       M.history.val ⊆ N.history.val ∧
@@ -284,7 +284,7 @@ theorem complete
     (Live : Set P) (sequential : ∀ p ∈ Live, isSequential p M.history.val) :
     ∃ N : Model (signature V) P,
       Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
+      SeedClass.Fast.Completion.Fair learners N ∧ Environment B T κ 0 N ∧
       N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
       (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
       M.history.val ⊆ N.history.val ∧
@@ -314,7 +314,7 @@ theorem complete_hidden
     (visible : ∀ w ∈ M.history.val, w.place ∈ Live → w ∈ Vis) :
     ∃ N : Model (signature V) P,
       Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
+      SeedClass.Fast.Completion.Fair learners N ∧ Environment B T κ 0 N ∧
       N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
       (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
       M.history.val ⊆ N.history.val ∧
@@ -338,7 +338,7 @@ def protocol
     (seedInput : SeedInput F) : Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) M.history
   env := Environment B T κ 0
-  fair := Fair learners
+  fair := SeedClass.Fast.Completion.Fair learners
   fair_sequential := by
     intro M fair p live
     exact thyLive_liveSeq fair.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) live

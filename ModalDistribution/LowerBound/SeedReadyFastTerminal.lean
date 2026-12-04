@@ -1,5 +1,5 @@
 import ModalDistribution.LowerBound.SeedReadyFastRules
-import ModalDistribution.LowerBound.SeedClassInitial
+import ModalDistribution.LowerBound.SeedClassFastTerminal
 
 /-! # Terminal completions for the fast seed-ready layer
 
@@ -58,113 +58,7 @@ theorem actions_not_proposal (tag : Nat) (learners values : List V) :
   subst same
   simp [actions,echoAtom,readyAtom] at member
 
-def Fair (learners : List V) (M : Model (signature V) P) : Prop :=
-  (M ⊨ᵀ ThyLive (symbols 0).liveSymb) ∧
-  (∀ b ∈ learners, ∀ v, PaddedEcho.HappyCase M b v →
-    ∀ p, IsLive (symbols 0).toBase M p M.history.val →
-      OccursAt M p ((symbols 0).toBase.deliver b v)) ∧
-  (∀ a b v, b ∈ learners →
-    (∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b) →
-    (∃ Q ∈ (M.learner b).quorums, ∀ p ∈ Q, IsLive (symbols 0).toBase M p M.history.val) →
-    Occurs M ((symbols 0).toBase.deliver a v) →
-    ∀ p, IsLive (symbols 0).toBase M p M.history.val →
-      OccursAt M p ((symbols 0).toBase.deliver b v)) ∧
-  (∀ a b v, b ∈ learners →
-    (∃ Q ∈ (M.learner b).quorums, ∀ p ∈ Q, IsLive (symbols 0).toBase M p M.history.val) →
-    Occurs M ((symbols 0).deliverFast a v) →
-    ∀ p, IsLive (symbols 0).toBase M p M.history.val →
-      OccursAt M p ((symbols 0).toBase.deliver b v)) ∧
-  (∀ p, IsLive (symbols 0).toBase M p M.history.val →
-    ∀ t ∈ M.history.val, t.place = p → ∀ a ∈ learners, ∀ v,
-      (⟪t⟫ ⊨[M] (symbols 0).seqEchoes v) → OccursAt M p ((symbols 0).deliverFast a v)) ∧
-  ((∀ p, IsLive (symbols 0).toBase M p M.history.val) →
-    UniqueOccurrence M (symbols 0).toBase.propose → ∀ a ∈ learners, ∀ v,
-      Occurs M ((symbols 0).toBase.propose v) → ∀ p, OccursAt M p ((symbols 0).deliverFast a v))
-
 variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
-
-omit [Nonempty P] [DecidableEq P] [DecidableEq (World P (signature V).EventType)] in
-private theorem sequential_of_empty_graft {K J F : History P (signature V).EventType}
-    (keep : ∀ D : History P (signature V).EventType, D.val ⊆ F.val → ∀ p,
-      isSequential p (unionHist K D).val → isSequential p (unionHist J D).val)
-    (p : P) (seq : isSequential p K.val) : isSequential p J.val := by
-  have old : isSequential p (unionHist K emptyHist).val := by
-    apply isSequential_of_events_in (H' := K.val) _ seq
-    intro w hw _
-    rcases mem_unionHist.mp hw with old | impossible
-    · exact old
-    · exact (mem_emptyHist w impossible).elim
-  have next := keep emptyHist (fun w hw => (mem_emptyHist w hw).elim) p old
-  exact isSequential_of_events_in (fun _ hw _ => mem_unionHist.mpr (Or.inl hw)) next
-
-theorem happy_of_checks_mem
-    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
-    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (F : History P (signature V).EventType) (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (learners : List V)
-    (checks : Checks F participants values learners T κ B)
-    (K : History P (signature V).EventType) (Live : Set P) (seals : DeepSeals F.val.toList K Live)
-    {b v : V} (learner : b ∈ learners) (value : v ∈ values)
-    (valid : Environment B T κ 0 (PaddedEcho.run T κ ∅ K))
-    (liveSequential : ∀ p ∈ Live, isSequential p K.val)
-    (quorum : ∃ Q ∈ (T b).quorums, Q ⊆ Live)
-    (unique : ∀ s ∈ K.val, ∀ u : V, s.event = .some ⟨.propose,[u]⟩ → u = v)
-    (proposed : ∃ s ∈ K.val, s.event = .some ⟨.propose,[v]⟩) :
-    Safe F K T κ B b v := by
-  obtain ⟨E,he,intersection⟩ := cuts_complete F K
-  obtain ⟨rs,hrs,listed⟩ := liveLists_complete participants allP Live
-  obtain ⟨Q,hQ,inLive⟩ := quorum
-  obtain ⟨r,hrQ,_⟩ := (T b).pairwiseInter hQ hQ
-  have hr : r ∈ rs := (listed r).mpr (inLive hrQ)
-  have qrs : ∃ Q ∈ (T b).quorums, ∀ p ∈ Q, p ∈ rs :=
-    ⟨Q,hQ,fun p hp => (listed p).mpr (inLive hp)⟩
-  have finish (J₀ : History P (signature V).EventType) (member : J₀ ∈ happyBases F participants values)
-      (one : ∀ s ∈ J₀.val, ∀ u : V, s.event = .some ⟨.propose,[u]⟩ → u = v)
-      (proposal : ∃ s ∈ J₀.val, s.event = .some ⟨.propose,[v]⟩)
-      (keep : ∀ D : History P (signature V).EventType, D.val ⊆ F.val → ∀ p,
-        isSequential p (unionHist K D).val →
-          isSequential p (unionHist (sealed F.val.toList J₀ r rs) D).val) :
-      Safe F K T κ B b v := by
-    let J := sealed F.val.toList J₀ r rs
-    have keepBase : ∀ p, isSequential p K.val → isSequential p J.val :=
-      sequential_of_empty_graft keep
-    have jValid : Environment B T κ 0 (PaddedEcho.run T κ ∅ J) :=
-      ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-        rfl (PaddedEcho.run_corr ..) keepBase
-    have jSequential : ∀ p ∈ rs, isSequential p J.val :=
-      fun p hp => keepBase p (liveSequential p ((listed p).mp hp))
-    obtain ⟨s,hs,label⟩ := proposal
-    have safe : Safe F J T κ B b v :=
-      checks.happy J₀ member rs hrs r hr b learner v value
-        jValid jSequential qrs (sealed_unique one r rs hr)
-        (sealed_observes hs label r rs hr)
-    exact safe_of_graft_mono T κ B exposure stable participants allP keep safe
-  obtain ⟨s,sk,label⟩ := proposed
-  by_cases sf : s ∈ F.val
-  · apply finish E (List.mem_append.mpr (Or.inl he))
-    · exact fun w hw u lab => unique w ((intersection w).mp hw).2 u lab
-    · exact ⟨s,(intersection s).mpr ⟨sf,sk⟩,label⟩
-    · exact fun D within p => reseal_graft_mono seals intersection within r rs listed hr p
-  · let pastHistory : History P (signature V).EventType := ⟨s.time,K.time_hered sk⟩
-    obtain ⟨A,ha,past⟩ := cuts_complete F pastHistory
-    have jMember : withProposal E A s.place v ∈ happyBases F participants values := by
-      apply List.mem_append.mpr
-      apply Or.inr
-      exact List.mem_flatMap.mpr ⟨E,he,List.mem_flatMap.mpr ⟨A,ha,
-        List.mem_flatMap.mpr ⟨s.place,allP s.place,List.mem_map.mpr ⟨v,value,rfl⟩⟩⟩⟩
-    apply finish (withProposal E A s.place v) jMember
-    · intro w hw u lab
-      rcases mem_unionHist.mp hw with old | extra
-      · exact unique w ((intersection w).mp old).2 u lab
-      · rcases mem_append.mp extra with rfl | prior
-        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj lab)).symm
-          simp at hs
-          exact hs
-        · exact unique w (K.time_subset sk w ((past w).mp prior).2) u lab
-    · exact ⟨_,mem_unionHist.mpr (Or.inr (append_mem A s.place (.some ⟨.propose,[v]⟩))),rfl⟩
-    · exact fun D within p =>
-        reseal_after_proposal_graft_mono seals intersection past sk sf within r rs listed hr p
-
 
 theorem terminal_from_sealed
     (F Old Start : History P (signature V).EventType)
@@ -186,7 +80,7 @@ theorem terminal_from_sealed
       PaddedEcho.Proposed Start.val v) :
     ∃ H ps, Good (Step F T κ B (fun a => a ∈ learners) anchor tag) F Old Start Live values H ∧
       Terminal (Step F T κ B (fun a => a ∈ learners) anchor tag) F Old Start H T κ B Live ps ∧
-      Fair learners (terminal T κ Live Old H ps) := by
+      SeedClass.Fast.Completion.Fair learners (terminal T κ Live Old H ps) := by
   classical
   obtain ⟨H,good,sat⟩ := saturated (Step F T κ B (fun a => a ∈ learners) anchor tag) F Old Start
     Live participants allP values (actions tag learners values) (actions_not_proposal tag learners values)

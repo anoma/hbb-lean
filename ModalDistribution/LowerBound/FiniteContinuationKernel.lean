@@ -157,13 +157,6 @@ def successors (participants : List P) (values learners : List V)
   | some H => extensionNext participants values bases table B A H n.learner n.value ++
       normalizationNext participants learners bases table A H n.learner n.value
 
-def kernel (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (A F : Hist P V) : List (Node V) :=
-  FiniteSafetyKernel.kernel (nodes participants values A)
-    (baseSafe participants values bases table B A F)
-    (successors participants values learners bases table B A)
-
 def kernelCheck (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
     (A F : Hist P V) (n : Node V) : Bool :=

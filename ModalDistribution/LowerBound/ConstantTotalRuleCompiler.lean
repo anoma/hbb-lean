@@ -20,7 +20,7 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open DepthTwoClassification.Executable (Basis hubCheck pairCheck boundaryCheck)
 open DepthThreeQuorumCheck (doubleTripleCheck depthCheck)
-open SeedReady.Fast.Executable (labelCheck labelCheck_spec)
+open SeedReady.Executable (labelCheck labelCheck_spec)
 open HubFast.Executable (args permittedCheck permittedCheck_spec)
 open RichSeedFamilyFast.Executable (FreshSupply)
 open scoped Formula PreHistory
@@ -211,13 +211,6 @@ theorem compile_depth (participants : List P) (allP : ∀ p, p ∈ participants)
       simp only [depthCheck,boundaryCheck,noHub,noPair,Bool.false_or,
         Bool.false_eq_true,↓reduceIte]
       split <;> rfl
-
-/-- This interpreter appends the requested event exactly when the compiled
-finite-history test accepts the resulting history. -/
-def perform (output : Output P V) (H : Hist P V) (p : P) (event : (signature V).EventType) :
-    Option (Hist P V) :=
-  let next := HBB4.Stable.Construction.append H p (.some event)
-  if output.checkHistory next then some next else none
 
 omit [DecidableEq P] [DecidableEq V] [Nonempty P] in
 theorem uniformBasis (L : Semifilter P) (bases : List (List P)) (basis : Basis L bases) :

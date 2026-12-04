@@ -16,6 +16,7 @@ open BudgetDepth.Rounds (signature)
 open FiniteRecoveryExecutable (H W)
 open FiniteRecoveryActionEncoding (FastAction MaskAction enumerateFast enumerate_fast_complete)
 open SeedReady.Executable (labelCheck labelCheck_spec)
+open GuardedLearner (echoAtom)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]

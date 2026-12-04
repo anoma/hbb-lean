@@ -78,8 +78,8 @@ theorem contracts (keep : V → Bool) (tag : Nat)
 /-- The concrete guarded compiler discharges the unused-label premise.
 Its seed target witnesses can be restricted to an arbitrary retained set. -/
 theorem compiled [DecidableEq P] {cfg : GuardedLearnerFast.Config P V}
-    {A : History P (signature V).EventType} {participants : List P} {values learners : List V}
-    (assumptions : GuardedLearnerFast.Assumptions cfg A participants values learners)
+    {A : History P (signature V).EventType} {participants : List P} {learners : List V}
+    (assumptions : GuardedLearnerFast.Assumptions cfg A participants learners)
     (early : SeedClass.OriginalSeedAgreement cfg.seed cfg.topology cfg.correlation cfg.budget)
     (nonempty : ∃ M, Environment cfg.budget cfg.topology cfg.correlation 0 M)
     (keep : V → Bool) (included : ∀ a, keep a = true → a ∈ cfg.learners)

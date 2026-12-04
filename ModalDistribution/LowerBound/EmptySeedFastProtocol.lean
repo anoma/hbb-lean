@@ -18,7 +18,8 @@ open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.Stable.Construction (append mem_append append_mem append_subset append_sequential_iff)
 open SeedReady.Fast.Witness (parallel parallel_mem parallel_subset parallel_sequential parallel_height mem_parallel)
-open SeedReady.Fast (Step Rules Clean echoAtom readyAtom startupAtom)
+open SeedReady (readyAtom)
+open SeedReady.Fast (Step Rules Clean echoAtom startupAtom)
 open TopologyDepth.Synthesis (Target Within)
 open scoped Formula PreHistory
 

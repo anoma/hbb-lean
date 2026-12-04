@@ -94,7 +94,7 @@ theorem rules_no_reserved_vote [Nonempty P] (cfg : GuardedLearnerFast.Config P V
         exact BudgetDepth.Rounds.EventSymbol.vote.inj (congrArg Signature.Event.sym equal)
       have bound := n.isLt
       omega
-    | _ => simp_all [GuardedLearnerFast.Action.atom,GuardedLearnerFast.echoAtom]
+    | _ => simp_all [GuardedLearnerFast.Action.atom,GuardedLearner.echoAtom]
 
 variable [Nonempty P]
 
@@ -128,8 +128,8 @@ theorem correctOn (keep : V → Bool) (tag : Nat)
   exact transformed_slow_protected keep tag Proto absent execution member (ofEvent_iff.mp label).1
 
 theorem compiler_noVote [DecidableEq P] {cfg : GuardedLearnerFast.Config P V}
-    {A : History P (signature V).EventType} {participants : List P} {values learners : List V}
-    (assumptions : GuardedLearnerFast.Assumptions cfg A participants values learners) :
+    {A : History P (signature V).EventType} {participants : List P} {learners : List V}
+    (assumptions : GuardedLearnerFast.Assumptions cfg A participants learners) :
     NoVote (GuardedLearnerFast.protocol assumptions) (cfg.ceiling+2) := by
   intro M execution w member a v
   exact rules_no_reserved_vote cfg assumptions.fresh execution member a v

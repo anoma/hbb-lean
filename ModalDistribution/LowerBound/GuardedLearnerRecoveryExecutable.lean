@@ -89,7 +89,7 @@ theorem permittedCheck_spec (cfg : Config P V)
   | echo a v =>
     simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
       inputCheck_spec values allV,guardSpec,privateNECheck_spec values allV,learnerSpec,correlation,
-      GuardedLearnerRecovery.Input,GuardedLearner.Input,Bool.false_eq_true,false_implies,and_true]
+      GuardedLearner.Input,Bool.false_eq_true,false_implies,and_true]
     rfl
   | vote a v n =>
     have vote := voteCheck_spec cfg.topology values allV bases basis table cfg.budget

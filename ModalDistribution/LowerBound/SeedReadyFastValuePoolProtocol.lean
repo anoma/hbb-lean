@@ -35,7 +35,7 @@ def protocol
     (seedInput : SeedInput F) : Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) M.history
   env := Environment B T κ 0
-  fair := Fair learners
+  fair := SeedClass.Fast.Completion.Fair learners
   fair_sequential := by
     intro M fair p live
     exact thyLive_liveSeq fair.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) live
