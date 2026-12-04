@@ -1,6 +1,6 @@
 # Questions on computing the best depth when correlation ignores deliveries
 
-Partial answers are in [`delivery-invariant-depth.md`](delivery-invariant-depth.md). Questions 3 and 4 are answered negatively for delivery-invariant programs. Questions 1 and 2, on finite exposure tables, and question 4 for exposure tables remain open.
+Partial answers are in [`delivery-invariant-depth.md`](delivery-invariant-depth.md) and [`finite-exposure-depth.md`](finite-exposure-depth.md). Questions 3 and 4 are answered negatively for delivery-invariant programs. Questions 1 and 2 are answered positively for exposure tables with constant total correlation. They remain open for tables whose correlation rows change, and so does question 4 for exposure tables.
 
 The halting-problem reduction in [`effective-topology-depth.md`](effective-topology-depth.md) shows that the best delivery depth of a topology cannot be computed in general. It does not reach the class where the faster protocol works. The next question is whether, inside that class, the best depth can be computed, and whether an optimal protocol can be built mechanically. The most concrete case is correlation that depends only on who has been exposed, because such a rule is a finite table.
 

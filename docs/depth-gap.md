@@ -1,5 +1,25 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 04: exact finite synthesis for constant total correlation
+
+The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
+
+The original optimum is now computed by a terminating finite search on the
+constant-total-correlation subclass. The search returns runnable local rules
+that attain the optimum for every target of a finite protected learner list,
+with individual budgets, the exact original environment, `Local.CorrectOn`,
+hiding completion, `ThyLive` and `FastGuarantees`. The checked endpoint is
+`FiniteExposureSynthesis.constant_total`. The optimum is two, three or four
+when the target family is nonempty, and zero otherwise.
+
+The finite syntax cutoff and the completeness proof are established; the
+algorithm has no test over unbounded histories. The general problem for
+changing exposure rows and exposure-only binary-payload sufficiency remain
+open. The same compiled protocol has an all-live, one-proposal honest fast
+delivery at depth three using initial startup announcements. The slow target
+convention is unchanged; the separate fast witness does not impose slow
+`AfterProposal`. [Algorithm, proof, size bounds and remaining issues](finite-exposure-depth.md)
+
 ## Update 03: computation within the delivery-invariant class
 
 The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).

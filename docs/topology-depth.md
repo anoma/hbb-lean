@@ -1,5 +1,11 @@
 # Optimal depth on a fixed topology
 
+**Update 04.** The finite-history optimum below now has a terminating exact
+algorithm and an explicit executable compiler on the constant-total-correlation
+subclass, including finite protected lists and individual budgets. General
+changing exposure rows remain unresolved.
+[Finite synthesis, proof and scope](finite-exposure-depth.md)
+
 Fix a topology T, its correlation rule κ, and the advertised budget B. Compare protocols with the same standard environment, the original restricted `ThyLive` communication rules, agreement, both termination properties, and hiding completion. A target (a, v, Q, q) fixes the learner, application value, quorum and delivery author. The quorum must have a member distinct from q. Its honest good execution has exactly Q live, exactly one proposal world, the Happy Termination antecedent, and an explicit delivery whose cone is honest, uses only Q, and satisfies `AfterProposal`. The schedule may choose the proposal author. [Target and Within](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
 
 For each target take the **minimum** delivery depth over its good executions. For one protocol take the **maximum** of these minima over all targets. Finally take the **minimum** over protocols. The protocol must serve all targets at once. This minimum does not impose
