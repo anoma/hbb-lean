@@ -18,7 +18,8 @@ open ExposureSeedExtension ExposureSeedSafety
 open ExposureProfileEnvironment (Table QuorumBasis fromTable environmentCheck environmentCheck_spec)
 open ExposureSeedFiniteTest.Executable (worldDecidableEq safeCheck safeCheck_spec checksCheck checksCheck_spec)
 open SeedReady.Executable
-  (labelCheck labelCheck_spec proposedCheck proposedCheck_spec certificateCheck certificateCheck_spec)
+  (labelCheck labelCheck_spec proposedCheck proposedCheck_spec certificateCheck certificateCheck_spec
+  accepts_iff)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]
@@ -129,38 +130,6 @@ theorem stepCheck_spec (T : Topology (signature V) P)
     | slow a v label deep member premise =>
       exact Or.inr ⟨deep,Or.inr ⟨a,member,v,allV v,label,premise⟩⟩
 
-def rulesCheck (F : H P V) (participants : List P) (values learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (code : Code V) (tag : Nat) (H₀ : H P V) : Bool :=
-  H₀.val.toList.attach.all fun entry =>
-    match entry.val.event with
-    | .none => true
-    | .some _ => stepCheck F participants values learners bases table B code tag
-        entry.val (H₀.time_hered (mem_toList.mp entry.property))
-
-theorem rulesCheck_spec (T : Topology (signature V) P)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
-    (bases : V → List (List P)) (basis : QuorumBasis T bases)
-    (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
-    (F : H P V) (code : Code V) (tag : Nat) (H₀ : H P V) :
-    rulesCheck F participants values learners bases table B code tag H₀ = true ↔
-      Rules F T (fromTable table) B (fun a => a ∈ learners) code tag H₀ := by
-  simp only [rulesCheck,List.all_eq_true]
-  constructor
-  · intro test w hw A label
-    have item := test ⟨w,mem_toList.mpr hw⟩ (List.mem_attach _ _)
-    simp only [label] at item
-    exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F code tag w (H₀.time_hered hw)).mp item
-  · intro rules entry _
-    cases label : entry.val.event with
-    | none => rfl
-    | some A =>
-      exact (stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F code tag entry.val (H₀.time_hered (mem_toList.mp entry.property))).mpr
-        (rules entry.val (mem_toList.mp entry.property) A label)
-
 def seedInputCheck (F : H P V) (values learners : List V) (code : Code V) : Bool :=
   decide (∀ d ∈ F.val.toList, ∀ a ∈ values, ∀ v ∈ values,
     labelCheck d ⟨.deliverSlow,[a,v]⟩ = true →
@@ -240,22 +209,13 @@ theorem perform_spec (T : Topology (signature V) P)
     perform F participants values learners bases table B code H₀ p A =
       some (HBB4.Stable.Construction.append H₀ p (.some A)) ↔
       Step F T (fromTable table) B (fun a => a ∈ learners) code (SeedReady.freshTag F)
-        (p,.some A,H₀.val) := by
-  simp only [perform]
-  split
-  · rename_i accepted
-    exact ⟨fun _ => (stepCheck_spec T participants allP values allV learners bases basis table B stable
-      F code (SeedReady.freshTag F) (p,.some A,H₀.val) H₀.hered).mp accepted,fun _ => rfl⟩
-  · rename_i rejected
-    constructor
-    · intro impossible
-      cases impossible
-    · intro step
-      exact (rejected ((stepCheck_spec T participants allP values allV learners bases basis table B stable
-        F code (SeedReady.freshTag F) (p,.some A,H₀.val) H₀.hered).mpr step)).elim
+        (p,.some A,H₀.val) :=
+  accepts_iff (stepCheck_spec T participants allP values allV learners bases basis table B stable
+    F code (SeedReady.freshTag F)) H₀ p A
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.perform_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
-#print axioms rulesCheck_spec
+#print axioms perform_spec
 
 end ModalDistribution.LowerBound.SeedClass.Executable

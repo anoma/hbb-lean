@@ -1,5 +1,4 @@
-import ModalDistribution.LowerBound.SeedReadyFastValuePoolInitial
-import ModalDistribution.LowerBound.SeedReadyFastPoolArguments
+import ModalDistribution.LowerBound.SeedReadyFastProtocol
 
 /-! # Completion and protocol assembly without a finite ambient value type
 
@@ -24,112 +23,6 @@ open scoped Formula PreHistory
 variable {P V : Type} [Nonempty P]
 variable [DecidableEq P] [DecidableEq (World P (signature V).EventType)]
 
-theorem complete
-    (F : History P (signature V).EventType)
-    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (learners : List V) (anchor : V)
-    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (total : ∀ p h a b, κ p h a b)
-    (checks : ExposureSeedFiniteTest.Checks F participants values learners T κ B)
-    (clean : Clean F)
-    (seedInput : SeedInput F)
-    (M : Model (signature V) P)
-    (rules : Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) M.history)
-    (valid : Environment B T κ 0 M)
-    (names : ∀ a ∈ learners, a ∈ values)
-    (oldArgs : ArgumentsIn M.history values)
-    (Live : Set P) (sequential : ∀ p ∈ Live, isSequential p M.history.val) :
-    ∃ N : Model (signature V) P,
-      Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
-      N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
-      (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
-      M.history.val ⊆ N.history.val ∧
-      (∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
-        ∀ v : V, w.event ≠ .some ⟨.propose,[v]⟩) ∧ ArgumentsIn N.history values := by
-  have inputsOld : ∀ w ∈ M.history.val, ∀ v : V,
-      w.event = .some ⟨.propose,[v]⟩ → v ∈ values :=
-    fun w hw v label => oldArgs w hw _ label v (by simp)
-  obtain ⟨Start,good,visible,newLive,noProposal,seedSeen,startArgs⟩ :=
-    ValuePool.Completion.ordinary_initial F M.history T κ B
-      (fun a => a ∈ learners) anchor (freshTag F) participants allP values inputsOld rules seedInput Live
-  have oldValid : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
-    ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-      rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,proposals,startSub⟩ :=
-    ValuePool.Completion.terminal_from_sealed F M.history Start T κ B participants allP values learners
-      anchor (freshTag F) clean (freshTag_spec clean) exposure stable total checks rules oldValid Live
-      sequential good visible newLive seedSeen
-  have seqN : ∀ p ∈ Live, isSequential p N.history.val := by
-    intro p hp
-    exact thyLive_liveSeq fair.1 (t := finalWorld N p) (PreHistory.happensBeforeEq_refl _)
-      ((marks p _).mpr hp)
-  have args := ValuePool.Completion.arguments_of_completed F M.history Start T κ B learners values
-    anchor (freshTag F) (freshTag_spec clean) clean total names oldArgs (startArgs oldArgs)
-    Live good.seals run env startSub (fun w hw fresh => (control w hw fresh).1) seqN proposals
-  refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-    correlation.trans valid.2.2.symm,marks,sub,?_,args⟩
-  intro w hw fresh
-  refine ⟨(control w hw fresh).1,?_⟩
-  intro v label
-  rcases proposals w hw v label with old | start
-  · exact fresh old
-  · exact noProposal w start fresh v label
-
-theorem complete_hidden
-    (F : History P (signature V).EventType)
-    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
-    (participants : List P) (allP : ∀ p, p ∈ participants)
-    (values : List V) (learners : List V) (anchor : V)
-    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (total : ∀ p h a b, κ p h a b)
-    (checks : ExposureSeedFiniteTest.Checks F participants values learners T κ B)
-    (clean : Clean F) (seedInput : SeedInput F)
-    (M : Model (signature V) P)
-    (rules : Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) M.history)
-    (valid : Environment B T κ 0 M)
-    (names : ∀ a ∈ learners, a ∈ values)
-    (oldArgs : ArgumentsIn M.history values)
-    (Live : Set P) (Vis : Set (World P (signature V).EventType))
-    (sequential : ∀ p ∈ Live, isSequential p M.history.val)
-    (down : ∀ w ∈ M.history.val, w ∈ Vis → ∀ u, u ≪ w → u ∈ Vis)
-    (visible : ∀ w ∈ M.history.val, w.place ∈ Live → w ∈ Vis) :
-    ∃ N : Model (signature V) P,
-      Rules F T κ B (fun a => a ∈ learners) anchor (freshTag F) N.history ∧
-      Fair learners N ∧ Environment B T κ 0 N ∧
-      N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
-      (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
-      M.history.val ⊆ N.history.val ∧
-      (∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
-        ∀ u, u ≪ w → u ∈ M.history.val → u ∈ Vis) ∧ ArgumentsIn N.history values := by
-  have inputsOld : ∀ w ∈ M.history.val, ∀ v : V,
-      w.event = .some ⟨.propose,[v]⟩ → v ∈ values :=
-    fun w hw v label => oldArgs w hw _ label v (by simp)
-  obtain ⟨Start,good,own,newLive,oldVisible,seedSeen,startArgs⟩ :=
-    ValuePool.Completion.hidden_initial F M.history T κ B
-      (fun a => a ∈ learners) anchor (freshTag F) participants allP values inputsOld rules seedInput
-      Live Vis down visible
-  have oldValid : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
-    ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-      rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,proposals,startSub⟩ :=
-    ValuePool.Completion.terminal_from_sealed F M.history Start T κ B participants allP values learners
-      anchor (freshTag F) clean (freshTag_spec clean) exposure stable total checks rules oldValid Live
-      sequential good own newLive seedSeen
-  have seqN : ∀ p ∈ Live, isSequential p N.history.val := by
-    intro p hp
-    exact thyLive_liveSeq fair.1 (t := finalWorld N p) (PreHistory.happensBeforeEq_refl _)
-      ((marks p _).mpr hp)
-  have args := ValuePool.Completion.arguments_of_completed F M.history Start T κ B learners values
-    anchor (freshTag F) (freshTag_spec clean) clean total names oldArgs (startArgs oldArgs)
-    Live good.seals run env startSub (fun w hw fresh => (control w hw fresh).1) seqN proposals
-  refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-    correlation.trans valid.2.2.symm,marks,sub,?_,args⟩
-  intro w hw fresh
-  exact ⟨(control w hw fresh).1,
-    fun u hu old => oldVisible u ((control w hw fresh).2 u hu old) old⟩
-
 def protocol
     (F : History P (signature V).EventType)
     (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
@@ -146,16 +39,8 @@ def protocol
   fair_sequential := by
     intro M fair p live
     exact thyLive_liveSeq fair.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) live
-  fair_observes := by
-    intro M fair p live w hw A label liveW
-    have knowledge := thyLive_knowledgeDiamond fair.1 [] (.ofEvent A) (.event A)
-      (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _)
-    have known : ⟪finalWorld M p⟫ ⊨[M]
-        ⤒ᶠ (♢ᶠ↓[[]] ((symbols 0).toBase.live ∧ᶠ .ofEvent A)) := by
-      apply (Sat.atEnd ..).mpr
-      exact observedAt_iff.mp ⟨w,hw,Sat.and_intro M w liveW (ofEvent_iff.mpr ⟨label,hw⟩)⟩
-    obtain ⟨e,he,author,seen⟩ := (Sat.sometime ..).mp (knowledge known live)
-    exact ⟨e,he,author,observedAt_iff.mpr seen⟩
+  fair_observes := fun _ fair p live _ hw _ label liveW =>
+    SeedClass.Completion.observes_of_thyLive fair.1 p live hw label liveW
   local_closure := by
     intro M all w hw A label
     obtain ⟨N,run,_,_,mem⟩ := all w hw A label

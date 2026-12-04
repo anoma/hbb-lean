@@ -50,6 +50,82 @@ def FixedRows (T : Topology (signature V) P) (κ : Correlation (signature V) P)
   ∀ M : Model (signature V) P, Environment B T κ 0 M →
     ∀ p a b, κ p M.history.val a b ↔ code.Related a b
 
+/-- Complete rows are required only for listed learners and learners with a
+class key. -/
+def FixedRowsOn (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (learners : Set V) (code : Code V) : Prop :=
+  ∀ M : Model (signature V) P, Environment B T κ 0 M → ∀ p a,
+    (a ∈ learners ∨ ∃ c, code.key a = some c) → ∀ b,
+      κ p M.history.val a b ↔ code.Related a b
+
+/-- Every coded edge is an edge of the original admitted correlation relation. -/
+def SoundRows (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (code : Code V) : Prop :=
+  ∀ M : Model (signature V) P, Environment B T κ 0 M →
+    ∀ p a b, code.Related a b → κ p M.history.val a b
+
+theorem FixedRows.on
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {code : Code V} (rows : FixedRows T κ B code) (learners : Set V) :
+    FixedRowsOn T κ B learners code :=
+  fun M valid p a _ b => rows M valid p a b
+
+theorem FixedRowsOn.sound
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code) :
+    SoundRows T κ B code := by
+  intro M valid p a b edge
+  obtain ⟨c,ac,bc⟩ := edge
+  exact (rows M valid p a (Or.inr ⟨c,ac⟩) b).mpr ⟨c,ac,bc⟩
+
+theorem FixedRowsOn.protected
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    (p : P) {a b : V} (member : a ∈ learners) :
+    κ p M.history.val a b ↔ code.Related a b :=
+  rows M valid p a (Or.inl member) b
+
+theorem FixedRowsOn.right
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    (p : P) {a b : V} (scope : b ∈ learners ∨ ∃ c, code.key b = some c) :
+    κ p M.history.val a b ↔ code.Related a b := by
+  constructor
+  · intro edge
+    have semantic : Correlated M (symbols 0).correlationSymb (finalWorld M p) a b := by
+      change corrOf (symbols 0).toBase M p M.history.val a b
+      rwa [valid.2.2]
+    have reverse := valid.1.1.correlationSymm (w := finalWorld M p)
+      (PreHistory.happensBeforeEq_refl _) semantic
+    change corrOf (symbols 0).toBase M p M.history.val b a at reverse
+    rw [valid.2.2] at reverse
+    exact code.related_symm ((rows M valid p b scope a).mp reverse)
+  · exact rows.sound M valid p a b
+
+theorem FixedRowsOn.safe_change_learner
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {F H : History P (signature V).EventType} {a b v : V}
+    (related : code.Related a b) (safe : Safe F H T κ B a v) : Safe F H T κ B b v := by
+  intro d hd c u label
+  dsimp only
+  intro valid edge
+  apply safe d hd c u label valid
+  intro p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val a c
+  rw [PaddedEcho.run_corr]
+  apply rows.sound _ valid p a c
+  apply code.related_trans related
+  obtain ⟨k,_,bk⟩ := related
+  apply (rows _ valid p b (Or.inr ⟨k,bk⟩) c).mp
+  have old := edge p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val b c at old
+  simp only [PaddedEcho.run_corr] at old; exact old
+
 def echoAtom (tag c : Nat) (v : V) : (signature V).EventType :=
   ⟨.vote (tag+2*c),[v]⟩
 
@@ -206,57 +282,14 @@ theorem slow_rule
     obtain ⟨rfl,rfl⟩ := eq
     exact Or.inr ⟨member,premise⟩
 
-theorem safe_change_learner
-    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
-    {code : Code V} (rows : FixedRows T κ B code)
-    {F H : History P (signature V).EventType} {a b v : V}
-    (related : code.Related a b) (safe : Safe F H T κ B a v) : Safe F H T κ B b v := by
-  intro d hd c u label
-  dsimp only
-  intro valid edge
-  apply safe d hd c u label valid
-  intro p
-  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
-    (unionHist H (coneHist F d hd)).val a c
-  rw [PaddedEcho.run_corr]
-  apply (rows _ valid p a c).mpr
-  apply code.related_trans related
-  apply (rows _ valid p b c).mp
-  have old := edge p
-  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
-    (unionHist H (coneHist F d hd)).val b c at old
-  simp only [PaddedEcho.run_corr] at old; exact old
-
-theorem echo_certificates_agree
-    {F : History P (signature V).EventType}
-    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
-    (fresh : Fresh F tag) {M : Model (signature V) P}
-    (rules : Rules F M.learner κ B learners code tag M.history)
-    (valid : EnvOK (symbols 0).toBase M)
-    {a b v u : V}
-    (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
-    {d e : World P (signature V).EventType} (hd : d ∈ M.history.val) (he : e ∈ M.history.val)
-    (left : HBB4.HasCert M.learner a d (echoAtom tag c v))
-    (right : HBB4.HasCert M.learner b e (echoAtom tag c u)) : v = u := by
-  obtain ⟨Q,hQ,hq⟩ := left
-  obtain ⟨R,hR,hr⟩ := right
-  let p : P := Classical.ofNonempty
-  obtain ⟨q,hqQR,seq⟩ := (sat_diamond_pair_iff M (finalWorld M p) a b Formula.seq).mp
-    (valid (PreHistory.happensBeforeEq_refl _) (edge p)) Q hQ R hR
-  obtain ⟨s,hs,sp,sl⟩ := hq q hqQR.1
-  obtain ⟨t,ht,tp,tl⟩ := hr q hqQR.2
-  have sM := M.history.time_subset hd s hs
-  have tM := M.history.time_subset he t ht
-  rcases seq s t sM tM sp tp with before | after | same
-  · exact (echo_rule fresh rules tM tl).2.2.2 s before (sp.trans tp.symm) v sl
-  · exact ((echo_rule fresh rules sM sl).2.2.2 t after (tp.trans sp.symm) u tl).symm
-  · subst t
-    exact (echo_injective (sl.symm.trans tl)).2
-
+omit [Nonempty P] in
+/-- A class ready certificate is backed by an echo certificate of a listed
+learner in that class. -/
 theorem ready_cert_has_echo_cert
-    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
-    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
-    (fresh : Fresh F tag) (rules : Rules F T κ B learners code tag H)
+    {H : History P (signature V).EventType} {T : Topology (signature V) P}
+    {learners : Set V} {code : Code V} {tag c : Nat}
+    (readyRule : ∀ w ∈ H.val, ∀ {v : V}, w.event = .some (readyAtom tag c v) →
+      AnyEchoCert T code tag c learners w v)
     {d : World P (signature V).EventType} (hd : d ∈ H.val) {a v : V}
     (cert : HBB4.HasCert T a d (readyAtom tag c v)) :
     ∃ e ∈ H.val, ∃ b ∈ learners, code.key b = some c ∧ HBB4.HasCert T b e (echoAtom tag c v) := by
@@ -264,8 +297,19 @@ theorem ready_cert_has_echo_cert
   obtain ⟨q,hq,_⟩ := (T a).pairwiseInter hQ hQ
   obtain ⟨e,he,_,label⟩ := quorum q hq
   have eH := H.time_subset hd e he
-  obtain ⟨b,member,key,echo⟩ := ready_rule fresh rules eH label
+  obtain ⟨b,member,key,echo⟩ := readyRule e eH label
   exact ⟨e,eH,b,member,key,echo⟩
+
+theorem related_of_edge
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
+    (rows : FixedRows T κ B code) {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    {a b : V} (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b) :
+    code.Related a b := by
+  let p : P := Classical.ofNonempty
+  apply (rows M valid p a b).mp
+  have corr := edge p
+  change corrOf (symbols 0).toBase M p M.history.val a b at corr
+  rwa [valid.2.2] at corr
 
 def SeedAgreement (F : History P (signature V).EventType)
     (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
@@ -281,16 +325,24 @@ def SeedInput (F : History P (signature V).EventType) (learners : Set V)
   ∀ d ∈ F.val, ∀ a v : V, d.event = .some ⟨.deliverSlow,[a,v]⟩ →
     (∃ b ∈ learners, code.Related a b) → PaddedEcho.Proposed d.time v
 
-theorem agreement
+/-- Agreement of a class ready layer from the inversion facts of its echo,
+ready and late delivery labels. -/
+theorem agreement_of
     {F : History P (signature V).EventType} {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
-    (fresh : Fresh F tag) (early : SeedAgreement F T κ B code)
+    (early : SeedAgreement F T κ B code)
     (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
     (participants : List P) (allP : ∀ p, p ∈ participants)
     (rows : FixedRows T κ B code)
-    {M : Model (signature V) P}
-    (rules : Rules F T κ B learners code tag M.history)
-    (valid : Environment B T κ 0 M)
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    (echoRule : ∀ w (mem : w ∈ M.history.val) {c : Nat} {v : V},
+      w.event = .some (echoAtom tag c v) →
+      c ∈ code.classes ∧ PaddedEcho.Proposed w.time v ∧
+        Safe F ⟨w.time,M.history.time_hered mem⟩ T κ B (code.anchor c) v ∧ EchoNE tag c w v)
+    (readyRule : ∀ w ∈ M.history.val, ∀ {c : Nat} {v : V}, w.event = .some (readyAtom tag c v) →
+      AnyEchoCert T code tag c learners w v)
+    (slowRule : ∀ w ∈ M.history.val, ∀ {a v : V}, w.event = .some ⟨.deliverSlow,[a,v]⟩ →
+      w ∈ F.val ∨ a ∈ learners ∧ SlowPremise T code tag w a v)
     {a b v u : V} (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
     (left : Occurs M ((symbols 0).toBase.deliver a v))
     (right : Occurs M ((symbols 0).toBase.deliver b u)) : v = u := by
@@ -298,13 +350,7 @@ theorem agreement
   obtain ⟨e,he,el⟩ := right
   have dLabel := (ofEvent_iff.mp dl).1
   have eLabel := (ofEvent_iff.mp el).1
-  have related : code.Related a b := by
-    let p : P := Classical.ofNonempty
-    apply (rows M valid p a b).mp
-    have old := edge p
-    change corrOf (symbols 0).toBase M p M.history.val a b at old
-    rwa [valid.2.2] at old
-  obtain ⟨c,ac,bc⟩ := related
+  obtain ⟨c,ac,bc⟩ := related_of_edge rows valid edge
   have envRun : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
     ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
       rfl (PaddedEcho.run_corr ..) (fun _ => id)
@@ -317,7 +363,7 @@ theorem agreement
     obtain ⟨q,hq,_⟩ := (T l).pairwiseInter hQ hQ
     obtain ⟨w,hw,_,label⟩ := members q hq
     have wM := M.history.time_subset yM w hw
-    have info := echo_rule fresh rules wM label
+    have info := echoRule w wM label
     exact (safe_agrees_with_seed exposure stable participants allP
       (M.history.time_subset wM) envRun info.2.2.1
       (fun p => (rows _ envRun p _ _).mpr ⟨c,code.anchor_key c info.1,key⟩)
@@ -331,8 +377,11 @@ theorem agreement
     · have same : c = k := Option.some.inj (key.symm.trans some)
       subst k
       exact cert
-  rcases slow_rule rules hd dLabel with dF | ⟨_,dPrem⟩ <;>
-    rcases slow_rule rules he eLabel with eF | ⟨_,ePrem⟩
+  have echoes {w : World P (signature V).EventType} (hw : w ∈ M.history.val) {a' z : V}
+      (cert : HBB4.HasCert T a' w (readyAtom tag c z)) :=
+    ready_cert_has_echo_cert (fun x hx _ label => readyRule x hx label) hw cert
+  rcases slowRule d hd dLabel with dF | ⟨_,dPrem⟩ <;>
+    rcases slowRule e he eLabel with eF | ⟨_,ePrem⟩
   · apply early d dF e eF a b v u dLabel eLabel ⟨c,ac,bc⟩
     apply ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
       rfl (PaddedEcho.run_corr ..)
@@ -346,20 +395,38 @@ theorem agreement
     · rcases mem_coneHist.mp ew with rfl | before
       · exact he
       · exact M.history.time_subset he w before
-  · obtain ⟨w,hw,l,_,_,cert⟩ := ready_cert_has_echo_cert fresh rules he (active bc ePrem)
+  · obtain ⟨w,hw,l,_,_,cert⟩ := echoes he (active bc ePrem)
     exact old_late hd hw dF dLabel ac ⟨l,cert⟩
-  · obtain ⟨w,hw,l,_,_,cert⟩ := ready_cert_has_echo_cert fresh rules hd (active ac dPrem)
+  · obtain ⟨w,hw,l,_,_,cert⟩ := echoes hd (active ac dPrem)
     exact (old_late he hw eF eLabel bc ⟨l,cert⟩).symm
-  · obtain ⟨w,hw,l,_,lc,wc⟩ := ready_cert_has_echo_cert fresh rules hd (active ac dPrem)
-    obtain ⟨z,hz,f,_,fc,zc⟩ := ready_cert_has_echo_cert fresh rules he (active bc ePrem)
-    have modelRules : Rules F M.learner κ B learners code tag M.history := valid.2.1.symm ▸ rules
+  · obtain ⟨w,hw,l,_,lc,wc⟩ := echoes hd (active ac dPrem)
+    obtain ⟨z,hz,f,_,fc,zc⟩ := echoes he (active bc ePrem)
     have edge' : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) l f := by
       intro p
       change corrOf (symbols 0).toBase M p M.history.val l f
       rw [valid.2.2]
       exact (rows M valid p l f).mpr ⟨c,lc,fc⟩
-    exact echo_certificates_agree fresh modelRules valid.1.1.correlationSeq edge' hw hz
+    exact SeedReady.certificates_agree (fun same => (echo_injective same).2)
+      (fun w hw _ label => (echoRule w hw label).2.2.2) valid.1.1.correlationSeq edge' hw hz
       (valid.2.1.symm ▸ wc) (valid.2.1.symm ▸ zc)
+
+theorem agreement
+    {F : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
+    (fresh : Fresh F tag) (early : SeedAgreement F T κ B code)
+    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
+    (participants : List P) (allP : ∀ p, p ∈ participants)
+    (rows : FixedRows T κ B code)
+    {M : Model (signature V) P}
+    (rules : Rules F T κ B learners code tag M.history)
+    (valid : Environment B T κ 0 M)
+    {a b v u : V} (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
+    (left : Occurs M ((symbols 0).toBase.deliver a v))
+    (right : Occurs M ((symbols 0).toBase.deliver b u)) : v = u :=
+  agreement_of early exposure stable participants allP rows valid
+    (fun _ mem _ _ label => echo_rule fresh rules mem label)
+    (fun _ mem _ _ label => ready_rule fresh rules mem label)
+    (fun _ mem _ _ label => slow_rule rules mem label) edge left right
 
 /-- info: 'ModalDistribution.LowerBound.SeedClass.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

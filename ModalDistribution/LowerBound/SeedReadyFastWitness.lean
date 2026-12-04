@@ -162,7 +162,7 @@ theorem prefix_rules
       (runHistory participants proposer receiver a v (freshTag F)) := by
   let I := initial participants proposer v (freshTag F)
   have present := initial_present participants allP proposer v (freshTag F)
-  have safe := Completion.safe_change_learner (b := anchor) total
+  have safe := SeedClass.Completion.safe_change_learner_total (b := anchor) total
     (Startup.safe_of_startup T κ B exposure stable F participants allP values allV learners
       checks unary (Startup.freshTag_spec F) I member proposer present)
   intro w hw A label

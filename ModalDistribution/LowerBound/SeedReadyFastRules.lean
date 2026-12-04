@@ -206,47 +206,6 @@ theorem echoes_agree
   · subst t
     exact echo_value (tag := tag) (sl.symm.trans tl)
 
-theorem echo_certificates_agree
-    {F : History P (signature V).EventType}
-    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {anchor : V} {tag : Nat}
-    (fresh : Fresh F tag) {M : Model (signature V) P}
-    (rules : Rules F M.learner κ B learners anchor tag M.history)
-    (valid : EnvOK (symbols 0).toBase M)
-    {a b v u : V}
-    (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
-    {d e : World P (signature V).EventType} (hd : d ∈ M.history.val) (he : e ∈ M.history.val)
-    (left : HBB4.HasCert M.learner a d (echoAtom tag v))
-    (right : HBB4.HasCert M.learner b e (echoAtom tag u)) : v = u := by
-  obtain ⟨Q,hQ,hq⟩ := left
-  obtain ⟨R,hR,hr⟩ := right
-  let p : P := Classical.ofNonempty
-  obtain ⟨q,hqQR,seq⟩ := (sat_diamond_pair_iff M (finalWorld M p) a b Formula.seq).mp
-    (valid (PreHistory.happensBeforeEq_refl _) (edge p)) Q hQ R hR
-  obtain ⟨s,hs,sp,sl⟩ := hq q hqQR.1
-  obtain ⟨t,ht,tp,tl⟩ := hr q hqQR.2
-  have sM := M.history.time_subset hd s hs
-  have tM := M.history.time_subset he t ht
-  rcases seq s t sM tM sp tp with before | after | same
-  · exact (echo_rule fresh rules tM tl).2.2 s before (sp.trans tp.symm) v sl
-  · exact ((echo_rule fresh rules sM sl).2.2 t after (tp.trans sp.symm) u tl).symm
-  · subst t
-    exact echo_value (tag := tag) (sl.symm.trans tl)
-
-theorem ready_cert_has_echo_cert
-    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
-    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {anchor : V} {tag : Nat}
-    (fresh : Fresh F tag) (rules : Rules F T κ B learners anchor tag H)
-    {d : World P (signature V).EventType} (hd : d ∈ H.val) {a v : V}
-    (cert : HBB4.HasCert T a d (readyAtom tag v)) :
-    ∃ e ∈ H.val, ∃ b ∈ learners, HBB4.HasCert T b e (echoAtom tag v) := by
-  obtain ⟨Q,hQ,quorum⟩ := cert
-  obtain ⟨q,hq,_⟩ := (T a).pairwiseInter hQ hQ
-  obtain ⟨e,he,_,label⟩ := quorum q hq
-  have eH := H.time_subset hd e he
-  obtain ⟨b,member,echo⟩ := ready_rule fresh rules eH label
-  exact ⟨e,eH,b,member,echo⟩
-
-
 theorem agreement
     {F : History P (signature V).EventType} {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {anchor : V} {tag : Nat}
@@ -258,54 +217,11 @@ theorem agreement
     (rules : Rules F T κ B learners anchor tag M.history)
     (valid : Environment B T κ 0 M)
     {a b v u : V} (left : Occurs M ((symbols 0).toBase.deliver a v))
-    (right : Occurs M ((symbols 0).toBase.deliver b u)) : v = u := by
-  obtain ⟨d,hd,dl⟩ := left
-  obtain ⟨e,he,el⟩ := right
-  have dLabel := (ofEvent_iff.mp dl).1
-  have eLabel := (ofEvent_iff.mp el).1
-  have envRun : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
-    ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-      rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  have old_late {x y : World P (signature V).EventType} {c z t : V}
-      (xM : x ∈ M.history.val) (yM : y ∈ M.history.val)
-      (xF : x ∈ F.val) (xLabel : x.event = .some ⟨.deliverSlow,[c,z]⟩)
-      (cert : ∃ l, HBB4.HasCert T l y (echoAtom tag t)) : z = t := by
-    obtain ⟨l,Q,hQ,members⟩ := cert
-    obtain ⟨q,hq,_⟩ := (T l).pairwiseInter hQ hQ
-    obtain ⟨w,hw,_,label⟩ := members q hq
-    have wM := M.history.time_subset yM w hw
-    exact (safe_agrees_with_seed exposure stable participants allP
-      (M.history.time_subset wM) envRun (echo_rule fresh rules wM label).2.1
-      (fun p => total p M.history.val anchor c) xF xM xLabel).symm
-  rcases slow_rule rules hd dLabel with dF | ⟨_,dCert⟩ <;>
-    rcases slow_rule rules he eLabel with eF | ⟨_,eCert⟩
-  · apply early d dF e eF a b v u dLabel eLabel
-    apply ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-      rfl (PaddedEcho.run_corr ..)
-    intro p
-    apply isSequential_of_events_in
-    intro w hw _
-    rcases mem_unionHist.mp hw with dw | ew
-    · rcases mem_coneHist.mp dw with rfl | before
-      · exact hd
-      · exact M.history.time_subset hd w before
-    · rcases mem_coneHist.mp ew with rfl | before
-      · exact he
-      · exact M.history.time_subset he w before
-  · obtain ⟨w,hw,c,_,cert⟩ := ready_cert_has_echo_cert fresh rules he eCert
-    exact old_late hd hw dF dLabel ⟨c,cert⟩
-  · obtain ⟨w,hw,c,_,cert⟩ := ready_cert_has_echo_cert fresh rules hd dCert
-    exact (old_late he hw eF eLabel ⟨c,cert⟩).symm
-  · obtain ⟨w,hw,c,_,wc⟩ := ready_cert_has_echo_cert fresh rules hd dCert
-    obtain ⟨z,hz,f,_,zc⟩ := ready_cert_has_echo_cert fresh rules he eCert
-    have modelRules : Rules F M.learner κ B learners anchor tag M.history := valid.2.1.symm ▸ rules
-    have edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) c f := by
-      intro p
-      change corrOf (symbols 0).toBase M p M.history.val c f
-      rw [valid.2.2]
-      exact total p M.history.val c f
-    exact echo_certificates_agree fresh modelRules valid.1.1.correlationSeq edge hw hz
-      (valid.2.1.symm ▸ wc) (valid.2.1.symm ▸ zc)
+    (right : Occurs M ((symbols 0).toBase.deliver b u)) : v = u :=
+  agreement_of (echo_value (tag := tag)) early exposure stable participants allP total valid
+    (fun _ mem _ label => (echo_rule fresh rules mem label).2)
+    (fun _ mem _ label => ready_rule fresh rules mem label)
+    (fun _ mem _ _ label => slow_rule rules mem label) left right
 
 theorem fast_echo
     {F H : History P (signature V).EventType} {T : Topology (signature V) P}
@@ -318,21 +234,21 @@ theorem fast_echo
     (isSequential_of_events_in (fun w hw _ => H.time_subset hd w hw) sequential)
   exact ⟨e,H.time_subset hd e he,author,el⟩
 
+/-- A quorum of a learner correlated with itself has a sequential member. -/
 theorem sequential_in_quorum
     {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
-    (total : ∀ p h a b, κ p h a b) {M : Model (signature V) P}
-    (valid : Environment B T κ 0 M) (a : V) {Q : Set P} (quorum : Q ∈ (T a).quorums) :
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M) {a : V}
+    (self : ∀ p, κ p M.history.val a a) {Q : Set P} (quorum : Q ∈ (T a).quorums) :
     ∃ q ∈ Q, isSequential q M.history.val := by
   let observer : P := Classical.ofNonempty
   have corr : Correlated M (symbols 0).correlationSymb (finalWorld M observer) a a := by
     change corrOf (symbols 0).toBase M observer M.history.val a a
     rw [valid.2.2]
-    exact total ..
+    exact self observer
   obtain ⟨q,member,seq⟩ := (sat_diamond_pair_iff M (finalWorld M observer) a a Formula.seq).mp
     (valid.1.1.correlationSeq (PreHistory.happensBeforeEq_refl _) corr)
     Q (valid.2.1.symm ▸ quorum) Q (valid.2.1.symm ▸ quorum)
   exact ⟨q,member.1,seq⟩
-
 
 theorem fast_agrees_with_certificate
     {F : History P (signature V).EventType} {T : Topology (signature V) P}
@@ -345,7 +261,7 @@ theorem fast_agrees_with_certificate
     {a b v u : V} (label : d.event = .some ⟨.deliverFast,[a,v]⟩)
     (cert : HBB4.HasCert T b e (echoAtom tag u)) : v = u := by
   obtain ⟨Q,hQ,echoes⟩ := cert
-  obtain ⟨p,hp,seq⟩ := sequential_in_quorum total valid b hQ
+  obtain ⟨p,hp,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
   obtain ⟨w,hw,author,wl⟩ := echoes p hp
   exact echoes_agree fresh rules seq (fast_echo clean rules seq hd label)
     ⟨w,M.history.time_subset he w hw,author,wl⟩
@@ -365,7 +281,7 @@ theorem fast_agreement
   obtain ⟨d,hd,dl⟩ := left
   have label := (ofEvent_iff.mp dl).1
   obtain ⟨Q,hQ⟩ := (T anchor).nonempty
-  obtain ⟨p,_,seq⟩ := sequential_in_quorum total valid anchor hQ
+  obtain ⟨p,_,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
   rcases occurs_deliver_iff.mp right with slow | fast
   · obtain ⟨e,he,el⟩ := slow
     have eLabel := (ofEvent_iff.mp el).1
@@ -377,7 +293,8 @@ theorem fast_agreement
           rfl (PaddedEcho.run_corr ..) (fun _ => id))
         (echo_rule fresh rules hs sl).2.1
         (fun p => total p M.history.val anchor b) old he eLabel
-    · obtain ⟨w,hw,c,_,echoes⟩ := ready_cert_has_echo_cert fresh rules he cert
+    · obtain ⟨w,hw,c,_,echoes⟩ := echo_of_ready_certificate (echo := echoAtom tag)
+        (ready := readyAtom tag) (fun _ mem _ label => ready_rule fresh rules mem label) he cert
       exact fast_agrees_with_certificate clean fresh total rules valid hd hw label echoes
   · obtain ⟨e,he,el⟩ := fast
     exact echoes_agree fresh rules seq (fast_echo clean rules seq hd label)

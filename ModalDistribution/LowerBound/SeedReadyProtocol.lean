@@ -1,5 +1,4 @@
 import ModalDistribution.LowerBound.SeedReadyTerminal
-import ModalDistribution.LowerBound.SeedReadyInitial
 import ModalDistribution.LowerBound.SeedReadyParameters
 
 /-! # A concrete extension protocol for finite seeds and total correlation
@@ -45,23 +44,27 @@ theorem complete
       M.history.val ⊆ N.history.val ∧
       ∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
         ∀ v : V, w.event ≠ .some ⟨.propose,[v]⟩ := by
-  obtain ⟨Start,good,visible,newLive,noProposal,seedSeen⟩ := ordinary_initial F M.history T κ B
-    (fun a => a ∈ learners) anchor (freshTag F) participants allP values allV rules seedInput Live
+  obtain ⟨Start,good,visible,new,sub⟩ := SeedClass.Completion.ordinary_initial
+    (Step F T κ B (fun a => a ∈ learners) anchor (freshTag F)) F M.history participants allP
+    values (fun _ _ v _ => allV v) rules Live
   have oldValid : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
     ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
       rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,proposals⟩ :=
+  obtain ⟨H,ps,frame,fair⟩ :=
     terminal_from_sealed F M.history Start T κ B participants allP values allV learners
       anchor (freshTag F) (freshTag_spec F) exposure stable total checks rules oldValid Live
-      sequential good visible newLive seedSeen
-  refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-    correlation.trans valid.2.2.symm,marks,sub,?_⟩
+      sequential good visible (fun w hw old => (new w hw old).1) (by
+        intro d hd df a v label _
+        obtain ⟨s,hs,proposal⟩ := seedInput d df a v label
+        exact ⟨s,sub s (M.history.time_subset hd s hs),proposal⟩)
+  refine ⟨_,frame.rules,fair,frame.valid,valid.2.1.symm,frame.valid.2.2.trans valid.2.2.symm,
+    frame.marks,frame.old,?_⟩
   intro w hw fresh
-  refine ⟨(control w hw fresh).1,?_⟩
+  refine ⟨(frame.control w hw fresh).1,?_⟩
   intro v label
-  rcases proposals w hw v label with old | start
+  rcases frame.proposals w hw v label with old | start
   · exact fresh old
-  · exact noProposal w start fresh v label
+  · cases (new w start fresh).2.symm.trans label
 
 theorem complete_hidden
     (F : History P (signature V).EventType)
@@ -86,20 +89,22 @@ theorem complete_hidden
       M.history.val ⊆ N.history.val ∧
       ∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
         ∀ u, u ≪ w → u ∈ M.history.val → u ∈ Vis := by
-  obtain ⟨Start,good,own,newLive,oldVisible,seedSeen⟩ := hidden_initial F M.history T κ B
-    (fun a => a ∈ learners) anchor (freshTag F) participants allP values allV rules Live Vis down visible
+  obtain ⟨Start,good,own,new,oldVisible,proposed⟩ := SeedClass.Completion.hidden_initial
+    (Step F T κ B (fun a => a ∈ learners) anchor (freshTag F)) (fun _ v label => .proposal v label)
+    F M.history participants allP values (fun _ _ v _ => allV v) rules Live Vis down visible
   have oldValid : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
     ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
       rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,_⟩ :=
+  obtain ⟨H,ps,frame,fair⟩ :=
     terminal_from_sealed F M.history Start T κ B participants allP values allV learners
       anchor (freshTag F) (freshTag_spec F) exposure stable total checks rules oldValid Live
-      sequential good own newLive seedSeen
-  refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-    correlation.trans valid.2.2.symm,marks,sub,?_⟩
+      sequential good own (fun w hw old => (new w hw old).1)
+      (fun _ _ _ _ v _ live => proposed live v (allV v))
+  refine ⟨_,frame.rules,fair,frame.valid,valid.2.1.symm,frame.valid.2.2.trans valid.2.2.symm,
+    frame.marks,frame.old,?_⟩
   intro w hw fresh
-  exact ⟨(control w hw fresh).1,
-    fun u hu old => oldVisible u ((control w hw fresh).2 u hu old) old⟩
+  exact ⟨(frame.control w hw fresh).1,
+    fun u hu old => oldVisible u ((frame.control w hw fresh).2 u hu old) old⟩
 
 def protocol
     (F : History P (signature V).EventType)
@@ -116,16 +121,8 @@ def protocol
   fair_sequential := by
     intro M fair p live
     exact thyLive_liveSeq fair.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) live
-  fair_observes := by
-    intro M fair p live w hw A label liveW
-    have knowledge := thyLive_knowledgeDiamond fair.1 [] (.ofEvent A) (.event A)
-      (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _)
-    have known : ⟪finalWorld M p⟫ ⊨[M]
-        ⤒ᶠ (♢ᶠ↓[[]] ((symbols 0).toBase.live ∧ᶠ .ofEvent A)) := by
-      apply (Sat.atEnd ..).mpr
-      exact observedAt_iff.mp ⟨w,hw,Sat.and_intro M w liveW (ofEvent_iff.mpr ⟨label,hw⟩)⟩
-    obtain ⟨e,he,author,seen⟩ := (Sat.sometime ..).mp (knowledge known live)
-    exact ⟨e,he,author,observedAt_iff.mpr seen⟩
+  fair_observes := fun _ fair p live _ hw _ label liveW =>
+    SeedClass.Completion.observes_of_thyLive fair.1 p live hw label liveW
   local_closure := by
     intro M all w hw A label
     obtain ⟨N,run,_,_,mem⟩ := all w hw A label
