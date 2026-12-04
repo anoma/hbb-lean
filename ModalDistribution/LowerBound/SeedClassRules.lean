@@ -1,0 +1,362 @@
+import ModalDistribution.LowerBound.SeedReadyParameters
+
+/-! # Seed-preserving ready rules for fixed admitted correlation classes
+
+The original correlation program and environment are retained. The finite
+class code describes correlation only on histories admitted by that original
+environment. Each class has separate echo and ready labels. Learners with
+empty correlation rows may deliver any observed proposal directly.
+-/
+
+namespace ModalDistribution.LowerBound.SeedClass
+
+open ModalDistribution.Logic ModalDistribution.Logic.Formula
+open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
+open BudgetDepth.Rounds (signature symbols)
+open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
+open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
+open ExposureSeedExtension ExposureSeedSafety ExposureSeedProjection
+open scoped Formula PreHistory
+
+variable {P V : Type} [Nonempty P]
+
+structure Code (V : Type) where
+  key : V → Option Nat
+  anchor : Nat → V
+  classes : List Nat
+  cover : ∀ a c, key a = some c → c ∈ classes
+  anchor_key : ∀ c ∈ classes, key (anchor c) = some c
+
+def Code.Related (code : Code V) (a b : V) : Prop :=
+  ∃ c, code.key a = some c ∧ code.key b = some c
+
+omit [Nonempty P] in
+theorem Code.related_symm (code : Code V) {a b : V} (edge : code.Related a b) :
+    code.Related b a := by
+  obtain ⟨c,ac,bc⟩ := edge
+  exact ⟨c,bc,ac⟩
+
+omit [Nonempty P] in
+theorem Code.related_trans (code : Code V) {a b d : V}
+    (left : code.Related a b) (right : code.Related b d) : code.Related a d := by
+  obtain ⟨c,ac,bc⟩ := left
+  obtain ⟨e,be,de⟩ := right
+  have same : c = e := Option.some.inj (bc.symm.trans be)
+  subst e
+  exact ⟨c,ac,de⟩
+
+def FixedRows (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (code : Code V) : Prop :=
+  ∀ M : Model (signature V) P, Environment B T κ 0 M →
+    ∀ p a b, κ p M.history.val a b ↔ code.Related a b
+
+def echoAtom (tag c : Nat) (v : V) : (signature V).EventType :=
+  ⟨.vote (tag+2*c),[v]⟩
+
+def readyAtom (tag c : Nat) (v : V) : (signature V).EventType :=
+  ⟨.vote (tag+2*c+1),[v]⟩
+
+def Fresh (F : History P (signature V).EventType) (tag : Nat) : Prop :=
+  ∀ w ∈ F.val, ∀ c (v : V),
+    w.event ≠ .some (echoAtom tag c v) ∧ w.event ≠ .some (readyAtom tag c v)
+
+omit [Nonempty P] in
+theorem freshTag_spec (F : History P (signature V).EventType) :
+    Fresh F (SeedReady.freshTag F) := by
+  intro w hw c v
+  have bound := SeedReady.voteIndex_le (mem_toList.mpr hw)
+  constructor
+  · intro label
+    have index : SeedReady.voteIndex w = SeedReady.freshTag F + 2*c := by
+      unfold SeedReady.voteIndex
+      rw [label]
+      rfl
+    rw [index] at bound
+    simp only [SeedReady.freshTag] at bound
+    omega
+  · intro label
+    have index : SeedReady.voteIndex w = SeedReady.freshTag F + 2*c+1 := by
+      unfold SeedReady.voteIndex
+      rw [label]
+      rfl
+    rw [index] at bound
+    simp only [SeedReady.freshTag] at bound
+    omega
+
+def EchoNE (tag c : Nat) (w : World P (signature V).EventType) (v : V) : Prop :=
+  ∀ t ∈ w.time, t.place = w.place → ∀ u : V,
+    t.event = .some (echoAtom tag c u) → u = v
+
+def AnyEchoCert (T : Topology (signature V) P) (code : Code V)
+    (tag c : Nat) (learners : Set V) (w : World P (signature V).EventType) (v : V) : Prop :=
+  ∃ a ∈ learners, code.key a = some c ∧ HBB4.HasCert T a w (echoAtom tag c v)
+
+def SlowPremise (T : Topology (signature V) P) (code : Code V) (tag : Nat)
+    (w : World P (signature V).EventType) (a v : V) : Prop :=
+  (code.key a = none ∧ PaddedEcho.Proposed w.time v) ∨
+    ∃ c, code.key a = some c ∧ HBB4.HasCert T a w (readyAtom tag c v)
+
+inductive Step (F : History P (signature V).EventType)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (learners : Set V) (code : Code V) (tag : Nat)
+    (w : World P (signature V).EventType) : Prop
+  | seed (member : w ∈ F.val)
+  | proposal (v : V) (label : w.event = .some ⟨.propose,[v]⟩)
+  | echo (c : Nat) (v : V) (label : w.event = .some (echoAtom tag c v))
+      (deep : seedDepth F.val.toList < worldDepth w)
+      (class_mem : c ∈ code.classes) (proposed : PaddedEcho.Proposed w.time v)
+      (past : isHereditarilyTransitive w.time)
+      (safe : Safe F ⟨w.time,past⟩ T κ B (code.anchor c) v)
+      (ne : EchoNE tag c w v)
+  | ready (c : Nat) (v : V) (label : w.event = .some (readyAtom tag c v))
+      (deep : seedDepth F.val.toList < worldDepth w)
+      (cert : AnyEchoCert T code tag c learners w v)
+  | slow (a v : V) (label : w.event = .some ⟨.deliverSlow,[a,v]⟩)
+      (deep : seedDepth F.val.toList < worldDepth w)
+      (member : a ∈ learners) (premise : SlowPremise T code tag w a v)
+
+def Rules (F : History P (signature V).EventType)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (learners : Set V) (code : Code V) (tag : Nat)
+    (H : History P (signature V).EventType) : Prop :=
+  ∀ w ∈ H.val, ∀ A, w.event = .some A → Step F T κ B learners code tag w
+
+omit [Nonempty P] in
+theorem echo_injective {tag c k : Nat} {v u : V}
+    (same : (MaybeEvent.some (echoAtom tag c v)) = .some (echoAtom tag k u)) : c = k ∧ v = u := by
+  have index := congrArg Signature.Event.sym (MaybeEvent.some.inj same)
+  change BudgetDepth.Rounds.EventSymbol.vote (tag+2*c) = .vote (tag+2*k) at index
+  have index := BudgetDepth.Rounds.EventSymbol.vote.inj index
+  have value : v = u := by
+    simpa [echoAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  exact ⟨by omega,value⟩
+
+omit [Nonempty P] in
+theorem ready_injective {tag c k : Nat} {v u : V}
+    (same : (MaybeEvent.some (readyAtom tag c v)) = .some (readyAtom tag k u)) : c = k ∧ v = u := by
+  have index := congrArg Signature.Event.sym (MaybeEvent.some.inj same)
+  change BudgetDepth.Rounds.EventSymbol.vote (tag+2*c+1) = .vote (tag+2*k+1) at index
+  have index := BudgetDepth.Rounds.EventSymbol.vote.inj index
+  have value : v = u := by
+    simpa [readyAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  exact ⟨by omega,value⟩
+
+omit [Nonempty P] in
+theorem echo_ne_ready (tag c k : Nat) (v u : V) :
+    (MaybeEvent.some (echoAtom tag c v)) ≠ .some (readyAtom tag k u) := by
+  intro same
+  have index := congrArg Signature.Event.sym (MaybeEvent.some.inj same)
+  change BudgetDepth.Rounds.EventSymbol.vote (tag+2*c) = .vote (tag+2*k+1) at index
+  have index := BudgetDepth.Rounds.EventSymbol.vote.inj index
+  omega
+
+theorem echo_rule
+    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
+    (fresh : Fresh F tag) (rules : Rules F T κ B learners code tag H)
+    {w : World P (signature V).EventType} (mem : w ∈ H.val) {v : V}
+    (label : w.event = .some (echoAtom tag c v)) :
+    c ∈ code.classes ∧ PaddedEcho.Proposed w.time v ∧
+      Safe F ⟨w.time,H.time_hered mem⟩ T κ B (code.anchor c) v ∧ EchoNE tag c w v := by
+  cases rules w mem _ label with
+  | seed old => exact ((fresh w old c v).1 label).elim
+  | proposal u prop => cases label.symm.trans prop
+  | echo k u echo _ class_mem proposed _ safe ne =>
+    obtain ⟨rfl,rfl⟩ := echo_injective (label.symm.trans echo)
+    exact ⟨class_mem,proposed,safe,ne⟩
+  | ready k u ready _ _ => exact (echo_ne_ready tag c k v u (label.symm.trans ready)).elim
+  | slow a u slow _ _ _ => cases label.symm.trans slow
+
+theorem ready_rule
+    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
+    (fresh : Fresh F tag) (rules : Rules F T κ B learners code tag H)
+    {w : World P (signature V).EventType} (mem : w ∈ H.val) {v : V}
+    (label : w.event = .some (readyAtom tag c v)) : AnyEchoCert T code tag c learners w v := by
+  cases rules w mem _ label with
+  | seed old => exact ((fresh w old c v).2 label).elim
+  | proposal u prop => cases label.symm.trans prop
+  | echo k u echo _ _ _ _ _ _ => exact (echo_ne_ready tag k c u v (echo.symm.trans label)).elim
+  | ready k u ready _ cert =>
+    obtain ⟨rfl,rfl⟩ := ready_injective (label.symm.trans ready)
+    exact cert
+  | slow a u slow _ _ _ => cases label.symm.trans slow
+
+theorem slow_rule
+    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
+    (rules : Rules F T κ B learners code tag H)
+    {w : World P (signature V).EventType} (mem : w ∈ H.val) {a v : V}
+    (label : w.event = .some ⟨.deliverSlow,[a,v]⟩) :
+    w ∈ F.val ∨ a ∈ learners ∧ SlowPremise T code tag w a v := by
+  cases rules w mem _ label with
+  | seed old => exact Or.inl old
+  | proposal u prop => cases label.symm.trans prop
+  | echo k u echo _ _ _ _ _ _ => cases label.symm.trans echo
+  | ready k u ready _ _ => cases label.symm.trans ready
+  | slow b u slow _ member premise =>
+    have eq : a = b ∧ v = u := by
+      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+    obtain ⟨rfl,rfl⟩ := eq
+    exact Or.inr ⟨member,premise⟩
+
+theorem safe_change_learner
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {code : Code V} (rows : FixedRows T κ B code)
+    {F H : History P (signature V).EventType} {a b v : V}
+    (related : code.Related a b) (safe : Safe F H T κ B a v) : Safe F H T κ B b v := by
+  intro d hd c u label
+  dsimp only
+  intro valid edge
+  apply safe d hd c u label valid
+  intro p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val a c
+  rw [PaddedEcho.run_corr]
+  apply (rows _ valid p a c).mpr
+  apply code.related_trans related
+  apply (rows _ valid p b c).mp
+  have old := edge p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val b c at old
+  simpa only [PaddedEcho.run_corr] using old
+
+theorem echo_certificates_agree
+    {F : History P (signature V).EventType}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
+    (fresh : Fresh F tag) {M : Model (signature V) P}
+    (rules : Rules F M.learner κ B learners code tag M.history)
+    (valid : EnvOK (symbols 0).toBase M)
+    {a b v u : V}
+    (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
+    {d e : World P (signature V).EventType} (hd : d ∈ M.history.val) (he : e ∈ M.history.val)
+    (left : HBB4.HasCert M.learner a d (echoAtom tag c v))
+    (right : HBB4.HasCert M.learner b e (echoAtom tag c u)) : v = u := by
+  obtain ⟨Q,hQ,hq⟩ := left
+  obtain ⟨R,hR,hr⟩ := right
+  let p : P := Classical.ofNonempty
+  obtain ⟨q,hqQR,seq⟩ := (sat_diamond_pair_iff M (finalWorld M p) a b Formula.seq).mp
+    (valid (PreHistory.happensBeforeEq_refl _) (edge p)) Q hQ R hR
+  obtain ⟨s,hs,sp,sl⟩ := hq q hqQR.1
+  obtain ⟨t,ht,tp,tl⟩ := hr q hqQR.2
+  have sM := M.history.time_subset hd s hs
+  have tM := M.history.time_subset he t ht
+  rcases seq s t sM tM sp tp with before | after | same
+  · exact (echo_rule fresh rules tM tl).2.2.2 s before (sp.trans tp.symm) v sl
+  · exact ((echo_rule fresh rules sM sl).2.2.2 t after (tp.trans sp.symm) u tl).symm
+  · subst t
+    exact (echo_injective (sl.symm.trans tl)).2
+
+theorem ready_cert_has_echo_cert
+    {F H : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag c : Nat}
+    (fresh : Fresh F tag) (rules : Rules F T κ B learners code tag H)
+    {d : World P (signature V).EventType} (hd : d ∈ H.val) {a v : V}
+    (cert : HBB4.HasCert T a d (readyAtom tag c v)) :
+    ∃ e ∈ H.val, ∃ b ∈ learners, code.key b = some c ∧ HBB4.HasCert T b e (echoAtom tag c v) := by
+  obtain ⟨Q,hQ,quorum⟩ := cert
+  obtain ⟨q,hq,_⟩ := (T a).pairwiseInter hQ hQ
+  obtain ⟨e,he,_,label⟩ := quorum q hq
+  have eH := H.time_subset hd e he
+  obtain ⟨b,member,key,echo⟩ := ready_rule fresh rules eH label
+  exact ⟨e,eH,b,member,key,echo⟩
+
+def SeedAgreement (F : History P (signature V).EventType)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
+    (code : Code V) : Prop :=
+  ∀ d (hd : d ∈ F.val) e (he : e ∈ F.val) a b v u,
+    d.event = .some ⟨.deliverSlow,[a,v]⟩ →
+    e.event = .some ⟨.deliverSlow,[b,u]⟩ → code.Related a b →
+    Environment B T κ 0 (PaddedEcho.run T κ ∅ (unionHist (coneHist F d hd) (coneHist F e he))) →
+    v = u
+
+def SeedInput (F : History P (signature V).EventType) (learners : Set V)
+    (code : Code V) : Prop :=
+  ∀ d ∈ F.val, ∀ a v : V, d.event = .some ⟨.deliverSlow,[a,v]⟩ →
+    (∃ b ∈ learners, code.Related a b) → PaddedEcho.Proposed d.time v
+
+theorem agreement
+    {F : History P (signature V).EventType} {T : Topology (signature V) P}
+    {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
+    (fresh : Fresh F tag) (early : SeedAgreement F T κ B code)
+    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
+    (participants : List P) (allP : ∀ p, p ∈ participants)
+    (rows : FixedRows T κ B code)
+    {M : Model (signature V) P}
+    (rules : Rules F T κ B learners code tag M.history)
+    (valid : Environment B T κ 0 M)
+    {a b v u : V} (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
+    (left : Occurs M ((symbols 0).toBase.deliver a v))
+    (right : Occurs M ((symbols 0).toBase.deliver b u)) : v = u := by
+  obtain ⟨d,hd,dl⟩ := left
+  obtain ⟨e,he,el⟩ := right
+  have dLabel := (ofEvent_iff.mp dl).1
+  have eLabel := (ofEvent_iff.mp el).1
+  have related : code.Related a b := by
+    let p : P := Classical.ofNonempty
+    apply (rows M valid p a b).mp
+    have old := edge p
+    change corrOf (symbols 0).toBase M p M.history.val a b at old
+    rwa [valid.2.2] at old
+  obtain ⟨c,ac,bc⟩ := related
+  have envRun : Environment B T κ 0 (PaddedEcho.run T κ ∅ M.history) :=
+    ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
+      rfl (PaddedEcho.run_corr ..) (fun _ => id)
+  have old_late {x y : World P (signature V).EventType} {a' z t : V}
+      (xM : x ∈ M.history.val) (yM : y ∈ M.history.val)
+      (xF : x ∈ F.val) (xLabel : x.event = .some ⟨.deliverSlow,[a',z]⟩)
+      (key : code.key a' = some c)
+      (cert : ∃ l, HBB4.HasCert T l y (echoAtom tag c t)) : z = t := by
+    obtain ⟨l,Q,hQ,members⟩ := cert
+    obtain ⟨q,hq,_⟩ := (T l).pairwiseInter hQ hQ
+    obtain ⟨w,hw,_,label⟩ := members q hq
+    have wM := M.history.time_subset yM w hw
+    have info := echo_rule fresh rules wM label
+    exact (safe_agrees_with_seed exposure stable participants allP
+      (M.history.time_subset wM) envRun info.2.2.1
+      (fun p => (rows _ envRun p _ _).mpr ⟨c,code.anchor_key c info.1,key⟩)
+      xF xM xLabel).symm
+  have active {w : World P (signature V).EventType} {a' z : V}
+      (key : code.key a' = some c) (premise : SlowPremise T code tag w a' z) :
+      HBB4.HasCert T a' w (readyAtom tag c z) := by
+    rcases premise with ⟨none,_⟩ | ⟨k,some,cert⟩
+    · rw [key] at none
+      cases none
+    · have same : c = k := Option.some.inj (key.symm.trans some)
+      subst k
+      exact cert
+  rcases slow_rule rules hd dLabel with dF | ⟨_,dPrem⟩ <;>
+    rcases slow_rule rules he eLabel with eF | ⟨_,ePrem⟩
+  · apply early d dF e eF a b v u dLabel eLabel ⟨c,ac,bc⟩
+    apply ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
+      rfl (PaddedEcho.run_corr ..)
+    intro p
+    apply isSequential_of_events_in
+    intro w hw _
+    rcases mem_unionHist.mp hw with dw | ew
+    · rcases mem_coneHist.mp dw with rfl | before
+      · exact hd
+      · exact M.history.time_subset hd w before
+    · rcases mem_coneHist.mp ew with rfl | before
+      · exact he
+      · exact M.history.time_subset he w before
+  · obtain ⟨w,hw,l,_,_,cert⟩ := ready_cert_has_echo_cert fresh rules he (active bc ePrem)
+    exact old_late hd hw dF dLabel ac ⟨l,cert⟩
+  · obtain ⟨w,hw,l,_,_,cert⟩ := ready_cert_has_echo_cert fresh rules hd (active ac dPrem)
+    exact (old_late he hw eF eLabel bc ⟨l,cert⟩).symm
+  · obtain ⟨w,hw,l,_,lc,wc⟩ := ready_cert_has_echo_cert fresh rules hd (active ac dPrem)
+    obtain ⟨z,hz,f,_,fc,zc⟩ := ready_cert_has_echo_cert fresh rules he (active bc ePrem)
+    have modelRules : Rules F M.learner κ B learners code tag M.history := valid.2.1.symm ▸ rules
+    have edge' : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) l f := by
+      intro p
+      change corrOf (symbols 0).toBase M p M.history.val l f
+      rw [valid.2.2]
+      exact (rows M valid p l f).mpr ⟨c,lc,fc⟩
+    exact echo_certificates_agree fresh modelRules valid.1.1.correlationSeq edge' hw hz
+      (valid.2.1.symm ▸ wc) (valid.2.1.symm ▸ zc)
+
+/-- info: 'ModalDistribution.LowerBound.SeedClass.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms agreement
+
+end ModalDistribution.LowerBound.SeedClass

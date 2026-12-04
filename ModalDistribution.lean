@@ -116,4 +116,5 @@ import ModalDistribution.LowerBound.PayloadPairUpper
 import ModalDistribution.LowerBound.PayloadValueComputable
 import ModalDistribution.LowerBound.ValueRelabelObstruction
 import ModalDistribution.LowerBound.FiniteExposureSynthesis
+import ModalDistribution.LowerBound.StaticExposureExecution
 import ModalDistribution.AxiomAudit

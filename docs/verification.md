@@ -5,6 +5,44 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
+## Update 05: exact synthesis for fixed admitted exposure rows
+
+The finite admitted-profile check selects the new exact synthesis class.
+Every zero-budget exposure instance passes; non-total relations and empty
+rows are supported. Positive advertised budgets and the original correlation
+program remain unchanged. The actual search output parameterizes one protocol
+with optimal original slow targets, `Local.CorrectOn`, hiding completion,
+original `ThyLive`, `FastGuarantees`, and specified-author honest depth-three
+fast witnesses. General changing admitted rows and exposure-only binary
+sufficiency remain unresolved.
+[Statement, algorithm and proof](static-exposure-depth.md)
+
+All names in this table start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Automatic finite-code optimizer with original and fast guarantees | `StaticExposureSynthesis.checked_rows`; `zero_budget` | [StaticExposureSynthesis.lean](../ModalDistribution/LowerBound/StaticExposureSynthesis.lean) |
+| Exact executable scope test | `SeedClassFixedRowsCheck.check_iff_fixedRows`; `check_of_zero` | [SeedClassFixedRowsCheck.lean](../ModalDistribution/LowerBound/SeedClassFixedRowsCheck.lean) |
+| Same original environment with realized row depth zero | `SeedClass.environment_eq_zero`; `upper_four` | [SeedClassBounds.lean](../ModalDistribution/LowerBound/SeedClassBounds.lean) |
+| Original arbitrary-protocol cap feasibility equals finite acceptance | `SeedClassOptimum.complete`; `select_iff_realizableOn` | [SeedClassOptimum.lean](../ModalDistribution/LowerBound/SeedClassOptimum.lean) |
+| Search succeeds by four and returns a globally minimal cap | `SeedClassOptimum.synthesize_optimum` | [SeedClassOptimumBounds.lean](../ModalDistribution/LowerBound/SeedClassOptimumBounds.lean) |
+| Actual returned protocol and executable local rules | `SeedClassOptimumSearch.Fast.compiled`; `perform_spec` | [SeedClassOptimumFast.lean](../ModalDistribution/LowerBound/SeedClassOptimumFast.lean) |
+| Specified-author all-live fast depth-three witness | `SeedClassOptimumSearch.Fast.compiled_fast_three` | [SeedClassOptimumFast.lean](../ModalDistribution/LowerBound/SeedClassOptimumFast.lean) |
+| Native empty-row synthesis, direct slow branch and fast execution | Guarded evaluations | [StaticExposureExecution.lean](../ModalDistribution/LowerBound/StaticExposureExecution.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.StaticExposureSynthesis
+lake build ModalDistribution.LowerBound.StaticExposureExecution
+python3 scripts/check-update-05.py
+```
+
+The integrated root build passes all 353 jobs without warnings. The update-05
+source checkpoint has 354 Lean files. Its source, link, archive-content and
+checksum records are separate from the immutable update-04 records.
+[Build record](verification-run-update-05.txt) ·
+[Source and documentation audit](verification-source-update-05.json)
+
 ## Update 04: exact finite synthesis for constant total correlation
 
 The finite optimizer computes the original protected minimax, with arbitrary

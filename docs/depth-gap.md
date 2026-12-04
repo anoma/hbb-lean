@@ -1,5 +1,18 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 05: exact synthesis for fixed admitted exposure rows
+
+A finite profile check now selects every exposure instance whose admitted
+correlation rows are fixed, including every zero-budget instance. The exact
+optimizer handles non-total relations and empty rows, retains the entire
+original environment and individual budgets, and returns one runnable
+protocol attaining the original protected optimum with hiding completion,
+`ThyLive`, `FastGuarantees` and a depth-three fast witness. The answer is two,
+three or four for a nonempty target family, and zero otherwise.
+`StaticExposureSynthesis.checked_rows` and `zero_budget` are the checked
+endpoints. Changing admitted rows and exposure-only binary sufficiency remain
+open. [Finite check, algorithm, proof and scope](static-exposure-depth.md)
+
 ## Update 04: exact finite synthesis for constant total correlation
 
 The original optimum is now computed by a terminating finite search on the
