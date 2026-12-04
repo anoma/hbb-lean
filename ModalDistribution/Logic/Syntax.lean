@@ -73,20 +73,20 @@ set_option autoImplicit false
 
 -- For HOAS to work without universe issues, we fix everything at Type 0.
 -- This is acceptable since in practice all symbol and value types are finite.
-variable {S : Signature.{0, 0, 0}}
+variable {S : Signature.{0}}
 
 /-- Paper: Figure 2 (event atoms). Event atoms `E(v₁,…,vₙ)`. -/
-structure EventAtom (S : Signature.{0, 0, 0}) where
+structure EventAtom (S : Signature.{0}) where
   sym : S.EventSymb
   args : List S.Value
 
 /-- Paper: Figure 2 (predicate atoms). Predicate atoms `P(v₁,…,vₙ)`. -/
-structure PredicateAtom (S : Signature.{0, 0, 0}) where
+structure PredicateAtom (S : Signature.{0}) where
   sym : S.PredSymb
   args : List S.Value
 
 /-- Paper: Definition 3.1.3 / Figure 2 (syntax of predicates). Modal formulas with HOAS quantifiers. -/
-inductive Formula (S : Signature.{0, 0, 0}) : Type 1 where
+inductive Formula (S : Signature.{0}) : Type 1 where
   | bot : Formula S
   | imp : Formula S → Formula S → Formula S
   | eq : S.Value → S.Value → Formula S

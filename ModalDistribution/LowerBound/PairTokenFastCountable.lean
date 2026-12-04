@@ -209,10 +209,8 @@ end Executable
 
 section Computation
 
-private def finTwo : TwoParticipants (Fin 2) :=
+local instance : TwoParticipants (Fin 2) :=
   ⟨0,1,by decide,by intro p; omega⟩
-
-local instance : TwoParticipants (Fin 2) := finTwo
 
 -- The payload is absent from the learner list, and no finite value cover is used.
 #guard Executable.rulesCheck [7,9]

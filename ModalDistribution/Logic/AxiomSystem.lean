@@ -19,11 +19,11 @@ open scoped Formula
 set_option autoImplicit false
 
 -- Fix at Type 0 to match Semantics.lean
-variable {S : Signature.{0, 0, 0}} {P : Type} [Nonempty P]
+variable {S : Signature.{0}} {P : Type} [Nonempty P]
 
 /-- Paper: Definition 5.2.1(1). Formulas regarded as axioms.
 In HOAS, all formulas are inherently closed. -/
-abbrev Axiom (S : Signature.{0, 0, 0}) : Type 1 :=
+abbrev Axiom (S : Signature.{0}) : Type 1 :=
   Formula S
 
 namespace Axiom
@@ -36,7 +36,7 @@ namespace Axiom
 end Axiom
 
 /-- Paper: Definition 5.2.1(3). A theory is a (possibly infinite) set of axioms. -/
-abbrev Theory (S : Signature.{0, 0, 0}) : Type 1 :=
+abbrev Theory (S : Signature.{0}) : Type 1 :=
   Set (Axiom S)
 
 namespace Theory

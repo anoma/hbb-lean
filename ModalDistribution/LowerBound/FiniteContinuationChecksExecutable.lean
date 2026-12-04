@@ -30,6 +30,7 @@ local instance : DecidableEq (World P (signature V).EventType) := worldDecidable
 
 def nonemptyCheck (H : Hist P V) : Bool := decide (H.val.toList ≠ [])
 
+omit [DecidableEq P] [DecidableEq V] in
 theorem nonemptyCheck_spec (H : Hist P V) :
     nonemptyCheck H = true ↔ ∃ w, w ∈ H.val := by
   rw [nonemptyCheck,decide_eq_true_eq]
