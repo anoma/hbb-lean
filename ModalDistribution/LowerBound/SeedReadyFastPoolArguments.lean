@@ -1,5 +1,5 @@
 import ModalDistribution.LowerBound.SeedReadyFastPoolTerminal
-import ModalDistribution.LowerBound.GuardedLearnerFastValuePool
+import ModalDistribution.LowerBound.GuardedLearnerPool
 
 /-! # Finite argument support for completed seed-ready executions
 

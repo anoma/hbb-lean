@@ -22,6 +22,7 @@ open ExposureProfileEnvironment (Table QuorumBasis fromTable)
 open ExposureSeedFiniteTest.Executable (safeCheck safeCheck_spec)
 open FiniteRecoveryExecutable
 open FiniteRecoveryActionEncoding (FastAction MaskAction)
+open GuardedLearner (EchoCert EchoRoot VotePermission Support Handoff Reported)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]
@@ -69,48 +70,61 @@ theorem permittedCheck_spec (cfg : Config P V)
   have echoes := mixedCertificateCheck_echoCert cfg bases basis p history.val
   cases action with
   | publicEcho v =>
-    simp only [permittedCheck,FastAction.semantic,Permitted,decide_eq_true_eq,
-      inputCheck_spec values allV,guardSpec,allPrivateNECheck_spec values allV cfg.correlation p,
+    simp only [permittedCheck,FastAction.semantic,Permitted,GuardedLearner.Permitted,Action.core,
+      true_and,decide_eq_true_eq,inputCheck_spec values allV,GuardedLearnerRecovery.Input,
+      GuardedLearner.Input,guardSpec,allPrivateNECheck_spec values allV cfg.correlation p,
       publicNECheck_spec values allV cfg.correlation p,learnerEq]
   | fast a v =>
-    simp only [permittedCheck,FastAction.semantic,Permitted,decide_eq_true_eq,learnerEq,
-      SeedReady.Fast.Executable.fastCheck_spec participants allP]
+    simp only [permittedCheck,FastAction.semantic,Permitted,GuardedLearner.Permitted,Action.core,
+      true_and,decide_eq_true_eq,learnerEq,SeedReady.Fast.Executable.fastCheck_spec participants allP]
   | ordinary action =>
     cases action with
     | echo a v =>
-      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,decide_eq_true_eq,
-        inputCheck_spec values allV,guardSpec,privateNECheck_spec values allV,
-        publicNECheck_spec values allV (fromTable table) p,correlation,learnerEq]
+      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,true_implies,decide_eq_true_eq,
+        inputCheck_spec values allV,GuardedLearnerRecovery.Input,GuardedLearner.Input,guardSpec,
+        privateNECheck_spec values allV,publicNECheck_spec values allV (fromTable table) p,
+        correlation,learnerEq]
       rfl
     | vote a v n =>
-      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,decide_eq_true_eq,
-        learnerEq,guardSpec,
+      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,decide_eq_true_eq,learnerEq,guardSpec,
         voteCheck_spec cfg.topology values allV bases basis table cfg.budget cfg.classCode matching
-          cfg.tag (EchoCert cfg (view cfg.correlation p history.val))
+          cfg.tag (EchoCert (cfg.core true) (view cfg.correlation p history.val))
           (mixedCertificateCheck bases history.val) echoes history.val p a v n.val]
-      simp only [VoteSem,VotePermission,Config.rank,sealLabel,Action.atom,correlation]
+      simp only [VoteSem,VotePermission,GuardedLearner.Config.rank,sealLabel,
+        GuardedLearner.Action.atom,correlation]
       rfl
     | deliver a v =>
-      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,decide_eq_true_eq,learnerEq,
+      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,decide_eq_true_eq,learnerEq,
         safeCheck_spec cfg.topology participants allP values allV bases basis table cfg.budget stable,
-        deliveryCheck_spec cfg.topology values allV bases basis cfg.budget (EchoRoot cfg)
+        deliveryCheck_spec cfg.topology values allV bases basis cfg.budget (EchoRoot (cfg.core true))
           (rootCheck bases) roots cfg.classCode matching cfg.tag cfg.correlation p history.val a v]
-      simp only [DeliverySem,SupportSem,Support,Config.rank,triggerLabel,readyRLabel,Action.atom,correlation]
+      simp only [DeliverySem,SupportSem,Support,SeedFamilySafety.ofHistory_iff,
+        GuardedLearner.Config.rank,triggerLabel,readyRLabel,GuardedLearner.Action.atom,correlation]
       rfl
     | trigger mask a =>
-      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,TriggerSem,Config.rank,correlation]
+      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,TriggerSem,GuardedLearner.Config.rank,correlation]
         using triggerCheck_spec values allV table cfg.budget history.val p mask a
     | «seal» mask =>
-      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,triggerLabel,Action.atom]
-        using sealCheck_spec values allV cfg.classCode matching cfg.tag cfg.correlation p history.val mask
+      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,triggerLabel,GuardedLearner.Action.atom]
+        using sealCheck_spec values allV cfg.classCode matching cfg.tag cfg.correlation p
+          history.val mask
     | echoR mask v =>
-      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,Bool.and_eq_true,
-        handoffCheck_spec cfg.topology values allV bases basis cfg.budget (EchoRoot cfg) (rootCheck bases)
-          roots cfg.classCode matching cfg.tag cfg.correlation p history.val mask v,
-        recoveryNECheck_spec values allV cfg.classCode matching cfg.tag cfg.correlation p p history.val mask v]
-      simp only [HandoffSem,Handoff,ReportedSem,Reported,SupportSem,Support,Config.rank,sealLabel,echoRLabel,Action.atom]
+      simp only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,Bool.and_eq_true,
+        handoffCheck_spec cfg.topology values allV bases basis cfg.budget (EchoRoot (cfg.core true))
+          (rootCheck bases) roots cfg.classCode matching cfg.tag cfg.correlation p history.val mask v,
+        recoveryNECheck_spec values allV cfg.classCode matching cfg.tag cfg.correlation p p
+          history.val mask v]
+      simp only [HandoffSem,Handoff,ReportedSem,Reported,SupportSem,Support,
+        GuardedLearner.Config.rank,sealLabel,echoRLabel,GuardedLearner.Action.atom]
     | readyR mask v =>
-      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,echoRLabel,readyRLabel,Action.atom]
+      simpa only [permittedCheck,FastAction.semantic,MaskAction.fast,Permitted,
+        GuardedLearner.Permitted,Action.core,echoRLabel,readyRLabel,GuardedLearner.Action.atom]
         using readyRCheck_spec cfg.topology values allV bases basis cfg.classCode matching cfg.tag
           cfg.correlation p history.val mask v
 

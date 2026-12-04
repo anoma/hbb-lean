@@ -1,8 +1,8 @@
-import ModalDistribution.LowerBound.GuardedLearnerFamilySafety
+import ModalDistribution.LowerBound.GuardedLearnerSafety
 
 /-! # Concrete frozen handoff for guarded learner-indexed votes -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFamily
+namespace ModalDistribution.LowerBound.GuardedLearner
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -16,11 +16,11 @@ variable {M : Model (signature V) P}
 private theorem normal_after_seal (fresh : Fresh cfg) (rules : Rules cfg M.history)
     {e t : World P (signature V).EventType} {C : Set V}
     (member : e ∈ M.history.val) (before : t ≪ e) (author : t.place = e.place)
-    (sealLabel : Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+    (sealLabel : Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     {a v : V} (linked : a ∈ C) (d : HBB4.FrozenRecovery.Band)
     (support : Support cfg d a v e) : False := by
   have own : Own (view cfg.correlation e.place e.time) e.place
-      ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) :=
+      ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) :=
     own_iff.mpr ⟨t,before,author,sealLabel⟩
   cases d with
   | high => exact ((vote_rule cfg fresh rules member support).2.2.2.2 C linked own).1 rfl
@@ -30,14 +30,14 @@ private theorem normal_after_seal (fresh : Fresh cfg) (rules : Rules cfg M.histo
 
 def Seals (cfg : Config P V) (w : World P (signature V).EventType) (C : Set V)
     (reports : Set (World P (signature V).EventType)) : Prop :=
-  ∀ t ∈ reports, t ≪ w ∧ Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t
+  ∀ t ∈ reports, t ≪ w ∧ Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) t
 
 theorem cast_handoff (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} {C : Set V}
     {R : Set (World P (signature V).EventType)}
     (seals : Seals cfg w C R) (quorum : ∃ a ∈ C, signs cfg.topology a R) :
-    LearnerEchoRecoverySafety.Handoff M cfg.symbols (Root M) cfg.rank w C R := by
+    LearnerEchoRecoverySafety.Handoff M cfg.symbols (Root cfg M) cfg.rank w C R := by
   refine ⟨?_,fun t ht => (seals t ht).1,?_,?_⟩
   · obtain ⟨a,member,Q,quorum,members⟩ := quorum
     refine ⟨a,member,Q,topology.symm ▸ quorum,?_⟩
@@ -58,7 +58,7 @@ theorem cast_report (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} {C : Set V}
     {R : Set (World P (signature V).EventType)} (possible : w.time ⪯ M.history.val)
     (seals : Seals cfg w C R) {d : HBB4.FrozenRecovery.Band} {v : V} :
-    LearnerEchoRecoverySafety.Reported M cfg.symbols (Root M) cfg.rank C R d v ↔ Reported cfg C R d v := by
+    LearnerEchoRecoverySafety.Reported M cfg.symbols (Root cfg M) cfg.rank C R d v ↔ Reported cfg C R d v := by
   constructor <;> rintro ⟨t,member,e,before,author,a,linked,support⟩ <;>
     refine ⟨t,member,e,before,author,a,linked,?_⟩
   · exact (support_iff topology (support_actual support)).mp support
@@ -69,7 +69,7 @@ theorem cast_nomination (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} {C : Set V}
     {R : Set (World P (signature V).EventType)} (possible : w.time ⪯ M.history.val)
     (seals : Seals cfg w C R) {v : V} :
-    LearnerEchoRecoverySafety.Nominates M cfg.symbols (Root M) cfg.rank C R v ↔
+    LearnerEchoRecoverySafety.Nominates M cfg.symbols (Root cfg M) cfg.rank C R v ↔
       (Reported cfg C R .high v ∨ ((∀ u, ¬ Reported cfg C R .high u) ∧ Reported cfg C R .direct v)) := by
   unfold LearnerEchoRecoverySafety.Nominates
   simp only [cast_report topology possible seals]
@@ -77,15 +77,15 @@ theorem cast_nomination (topology : M.learner = cfg.topology)
 
 def recoveryRules (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (topology : M.learner = cfg.topology) :
-    LearnerEchoRecoverySafety.RecoveryRules M cfg.symbols (Root M) cfg.rank where
+    LearnerEchoRecoverySafety.RecoveryRules M cfg.symbols (Root cfg M) cfg.rank where
   echo C v e := e ∈ M.history.val ∧
-    Matches ((Action.echoR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag) e
+    Matches ((Action.echoR C v : Action V cfg.ceiling).atom cfg.index cfg.tag) e
   ready C v e := e ∈ M.history.val ∧
-    Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag) e
+    Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.index cfg.tag) e
   echoSame := by
     intro C v u e left right
     have qualified := auxiliary_qualified cfg fresh rules left.1 (act := .echoR C v) trivial left.2
-    have same := Action.atom_injective cfg.classCode cfg.tag qualified
+    have same := Action.atom_injective cfg qualified
       (MaybeEvent.some.inj (left.2.symm.trans right.2))
     exact (Action.echoR.inj same).2
   echoNE := by
@@ -119,7 +119,7 @@ theorem final_class (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (correlation : corrOf (symbols 0).toBase M = cfg.correlation) (env : HBB4.Env cfg.symbols M)
     {t : World P (signature V).EventType} (member : t ∈ M.history.val)
     {C : Set V} {a : V}
-    (trigger : Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+    (trigger : Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     (p : P) {b : V} (linked : b ∈ C) :
     LearnerEchoRecoverySafety.Row M cfg.symbols (finalWorld M p) b = C :=
   LearnerEchoRankSafety.frozen_class (vote_rules fresh rules topology correlation env) env (depth_bound env)
@@ -130,7 +130,7 @@ theorem final_pair (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (topology : M.learner = cfg.topology)
     (correlation : corrOf (symbols 0).toBase M = cfg.correlation) (env : HBB4.Env cfg.symbols M)
     {C : Set V} (trigger : ∃ t ∈ M.history.val, ∃ a,
-      Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+      Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     (p : P) : ∀ a ∈ C, ∀ b ∈ C, LearnerEchoRecoverySafety.Row M cfg.symbols (finalWorld M p) a b := by
   obtain ⟨t,member,a,label⟩ := trigger
   intro b linked c included
@@ -147,14 +147,14 @@ theorem echoR_agrees_decided (fresh : Fresh cfg) (rules : Rules cfg M.history)
     {C : Set V} {a v u : V} (linked : a ∈ C) {d : HBB4.FrozenRecovery.Band}
     (cert : GlobalCert cfg M d a v)
     (trigger : ∃ t ∈ M.history.val, ∃ b,
-      Matches ((Action.trigger C b : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+      Matches ((Action.trigger C b : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     {w : World P (signature V).EventType} (member : w ∈ M.history.val)
-    (label : Matches ((Action.echoR C u : Action V cfg.ceiling).atom cfg.classCode cfg.tag) w) :
+    (label : Matches ((Action.echoR C u : Action V cfg.ceiling).atom cfg.index cfg.tag) w) :
     u = v := by
   let final := finalWorld M w.place
   have possible : final.time ⪯ M.history.val := PreHistory.happensBeforeEq_refl _
   obtain ⟨R,handoff,nomination⟩ := (recoveryRules fresh rules topology).echoReport member ⟨member,label⟩
-  have lifted : LearnerEchoRecoverySafety.Handoff M cfg.symbols (Root M) cfg.rank final C R :=
+  have lifted : LearnerEchoRecoverySafety.Handoff M cfg.symbols (Root cfg M) cfg.rank final C R :=
     { handoff with observed := fun t ht => M.history.time_subset member t (handoff.observed t ht) }
   exact (LearnerEchoRecoverySafety.handoff_iff_decided (vote_rules fresh rules topology correlation env) env
     possible (fun b _ => depth_bound env b) (final_pair fresh rules topology correlation env trigger w.place)
@@ -166,14 +166,14 @@ theorem handoff_decided (fresh : Fresh cfg) (rules : Rules cfg M.history)
     {C : Set V} {a b v : V} (sourceMember : a ∈ C) (targetMember : b ∈ C)
     {d : HBB4.FrozenRecovery.Band} (cert : GlobalCert cfg M d a v)
     (trigger : ∃ t ∈ M.history.val, ∃ c,
-      Matches ((Action.trigger C c : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+      Matches ((Action.trigger C c : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     {w : World P (signature V).EventType} (possible : w.time ⪯ M.history.val)
     (sealedCert : Cert cfg.topology (view cfg.correlation w.place w.time) b
-      ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag)) :
+      ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag)) :
     Handoff cfg (view cfg.correlation w.place w.time) C v := by
   let R := fun t : World P (signature V).EventType =>
     t ∈ (view cfg.correlation w.place w.time).evidence ∧
-      Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t
+      Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) t
   have quorum : ∃ b ∈ C, signs cfg.topology b R := ⟨b,targetMember,sealedCert⟩
   let final := finalWorld M w.place
   have finalPossible : final.time ⪯ M.history.val := PreHistory.happensBeforeEq_refl _
@@ -190,9 +190,9 @@ theorem ready_trigger (fresh : Fresh cfg) (rules : Rules cfg M.history)
     {w : World P (signature V).EventType} (possible : w.time ⪯ M.history.val)
     {C : Set V} {v : V}
     (observed : Seen (view cfg.correlation w.place w.time)
-      ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag)) :
+      ((Action.readyR C v : Action V cfg.ceiling).atom cfg.index cfg.tag)) :
     ∃ a, Seen (view cfg.correlation w.place w.time)
-      ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag) := by
+      ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag) := by
   obtain ⟨t,before,label⟩ := seen_iff.mp observed
   have ready : ∃ e, e ≪ w ∧ (recoveryRules fresh rules topology).ready C v e :=
     ⟨t,before,HBB4.past_mem possible before,label⟩
@@ -217,7 +217,7 @@ theorem cast_decision (fresh : Fresh cfg) (rules : Rules cfg M.history)
     {w : World P (signature V).EventType} (member : w ∈ M.history.val)
     {a v : V} (permission : Permitted cfg w.place ⟨w.time,M.history.time_hered member⟩ (.deliver a v))
     (p : P) :
-    LearnerEchoRecoverySafety.Outcome M cfg.symbols (Root M) cfg.rank
+    LearnerEchoRecoverySafety.Outcome M cfg.symbols (Root cfg M) cfg.rank
       (recoveryRules fresh rules topology) (finalWorld M p) a v := by
   have possible : (finalWorld M p).time ⪯ M.history.val := PreHistory.happensBeforeEq_refl _
   rcases permission.2.2 with ⟨d,Q,quorum,members⟩ | ⟨C,linked,⟨b,trigger⟩,c,inC,cert⟩
@@ -236,8 +236,8 @@ theorem cast_decision (fresh : Fresh cfg) (rules : Rules cfg M.history)
     have eM := M.history.time_subset member e past.1
     exact ⟨e,eM,author,eM,label⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFamily.echoR_agrees_decided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.echoR_agrees_decided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms echoR_agrees_decided
 
-end ModalDistribution.LowerBound.GuardedLearnerFamily
+end ModalDistribution.LowerBound.GuardedLearner

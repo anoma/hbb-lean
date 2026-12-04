@@ -5,10 +5,6 @@ import ModalDistribution.LowerBound.ProposalKnowledgeFootprint
 import ModalDistribution.LowerBound.FiniteContinuationPairChecks
 import ModalDistribution.LowerBound.PayloadCutoffSearch
 import ModalDistribution.LowerBound.FiniteUnaryExtractionSize
-import ModalDistribution.LowerBound.GuardedLearnerFastValueProtocol
-import ModalDistribution.LowerBound.GuardedLearnerFamilyTransport
-import ModalDistribution.LowerBound.GuardedLearnerFamilyPublicSafety
-import ModalDistribution.LowerBound.GuardedLearnerFamilyProgress
 import ModalDistribution.LowerBound.SeedFamilySeals
 import ModalDistribution.Examples.ThyHBB2
 import ModalDistribution.Examples.ThyHBB3
@@ -1343,10 +1339,6 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.GuardedLearnerFast.protocol_fastGuarantees
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Completion.terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.Completion.terminal
-
 /-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.rulesCheck_spec
@@ -1430,10 +1422,6 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol
-
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.protocol_correct
 
 /-- info: 'ModalDistribution.LowerBound.SeedFamilySafety.safe_agrees_with_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

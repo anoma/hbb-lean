@@ -1,15 +1,16 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastState
+import ModalDistribution.LowerBound.GuardedLearnerState
 import ModalDistribution.LowerBound.SeedClassInitial
 
 /-! # Initial and normalized prefixes for guarded recovery
 
 Ordinary completion adds only nulls before recovery starts. Hidden completion
-uses the prescribed hereditary visible cut and freely adds all listed
-proposals. A selected live participant first supplies a null tuple, ensuring
-a nonempty visible base even when the old visible history is empty.
+uses the prescribed hereditary visible cut and freely adds the proposals of a
+requested finite payload list. A selected live participant first supplies a
+null tuple, ensuring a nonempty visible base even when the old visible
+history is empty.
 -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast.Completion
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -21,8 +22,6 @@ open SeedClass.Completion (addInputs addInputs_subset addInputs_new addInputs_pr
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
-
-abbrev Hist (P V : Type) := History P (signature V).EventType
 
 omit [Nonempty P] in
 theorem normalized_subset (A H : Hist P V) (live : List P) : H.val ⊆ (normalized A H live).val :=
@@ -170,7 +169,7 @@ theorem ordinary_initial (cfg : Config P V) (A Old : Hist P V)
 
 theorem hidden_initial (cfg : Config P V) (A Old : Hist P V)
     (anchors : Anchors cfg A) (rules : Rules cfg Old) (live : List P)
-    (values : List V) (allV : ∀ v, v ∈ values)
+    (values : List V)
     (Vis : Set (World P (signature V).EventType))
     (down : ∀ w ∈ Old.val, w ∈ Vis → ∀ u, u ≪ w → u ∈ Vis)
     (visible : ∀ w ∈ Old.val, w.place ∈ live → w ∈ Vis) :
@@ -179,7 +178,7 @@ theorem hidden_initial (cfg : Config P V) (A Old : Hist P V)
       (∀ w ∈ Start.val, w ∉ Old.val → w.place ∈ live) ∧
       (∀ w ∈ Start.val, w ∈ Old.val → w ∈ Vis) ∧
       ((∃ p, p ∈ live) → ∃ w, w ∈ Start.val) ∧
-      (∀ v : V, (∃ p, p ∈ live) → PaddedEcho.Proposed Start.val v) := by
+      (∀ v ∈ values, (∃ p, p ∈ live) → PaddedEcho.Proposed Start.val v) := by
   classical
   let K := filterHist Old (fun w => w ∈ Vis) down
   have ksub : K.val ⊆ Old.val := fun _ hw => (mem_filterHist.mp hw).1
@@ -228,18 +227,18 @@ theorem hidden_initial (cfg : Config P V) (A Old : Hist P V)
       · exact visible w old ((newAuthor w hw prior) ▸ hr)
     · intro _
       exact ⟨(r,†,K.val),baseStart _ (append_mem K r †)⟩
-    · intro v _
-      exact addInputs_proposed Base r values (allV v)
+    · intro v listed _
+      exact addInputs_proposed Base r values listed
   · refine ⟨K,⟨rulesK,fun _ hw => hw,fun _ hw _ => hw,
       fun _ hw absent => (absent hw).elim,union_right_sub_sequential ksub,
       rules_initial anchors rulesK,fun w hw _ _ _ _ => ksub w hw⟩,
       own,fun w hw absent => (absent (ksub w hw)).elim,
       fun _ hw _ => (mem_filterHist.mp hw).2,
       fun existsLive => (inhabited existsLive).elim,?_⟩
-    exact fun _ existsLive => (inhabited existsLive).elim
+    exact fun _ _ existsLive => (inhabited existsLive).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Completion.normalize_good' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.normalize_good' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms normalize_good
 
-end ModalDistribution.LowerBound.GuardedLearnerFast.Completion
+end ModalDistribution.LowerBound.GuardedLearner.Completion

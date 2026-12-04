@@ -20,29 +20,30 @@ open ExposureProfileEnvironment (Table QuorumBasis fromTable rowCheck)
 open ExposureSeedFiniteTest.Executable (safeCheck safeCheck_spec)
 open FiniteRecoveryExecutable
 open FiniteRecoveryActionEncoding (MaskAction)
+open GuardedLearner (echoCert_slow echoRoot_slow)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [DecidableEq V]
 
 def rootCheck (bases : V → List (List P)) (a v : V) (w : W P V) : Bool :=
-  certCheck bases w.time a (echoAtom a v)
+  certCheck bases w.time a (GuardedLearner.echoAtom a v)
 
 omit [Nonempty P] in
 theorem rootCheck_spec (T : Topology (signature V) P) (bases : V → List (List P))
     (basis : QuorumBasis T bases) (a v : V) (w : W P V) :
-    rootCheck bases a v w = true ↔ HBB4.HasCert T a w (echoAtom a v) :=
-  certCheck_hasCert T bases basis w a (echoAtom a v)
+    rootCheck bases a v w = true ↔ HBB4.HasCert T a w (GuardedLearner.echoAtom a v) :=
+  certCheck_hasCert T bases basis w a (GuardedLearner.echoAtom a v)
 
 def privateNECheck (values : List V) (table : Table P V)
     (h : PreHistory P (signature V).EventType) (p : P) (a v : V) : Bool :=
-  decide (∀ b ∈ values, ∀ u ∈ values, ownCheck h p (echoAtom b u) = true →
+  decide (∀ b ∈ values, ∀ u ∈ values, ownCheck h p (GuardedLearner.echoAtom b u) = true →
     rowCheck table p h a b = true → v = u)
 
 omit [Nonempty P] in
 theorem privateNECheck_spec (values : List V) (allV : ∀ v, v ∈ values) (table : Table P V)
     (h : PreHistory P (signature V).EventType) (p : P) (a v : V) :
     privateNECheck values table h p a v = true ↔
-      ∀ b u, Own (view (fromTable table) p h) p (echoAtom b u) → fromTable table p h a b → v = u := by
+      ∀ b u, Own (view (fromTable table) p h) p (GuardedLearner.echoAtom b u) → fromTable table p h a b → v = u := by
   simp only [privateNECheck,decide_eq_true_eq,ownCheck_spec (fromTable table) p p]
   exact ⟨fun check b u => check b (allV b) u (allV u),fun check b _ u _ => check b u⟩
 
@@ -55,7 +56,7 @@ def permittedCheck (F : H P V) (participants : List P) (values learners : List V
         (guardCheck history a v && privateNECheck values table history.val p a v))
   | .vote a v n => decide (a ∈ learners) &&
       (guardCheck history a v && voteCheck values bases table B tag
-        (fun b u => certCheck bases history.val b (echoAtom b u)) history.val p a v n.val)
+        (fun b u => certCheck bases history.val b (GuardedLearner.echoAtom b u)) history.val p a v n.val)
   | .trigger mask a => triggerCheck values table B history.val p mask a
   | .seal mask => sealCheck values tag history.val mask
   | .echoR mask v => handoffCheck values bases B tag (rootCheck bases) history.val mask v &&
@@ -78,50 +79,55 @@ theorem permittedCheck_spec (cfg : Config P V)
     (p : P) (history : H P V) (action : MaskAction V cfg.ceiling) :
     permittedCheck cfg.seed participants values learners bases table cfg.budget cfg.tag
       guardCheck p history action = true ↔ Permitted cfg p history action.slow := by
-  have roots (a v : V) (w : W P V) : rootCheck bases a v w = true ↔ EchoRoot cfg a v w :=
-    rootCheck_spec cfg.topology bases basis a v w
-  have echoes (a v : V) : certCheck bases history.val a (echoAtom a v) = true ↔
-      Cert cfg.topology (view (fromTable table) p history.val) a (echoAtom a v) :=
-    certCheck_spec cfg.topology bases basis (fromTable table) p history.val a (echoAtom a v)
+  have roots (a v : V) (w : W P V) :
+      rootCheck bases a v w = true ↔ GuardedLearner.EchoRoot cfg.core a v w :=
+    (rootCheck_spec cfg.topology bases basis a v w).trans (echoRoot_slow (cfg := cfg.core) rfl).symm
+  have echoes (a v : V) : certCheck bases history.val a (GuardedLearner.echoAtom a v) = true ↔
+      Cert cfg.topology (view (fromTable table) p history.val) a (GuardedLearner.echoAtom a v) :=
+    certCheck_spec cfg.topology bases basis (fromTable table) p history.val a (GuardedLearner.echoAtom a v)
   cases action with
   | echo a v =>
-    simp only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
-      inputCheck_spec values allV,guardSpec,privateNECheck_spec values allV,learnerSpec,correlation]
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+      inputCheck_spec values allV,guardSpec,privateNECheck_spec values allV,learnerSpec,correlation,
+      GuardedLearnerRecovery.Input,GuardedLearner.Input,Bool.false_eq_true,false_implies,and_true]
     rfl
   | vote a v n =>
     have vote := voteCheck_spec cfg.topology values allV bases basis table cfg.budget
       cfg.classCode matching cfg.tag _ _ echoes history.val p a v n.val
-    simp only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
-      guardSpec,learnerSpec,correlation,VotePermission,Config.rank,Action.atom]
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+      guardSpec,learnerSpec,correlation,GuardedLearner.VotePermission,GuardedLearner.Config.rank,
+      GuardedLearner.Action.atom,echoCert_slow (cfg := cfg.core) rfl]
     exact and_congr_right (fun _ => and_congr_right (fun _ => vote))
   | trigger mask a =>
-    simpa only [permittedCheck,MaskAction.slow,Permitted,correlation,TriggerSem,Config.rank]
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,correlation,TriggerSem,GuardedLearner.Config.rank]
       using triggerCheck_spec values allV table cfg.budget history.val p mask a
   | «seal» mask =>
-    simpa only [permittedCheck,MaskAction.slow,Permitted,correlation,Action.atom,triggerLabel]
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,correlation,GuardedLearner.Action.atom,triggerLabel]
       using sealCheck_spec values allV cfg.classCode matching cfg.tag
         (fromTable table) p history.val mask
   | echoR mask v =>
     have handoff := handoffCheck_spec cfg.topology values allV bases basis cfg.budget
-      (EchoRoot cfg) (rootCheck bases) roots cfg.classCode matching cfg.tag
+      (GuardedLearner.EchoRoot cfg.core) (rootCheck bases) roots cfg.classCode matching cfg.tag
       (fromTable table) p history.val mask v
     have ne := recoveryNECheck_spec values allV cfg.classCode matching cfg.tag
       (fromTable table) p p history.val mask v
-    simpa only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,correlation,
-      Handoff,HandoffSem,Reported,ReportedSem,Support,SupportSem,Config.rank,Action.atom,
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,correlation,
+      GuardedLearner.Handoff,HandoffSem,GuardedLearner.Reported,ReportedSem,GuardedLearner.Support,
+      SupportSem,GuardedLearner.Config.rank,GuardedLearner.Action.atom,
       sealLabel,echoRLabel] using and_congr handoff ne
   | readyR mask v =>
-    simpa only [permittedCheck,MaskAction.slow,Permitted,correlation,Action.atom,
-      echoRLabel,readyRLabel] using readyRCheck_spec cfg.topology values allV bases basis
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,correlation,
+      GuardedLearner.Action.atom,echoRLabel,readyRLabel] using readyRCheck_spec cfg.topology values allV bases basis
         cfg.classCode matching cfg.tag (fromTable table) p history.val mask v
   | deliver a v =>
     have safe := safeCheck_spec cfg.topology participants allP values allV bases basis table
       cfg.budget stable cfg.seed history a v
+    rw [← SeedFamilySafety.ofHistory_iff] at safe
     have delivery := deliveryCheck_spec cfg.topology values allV bases basis cfg.budget
-      (EchoRoot cfg) (rootCheck bases) roots cfg.classCode matching cfg.tag
+      (GuardedLearner.EchoRoot cfg.core) (rootCheck bases) roots cfg.classCode matching cfg.tag
       (fromTable table) p history.val a v
-    simp only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
-      learnerSpec,correlation,Support,Config.rank,Action.atom]
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+      learnerSpec,correlation,GuardedLearner.Support,GuardedLearner.Config.rank,GuardedLearner.Action.atom]
     exact and_congr_right (fun _ => and_congr safe delivery)
 
 def kernelGuardCheck (F : H P V) (participants : List P) (values learners : List V)

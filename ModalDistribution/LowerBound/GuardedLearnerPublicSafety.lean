@@ -1,9 +1,9 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastAgreement
+import ModalDistribution.LowerBound.GuardedLearnerAgreement
 import ModalDistribution.LowerBound.LearnerEchoFastSafety
 
 /-! # Original fast agreement for the guarded changing-row compiler -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast
+namespace ModalDistribution.LowerBound.GuardedLearner
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -11,14 +11,14 @@ open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (own_iff)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
-open ExposureSeedSafety ExposureSeedExtension
+open SeedFamilySafety ExposureSeedExtension
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
 variable {M : Model (signature V) P}
 
 def NoFastSeed (cfg : Config P V) : Prop :=
-  ∀ w ∈ cfg.seed.val, ∀ a v : V, w.event ≠ .some ⟨.deliverFast,[a,v]⟩
+  ∀ w, cfg.seed.member w → ∀ a v : V, w.event ≠ .some ⟨.deliverFast,[a,v]⟩
 
 def PublicEcho (M : Model (signature V) P)
     (w : World P (signature V).EventType) (v : V) : Prop :=
@@ -27,8 +27,8 @@ def PublicEcho (M : Model (signature V) P)
 theorem fast_rule (clean : NoFastSeed cfg) (rules : Rules cfg M.history)
     {w : World P (signature V).EventType} (member : w ∈ M.history.val) {a v : V}
     (label : w.event = .some ⟨.deliverFast,[a,v]⟩) :
-    a ∈ cfg.learners ∧ HubFast.CanFast w.time v := by
-  rcases permitted_or_seed cfg rules member (act := .fast a v) label with old | permission
+    cfg.fast = true ∧ a ∈ cfg.learners ∧ HubFast.CanFast w.time v := by
+  rcases permitted_or_seed cfg rules member (act := .fast a v) label with old | ⟨_,permission⟩
   · exact (clean w old a v label).elim
   · exact permission
 
@@ -37,36 +37,36 @@ theorem fast_backward (clean : NoFastSeed cfg) (rules : Rules cfg M.history)
     (delivery : ⟪w⟫ ⊨[M] (symbols 0).deliverFast a v) :
     ⟪w⟫ ⊨[M] (symbols 0).seqEchoes v := by
   apply (HBB4.seqEchoes_iff possible v).mpr
-  exact (fast_rule clean rules (ofEvent_iff.mp delivery).2 (ofEvent_iff.mp delivery).1).2
+  exact (fast_rule clean rules (ofEvent_iff.mp delivery).2 (ofEvent_iff.mp delivery).1).2.2
 
 theorem public_agreement (fresh : Fresh cfg) (rules : Rules cfg M.history)
-    {w : World P (signature V).EventType} :
-    LearnerEchoFastSafety.SequentialPublicAgreement (ModelEcho M) (PublicEcho M) w := by
+    (fast : cfg.fast = true) {w : World P (signature V).EventType} :
+    LearnerEchoFastSafety.SequentialPublicAgreement (ModelEcho cfg M) (PublicEcho M) w := by
   apply LearnerEchoFastSafety.sequential_public_agreement
   · intro e f _ before author a u v echo pub
-    obtain ⟨member,left⟩ := modelEcho_iff.mp echo
+    obtain ⟨member,left⟩ := echo
     have right := (ofEvent_iff.mp pub).1
-    rcases left with left | left
+    rcases left with left | ⟨_,left⟩
     · have permission := auxiliary_rule cfg fresh rules member (act := .echo a u) trivial left
+      exact permission.2.2.2.2 fast v (own_iff.mpr ⟨f,before,author,right⟩)
+    · have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho u) fast left
       exact permission.2.2.2.2 v (own_iff.mpr ⟨f,before,author,right⟩)
-    · have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho u) trivial left
-      exact permission.2.2.2 v (own_iff.mpr ⟨f,before,author,right⟩)
   · intro e f _ before author a u v pub echo
     have member := (ofEvent_iff.mp pub).2
-    have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho v) trivial
+    have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho v) fast
       (ofEvent_iff.mp pub).1
-    rcases (modelEcho_iff.mp echo).2 with left | left
-    · exact (permission.2.2.1 a u (own_iff.mpr ⟨f,before,author,left⟩)).symm
-    · exact (permission.2.2.2 u (own_iff.mpr ⟨f,before,author,left⟩)).symm
+    rcases echo.2 with left | ⟨_,left⟩
+    · exact (permission.2.2.2.1 a u (own_iff.mpr ⟨f,before,author,left⟩)).symm
+    · exact (permission.2.2.2.2 u (own_iff.mpr ⟨f,before,author,left⟩)).symm
   · intro e a u v echo pub
-    exact echoLabel_unique (b := a) (modelEcho_iff.mp echo).2 (Or.inr (ofEvent_iff.mp pub).1)
+    exact echoLabel_unique (b := a) echo.2 (Or.inr ⟨fast,(ofEvent_iff.mp pub).1⟩)
 
 theorem fast_echoes_final (clean : NoFastSeed cfg) (rules : Rules cfg M.history)
     {a v : V} (delivery : Occurs M ((symbols 0).deliverFast a v)) (p : P)
     (sequential : isSequential p M.history.val) :
     ∃ e ∈ M.history.val, e.place = p ∧ PublicEcho M e v := by
   obtain ⟨d,member,delivered⟩ := delivery
-  have permission := (fast_rule clean rules member (ofEvent_iff.mp delivered).1).2
+  have permission := (fast_rule clean rules member (ofEvent_iff.mp delivered).1).2.2
   obtain ⟨e,before,author,label⟩ := permission p
     (isSequential_of_events_in (fun e he _ => M.history.time_subset member e he) sequential)
   have eM := M.history.time_subset member e before
@@ -87,12 +87,13 @@ theorem fast_roots (fresh : Fresh cfg) (clean : NoFastSeed cfg) (rules : Rules c
     (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
     (safe : ⊨[M] (symbols 0).seqQuorum a)
     (delivery : Occurs M ((symbols 0).deliverFast a v)) (p : P) :
-    LearnerEchoFastSafety.RowRootValue M cfg.symbols (Root M) (finalWorld M p) a v := by
+    LearnerEchoFastSafety.RowRootValue M cfg.symbols (Root cfg M) (finalWorld M p) a v := by
   apply LearnerEchoFastSafety.row_root_value_of_public valid.1
     (PreHistory.happensBeforeEq_refl _) (fast_quorum valid edge safe p)
   · intro q sequential
     exact fast_echoes_final clean rules delivery q sequential
-  · exact public_agreement fresh rules
+  · obtain ⟨d,member,delivered⟩ := delivery
+    exact public_agreement fresh rules (fast_rule clean rules member (ofEvent_iff.mp delivered).1).1
 
 theorem agreement_fast_slow
     (fresh : Fresh cfg) (clean : NoFastSeed cfg)
@@ -110,14 +111,14 @@ theorem agreement_fast_slow
     (right : Occurs M ((symbols 0).deliverSlow b u)) : v = u := by
   obtain ⟨e,member,delivered⟩ := right
   have label := (ofEvent_iff.mp delivered).1
-  rcases permitted_or_seed cfg rules member (act := .deliver b u) label with old | permission
+  rcases permitted_or_seed cfg rules member (act := .deliver b u) label with old | ⟨_,permission⟩
   · obtain ⟨d,dM,fast⟩ := left
-    have target := (fast_rule clean rules dM (ofEvent_iff.mp fast).1).1
+    obtain ⟨present,target,_⟩ := fast_rule clean rules dM (ofEvent_iff.mp fast).1
     obtain ⟨Q,qQ,sequential⟩ := fast_quorum valid edge safe e.place
     obtain ⟨q,hq,_⟩ := (M.learner a).pairwiseInter qQ qQ
     obtain ⟨f,fM,_,echo⟩ := fast_echoes_final clean rules ⟨d,dM,fast⟩ q (sequential q hq)
-    have guarded := (auxiliary_rule cfg fresh rules fM (act := .publicEcho v) trivial
-      (ofEvent_iff.mp echo).1).2.1 a target
+    have guarded := (auxiliary_rule cfg fresh rules fM (act := .publicEcho v) present
+      (ofEvent_iff.mp echo).1).2.2.1 a target
     have envRun : Environment cfg.budget cfg.topology cfg.correlation 0
         (PaddedEcho.run cfg.topology cfg.correlation ∅ M.history) :=
       ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
@@ -147,8 +148,10 @@ theorem agreement_fast_fast
   obtain ⟨q,hq,_⟩ := (M.learner a).pairwiseInter qQ qQ
   obtain ⟨e,eM,author,echo⟩ := fast_echoes_final clean rules left q (sequential q hq)
   obtain ⟨f,fM,authorF,echoF⟩ := fast_echoes_final clean rules right q (sequential q hq)
-  exact public_agreement fresh rules (w := finalWorld M p) q (sequential q hq)
-    e f eM fM author authorF a v u (Or.inr echo) echoF
+  obtain ⟨d,dM,delivered⟩ := left
+  have fast := (fast_rule clean rules dM (ofEvent_iff.mp delivered).1).1
+  exact public_agreement fresh rules fast (w := finalWorld M p) q (sequential q hq)
+    e f eM fM author authorF a v u ⟨eM,Or.inr ⟨fast,(ofEvent_iff.mp echo).1⟩⟩ echoF
 
 theorem agreementFast
     (fresh : Fresh cfg) (clean : NoFastSeed cfg)
@@ -169,8 +172,8 @@ theorem agreementFast
       rules valid edge safe left slow
   · exact agreement_fast_fast fresh clean rules valid edge safe left fast
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.agreementFast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.agreementFast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms agreementFast
 
-end ModalDistribution.LowerBound.GuardedLearnerFast
+end ModalDistribution.LowerBound.GuardedLearner

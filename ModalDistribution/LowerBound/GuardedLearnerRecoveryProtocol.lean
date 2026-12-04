@@ -1,5 +1,6 @@
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryTerminal
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryEmpty
+import ModalDistribution.LowerBound.GuardedLearnerProtocol
+import ModalDistribution.LowerBound.GuardedLearnerRecoveryRules
+import ModalDistribution.LowerBound.SeedTargetAttainment
 
 /-! # The explicit guarded recovery protocol
 
@@ -16,8 +17,9 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
+open TopologyDepth.Synthesis (Target Within)
 open ExposureSeedProjection
-open Completion
+open GuardedLearner (GuardLaws)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]
@@ -25,113 +27,21 @@ variable {P V : Type} [Nonempty P] [DecidableEq P]
 structure Assumptions (cfg : Config P V) (A : Hist P V)
     (participants : List P) (values learners : List V) : Prop where
   allP : ∀ p, p ∈ participants
-  allV : ∀ v, v ∈ values
   learnerEq : ∀ b, b ∈ cfg.learners ↔ b ∈ learners
   fresh : Fresh cfg
-  bound : ∀ b ∈ cfg.learners, cfg.rank b ≤ cfg.ceiling
+  bound : ∀ b ∈ cfg.learners, cfg.core.rank b ≤ cfg.ceiling
   exposure : ExposureBased cfg.correlation
   stable : LocalEnvStable cfg.topology cfg.correlation cfg.budget
-  anchors : Completion.Anchors cfg A
-  laws : ∀ live ∈ ExposureSeedFiniteTest.liveLists participants, GuardLaws cfg A live
+  anchors : GuardedLearner.Completion.Anchors cfg.core A
+  laws : ∀ live ∈ ExposureSeedFiniteTest.liveLists participants, GuardLaws cfg.core A live
   seedInput : HonestExposureProvenance.SeedInput cfg.correlation cfg.seed cfg.learners
 
 variable {cfg : Config P V} {A : Hist P V} {participants : List P} {values learners : List V}
 
-theorem complete (h : Assumptions cfg A participants values learners)
-    (M : Model (signature V) P) (rules : Rules cfg M.history)
-    (valid : Environment cfg.budget cfg.topology cfg.correlation 0 M)
-    (Live : Set P) (sequential : ∀ p ∈ Live, isSequential p M.history.val) :
-    ∃ N : Model (signature V) P,
-      Rules cfg N.history ∧ SeedClass.Completion.Fair learners N ∧
-      Environment cfg.budget cfg.topology cfg.correlation 0 N ∧
-      N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
-      (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
-      M.history.val ⊆ N.history.val ∧
-      ∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
-        ∀ v : V, w.event ≠ .some ⟨.propose,[v]⟩ := by
-  classical
-  obtain ⟨live,listed,spec⟩ := ExposureSeedFiniteTest.liveLists_complete participants h.allP Live
-  have oldValid : Environment cfg.budget cfg.topology cfg.correlation 0
-      (PaddedEcho.run cfg.topology cfg.correlation ∅ M.history) :=
-    ExposureProfileEnvironment.environment_of_sequential_mono h.exposure h.stable valid
-      rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  by_cases inhabited : ∃ p, p ∈ live
-  · obtain ⟨Start,initial,subStart,startNew,noProposal,nonempty⟩ :=
-      ordinary_initial cfg A M.history h.anchors rules live
-    have seedSeen : ∀ d ∈ M.history.val, d ∈ cfg.seed.val → ∀ a v,
-        d.event = .some ⟨.deliverSlow,[a,v]⟩ →
-        (∃ b ∈ cfg.learners, HonestExposureProvenance.EmptyRelated cfg.correlation a b) →
-        (∃ p, p ∈ live) → PaddedEcho.Proposed Start.val v := by
-      intro d member seed a v label relevant _
-      obtain ⟨s,before,proposal⟩ := h.seedInput d seed a v label relevant
-      exact ⟨s,subStart s (M.history.time_subset member s before),proposal⟩
-    obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,proposals⟩ :=
-      Completion.terminal cfg A M.history Start participants h.allP values h.allV learners h.learnerEq
-        h.fresh h.bound h.exposure h.stable h.anchors live (h.laws live listed) rules oldValid
-        (fun p hp => sequential p ((spec p).mp hp)) initial (nonempty inhabited)
-        (fun w hw _ => subStart w hw) startNew seedSeen
-    refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-      correlation.trans valid.2.2.symm,fun p past => (marks p past).trans (spec p),sub,?_⟩
-    intro w member fresh
-    refine ⟨(spec w.place).mp (control w member fresh).1,?_⟩
-    intro v label
-    rcases proposals w member v label with old | start
-    · exact fresh old
-    · exact noProposal w start fresh v label
-  · let N := PaddedEcho.run cfg.topology cfg.correlation (∅ : Set P) M.history
-    refine ⟨N,rules,fair_empty cfg.topology cfg.correlation learners M.history,oldValid,
-      valid.2.1.symm,(PaddedEcho.run_corr ..).trans valid.2.2.symm,?_,fun _ hw => hw,?_⟩
-    · intro p past
-      refine (PaddedEcho.run_live cfg.topology cfg.correlation ∅ M.history (p,†,past)).trans ?_
-      exact ⟨fun impossible => impossible.elim,fun member => (inhabited ⟨p,(spec p).mpr member⟩).elim⟩
-    · exact fun _ hw fresh => (fresh hw).elim
-
-theorem complete_hidden (h : Assumptions cfg A participants values learners)
-    (M : Model (signature V) P) (rules : Rules cfg M.history)
-    (valid : Environment cfg.budget cfg.topology cfg.correlation 0 M)
-    (Live : Set P) (Vis : Set (World P (signature V).EventType))
-    (sequential : ∀ p ∈ Live, isSequential p M.history.val)
-    (down : ∀ w ∈ M.history.val, w ∈ Vis → ∀ u, u ≪ w → u ∈ Vis)
-    (visible : ∀ w ∈ M.history.val, w.place ∈ Live → w ∈ Vis) :
-    ∃ N : Model (signature V) P,
-      Rules cfg N.history ∧ SeedClass.Completion.Fair learners N ∧
-      Environment cfg.budget cfg.topology cfg.correlation 0 N ∧
-      N.learner = M.learner ∧ corrOf (symbols 0).toBase N = corrOf (symbols 0).toBase M ∧
-      (∀ p h, IsLive (symbols 0).toBase N p h ↔ p ∈ Live) ∧
-      M.history.val ⊆ N.history.val ∧
-      ∀ w ∈ N.history.val, w ∉ M.history.val → w.place ∈ Live ∧
-        ∀ u, u ≪ w → u ∈ M.history.val → u ∈ Vis := by
-  classical
-  obtain ⟨live,listed,spec⟩ := ExposureSeedFiniteTest.liveLists_complete participants h.allP Live
-  have oldValid : Environment cfg.budget cfg.topology cfg.correlation 0
-      (PaddedEcho.run cfg.topology cfg.correlation ∅ M.history) :=
-    ExposureProfileEnvironment.environment_of_sequential_mono h.exposure h.stable valid
-      rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  by_cases inhabited : ∃ p, p ∈ live
-  · obtain ⟨Start,initial,own,startNew,oldVisible,nonempty,proposed⟩ :=
-      hidden_initial cfg A M.history h.anchors rules live values h.allV Vis down
-        (fun w hw hp => visible w hw ((spec w.place).mp hp))
-    have seedSeen : ∀ d ∈ M.history.val, d ∈ cfg.seed.val → ∀ a v,
-        d.event = .some ⟨.deliverSlow,[a,v]⟩ →
-        (∃ b ∈ cfg.learners, HonestExposureProvenance.EmptyRelated cfg.correlation a b) →
-        (∃ p, p ∈ live) → PaddedEcho.Proposed Start.val v :=
-      fun _ _ _ _ v _ _ existsLive => proposed v existsLive
-    obtain ⟨N,run,fair,env,topology,correlation,marks,sub,_,control,_⟩ :=
-      Completion.terminal cfg A M.history Start participants h.allP values h.allV learners h.learnerEq
-        h.fresh h.bound h.exposure h.stable h.anchors live (h.laws live listed) rules oldValid
-        (fun p hp => sequential p ((spec p).mp hp)) initial (nonempty inhabited) own startNew seedSeen
-    refine ⟨N,run,fair,env,topology.trans valid.2.1.symm,
-      correlation.trans valid.2.2.symm,fun p past => (marks p past).trans (spec p),sub,?_⟩
-    intro w member fresh
-    exact ⟨(spec w.place).mp (control w member fresh).1,
-      fun u before old => oldVisible u ((control w member fresh).2 u before old) old⟩
-  · let N := PaddedEcho.run cfg.topology cfg.correlation (∅ : Set P) M.history
-    refine ⟨N,rules,fair_empty cfg.topology cfg.correlation learners M.history,oldValid,
-      valid.2.1.symm,(PaddedEcho.run_corr ..).trans valid.2.2.symm,?_,fun _ hw => hw,?_⟩
-    · intro p past
-      refine (PaddedEcho.run_live cfg.topology cfg.correlation ∅ M.history (p,†,past)).trans ?_
-      exact ⟨fun impossible => impossible.elim,fun member => (inhabited ⟨p,(spec p).mpr member⟩).elim⟩
-    · exact fun _ hw fresh => (fresh hw).elim
+theorem Assumptions.core (h : Assumptions cfg A participants values learners) :
+    GuardedLearner.Completion.Assumptions cfg.core A participants learners :=
+  ⟨h.allP,h.learnerEq,(fresh_iff cfg).mp h.fresh,fun _ => trivial,h.bound,h.exposure,
+    h.stable,h.anchors,h.laws,h.seedInput⟩
 
 def protocol (h : Assumptions cfg A participants values learners) :
     Protocol (signature V) P (symbols 0).toBase where
@@ -160,27 +70,44 @@ def protocol (h : Assumptions cfg A participants values learners) :
     rcases (added t).mp ht with old | rfl
     · exact run t old E lab
     · exact .proposal v label
-  fair_completion := complete h
+  fair_completion := by
+    intro M rules valid Live sequential
+    obtain ⟨N,run,fair,_,rest⟩ := GuardedLearner.Completion.complete h.core M
+      ((rules_iff cfg _).mp rules) valid Live sequential
+    exact ⟨N,(rules_iff cfg _).mpr run,fair,rest⟩
 
 theorem protocol_correct (h : Assumptions cfg A participants values learners)
     (early : SeedClass.OriginalSeedAgreement cfg.seed cfg.topology cfg.correlation cfg.budget) :
     HBB4.Local.CorrectOn (protocol h) cfg.learners := by
   refine ⟨?_,?_,?_⟩
   · intro M run valid _ _ _ _ edge left right
-    exact agreement h.fresh early h.exposure h.stable participants h.allP run valid edge left right
+    exact GuardedLearner.agreement h.core.fresh
+      ((GuardedLearner.seedAgreement_ofHistory_iff ..).mpr early) h.exposure h.stable participants
+      h.allP ((rules_iff cfg _).mp run) valid edge left right
   · intro M _ _ fair b v member quorum unique seen
     exact fair.2.1 b ((h.learnerEq b).mp member) v ⟨quorum,unique,seen⟩
   · intro M _ _ fair a b v member edge quorum delivery
     exact fair.2.2 a b v ((h.learnerEq b).mp member) edge quorum delivery
 
 theorem protocol_hiding (h : Assumptions cfg A participants values learners) :
-    (protocol h).HidingCompletion := complete_hidden h
+    (protocol h).HidingCompletion := by
+  intro M rules valid Live Vis sequential down visible
+  obtain ⟨N,run,fair,_,rest⟩ := GuardedLearner.Completion.complete_hidden h.core M
+    ((rules_iff cfg _).mp rules) valid Live Vis sequential down visible
+  exact ⟨N,(rules_iff cfg _).mpr run,fair,rest⟩
 
 theorem protocol_preserves_seed (h : Assumptions cfg A participants values learners) :
     SeedPermissions (protocol h) cfg.topology cfg.correlation cfg.seed := by
   intro w member E _
   exact ⟨PaddedEcho.run cfg.topology cfg.correlation ∅ cfg.seed,
     fun _ inside _ _ => .seed inside,rfl,PaddedEcho.run_corr ..,member⟩
+
+theorem seed_target_attained (h : Assumptions cfg A participants values learners)
+    (nonempty : ∃ M, Environment cfg.budget cfg.topology cfg.correlation 0 M)
+    {cap : Nat} {target : Target cfg.topology} (witness : SeedReady.SeedTarget cfg.seed cap target) :
+    ∃ M ∈ (protocol h).executions, (protocol h).env M ∧ (protocol h).fair M ∧ Within cap target M :=
+  SeedTargetAttainment.attained (protocol h) cfg.seed cfg.topology cfg.correlation cfg.budget
+    h.exposure h.stable rfl (protocol_preserves_seed h) nonempty witness
 
 /-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

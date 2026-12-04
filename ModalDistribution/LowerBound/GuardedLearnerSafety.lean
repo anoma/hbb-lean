@@ -1,8 +1,8 @@
-import ModalDistribution.LowerBound.GuardedLearnerFamilyRules
+import ModalDistribution.LowerBound.GuardedLearnerRules
 
 /-! # Safety of the concrete guarded ranked layer -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFamily
+namespace ModalDistribution.LowerBound.GuardedLearner
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -16,12 +16,13 @@ open scoped Formula PreHistory
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
 variable {M : Model (signature V) P}
 
-def ModelEcho (M : Model (signature V) P) (e : World P (signature V).EventType) (a v : V) : Prop :=
-  (⟪e⟫ ⊨[M] Formula.ofEvent (echoAtom a v)) ∨
-    (⟪e⟫ ⊨[M] Formula.ofEvent ⟨.echo,[v]⟩)
+def ModelEcho (cfg : Config P V) (M : Model (signature V) P)
+    (e : World P (signature V).EventType) (a v : V) : Prop :=
+  e ∈ M.history.val ∧ EchoLabel cfg a v e
 
-def Root (M : Model (signature V) P) (w : World P (signature V).EventType) (a v : V) : Prop :=
-  LearnerEchoRankSafety.EchoCertificate M (ModelEcho M) w a v
+def Root (cfg : Config P V) (M : Model (signature V) P)
+    (w : World P (signature V).EventType) (a v : V) : Prop :=
+  LearnerEchoRankSafety.EchoCertificate M (ModelEcho cfg M) w a v
 
 theorem correlated_iff (correlation : corrOf (symbols 0).toBase M = cfg.correlation)
     (w : World P (signature V).EventType) (a b : V) :
@@ -29,20 +30,9 @@ theorem correlated_iff (correlation : corrOf (symbols 0).toBase M = cfg.correlat
   change corrOf (symbols 0).toBase M w.place w.time a b ↔ _
   rw [correlation]
 
-theorem modelEcho_iff {e : World P (signature V).EventType} {a v : V} :
-    ModelEcho M e a v ↔ e ∈ M.history.val ∧ EchoLabel a v e := by
-  constructor
-  · rintro (left | right)
-    · exact ⟨(ofEvent_iff.mp left).2,Or.inl (ofEvent_iff.mp left).1⟩
-    · exact ⟨(ofEvent_iff.mp right).2,Or.inr (ofEvent_iff.mp right).1⟩
-  · rintro ⟨member,left | right⟩
-    · exact Or.inl (ofEvent_iff.mpr ⟨left,member⟩)
-    · exact Or.inr (ofEvent_iff.mpr ⟨right,member⟩)
-
-omit [Nonempty P] in
 theorem echoLabel_unique {e : World P (signature V).EventType} {a b v u : V}
-    (left : EchoLabel a v e) (right : EchoLabel b u e) : v = u := by
-  rcases left with left | left <;> rcases right with right | right
+    (left : EchoLabel cfg a v e) (right : EchoLabel cfg b u e) : v = u := by
+  rcases left with left | ⟨_,left⟩ <;> rcases right with right | ⟨_,right⟩
   all_goals have args := congrArg Signature.Event.args (MaybeEvent.some.inj (left.symm.trans right))
   all_goals simp [echoAtom] at args
   · exact args.2
@@ -50,7 +40,7 @@ theorem echoLabel_unique {e : World P (signature V).EventType} {a b v u : V}
 
 theorem echo_cert_iff {H : PreHistory P (signature V).EventType} {p : P} {a v : V} :
     EchoCert cfg (view cfg.correlation p H) a v ↔
-      signs cfg.topology a (fun e => e ∈ H ∧ EchoLabel a v e) := by
+      signs cfg.topology a (fun e => e ∈ H ∧ EchoLabel cfg a v e) := by
   constructor <;> rintro ⟨Q,quorum,members⟩
   · refine ⟨Q,quorum,?_⟩
     intro q hq
@@ -61,27 +51,27 @@ theorem echo_cert_iff {H : PreHistory P (signature V).EventType} {p : P} {a v : 
     obtain ⟨e,author,before,echo⟩ := members q hq
     refine ⟨e,author,⟨before,?_⟩,echo⟩
     intro impossible
-    rcases echo with echo | echo <;> nomatch impossible.symm.trans echo
+    rcases echo with echo | ⟨_,echo⟩ <;> nomatch impossible.symm.trans echo
 
 theorem root_iff (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} (possible : w.time ⪯ M.history.val) {a v : V} :
-    Root M w a v ↔ EchoRoot cfg a v w := by
+    Root cfg M w a v ↔ EchoRoot cfg a v w := by
   constructor
   · rintro ⟨Q,quorum,members⟩
     refine ⟨Q,topology ▸ quorum,?_⟩
     intro p hp
     obtain ⟨e,before,author,echo⟩ := members p hp
-    exact ⟨e,author,before,(modelEcho_iff.mp echo).2⟩
+    exact ⟨e,author,before,echo.2⟩
   · rintro ⟨Q,quorum,members⟩
     refine ⟨Q,topology.symm ▸ quorum,?_⟩
     intro p hp
     obtain ⟨e,author,before,echo⟩ := members p hp
-    exact ⟨e,before,author,modelEcho_iff.mpr ⟨HBB4.past_mem possible before,echo⟩⟩
+    exact ⟨e,before,author,⟨HBB4.past_mem possible before,echo⟩⟩
 
 theorem vote_rules (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (topology : M.learner = cfg.topology)
     (correlation : corrOf (symbols 0).toBase M = cfg.correlation)
-    (env : HBB4.Env cfg.symbols M) : LearnerEchoRankSafety.VoteRules M cfg.symbols (Root M) := by
+    (env : HBB4.Env cfg.symbols M) : LearnerEchoRankSafety.VoteRules M cfg.symbols (Root cfg M) := by
   refine ⟨?_,?_,?_,?_,?_⟩
   · intro w possible a v vote
     have member := (ofEvent_iff.mp vote).2
@@ -109,28 +99,28 @@ theorem vote_rules (fresh : Fresh cfg) (rules : Rules cfg M.history)
   · intro w e possible before a v root
     exact LearnerEchoRankSafety.echoCertificate_mono possible before root
   · intro w possible a b v u edge left right
-    apply LearnerEchoRankSafety.echoCertificate_agree env (Echo := ModelEcho M) ?_ ?_
+    apply LearnerEchoRankSafety.echoCertificate_agree env (Echo := ModelEcho cfg M) ?_ ?_
       possible edge left right
     · intro e _ c x echo f before author d y earlier linked
-      obtain ⟨member,left⟩ := modelEcho_iff.mp echo
-      have right := (modelEcho_iff.mp earlier).2
-      rcases left with left | left
+      obtain ⟨member,left⟩ := echo
+      have right := earlier.2
+      rcases left with left | ⟨fast,left⟩
       · have permission := auxiliary_rule cfg fresh rules member (act := .echo c x) trivial left
-        rcases right with right | right
+        rcases right with right | ⟨fast,right⟩
         · exact permission.2.2.2.1 d y (own_iff.mpr ⟨f,before,author,right⟩)
             ((correlated_iff correlation e c d).mp linked)
+        · exact permission.2.2.2.2 fast y (own_iff.mpr ⟨f,before,author,right⟩)
+      · have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho x) fast left
+        rcases right with right | ⟨_,right⟩
+        · exact permission.2.2.2.1 d y (own_iff.mpr ⟨f,before,author,right⟩)
         · exact permission.2.2.2.2 y (own_iff.mpr ⟨f,before,author,right⟩)
-      · have permission := auxiliary_rule cfg fresh rules member (act := .publicEcho x) trivial left
-        rcases right with right | right
-        · exact permission.2.2.1 d y (own_iff.mpr ⟨f,before,author,right⟩)
-        · exact permission.2.2.2 y (own_iff.mpr ⟨f,before,author,right⟩)
     · intro e c d x y left right
-      exact echoLabel_unique (modelEcho_iff.mp left).2 (modelEcho_iff.mp right).2
+      exact echoLabel_unique left.2 right.2
 
 theorem support_iff (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} (member : w ∈ M.history.val)
     {d : HBB4.FrozenRecovery.Band} {a v : V} :
-    LearnerEchoRecoverySafety.Supports M cfg.symbols (Root M) cfg.rank d w a v ↔ Support cfg d a v w := by
+    LearnerEchoRecoverySafety.Supports M cfg.symbols (Root cfg M) cfg.rank d w a v ↔ Support cfg d a v w := by
   cases d with
   | high => exact ⟨fun h => (ofEvent_iff.mp h).1,fun h => ofEvent_iff.mpr ⟨h,member⟩⟩
   | direct =>
@@ -139,7 +129,7 @@ theorem support_iff (topology : M.learner = cfg.topology)
 
 theorem support_actual {w : World P (signature V).EventType}
     {d : HBB4.FrozenRecovery.Band} {a v : V}
-    (support : LearnerEchoRecoverySafety.Supports M cfg.symbols (Root M) cfg.rank d w a v) :
+    (support : LearnerEchoRecoverySafety.Supports M cfg.symbols (Root cfg M) cfg.rank d w a v) :
     w ∈ M.history.val := by
   cases d with
   | high => exact (ofEvent_iff.mp support).2
@@ -149,7 +139,7 @@ theorem cast_trigger (fresh : Fresh cfg) (rules : Rules cfg M.history)
     (correlation : corrOf (symbols 0).toBase M = cfg.correlation)
     {w : World P (signature V).EventType} (member : w ∈ M.history.val)
     {C : Set V} {a : V}
-    (label : Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag) w) :
+    (label : Matches ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag) w) :
     LearnerEchoRecoverySafety.Trigger M cfg.symbols cfg.rank w a C := by
   obtain ⟨row,i,j,v,u,n,k,hi,hj,different,hn,hk,left,right⟩ :=
     auxiliary_rule cfg fresh rules member (act := .trigger C a) trivial label
@@ -163,7 +153,7 @@ theorem cast_trigger (fresh : Fresh cfg) (rules : Rules cfg M.history)
 theorem raw_cert (topology : M.learner = cfg.topology)
     {w : World P (signature V).EventType} (possible : w.time ⪯ M.history.val)
     {d : HBB4.FrozenRecovery.Band} {a v : V} :
-    LearnerEchoRecoverySafety.DecisionCert M cfg.symbols (Root M) cfg.rank d w a v ↔
+    LearnerEchoRecoverySafety.DecisionCert M cfg.symbols (Root cfg M) cfg.rank d w a v ↔
       signs cfg.topology a (fun e => e ≪ w ∧ Support cfg d a v e) := by
   constructor <;> rintro ⟨Q,quorum,members⟩
   · refine ⟨Q,topology ▸ quorum,?_⟩
@@ -190,8 +180,8 @@ theorem raw_signed (topology : M.learner = cfg.topology)
     obtain ⟨e,author,before,label⟩ := members p hp
     exact ⟨e,before.1,author,HBB4.past_mem possible before.1,label⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFamily.vote_rules' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.vote_rules' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms vote_rules
 
-end ModalDistribution.LowerBound.GuardedLearnerFamily
+end ModalDistribution.LowerBound.GuardedLearner

@@ -1,9 +1,9 @@
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryRules
+import ModalDistribution.LowerBound.GuardedLearnerRules
 import ModalDistribution.LowerBound.FiniteContinuationGuard
 
 /-! # Invariants for normalized guarded recovery completion -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerRecovery.Completion
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -26,7 +26,7 @@ structure Good (cfg : Config P V)
     ∀ v : V, w.event ≠ .some ⟨.propose,[v]⟩
   sequential : ∀ p, isSequential p (unionHist Old H).val ↔ isSequential p Old.val
   initial : InitialAnchors A emptyHist H
-  early : ∀ w ∈ H.val, w ∈ cfg.seed.val → ∀ a v : V,
+  early : ∀ w ∈ H.val, cfg.seed.member w → ∀ a v : V,
     w.event = .some ⟨.deliverSlow,[a,v]⟩ → w ∈ Old.val
 
 /-- The preceding history is retained as a witness so all guarded proper
@@ -39,8 +39,8 @@ def NormalizedGood (cfg : Config P V)
 
 /-- The finite anchor must include every freely permitted initial tuple. -/
 def Anchors (cfg : Config P V) (A : History P (signature V).EventType) : Prop :=
-  cfg.seed.val ⊆ A.val ∧
+  (∀ w, cfg.seed.member w → w ∈ A.val) ∧
     (∀ p : P, (p,†,PreHistory.empty) ∈ A.val) ∧
     ∀ (p : P) (v : V), (p,.some ⟨.propose,[v]⟩,PreHistory.empty) ∈ A.val
 
-end ModalDistribution.LowerBound.GuardedLearnerRecovery.Completion
+end ModalDistribution.LowerBound.GuardedLearner.Completion

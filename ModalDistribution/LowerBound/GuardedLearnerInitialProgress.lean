@@ -1,9 +1,9 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastTerminalBase
-import ModalDistribution.LowerBound.GuardedLearnerFastProgress
+import ModalDistribution.LowerBound.GuardedLearnerContext
+import ModalDistribution.LowerBound.GuardedLearnerProgress
 
 /-! # Unique-proposal and exact-seed progress at the normalized history -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast.Completion
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -11,11 +11,12 @@ open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (view Matches Seen Own Cert seen_iff own_iff)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
-open FiniteFrontierExtension FiniteContinuationReachability ExposureSeedSafety
+open FiniteFrontierExtension FiniteContinuationReachability SeedFamilySafety
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
 variable {A G : Hist P V} {live participants : List P} {M : Model (signature V) P}
+variable {learners values : List V} {classes : List (Set V)}
 
 omit [Nonempty P] in
 theorem input_value {H : Hist P V} {v u : V}
@@ -32,22 +33,23 @@ theorem unique_echo_value (fresh : Fresh cfg) {H : Hist P V} (rules : Rules cfg 
     (label : e.event = .some (echoAtom a u)) : u = v :=
   input_value unique member (auxiliary_rule cfg fresh rules member (act := .echo a u) trivial label).2.1
 
-theorem unique_public_value (fresh : Fresh cfg) {H : Hist P V} (rules : Rules cfg H) {v : V}
+theorem unique_public_value (fresh : Fresh cfg) (fast : cfg.fast = true)
+    {H : Hist P V} (rules : Rules cfg H) {v : V}
     (unique : ∀ w ∈ H.val, ∀ u : V, w.event = .some ⟨.propose,[u]⟩ → u = v)
     {e : World P (signature V).EventType} (member : e ∈ H.val) {u : V}
     (label : e.event = .some ⟨.echo,[u]⟩) : u = v :=
-  input_value unique member (auxiliary_rule cfg fresh rules member (act := .publicEcho u) trivial label).1
+  input_value unique member (auxiliary_rule cfg fresh rules member (act := .publicEcho u) fast label).2.1
 
 theorem unique_root_value (fresh : Fresh cfg) (rules : Rules cfg M.history) {v : V}
     (unique : ∀ w ∈ M.history.val, ∀ u : V, w.event = .some ⟨.propose,[u]⟩ → u = v) :
-    LearnerEchoProvenance.RootValue M (Root M) v := by
+    LearnerEchoProvenance.RootValue M (Root cfg M) v := by
   intro e _ a u root
   obtain ⟨Q,quorum,members⟩ := root
   obtain ⟨p,hp,_⟩ := (M.learner a).pairwiseInter quorum quorum
   obtain ⟨w,_,_,echo⟩ := members p hp
-  obtain ⟨member,left | right⟩ := modelEcho_iff.mp echo
+  obtain ⟨member,left | ⟨fast,right⟩⟩ := echo
   · exact unique_echo_value fresh rules unique member left
-  · exact unique_public_value fresh rules unique member right
+  · exact unique_public_value fresh fast rules unique member right
 
 theorem unique_vote_value (fresh : Fresh cfg) {H : Hist P V} (rules : Rules cfg H)
     (valid : Environment cfg.budget cfg.topology cfg.correlation 0
@@ -61,7 +63,7 @@ theorem unique_vote_value (fresh : Fresh cfg) {H : Hist P V} (rules : Rules cfg 
     ((PaddedEcho.run cfg.topology cfg.correlation ∅ H).time_le_of_mem member)
     (ofEvent_iff.mpr ⟨label,member⟩)
 
-theorem Context.no_trigger_of_row_values (ctx : Context cfg A G live participants M) {b v : V}
+theorem Context.no_trigger_of_row_values (ctx : Context cfg A G live participants M learners values classes) {b v : V}
     (only : ∀ e ∈ (normalized A G live).val, ∀ a u n, e.event = .some ⟨.vote n,[a,u]⟩ →
       (∀ p, cfg.correlation p (normalized A G live).val b a) → u = v)
     {C : Set V} (linked : b ∈ C) : ¬ Progress.VisibleTag cfg (normalized A G live) C := by
@@ -84,27 +86,27 @@ theorem Context.no_trigger_of_row_values (ctx : Context cfg A G live participant
     (fun p => by rw [row p]; exact hj)
   exact different (ex.trans fy.symm)
 
-theorem Context.uncontested_finish (ctx : Context cfg A G live participants M) {b v : V}
+theorem Context.uncontested_finish (ctx : Context cfg A G live participants M learners values classes) {b v : V}
     (member : b ∈ cfg.learners) (guarded : cfg.guarded (normalized A G live) b v)
-    (input : Input (normalized A G live).val v)
+    (input : Input (normalized A G live).val v) (value : v ∈ values)
     {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums) (qlive : ∀ p ∈ Q, p ∈ live)
     (echoValues : ∀ e ∈ (normalized A G live).val, ∀ a u, e.event = .some (echoAtom a u) →
       (∀ p, cfg.correlation p (normalized A G live).val b a) → u = v)
-    (publicValues : ∀ e ∈ (normalized A G live).val, ∀ u,
+    (publicValues : cfg.fast = true → ∀ e ∈ (normalized A G live).val, ∀ u,
       e.event = .some ⟨.echo,[u]⟩ → u = v)
     (voteValues : ∀ e ∈ (normalized A G live).val, ∀ a u n, e.event = .some ⟨.vote n,[a,u]⟩ →
       (∀ p, cfg.correlation p (normalized A G live).val b a) → u = v) :
     ∀ p ∈ live, Present cfg (normalized A G live) p (.deliver b v) := by
   have echoes (q : P) (inside : q ∈ Q) : Present cfg (normalized A G live) q (.echo b v) := by
-    apply ctx.saturated q (qlive q inside) (.echo b v)
+    apply ctx.saturated q (qlive q inside) (.echo b v) (ctx.names b member) value
     refine ⟨member,input,guarded,?_,?_⟩
     · intro a u own related
       obtain ⟨e,insideE,_,label⟩ := own_iff.mp own
       exact (echoValues e insideE a u label (ctx.rowUniformH related)).symm
-    · intro u own
+    · intro fast u own
       obtain ⟨e,insideE,_,label⟩ := own_iff.mp own
-      exact (publicValues e insideE u label).symm
-  apply Progress.ascend ctx.saturated (ctx.bound b member) member guarded
+      exact (publicValues fast e insideE u label).symm
+  apply Progress.ascend ctx.saturated ctx.names value (ctx.bound b member) member guarded
     (ctx.laws.safe _ b v guarded) quorum qlive
   · intro q _
     refine ⟨?_,?_⟩
@@ -124,7 +126,7 @@ theorem Context.uncontested_finish (ctx : Context cfg A G live participants M) {
     obtain ⟨e,inside,author,label⟩ := echoes r hr
     exact ⟨e,inside,author,Or.inl label⟩
 
-theorem Context.happy (ctx : Context cfg A G live participants M) {b v : V}
+theorem Context.happy (ctx : Context cfg A G live participants M learners values classes) {b v : V}
     (member : b ∈ cfg.learners)
     (proposed : PaddedEcho.Proposed (normalized A G live).val v)
     (unique : ∀ w ∈ (normalized A G live).val, ∀ u : V,
@@ -133,32 +135,29 @@ theorem Context.happy (ctx : Context cfg A G live participants M) {b v : V}
     ∀ p ∈ live, Present cfg (normalized A G live) p (.deliver b v) := by
   have guarded := ctx.laws.happy G ctx.initial ctx.nonempty b member v ctx.validG ctx.seqG
     ⟨Q,quorum,qlive⟩ (fun w hw u label => unique w (normalized_subset A G live w hw) u label)
-  apply ctx.uncontested_finish member guarded (Or.inl proposed) quorum qlive
+  apply ctx.uncontested_finish member guarded (Or.inl proposed) (ctx.value_of_proposed proposed) quorum qlive
   · intro e inside a u label _
     exact unique_echo_value ctx.fresh ctx.rulesH unique inside label
-  · intro e inside u label
-    exact unique_public_value ctx.fresh ctx.rulesH unique inside label
+  · intro fast e inside u label
+    exact unique_public_value ctx.fresh fast ctx.rulesH unique inside label
   · intro e inside a u n label _
     exact unique_vote_value ctx.fresh ctx.rulesH ctx.validH unique inside label
 
-theorem Context.seed_cascade (ctx : Context cfg A G live participants M)
-    {d : World P (signature V).EventType} (seed : d ∈ cfg.seed.val) (present : d ∈ M.history.val)
+theorem Context.seed_cascade (ctx : Context cfg A G live participants M learners values classes)
+    {d : World P (signature V).EventType} (seed : cfg.seed.member d) (present : d ∈ M.history.val)
     {a b v : V} (label : d.event = .some ⟨.deliverSlow,[a,v]⟩) (member : b ∈ cfg.learners)
     (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
     (input : Input (normalized A G live).val v)
     {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums) (qlive : ∀ p ∈ Q, p ∈ live) :
     ∀ p ∈ live, Present cfg (normalized A G live) p (.deliver b v) := by
-  let C := coneHist cfg.seed d seed
+  let C := cfg.seed.cone d seed
   have cSub : C.val ⊆ M.history.val := by
     intro w hw
-    rcases mem_coneHist.mp hw with rfl | before
+    rcases (cfg.seed.mem_cone w).mp hw with rfl | before
     · exact present
     · exact M.history.time_subset present w before
-  have cSeed : C.val ⊆ cfg.seed.val := by
-    intro w hw
-    rcases mem_coneHist.mp hw with rfl | before
-    · exact seed
-    · exact cfg.seed.time_subset seed w before
+  have cSeed (w : World P (signature V).EventType) (hw : w ∈ C.val) : cfg.seed.member w :=
+    cfg.seed.cone_members hw
   have sourceSub : (unionHist G C).val ⊆ M.history.val := by
     intro w hw
     exact (mem_unionHist.mp hw).elim (ctx.subG w) (cSub w)
@@ -186,18 +185,18 @@ theorem Context.seed_cascade (ctx : Context cfg A G live participants M)
   have matchSeed {u : V} (guard : cfg.guarded (normalized A G live) b u) : u = v :=
     safe_agrees_with_seed ctx.exposure ctx.stable participants ctx.allP ctx.subH validRun
       (ctx.laws.safe _ b u guard) reverse seed present label
-  apply ctx.uncontested_finish member guarded input quorum qlive
+  apply ctx.uncontested_finish member guarded input (ctx.value_of_label present label (List.mem_cons_of_mem _ List.mem_cons_self)) quorum qlive
   · intro e inside c u echo related
     exact matchSeed (ctx.guard_from_echo inside echo member
       (fun p => ctx.rowSymmH (related p)) ⟨Q,quorum,qlive⟩)
-  · intro e inside u echo
-    exact matchSeed (ctx.guard_from_public inside echo member)
+  · intro fast e inside u echo
+    exact matchSeed (ctx.guard_from_public inside fast echo member)
   · intro e inside c u n vote related
     exact matchSeed (ctx.guard_from_vote inside vote member
       (fun p => ctx.rowSymmH (related p)) ⟨Q,quorum,qlive⟩)
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Completion.Context.seed_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.seed_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Context.seed_cascade
 
-end ModalDistribution.LowerBound.GuardedLearnerFast.Completion
+end ModalDistribution.LowerBound.GuardedLearner.Completion

@@ -1,4 +1,4 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastValuePool
+import ModalDistribution.LowerBound.GuardedLearnerPool
 
 /-! # A finite list of recovery rows for protected learners
 
@@ -8,7 +8,7 @@ list, even when the value type is not enumerated. The rows themselves remain
 sets of the original learner universe; this file does not change their scope.
 -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature)
@@ -39,8 +39,8 @@ theorem rowClasses_complete (cfg : Config P V) (exposure : ExposureBased cfg.cor
   exact List.mem_flatMap.mpr ⟨p,allP p,List.mem_flatMap.mpr
     ⟨profile,profiles_complete participants allP profile,List.mem_map.mpr ⟨a,member,rfl⟩⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.rowClasses_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.rowClasses_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms rowClasses_complete
 
-end ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool
+end ModalDistribution.LowerBound.GuardedLearner.Completion

@@ -1,10 +1,10 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastAgreement
-import ModalDistribution.LowerBound.GuardedLearnerFastGuard
-import ModalDistribution.LowerBound.GuardedLearnerFastValueProgress
+import ModalDistribution.LowerBound.GuardedLearnerAgreement
+import ModalDistribution.LowerBound.GuardedLearnerGuard
+import ModalDistribution.LowerBound.GuardedLearnerProgress
 
 /-! # Guard transfer at a normalized terminal prefix -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.Completion
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
@@ -12,8 +12,8 @@ open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (view Matches Seen Own Cert seen_iff own_iff)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
-open FiniteFrontierExtension FiniteContinuationReachability ExposureSeedSafety
-open GuardedLearnerFast.Completion
+open FiniteFrontierExtension FiniteContinuationReachability SeedFamilySafety
+open GuardedLearnerFast.ValuePool
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
@@ -45,7 +45,7 @@ structure Context (cfg : Config P V) (A G : Hist P V) (live participants : List 
   stable : LocalEnvStable cfg.topology cfg.correlation cfg.budget
   allP : ∀ p, p ∈ participants
   laws : GuardLaws cfg A live
-  within : cfg.seed.val ⊆ A.val
+  within : ∀ w, cfg.seed.member w → w ∈ A.val
   initial : InitialAnchors A emptyHist G
   nonempty : ∃ w, w ∈ G.val
   rules : Rules cfg M.history
@@ -154,27 +154,28 @@ theorem Context.guard_from_echo (ctx : Context cfg A G live participants M learn
 
 theorem Context.guard_from_public (ctx : Context cfg A G live participants M learners values classes)
     {e : World P (signature V).EventType} (member : e ∈ (normalized A G live).val)
-    {b v : V} (label : e.event = .some ⟨.echo,[v]⟩) (targetMember : b ∈ cfg.learners) :
+    (fast : cfg.fast = true) {b v : V} (label : e.event = .some ⟨.echo,[v]⟩)
+    (targetMember : b ∈ cfg.learners) :
     cfg.guarded (normalized A G live) b v := by
   have prior := normalized_atom_original member label
   have guarded := (auxiliary_rule cfg ctx.fresh ctx.rulesH member
-    (act := .publicEcho v) trivial label).2.1 b targetMember
+    (act := .publicEcho v) fast label).2.2.1 b targetMember
   have transferred := ctx.laws.extend ⟨e.time,G.time_hered prior⟩ G b v guarded
     (initial_from_past ctx.initial prior) ctx.validG
   exact ctx.laws.normalize G b v transferred ctx.nonempty
 
 theorem Context.guard_from_root_echo (ctx : Context cfg A G live participants M learners values classes)
     {e : World P (signature V).EventType} (member : e ∈ (normalized A G live).val)
-    {a b v : V} (label : EchoLabel a v e) (targetMember : b ∈ cfg.learners)
+    {a b v : V} (label : EchoLabel cfg a v e) (targetMember : b ∈ cfg.learners)
     (edge : ∀ p, cfg.correlation p (normalized A G live).val a b)
     (quorum : ∃ Q ∈ (cfg.topology b).quorums, ∀ p ∈ Q, p ∈ live) :
     cfg.guarded (normalized A G live) b v := by
-  rcases label with priv | pub
+  rcases label with priv | ⟨fast,pub⟩
   · exact ctx.guard_from_echo member priv targetMember edge quorum
-  · exact ctx.guard_from_public member pub targetMember
+  · exact ctx.guard_from_public member fast pub targetMember
 
 theorem Context.seedVisibleG (ctx : Context cfg A G live participants M learners values classes)
-    {w : World P (signature V).EventType} (seed : w ∈ cfg.seed.val)
+    {w : World P (signature V).EventType} (seed : cfg.seed.member w)
     (member : w ∈ M.history.val) (liveAuthor : w.place ∈ live) : w ∈ G.val := by
   let t := ObservationClosure.tick (rebase A G) w.place
   have inside : t ∈ (normalized A G live).val :=
@@ -210,4 +211,4 @@ theorem Context.class_member (ctx : Context cfg A G live participants M learners
     funext fun c => propext (correlated_iff (PaddedEcho.run_corr ..) (finalWorld N p) b c)
   exact (encoded.symm.trans frozen) ▸ ctx.rows p b memberB
 
-end ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.Completion
+end ModalDistribution.LowerBound.GuardedLearner.Completion
