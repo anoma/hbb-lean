@@ -3,7 +3,7 @@
 Two results live here.
 
 * **The HBB4 special case is proved** (`HBB4.lean`, `hbb4_depth_lower_bound`,
-  no `sorry`, standard axioms only — see `AxiomAudit.lean`). For every `D`
+  no `sorry`, standard axioms only — see `lake exe axiom-audit`). For every `D`
   there are a topology, an *exposure-based* correlation relation
   (a function of the pair of learners and of the set of participants exposed as
   non-sequential in the observed prehistory), a learner `L` and a proper
