@@ -88,8 +88,7 @@ theorem livenessOne
               (w := wTop)
               (φ := ↓ᶠ (predicate0 liveSymb ∧ᶠ
                 ♢ᶠ↓[[]](ofEvent ⟨proposeSymb, [v]⟩)))).1
-              (by simpa [Formula.diamondPast, wTop]
-                using hProposeDiamond)
+              hProposeDiamond
           have hDiamond :=
             (Sat.diamond_nil (M := M)
               (w := ⟨q, †, M.history.val⟩)

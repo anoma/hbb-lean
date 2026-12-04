@@ -656,7 +656,6 @@ theorem safe_allPast
       (hAcc := ⟨by simpa [World.accessible] using ht_mem, ht_place⟩)
       hSafe
 
-
 /-- The instantiated `Vote!` implication, taking the everywhere-always safety
 guard in the form axiom `Vote!` demands it. -/
 theorem voteForward_imp_of_everytime
@@ -718,7 +717,6 @@ theorem voteForward_imp
       (by simpa [World.place] using hplace)
 
 end Results
-
 
 end ThyHBB1
 end Examples

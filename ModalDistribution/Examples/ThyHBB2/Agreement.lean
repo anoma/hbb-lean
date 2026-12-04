@@ -189,7 +189,7 @@ theorem agreement
             (valNow := v₂) (valPast := v₁)
             hRight
         simpa [Sat] using hEq.symm
-  simpa [wTop] using hEquality
+  exact hEquality
 
 /-- Paper-facing modal form of agreement. -/
 theorem agreement_modal
@@ -206,7 +206,6 @@ theorem agreement_modal
   · exact (sat_diamond_pair_iff M _ l₁ l₂ Formula.seq).1 (hSeq p)
   · exact observedAt_final_iff.mp (observedAt_iff.mpr hDeliver₁)
   · exact observedAt_final_iff.mp (observedAt_iff.mpr hDeliver₂)
-
 
 end ThyHBB2
 end Examples

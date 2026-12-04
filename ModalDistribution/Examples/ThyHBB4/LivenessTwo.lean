@@ -35,7 +35,7 @@ theorem live_at_event_of_live_quorum (h : BaseProtocol M σ) {b : S.Value}
   refine ⟨T, hT, fun p hp t htmem hplace => ?_⟩
   have hlEnd : ⟪t⟫ ⊨[M] ⤒ᶠ σ.live := by
     apply (Sat.atEnd M t _).mpr
-    simpa only [hplace] using hLives p hp
+    rw [hplace]; exact hLives p hp
   exact Sat.iff_mpr M t (thyLive_liveAlways h.thyLive (M.time_le_of_mem htmem)) hlEnd
 
 /-- A decision-rank delivery certificate meets the destination's live quorum at a

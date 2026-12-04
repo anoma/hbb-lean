@@ -1,18 +1,19 @@
 # Arbitrary correlation can encode any delivery delay
 
-This note separates two readings of the stronger-topology question. Under
-per-model `EnvOK` and `Coherent`, an arbitrary history-dependent correlation
-function can exclude every delivery below any prescribed threshold. A
-nonvacuous finite protocol can meet that restriction. This does not establish
+Under per-model `EnvOK` and `Coherent`, an arbitrary history-dependent
+correlation function can exclude every delivery below any prescribed threshold,
+and a nonvacuous finite protocol meets that restriction. This separates two
+readings of the stronger-topology question (whether some topology forces every
+correct protocol to deliver at depth at least `B+4`). It does not establish
 a communication lower bound caused by correlation-row changes: all its
 admissible executions have realized depth zero, and the correlation function
 is not globally causally monotone.
 
 The exclusion and the failure of global causal monotonicity are
 kernel-checked in
-[`EnvironmentFilter.lean`](../ModalDistribution/LowerBound/EnvironmentFilter.lean).
+[`EnvironmentFilter.lean`](../ModalDistribution/LowerBound/Clocks/EnvironmentFilter.lean).
 The full protocol is kernel-checked in
-[`FilterProtocol.lean`](../ModalDistribution/LowerBound/FilterProtocol.lean):
+[`FilterProtocol.lean`](../ModalDistribution/LowerBound/Clocks/FilterProtocol.lean):
 `PaddedEcho.Filter.correct`, `hiding_completion`, and `fair_exact` prove
 correctness, hiding completion, and a fair exact-depth witness for either value.
 
@@ -65,7 +66,7 @@ fair honest `Q0`-only `AfterProposal` delivery of every value at exact depth
 `N`, with exactly `Q0` live. Sections 3–6 construct it.
 
 Taking `N=B+4` gives a positive answer to the per-model-coherence reading of
-Question B. Taking arbitrarily larger `N` shows why that reading does not,
+the stronger-topology question. Taking arbitrarily larger `N` shows why that reading does not,
 by itself, express optimality of HBB4's communication depth.
 
 ## 2. The kernel-checked exclusion
@@ -301,6 +302,6 @@ The resulting conclusions are distinct:
   globally coherent and has depth at most one, while both the attaining
   protocol's environment and its measured witness remain standard.
 
-An answer to Question B must specify which of these correlation requirements
+An answer to the stronger-topology question must specify which of these correlation requirements
 it uses. Nonvacuity does not upgrade per-model coherence to global causal
 monotonicity.

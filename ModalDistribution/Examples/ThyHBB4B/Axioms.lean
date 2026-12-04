@@ -97,7 +97,8 @@ Each rule is quantified over possible worlds (`w.time ⪯ M.history.val`).
 ties to the realized `maxDepth` of the completed model (this is the implementable
 variant of `ThyHBB4`, whose rules use `maxDepth` itself); correlation and
 non-equivocation are local to their displayed world. The forward side condition
-`UncontestedOrDelivered` uses the same participant's final world. Natural ranks in these schemata are Lean quantifiers, outside the
+`UncontestedOrDelivered` uses the same participant's final world. Natural ranks in these schemata are
+Lean quantifiers, outside the
 formula value sort. The structure fields are protocol rules, never correctness conclusions. -/
 structure BaseProtocol (M : Model S P) (σ : ProtocolSignature S) : Prop where
   thyLive : M ⊨ᵀ ThyLive σ.liveSymb

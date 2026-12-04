@@ -24,16 +24,17 @@ view operations.
 
 namespace ModalDistribution
 
-universe u₁ u₂ u₃ u₄ u₅
+universe u v
 
-/-- Paper: Definition 3.1.1(1); values double as learners per Remark 3.3.8. A logical signature packages the symbols and values. -/
+/-- Paper: Definition 3.1.1(1); values double as learners per Remark 3.3.8. A logical signature packages
+the symbols and values. -/
 structure Signature where
   /-- Event symbols. -/
-  EventSymb : Type u₁
+  EventSymb : Type u
   /-- Predicate symbols. -/
-  PredSymb : Type u₂
+  PredSymb : Type u
   /-- Values; also used for learners. -/
-  Value : Type u₃
+  Value : Type u
 
 namespace Signature
 
@@ -60,7 +61,7 @@ abbrev AtomicPredType (S : Signature) : Type _ := AtomicPred S
 end Signature
 
 /-- Paper: Definition 3.3.3 (models). Models combine histories and interpretations. -/
-structure Model (S : Signature) (P : Type u₅) [Nonempty P] where
+structure Model (S : Signature) (P : Type v) [Nonempty P] where
   /-- History structure `H`. -/
   history : History P (Signature.EventType S)
   /-- Predicate interpretation `ϱ`. -/
@@ -73,7 +74,7 @@ structure Model (S : Signature) (P : Type u₅) [Nonempty P] where
 
 namespace Model
 
-variable {S : Signature} {P : Type u₅} [Nonempty P]
+variable {S : Signature} {P : Type v} [Nonempty P]
 variable (M : Model S P)
 
 end Model

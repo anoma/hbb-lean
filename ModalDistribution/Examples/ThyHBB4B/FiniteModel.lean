@@ -119,7 +119,7 @@ private theorem event_actual (i : Nat) (hi : i < 8) (E : signature.EventType) :
   · intro h
     refine ⟨h, ?_⟩
     have hm : event i ∈ model.history.val := (mem_time _ 8).mpr ⟨i, hi, rfl⟩
-    simpa only [event, h] using hm
+    simpa only [event, h, World.place, World.event, World.time] using hm
 
 private theorem atom_early {t : World Unit signature.EventType} {E : signature.EventType}
     (ht : t ∈ time 8) (hE : ⟪t⟫ ⊨[model] Formula.ofEvent E) : t ∈ time 6 := by
@@ -193,11 +193,6 @@ private def symbols : ProtocolSignature signature where
 private theorem corr (w : World Unit signature.EventType) (a b : signature.Value) :
     Correlated model symbols.correlationSymb w a b := Set.mem_univ _
 
-private theorem uod (w : World Unit signature.EventType) (l v : signature.Value) :
-    UncontestedOrDelivered model symbols w l v := by
-  intro b u n _ hne _
-  exact False.elim (hne (by cases u; cases v; rfl))
-
 private theorem depth (a : signature.Value) : maxDepth model (Correlated model symbols.correlationSymb) a = 0 := by
   apply maxDepth_eq_zero_of_constant
   intro w u
@@ -239,7 +234,7 @@ private theorem vote_world {w : World Unit signature.EventType} {l v : signature
   have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [symbols, label, atom] at he ⊢
-  all_goals injection he with hn; subst n; simp
+  all_goals injection he.1 with hn; subst n; simp
 
 private theorem propose_actual : ⟪event 0⟫ ⊨[model] symbols.propose () :=
   (event_actual 0 (by omega) _).mpr rfl

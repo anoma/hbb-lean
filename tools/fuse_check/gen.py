@@ -9,13 +9,12 @@ set of fuses (participants whose exposure removes the learner from the main row)
 whether it is in the main row at all.  At a view, a ~ b iff a == b, or both are in the main row and
 none of their fuses is exposed in the view.
 
-Environment.  correlationSeq is tested at the end: quorums of learners correlated at the end share
-a participant that is not exposed.  The Lean rule holds at every time.  The two agree when the
-participants the end test lets the adversary expose are fuses only (the fuse topologies, T_A).  On
-a topology where exposing a fuse would make a further exposure legal at the end but not at the time
-it happens (T_X: s, once f1 or f2 is exposed), bound the exposures:
+Environment. At the entire execution, each event's strict causal past and each live
+participant's final view, quorums of correlated learners must intersect in a sequential
+participant. This is the place-independent form of correlationSeq for these topologies.
   --budget k          at most k fuses are exposed
-  --strict            with --budget: at most k participants are exposed, fuses or not
+  --strict            with --budget: at most k quorum participants are exposed; the
+                      external proposer S belongs to no quorum and is not counted.
 
 Rules (two values v, w; ranks 0 .. R-1; decision rank dr; deliveries are implicit: (l, x) is
 delivered when every member of a quorum of l has cast Vote_dr(l, x)).
@@ -38,6 +37,9 @@ events containing every event of every live participant, at which all its obliga
                       have told each other everything).  Without it a violation may rest on one live
                       participant knowing something another never learns; UNSAT results are
                       unaffected.
+
+The optional --direct-fast path also accepts rank-zero certificates all of whose votes saw an
+echo quorum for the same learner and value. All backward and forward voting rules stay the same.
 
 It asks for an execution with at most N events satisfying the backward rules, the environment
 assumption and fairness for some live set, and violating Agreement, Happy Termination or Cascade
@@ -79,7 +81,7 @@ class CNF:
 
 # ---------------------------------------------------------------- topologies
 def fuse(D):
-    """The fuse topology of LowerBound/Topology.lean with D fuses."""
+    """The fuse topology of LowerBound/FuseLowerBound/Topology.lean with D fuses."""
     qs = ['q%d' % i for i in range(1, D + 1)]
     ls = {'L': dict(Qs=[qs], fuses=[], row=True)}
     for i in range(1, D + 1):
@@ -120,7 +122,7 @@ def parse_follow(s):
 # ---------------------------------------------------------------- encoding
 def build(tp, R, dr, N, guard='own', trig='any', follow=None, viol=('agree', 'happy', 'cascade'),
           budget=None, extra=None, members=True, strict=False,
-          open_order=False, common=False):
+          open_order=False, common=False, direct_fast=False):
     f = CNF(); T, F = f.T, f.F
     follow = follow or {}
     S = 'S'
@@ -155,6 +157,18 @@ def build(tp, R, dr, N, guard='own', trig='any', follow=None, viol=('agree', 'ha
                 if lb[0] == 'V' and members:
                     for p in real:
                         if p not in mem[lb[1]]: f.add([-lab[e][lb], -pl[e][p]])
+    # Use duplicate-free, increasing-index predecessor lists for the Lean
+    # world triplets. Earlier slots then denote distinct worlds, so comparing
+    # past membership bits suffices. Padding slots denote no world.
+    for later in E:
+        for earlier in range(later):
+            same_place = f.OR([f.AND([pl[earlier][p], pl[later][p]]) for p in parts])
+            same_label = f.OR([f.AND([lab[earlier][lb], lab[later][lb]]) for lb in labels])
+            different_past = []
+            for k in range(later):
+                a, b = P[earlier][k], P[later][k]
+                different_past.extend([f.AND([a, -b]), f.AND([-a, b])])
+            f.add([lab[later][('U',)], -same_place, -same_label] + different_past)
     # normal form: unused slots last, at S, invisible; S proposes v as event 0 and, if at all, w as
     # event 1, both with empty past; causally unrelated neighbours are listed in order of place
     for e in E:
@@ -293,12 +307,21 @@ def build(tp, R, dr, N, guard='own', trig='any', follow=None, viol=('agree', 'ha
             for l in learners:
                 for n in range(R):
                     f.imp(lab[e][('V', l, x, n)], seed)
-    # environment: correlationSeq at the end
-    for a, b in itertools.combinations_with_replacement(learners, 2):
-        for qa in Qs[a]:
-            for qb in Qs[b]:
-                common = [m for m in qa if m in qb]
-                f.add([-ALL.corr(a, b)] + [-ALL.exposed(m) for m in common])
+    # The only times of the represented history are the global final time
+    # and its worlds' strict pasts. A live final view is also a time at which
+    # the checker requires forward rules (an implicit terminal observation).
+    def require_environment(view, active):
+        for a, b in itertools.combinations_with_replacement(learners, 2):
+            for qa in Qs[a]:
+                for qb in Qs[b]:
+                    intersection = set(qa).intersection(qb)
+                    f.add([-active, -view.corr(a, b)] +
+                          [-view.exposed(m) for m in sorted(intersection)])
+    require_environment(ALL, T)
+    for e in E:
+        require_environment(past[e], -lab[e][('U',)])
+    for p in real:
+        require_environment(FV[p], live[p])
     fuseparts = sorted(set(z for l in learners for z in LS[l]['fuses']))
     if budget is not None:
         # --strict: every exposed participant counts against the budget, not only the fuses
@@ -323,10 +346,20 @@ def build(tp, R, dr, N, guard='own', trig='any', follow=None, viol=('agree', 'ha
                     f.add([-live[p], -f.AND([t, g, V.fpre(p, l, x, n)]), Did(p, ('V', l, x, n))])
                     obl.append((p, l, x, n, f.AND([live[p], t, g]), Did(p, ('V', l, x, n))))
     # violations
-    def committed(m, l, x): return Did(m, ('V', l, x, dr))
-    def deliverable(l, x): return f.OR([f.AND([committed(m, l, x) for m in q]) for q in Qs[l]])
+    def decision(view, l, x):
+        standard = view.cert(l, x, dr)
+        if not direct_fast:
+            return standard
+        # Optional early path: every signer has a rank-zero vote whose own
+        # strict past includes an echo quorum for this same learner and value.
+        def direct_vote(p):
+            return f.OR([f.AND([view.inv[e], Have(e, ('V', l, x, 0), p), past[e].EQ(l, x)])
+                         for e in E])
+        early = f.OR([f.AND([direct_vote(p) for p in quorum]) for quorum in Qs[l]])
+        return f.OR([standard, early])
+    def deliverable(l, x): return decision(ALL, l, x)
     def qlive(l): return f.OR([f.AND([live[m] for m in q]) for q in Qs[l]])
-    def missing(l, x): return f.OR([f.AND([live[p], -FV[p].cert(l, x, dr)]) for p in real])
+    def missing(l, x): return f.OR([f.AND([live[p], -decision(FV[p], l, x)]) for p in real])
     vs = []
     if 'agree' in viol:
         for a in learners:
@@ -401,13 +434,14 @@ if __name__ == '__main__':
     ap.add_argument('--budget', type=int, default=None)
     ap.add_argument('--all-vote', action='store_true')
     ap.add_argument('--strict', action='store_true')
+    ap.add_argument('--direct-fast', action='store_true', help='also deliver from a direct-echo rank-zero certificate; voting obligations are unchanged')
     ap.add_argument('--common-view', action='store_true')
     a = ap.parse_args()
     tp = TOPOS[a.topo]() if a.topo in TOPOS else topo(a.topo)
     dr = a.R - 1 if a.dr is None else a.dr
     t0 = time.time()
     ctx = build(tp, a.R, dr, a.N, guard=a.guard, trig=a.trig, follow=parse_follow(a.follow),
-                viol=tuple(a.viol.split(',')), budget=a.budget, members=not a.all_vote, strict=a.strict, common=a.common_view)
+                viol=tuple(a.viol.split(',')), budget=a.budget, members=not a.all_vote, strict=a.strict, common=a.common_view, direct_fast=a.direct_fast)
     print('R=%d dr=%d N=%d guard=%s trig=%s follow=%s viol=%s: %d vars, %d clauses, built in %.1fs' %
           (a.R, dr, a.N, a.guard, a.trig, a.follow or '-', a.viol, ctx['f'].n, len(ctx['f'].cl),
            time.time() - t0), flush=True)

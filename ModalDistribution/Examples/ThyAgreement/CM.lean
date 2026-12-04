@@ -13,7 +13,7 @@ theorem ProtocolCM.voteMonotone (h : ProtocolCM M σ) : VoteMonotonicity M σ :=
   exact h.causalMonotone hw ha hg
 
 /-- CM ⇒ VM. -/
-def ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
+theorem ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
   { h.toBaseProtocol with voteMonotone := h.voteMonotone }
 
 /-! ## Correctness properties

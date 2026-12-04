@@ -98,7 +98,6 @@ theorem correctness_modal
       livenessTwo_modal (M := M) (hTheory := hTheory)
         (hIntersect := hIntersect) (hLive := hLive)⟩
 
-
 end ThyHBB2
 end Examples
 end ModalDistribution

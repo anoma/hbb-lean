@@ -8,7 +8,7 @@ Facts about `worldDepth` that depend on no protocol rule: every world has depth
 at least `1`, depth increases strictly along `≪`, and a participant with no event
 in a prehistory is sequential there. HBB4's rule-based consequences (an echo is
 at least `2` deep, a rank-`n` vote at least `n+3` deep, a delivery at least
-`maxDepth + 4` deep) live in `LowerBound/Depth.lean`; `ThyAgreement` assumes no
+`maxDepth + 4` deep) live in `LowerBound/FuseLowerBound/Depth.lean`; `ThyAgreement` assumes no
 event rules, so they have no counterpart here — and indeed the lower-bound half
 of the HBB4 theorem fails for `ThyAgreement` (`Counterexample.lean`).
 -/

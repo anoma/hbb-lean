@@ -83,16 +83,9 @@ def mk (p : P) (e : MaybeEvent Event) (h : PreHistory P Event) : World P Event :
 
 -- Simp lemmas for projections on constructed tuples
 
-
-
-
 end World
 namespace PreHistory
 def empty : PreHistory P Event := mk []
-
--- Singleton prehistory
-def singleton (t : World P Event) : PreHistory P Event :=
-  mk [t]
 
 -- Construct from a list (allows duplicates)
 /-- Paper: Definition 2.2.6(5) (the "knows of" relation). -/
@@ -132,7 +125,8 @@ We expose that relation directly on event tuples so that worlds can be modelled
 without introducing additional wrappers.
 -/
 
-/-- Paper: Definition 3.4.2(3) (accessibility, ≪). Strict accessibility: `t' ≪ t` when `t'` belongs to the time component of `t`. -/
+/-- Paper: Definition 3.4.2(3) (accessibility, ≪). Strict accessibility: `t' ≪ t` when `t'` belongs to
+the time component of `t`. -/
 def accessible (t' t : World P Event) : Prop :=
   t' ∈ World.time t
 
@@ -177,7 +171,7 @@ theorem happensBefore_of_accessible {t' t : World P Event}
     (h : t' ≪ t) :
     happensBefore (World.time t') (World.time t) := by
   rcases t' with ⟨p, e, h'⟩
-  exact ⟨p, e, by simpa [happensBefore] using h⟩
+  exact ⟨p, e, h⟩
 
 /-- Accessibility: the non-strict happens-before relation absorbs
 the strict case obtained from accessibility. -/

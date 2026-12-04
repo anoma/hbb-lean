@@ -8,26 +8,27 @@ is nonempty: a finite protocol with the original `ThyLive` communication
 guarantee and local progress rules has hiding completion and attains exact
 depth `N`.
 
-Taking `N=B+4` answers the stronger-topology question positively after adding
-the hiding closure proposed in the original Section 11.3. Taking larger `N`
+Taking `N=B+4` answers the stronger-topology question (whether some topology
+forces every correct protocol to deliver at depth at least `B+4`) positively
+once `HidingCompletion` is required. Taking larger `N`
 shows that this answer alone does not establish optimality of HBB4. The
 correlation function explicitly refers to delivery depth and the designated
 delivery atom. Its behavior under hidden extensions imposes the chosen
 threshold; the correlation-depth budget itself remains at most one.
 
 The correlation construction and universal exclusion are kernel-checked in
-[`HidingClock.lean`](../ModalDistribution/LowerBound/HidingClock.lean) and
-[`HidingClockExclusion.lean`](../ModalDistribution/LowerBound/HidingClockExclusion.lean).
+[`HidingClock.lean`](../ModalDistribution/LowerBound/Clocks/HidingClock.lean) and
+[`HidingClockExclusion.lean`](../ModalDistribution/LowerBound/Clocks/HidingClockExclusion.lean).
 The relevant results are `HidingClock.causallyMonotone`,
 `HidingClock.coherent`, `HidingClock.depthLE_one`, and
 `HidingClockExclusion.delivery_depth`. The closed four-participant,
 two-learner instance is
 `HidingClockExclusion.Finite.delivery_depth`.
 The attaining protocol is kernel-checked in
-[`ClockProtocol.lean`](../ModalDistribution/LowerBound/ClockProtocol.lean):
+[`ClockProtocol.lean`](../ModalDistribution/LowerBound/Clocks/ClockProtocol.lean):
 `PaddedEcho.Clock.correct`, `hiding_completion`, `fair_exact`, and `attainable`.
 The original HBB4 instance is checked in
-[`ClockHBB4Protocol.lean`](../ModalDistribution/LowerBound/ClockHBB4Protocol.lean):
+[`ClockHBB4Protocol.lean`](../ModalDistribution/LowerBound/Clocks/ClockHBB4Protocol.lean):
 `HBB4.Clock.completion`, `correct`, `hiding_completion`, and `fair_exact`.
 
 ## 1. Exact setting and quantifiers
@@ -57,7 +58,7 @@ For an arbitrary protocol on this vocabulary, assume:
 2. Its environment implies `EnvOK`.
 3. It has the five properties of `Protocol` and the additional
    `Protocol.HidingCompletion` property of
-   [`OneRound.lean`](../ModalDistribution/LowerBound/OneRound.lean).
+   [`OneRound.lean`](../ModalDistribution/LowerBound/FuseLowerBound/OneRound.lean).
 
 Then every delivery for `L` with an honest cone, using only `Q`, and satisfying
 `AfterProposal`, in an execution on this topology and correlation has depth
@@ -447,7 +448,7 @@ at the same participant, since that tuple observes the full visible history.
 Each second-sweep tuple observes every first-sweep tuple. Retaining witness
 participants preserves all outer learner lists in both Knowledge schemes.
 This is the visible-history argument of
-[`ObservationClosure.lean`](../ModalDistribution/LowerBound/ObservationClosure.lean).
+[`ObservationClosure.lean`](../ModalDistribution/LowerBound/FiniteHistories/ObservationClosure.lean).
 Constant live designation and sequentiality preservation prove the other
 live axioms.
 

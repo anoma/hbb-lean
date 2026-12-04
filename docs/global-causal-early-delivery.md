@@ -1,16 +1,18 @@
 # Early delivery for arbitrary globally causal correlation
 
+For every globally causally monotone correlation function, one protocol satisfying the literal abstract interface delivers at depth `B + 3` on every quorum with two distinct members, for every value. So that interface, whose fairness includes observation of silent participants' events, cannot force `B + 4`.
+
 The full fixed-signature result is kernel-checked as
 `EncodedCausal.Witness.exists_protocol` in
-[`EncodedCausalWitness.lean`](../ModalDistribution/LowerBound/EncodedCausalWitness.lean).
+[`EncodedCausalWitness.lean`](../ModalDistribution/LowerBound/EarlyDelivery/EncodedCausalWitness.lean).
 It supplies a concrete `Protocol`, correctness, finite completion, standard
 coverage, and a fair exact `B + 3` witness for every value and nonsingleton
 quorum, while preserving the caller's original signature and correlation.
 The canonical construction is in
-[`CausalProtocol.lean`](../ModalDistribution/LowerBound/CausalProtocol.lean).
+[`CausalProtocol.lean`](../ModalDistribution/LowerBound/EarlyDelivery/CausalProtocol.lean).
 
 This result concerns the literal abstract interface in
-[`Statement.lean`](../ModalDistribution/LowerBound/Statement.lean).
+[`Statement.lean`](../ModalDistribution/LowerBound/FuseLowerBound/Statement.lean).
 Its fairness includes observation of silent participants' events. Its
 environment covers every standard model but also admits histories beyond the
 coherence or depth budget. Neither `HidingCompletion` nor the reverse
@@ -86,7 +88,7 @@ Normal voting remains permitted there with its original prerequisites and
 the same compatibility guard. No delivery bypasses compatibility.
 
 `Context.Allowed` in
-[`CausalRules.lean`](../ModalDistribution/LowerBound/CausalRules.lean)
+[`CausalRules.lean`](../ModalDistribution/LowerBound/EarlyDelivery/CausalRules.lean)
 states these rules on an exact acting world, its strict past, and the fixed
 interpretations. This makes locality immediate. `proposal_allowed` proves
 free proposals. Causal induction proves proposal provenance for every vote
@@ -168,7 +170,7 @@ provenance and echo/quorum rank induction. A decision vote supplies final
 `UoO` for Cascade, starting the target's same rank induction. In a nonstandard
 history, provenance supplies the proposal, and the pointwise agreement
 invariant supplies the compatibility needed for Cascade. These arguments are
-checked in [`CausalLiveness.lean`](../ModalDistribution/LowerBound/CausalLiveness.lean).
+checked in [`CausalLiveness.lean`](../ModalDistribution/LowerBound/EarlyDelivery/CausalLiveness.lean).
 
 `Causal.completion` therefore supplies a fair extension for every permitted,
 environment-valid prefix and every chosen set of sequential live participants.
@@ -194,7 +196,7 @@ past, all cone properties, and the unique proposal. This is the full theorem
 
 ## 8. Encoding within an arbitrary fixed signature
 
-[`FixedSignatureEncoding.lean`](../ModalDistribution/LowerBound/FixedSignatureEncoding.lean)
+[`FixedSignatureEncoding.lean`](../ModalDistribution/LowerBound/EarlyDelivery/FixedSignatureEncoding.lean)
 checks the explicit arity encoding:
 
 ```text
@@ -206,13 +208,13 @@ Vote_n(l,v)   ↦ ⟨σ.proposeSymb,[l,v] ++ replicate (n+2) v⟩.
 
 The argument lengths distinguish these atoms even when the two fixed abstract
 symbols coincide. Only these well-formed labels have an asserted inverse.
-[`HistoryRelabel.lean`](../ModalDistribution/LowerBound/HistoryRelabel.lean)
+[`HistoryRelabel.lean`](../ModalDistribution/LowerBound/SyntaxTransport/HistoryRelabel.lean)
 checks recursive relabeling, exact membership and signer preservation,
 accessibility, sequentiality, hereditary histories, possible times, and causal
 depth. Original correlation is evaluated on the corresponding original
 encoded prehistory, so no label-independence assumption is introduced.
 
-[`EncodedCausalProtocol.lean`](../ModalDistribution/LowerBound/EncodedCausalProtocol.lean)
+[`EncodedCausalProtocol.lean`](../ModalDistribution/LowerBound/EarlyDelivery/EncodedCausalProtocol.lean)
 transports the complete protocol, including arbitrary-prefix completion.
 `protocol_correct`, `completion`, and `protocol_covers` have no assumed
 completion or correctness premise. Coverage admits every standard original

@@ -1,15 +1,61 @@
-# Zero budget: completion and a value-asymmetric shallow protocol
+# Zero budget: topology-dependent optimal depth
 
-Both protocol constructions are kernel-checked.
-[`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/ZeroBudgetCompletion.lean)
+At correlation budget zero, the best good-case delivery depth depends on the
+topology: four in the worst topology, two on a star, and exactly three on a
+three-participant principal topology. The original HBB4 rules have ordinary and
+hiding completion on every finite topology with constant total correlation, and a
+value-asymmetric protocol shows that hiding completion alone does not forbid an
+individual depth-three delivery on the two-out-of-three topology.
+
+## The zero-budget conclusion
+
+Four is the sharp worst-topology guarantee for the two-value problem. It is not
+the optimum on every topology. In the star whose minimal quorums are `{0,1}`
+and `{0,2}`, `EnvOK` with constant total correlation is equivalent to participant
+`0` being sequential. `TopologyDepth.Star.exact` gives one correct protocol with
+hiding completion, the original `ThyLive`, and depth-two honest quorum-only
+single-proposal deliveries for every value and designated quorum member.
+`AfterProposal` excludes depth below two. `Star.at_depth` also gives every exact
+depth at least two, including the requested depth three. The source may be
+chosen from the quorum other than the deliverer, as in `GoodCase`.
+[Protocol](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepth.lean) ·
+[Environment and exact depths](../ModalDistribution/LowerBound/TopologyOptimum/ZeroBudgetStar.lean)
+
+This protocol selects a participant but no application value. `Permutation.star`
+proves invariance of executions, environment and fairness under every value
+permutation, leaving learner identifiers fixed. The early events use the
+external slow-delivery symbol, and every possible view fails the original fast
+echo test. Thus this answer does not rely on the distinguished-value exception
+below. [Value symmetry](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthSymmetry.lean)
+
+There is also a topology whose **minimum is exactly three**, not merely an
+execution of depth three: three participants, total constant correlation, and
+the principal quorum `{0,1}` for every learner. The explicit echo protocol serves
+all targets within three. The lower bound uses participant `2` as deliverer in
+the eligible superset quorum consisting of all three participants and excludes
+depth two for arbitrary competing protocols. Thus each value in the zero-budget
+set `{2,3,4}` is realized as an instance optimum.
+[Principal.optimum_three](../ModalDistribution/LowerBound/TopologyOptimum/PrincipalTopologyOptimum.lean)
+
+A separate `HubFast` construction also attains two on the star while retaining
+the original fast-delivery contracts, arbitrary proposed values, a finite
+protected learner pool and the exact original environment with individual
+budgets. It restricts hub echoes to agree with earlier hub endorsements. It has
+actual fast-delivery witnesses; the statement above that no view passes the
+fast echo test concerns only the slow-only `TopologyDepth.Star` protocol.
+[HubFast.Star.combined_budget and actual_fast](../ModalDistribution/LowerBound/TopologyOptimum/HubFastStar.lean)
+
+The rest of this note proves two results on the two-out-of-three topology
+`Tri`. Both protocol constructions are kernel-checked.
+[`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/HBB4Analysis/ZeroBudgetCompletion.lean)
 proves original HBB4 ordinary and hiding completion for every finite topology
 with constant total correlation, including `Tri`. Its concrete finite instance
 is `HBB4.ZeroBudget.CompletionConstruction.triProtocol`.
-[`AsymmetricProtocol.lean`](../ModalDistribution/LowerBound/AsymmetricProtocol.lean)
+[`AsymmetricProtocol.lean`](../ModalDistribution/LowerBound/HBB4Analysis/AsymmetricProtocol.lean)
 contains the value-asymmetric protocol, unbounded-ballot safety and recovery,
 `protocol_correct`, `protocol_hiding`, and the fair `fair_depth_three` witness,
 in namespace `Asymmetric`. The vote-uniqueness lemmas are in
-[`B0Analysis.lean`](../ModalDistribution/LowerBound/B0Analysis.lean).
+[`B0Analysis.lean`](../ModalDistribution/LowerBound/HBB4Analysis/B0Analysis.lean).
 
 The two results have different scopes:
 
@@ -87,9 +133,10 @@ equal values by `EchoNE`.
 
 Consequently a requested new rank-zero vote is compatible with every prior
 vote whenever its trigger is an echo certificate or an observed rank-zero
-vote. The earlier finite-fuse counterexample depended on two different vote
-values made possible by a correlation-row change; that situation cannot arise
-here.
+vote. The ten-world finite-fuse counterexample to fair completion of the
+original rules at positive budget (see [depth-gap.md](depth-gap.md)) depends on
+two different vote values made possible by a correlation-row change; that
+situation cannot arise here.
 
 ### 1.3 Finite saturation of the visible history
 
@@ -504,12 +551,12 @@ delivering participant, whereas `AfterProposal` requires an earlier proposal
 for every world of that participant. This is kernel-checked as
 `BudgetDepth.no_afterProposal_singleton` and
 `BudgetDepth.no_afterProposal_one_fuse` in
-[`BudgetDepth.lean`](../ModalDistribution/LowerBound/BudgetDepth.lean).
+[`BudgetDepth.lean`](../ModalDistribution/LowerBound/HBB4Analysis/BudgetDepth.lean).
 The three-acceptor witness above uses a two-member quorum and avoids that
 obstruction.
 
 The phrase "fairness no stronger than `ThyLive`" has no defined predicate on
-`Protocol` in the current statements. It must not be used to claim that the
+`Protocol` in the formal statements. It must not be used to claim that the
 counterexample settles a stronger operational model. Likewise, disproving a
 bound on this topology does not disprove the existence of a different
 topology with that bound. Those are separate quantifiers.

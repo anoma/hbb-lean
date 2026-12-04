@@ -1,5 +1,16 @@
-{"version": "1.1.0",
+{"version": "1.2.0",
  "packagesDir": ".lake/packages",
- "packages": [],
+ "packages":
+ [{"url": "https://github.com/leanprover-community/axiom-audit",
+   "type": "git",
+   "subDir": null,
+   "scope": "",
+   "rev": "0b885d88a69982cd76990b502742690b80b1a685",
+   "name": "axiomAudit",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "0b885d88a69982cd76990b502742690b80b1a685",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
  "name": "ModalDistribution",
- "lakeDir": ".lake"}
+ "lakeDir": ".lake",
+ "fixedToolchain": false}
