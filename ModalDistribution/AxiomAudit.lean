@@ -1,4 +1,8 @@
 import ModalDistribution.Examples.ThyHBB1
+import ModalDistribution.LowerBound.ChangingExposureStartupOptimum
+import ModalDistribution.LowerBound.FiniteSafetyFactorization
+import ModalDistribution.LowerBound.ProposalKnowledgeFootprint
+import ModalDistribution.LowerBound.FiniteContinuationPairChecks
 import ModalDistribution.Examples.ThyHBB2
 import ModalDistribution.Examples.ThyHBB3
 import ModalDistribution.Examples.ThyHBB4
@@ -1415,3 +1419,35 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize.reps_outer_length' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize.reps_outer_length
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureStartupOptimum.synthesize_optimal_protocol
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureStartupOptimum.rulesCheck_spec
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureStartupOptimum.perform_spec
+
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationEnrichment.enrich' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteContinuationEnrichment.enrich
+
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.rejected_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteContinuationKernel.rejected_seed
+
+/-- info: 'ModalDistribution.LowerBound.FiniteSafetyKernel.check_conjunction' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteSafetyKernel.check_conjunction
+
+/-- info: 'ModalDistribution.LowerBound.ProposalKnowledgeFootprint.exposure_quorum_hits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ProposalKnowledgeFootprint.exposure_quorum_hits
+
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs

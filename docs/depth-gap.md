@@ -1,5 +1,20 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 08: exact optimum and an actual depth-three fast path
+
+The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
+
+The finite-exposure optimizer now returns one protocol with both the exact
+original slow optimum and an honest all-live fast delivery at depth three
+with exactly one proposal world. The transformation preserves the original
+correctness, hiding completion, `ThyLive`, environment, individual budgets
+and all five fast contracts. The remaining open issue is the exposure-only
+two-value/infinite-value reduction.
+[Construction, proof and remaining issue](optimal-fast-witness.md)
+
+The update sections below record their historical scopes. Update 08 closes
+the general fast-witness issue stated in update 07.
+
 ## Update 07: exact computation for every finite exposure table
 
 The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
