@@ -431,7 +431,7 @@ theorem safe_depth (he : Env (budgetSymbols code r) M) (a : V) :
   unfold Code.rank
   omega
 
-theorem safe_causal (he : Env (budgetSymbols code r) M) :
+theorem safe_causal {B : V → Nat} (he : Env { symbols r with depthBound := B } M) :
     CausalMonotonicity (safeModel r M) (safeSymbols r M) :=
   by
     intro w hw a b hab t ht
@@ -539,7 +539,7 @@ theorem agreement (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
     (cast_decision hb e.place hem (ofEvent_iff.mp hv).1) (cast_decision hb e.place hf (ofEvent_iff.mp hu).1)
 
 /-- The original fast-delivery symbol is never permitted. -/
-theorem no_fast
+theorem no_fast {code : Code V} {r : Nat} {M : Model (signature V) P}
     (hb : Executions code r M) {w : World P (signature V).EventType}
     (hw : w ∈ M.history.val) (a v : V) : w.event ≠ .some ⟨.deliverFast,[a,v]⟩ := by
   intro he

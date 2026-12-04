@@ -224,7 +224,7 @@ theorem sealed_recovery (hf : Fair code r M) {b v : V} {C : Set V}
 
 /-- A decision signer in the live target quorum exists, without requiring observation
 of that signer's particular tuple or even dissemination of its identity. -/
-theorem live_signer (he : Env (budgetSymbols code r) M) {a b : V}
+theorem live_signer {B : V → Nat} (he : Env { symbols r with depthBound := B } M) {a b : V}
     (corr : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
     {Q : Set P} (hQ : Q ∈ (M.learner b).quorums) (hl : ∀ q ∈ Q, Live r M q)
     {E : (signature V).EventType}

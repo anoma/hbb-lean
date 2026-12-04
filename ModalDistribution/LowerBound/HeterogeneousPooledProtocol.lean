@@ -136,7 +136,8 @@ variable {P V : Type} [Nonempty P]
 
 open FrozenRecovery (Row Band SignedQuorum)
 open FrozenRecovery.Concrete (Matches signs echoRoot safeSymbols safeModel)
-open HeterogeneousRecovery.Concrete (Support reportValue GlobalCert safe_event support_iff support_actual raw_cert)
+open HeterogeneousRecovery.Concrete (Support reportValue GlobalCert safe_event support_iff support_actual raw_cert
+  safe_causal)
 export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Seen Own Cert Present Qualified restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
 open FrozenRecovery.Pooled (Action)
 
@@ -398,13 +399,6 @@ theorem safe_depth (he : Env (budgetSymbols code r) M) (a : V) :
   change maxDepth M (Correlated M (safeSymbols r M).correlationSymb) a ≤ code.budget a at hd
   unfold Code.rank
   omega
-
-theorem safe_causal (he : Env (budgetSymbols code r) M) :
-    CausalMonotonicity (safeModel r M) (safeSymbols r M) :=
-  by
-    intro w hw a b hab t ht
-    exact (stripLive_correlated M _ t _ _).mpr
-      (he.2 hw ((stripLive_correlated M _ _ _ _).mp hab) ht)
 
 theorem final_class (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
     {t : World P (signature V).EventType} (ht : t ∈ M.history.val)

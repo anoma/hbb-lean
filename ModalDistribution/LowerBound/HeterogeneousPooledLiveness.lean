@@ -10,7 +10,7 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound.BudgetDepth.Rounds
 open FrozenRecovery.Pooled (Action)
 open FrozenRecovery.Concrete (Matches signs safeSymbols safeModel)
-open HeterogeneousRecovery.Concrete.Progress (Live)
+open HeterogeneousRecovery.Concrete.Progress (Live live_signer)
 open HeterogeneousRecovery.Concrete (GlobalCert)
 open scoped Formula PreHistory
 
@@ -221,21 +221,6 @@ theorem sealed_recovery (hf : Fair code r M) {b v : V} {C : Set V}
   intro q hq
   exact present_iff.mp (saturate hf (hl q hq) (.readyR C v) valid
     ⟨Or.inl ⟨b,hC,live_quorum_cert hf (hl q hq) hQ hl echoes⟩,trivial⟩)
-
-/-- A decision signer in the live target quorum exists, without requiring observation
-of that signer's particular tuple or even dissemination of its identity. -/
-theorem live_signer (he : Env (budgetSymbols code r) M) {a b : V}
-    (corr : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
-    {Q : Set P} (hQ : Q ∈ (M.learner b).quorums) (hl : ∀ q ∈ Q, Live r M q)
-    {E : (signature V).EventType}
-    (hs : signs M.learner a (fun e => e ∈ M.history.val ∧ Matches E e)) :
-    ∃ q, Live r M q ∧ OccursAt M q (Formula.ofEvent E) := by
-  obtain ⟨U,hU,source⟩ := hs
-  let z : P := Classical.ofNonempty
-  have hi := he.1.correlationSeq (PreHistory.happensBeforeEq_refl _) (corr z)
-  obtain ⟨q,⟨hqu,hqb⟩,_⟩ := (sat_diamond_pair_iff M (finalWorld M z) a b Formula.seq).mp hi U hU Q hQ
-  obtain ⟨e,hp,hm,hE⟩ := source q hqu
-  exact ⟨q,hl q hqb,e,hm,hp,ofEvent_iff.mpr ⟨hE,hm⟩⟩
 
 theorem normal_no_tag (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M) (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
     (rows : ∀ p h a b, corrOf (symbols r).toBase M p h a b → b ∈ code.targets)
