@@ -1,4 +1,4 @@
-import ModalDistribution.LowerBound.PooledRecoveryProtocol
+import ModalDistribution.LowerBound.OwnVoteRecovery
 
 /-! # Restricting the correlation read by protocol actions to a learner pool
 

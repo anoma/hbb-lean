@@ -1,4 +1,4 @@
-import ModalDistribution.LowerBound.PooledRecoveryProtocol
+import ModalDistribution.LowerBound.HeterogeneousPooledProtocol
 import ModalDistribution.LowerBound.FrozenRecoveryTags
 
 /-! # Coding finite learner pools with unbounded proposed values -/

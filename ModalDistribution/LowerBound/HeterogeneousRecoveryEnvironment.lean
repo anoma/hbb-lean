@@ -48,7 +48,7 @@ theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (sign
     FrozenRecovery.Concrete.DeliveryInvariant.recode
     FrozenRecovery.Concrete.DeliveryInvariant.recode_injective inv code.budget Live H
   exact stable M hm.1 hm.2.1 hm.2.2 Live _ (FrozenRecovery.Concrete.DeliveryInvariant.backwardBudget
-    inv code.budget (auxiliary_backward he) (fun _ hu => no_fast he hu))
+    inv code.budget (auxiliary_backward he) (fun _ hu a v hv => (no_fast he hu a v hv).elim))
     (fun p hp => HistoryRelabel.sequential_forward _ (keep p hp))
 
 theorem exists_protocol_of_deliveryInvariant (T : Topology (signature V) P)

@@ -1,8 +1,131 @@
 import ModalDistribution.LowerBound.HeterogeneousRecoverySafety
-import ModalDistribution.LowerBound.FrozenRecoveryProtocol
+import ModalDistribution.LowerBound.OwnVoteRecovery
+
+/-!
+# Concrete local actions of frozen-row recovery in the canonical signature
+
+The shared vocabulary (tag codes, actions, views and evidence predicates) lives in
+`FrozenRecovery.Concrete`. The local permissions and their safety are stated for
+learner-specific budgets. `FrozenRecoveryProtocol` specializes them to one uniform budget.
+-/
+
+namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete
+
+open ModalDistribution.Logic ModalDistribution.Logic.Formula
+open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
+open ModalDistribution.LowerBound.BudgetDepth.Rounds
+open scoped Formula PreHistory
+
+variable {P V : Type} [Nonempty P]
+
+/-- A fixed topology-wide numbering of class tags. -/
+structure Code (V : Type) where
+  index : Set V → Nat
+  injective : ∀ {C D}, index C = index D → C = D
+
+inductive Action (V : Type) (r : Nat) where
+  | echo (v : V)
+  | vote (a v : V) (n : Fin (r+2))
+  | deliver (a v : V)
+  | trigger (C : Set V) (a : V)
+  | seal (C : Set V)
+  | echoR (C : Set V) (v : V)
+  | readyR (C : Set V) (v : V)
+
+/-- All auxiliary actions use reserved ranks and argument lists of length at most one. -/
+def Action.atom {r : Nat} (act : Action V r) (code : Code V) : (signature V).EventType :=
+  match act with
+  | .echo v => ⟨.echo,[v]⟩
+  | .vote a v n => ⟨.vote n.val,[a,v]⟩
+  | .deliver a v => ⟨.deliverSlow,[a,v]⟩
+  | .trigger C a => ⟨.vote (r+2+4*code.index C),[a]⟩
+  | .seal C => ⟨.vote (r+2+4*code.index C+1),[]⟩
+  | .echoR C v => ⟨.vote (r+2+4*code.index C+2),[v]⟩
+  | .readyR C v => ⟨.vote (r+2+4*code.index C+3),[v]⟩
+
+theorem Action.atom_nonproposal {r : Nat} (act : Action V r) (code : Code V) :
+    (act.atom code).sym ≠ .propose := by cases act <;> simp [Action.atom]
+
+/-- The top level of every backward action guard reads exactly these facts. -/
+structure View (P V : Type) where
+  evidence : Set (World P (signature V).EventType)
+  row : V → V → Prop
+
+def view (κ : Correlation (signature V) P) (p : P) (h : PreHistory P (signature V).EventType) :
+    View P V := ⟨fun e => e ∈ h ∧ e.event ≠ †, κ p h⟩
+
+def Matches (E : (signature V).EventType) (w : World P (signature V).EventType) : Prop :=
+  w.event = .some E
+
+def signs (T : Topology (signature V) P) (a : V)
+    (F : World P (signature V).EventType → Prop) : Prop :=
+  ∃ Q ∈ (T a).quorums, ∀ q ∈ Q, ∃ e, e.place = q ∧ F e
+
+def echoRoot (T : Topology (signature V) P) (a v : V) (w : World P (signature V).EventType) : Prop :=
+  signs T a (fun e => e ≪ w ∧ Matches ⟨.echo,[v]⟩ e)
 
 
-/-! # Concrete local actions of frozen-row recovery in the canonical signature -/
+def Seen (x : View P V) (E : (signature V).EventType) : Prop :=
+  ∃ e ∈ x.evidence, Matches E e
+
+def Own (x : View P V) (p : P) (E : (signature V).EventType) : Prop :=
+  ∃ e ∈ x.evidence, e.place = p ∧ Matches E e
+
+def Cert (T : Topology (signature V) P) (x : View P V) (a : V) (E : (signature V).EventType) : Prop :=
+  signs T a (fun e => e ∈ x.evidence ∧ Matches E e)
+
+def Present (code : Code V) (H : History P (signature V).EventType) (p : P)
+    {r : Nat} (a : Action V r) : Prop :=
+  ∃ e ∈ H.val, e.place = p ∧ Matches (a.atom code) e
+
+
+theorem Action.atom_injective {r : Nat} (code : Code V) {a b : Action V r}
+    (h : a.atom code = b.atom code) : a = b := by
+  cases a <;> cases b <;> simp_all [Action.atom, Fin.ext_iff]
+  all_goals first | have he := EventSymbol.vote.inj h.1 | have he := EventSymbol.vote.inj h
+  all_goals first | exact he | exact code.injective (by omega) | omega
+
+variable {r : Nat} {code : Code V} {M : Model (signature V) P}
+variable {T : Topology (signature V) P} {κ : Correlation (signature V) P}
+variable {w : World P (signature V).EventType}
+
+omit [Nonempty P] in
+theorem seen_iff {p : P} {h : PreHistory P (signature V).EventType} {E : (signature V).EventType} :
+    Seen (view κ p h) E ↔ ∃ t ∈ h, t.event = .some E := by
+  constructor
+  · rintro ⟨t,ht,he⟩; exact ⟨t,ht.1,he⟩
+  · rintro ⟨t,ht,he⟩; exact ⟨t,⟨ht,by rw [he]; exact fun h => nomatch h⟩,he⟩
+
+omit [Nonempty P] in
+theorem own_iff {p q : P} {h : PreHistory P (signature V).EventType} {E : (signature V).EventType} :
+    Own (view κ p h) q E ↔ ∃ t ∈ h, t.place = q ∧ t.event = .some E := by
+  constructor
+  · rintro ⟨t,ht,hp,he⟩; exact ⟨t,ht.1,hp,he⟩
+  · rintro ⟨t,ht,hp,he⟩; exact ⟨t,⟨ht,by rw [he]; exact fun h => nomatch h⟩,hp,he⟩
+
+omit [Nonempty P] in
+theorem cert_iff_has {a : V} {E : (signature V).EventType} :
+    Cert T (view κ w.place w.time) a E ↔ HasCert T a w E := by
+  constructor
+  · rintro ⟨Q,hQ,h⟩
+    refine ⟨Q,hQ,fun p hp => ?_⟩
+    obtain ⟨t,htp,ht,he⟩ := h p hp
+    exact ⟨t,ht.1,htp,he⟩
+  · rintro ⟨Q,hQ,h⟩
+    refine ⟨Q,hQ,fun p hp => ?_⟩
+    obtain ⟨t,ht,htp,he⟩ := h p hp
+    exact ⟨t,htp,⟨ht,by rw [he]; exact fun h => nomatch h⟩,he⟩
+
+noncomputable abbrev safeSymbols (r : Nat) (M : Model (signature V) P) :=
+  CertificateSafety.safetySymbols r M
+
+noncomputable abbrev safeModel (r : Nat) (M : Model (signature V) P) :=
+  stripLive (safeSymbols r M) M
+
+abbrev ctx (r : Nat) (M : Model (signature V) P) (w : World P (signature V).EventType) :=
+  view (corrOf (symbols r).toBase M) w.place w.time
+
+end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete
 
 namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete
 
@@ -13,6 +136,7 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
 
+open FrozenRecovery (Row Band SignedQuorum)
 open FrozenRecovery.Concrete (Action View view Matches signs echoRoot Seen Own Cert Present)
 
 /-- Finite tag numbering together with the exact learner-specific budgets. -/

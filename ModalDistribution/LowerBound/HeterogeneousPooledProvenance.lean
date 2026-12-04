@@ -8,9 +8,9 @@ namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
+open FrozenRecovery.Concrete (Matches safeSymbols safeModel)
 open scoped Formula PreHistory
 open FrozenRecovery.Pooled (Action HasValue seen_iff own_iff)
-open FrozenRecovery (ready_origin)
 
 variable {P V : Type} [Nonempty P]
 

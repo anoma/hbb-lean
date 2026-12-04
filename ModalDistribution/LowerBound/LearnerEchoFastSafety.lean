@@ -83,11 +83,11 @@ theorem trigger_absent (h : VoteRules M σ Root) (env : HBB4.Env σ M)
     (predecessor_possible hw before) hw before trigger aMember
   obtain ⟨_,i,j,x,y,n,k,hi,hj,different,_,_,left,right⟩ := trigger
   have ai : Correlated M σ.correlationSymb w a i := by
-    change HBB4.HeterogeneousRecovery.Row M σ w a i
+    change HBB4.FrozenRecovery.Row M σ w a i
     rw [aRow]
     exact hi
   have aj : Correlated M σ.correlationSymb w a j := by
-    change HBB4.HeterogeneousRecovery.Row M σ w a j
+    change HBB4.FrozenRecovery.Row M σ w a j
     rw [aRow]
     exact hj
   obtain ⟨e,eBefore,left⟩ := left

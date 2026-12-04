@@ -8,6 +8,7 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound.BudgetDepth.Rounds
 open FrozenRecovery.Pooled (Action)
+open FrozenRecovery.Concrete (Matches signs safeSymbols safeModel)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {code : Code V} {r : Nat} {M : Model (signature V) P}

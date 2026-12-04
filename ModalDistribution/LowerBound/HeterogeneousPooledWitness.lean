@@ -10,8 +10,9 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound.BudgetDepth.Rounds (signature symbols)
 open HBB4.Stable.Construction (append mem_append append_mem append_subset)
 open FrozenRecovery.Concrete (GoodCase)
-open FrozenRecovery.Pooled (Action Present Matches view Own Cert)
+open FrozenRecovery.Pooled (Action Present view Own Cert)
 open FrozenRecovery.Concrete.Witness (history rounds delivery proposal sequential proposal_only geometry)
+open FrozenRecovery.Concrete (Matches)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]

@@ -134,13 +134,15 @@ private theorem no_slow (e : MaybeEvent (signature V).EventType) (a b : V) :
     cases s <;> simp [recode,pad_ne_pair]
 
 /-- Every frozen-recovery execution maps to an execution satisfying the old
-rules at the original budget. This theorem requires no environment assumptions. -/
+rules at the original budget. Fast deliveries are allowed when every
+sequential participant has echoed their value. This theorem requires no environment assumptions. -/
 theorem backwardBudget {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {r : Nat} {Live : Set P}
     {H : History P (signature V).EventType} (inv : Invariant κ)
     (B : V → Nat)
     (rules : BackwardRules (PaddedEcho.run T κ Live H) (safeSymbols r (PaddedEcho.run T κ Live H)))
-    (noFast : ∀ u ∈ H.val, ∀ a v : V, u.event ≠ .some ⟨.deliverFast,[a,v]⟩) :
+    (fast : ∀ u ∈ H.val, ∀ a v : V, u.event = .some ⟨.deliverFast,[a,v]⟩ →
+      ∀ q, isSequential q u.time → ∃ t ∈ u.time, t.place = q ∧ t.event = .some ⟨.echo,[v]⟩) :
     BackwardRules (Local.Hiding.model T κ Live (HistoryRelabel.map recode H)) { symbols 0 with depthBound := B } := by
   let M := PaddedEcho.run T κ Live H
   apply Stable.Construction.backward_of_local
@@ -162,8 +164,11 @@ theorem backwardBudget {T : Topology (signature V) P}
     exact certificate (by intro eq; cases eq) (orig.voteSucc a v n ((label_iff (by intro eq; cases eq) u).mp hv))
   · intro a v hv
     exact (no_slow u.event a v hv).elim
-  · intro a v hv
-    exact (noFast u hu a v ((label_iff (by intro eq; cases eq) u).mp hv)).elim
+  · intro a v hv q hseq
+    have hs : isSequential q u.time :=
+      (HistoryRelabel.sequential_iff recode recode_injective u.time q).mp hseq
+    obtain ⟨t,ht,htq,hE⟩ := fast u hu a v ((label_iff (by intro eq; cases eq) u).mp hv) q hs
+    exact ⟨_,HistoryRelabel.mem_map recode ht,htq,(label_iff (by intro eq; cases eq) t).mpr hE⟩
   · intro v b hv ho
     exact orig.echoNE v b ((label_iff (by intro eq; cases eq) u).mp hv) (prior (by intro eq; cases eq) ho)
   · intro a b v z n hv ho hc hne
@@ -179,7 +184,8 @@ theorem backward {code : Code V} {T : Topology (signature V) P}
     {H : History P (signature V).EventType} (inv : Invariant κ)
     (he : Executions code r (PaddedEcho.run T κ Live H)) :
     BackwardRules (Local.Hiding.model T κ Live (HistoryRelabel.map recode H)) (symbols (r+1)) :=
-  backwardBudget inv (fun _ => r+1) (auxiliary_backward he) (fun _ hu => no_fast he hu)
+  backwardBudget inv (fun _ => r+1) (auxiliary_backward he)
+    (fun _ hu a v hv => (no_fast he hu a v hv).elim)
 
 /-- Transport original rule-dependent stability using only a slow-delivery
 recoding. No independent assumption about admissibility of new actions is needed. -/

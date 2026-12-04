@@ -8,6 +8,7 @@ namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
+open FrozenRecovery.Concrete (Environment)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]

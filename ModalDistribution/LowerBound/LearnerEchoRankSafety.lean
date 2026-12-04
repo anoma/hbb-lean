@@ -294,12 +294,12 @@ theorem frozen_class (h : VoteRules M σ Root) (env : HBB4.Env σ M)
     (before : w ≪ t) {a : S.Value} {C : Set S.Value}
     (trigger : HBB4.HeterogeneousRecovery.Trigger M σ rank w a C)
     {b : S.Value} (member : b ∈ C) :
-    HBB4.HeterogeneousRecovery.Row M σ t b = C := by
+    HBB4.FrozenRecovery.Row M σ t b = C := by
   obtain ⟨rfl,i,j,v,u,n,k,hi,hj,ne,hn,hk,hv,hu⟩ := trigger
   have lock := row_eq_after_conflict h env hw ht before hi hj ne hn hk hv hu (depth a)
-  change HBB4.HeterogeneousRecovery.Row M σ w a = HBB4.HeterogeneousRecovery.Row M σ t a at lock
-  change HBB4.HeterogeneousRecovery.Row M σ w a b at member
-  change HBB4.HeterogeneousRecovery.Row M σ t b = HBB4.HeterogeneousRecovery.Row M σ w a
+  change HBB4.FrozenRecovery.Row M σ w a = HBB4.FrozenRecovery.Row M σ t a at lock
+  change HBB4.FrozenRecovery.Row M σ w a b at member
+  change HBB4.FrozenRecovery.Row M σ t b = HBB4.FrozenRecovery.Row M σ w a
   rw [lock] at member ⊢
   exact funext (fun x => propext ⟨env.1.correlationTrans ht member,
     env.1.correlationTrans ht (env.1.correlationSymm ht member)⟩)

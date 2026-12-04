@@ -1,19 +1,56 @@
-import ModalDistribution.LowerBound.FrozenRecoverySafety
+import ModalDistribution.LowerBound.OwnCompatibility
 
-/-! # Safety of frozen-row recovery at learner-specific ranks -/
+/-!
+# Sealing a class after the budget is exhausted
 
-namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery
+A normal decision of learner `a` uses a quorum of direct rank-`rank a` votes
+or of rank-`rank a+1` votes. A direct vote has an echo certificate of its own
+learner in its past. Once two votes of rank at least `rank a` disagree in the
+row of a trigger anchor `a` with budget `rank a+1`, the row of every member is
+immutable. A seal reports the signer's old support for that class and excludes
+later support. Every quorum of such seals must nominate the value of any normal
+decision in the class, even if the decision is hidden. The uniform-rank
+statements in `FrozenRecoverySafety` are the constant-rank instances.
+-/
+
+namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open scoped Formula PreHistory
 
 variable {S : Signature} {P : Type} [Nonempty P]
-variable {M : Model S P} {σ : ThyHBB4C.ProtocolSignature S}
 
 abbrev Row (M : Model S P) (σ : ThyHBB4C.ProtocolSignature S)
     (w : World P S.EventType) (a : S.Value) :=
   Correlated M σ.correlationSymb w a
+
+/-- An actual conflicting pair seen at the trigger and its exact class tag. -/
+def Trigger (M : Model S P) (σ : ThyHBB4C.ProtocolSignature S) (r : Nat)
+    (w : World P S.EventType) (a : S.Value) (C : Set S.Value) : Prop :=
+  C = Row M σ w a ∧ ∃ i j v u n k, i ∈ C ∧ j ∈ C ∧ v ≠ u ∧
+    r ≤ n ∧ r ≤ k ∧ ObservedAt M w (σ.vote i v n) ∧ ObservedAt M w (σ.vote j u k)
+
+inductive Band where
+  | direct
+  | high
+
+/-- A quorum of tuples satisfying a predicate is observed strictly before `w`. -/
+def SignedQuorum (M : Model S P) (w : World P S.EventType) (a : S.Value)
+    (F : World P S.EventType → Prop) : Prop :=
+  ∃ Q ∈ (M.learner a).quorums, ∀ p ∈ Q, ∃ e, e ≪ w ∧ e.place = p ∧ F e
+
+end ModalDistribution.LowerBound.HBB4.FrozenRecovery
+
+namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery
+
+open ModalDistribution.Logic ModalDistribution.Logic.Formula
+open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
+open FrozenRecovery (Row Band SignedQuorum)
+open scoped Formula PreHistory
+
+variable {S : Signature} {P : Type} [Nonempty P]
+variable {M : Model S P} {σ : ThyHBB4C.ProtocolSignature S}
 
 /-- `rank a` is the decision support rank and `rank a+1` is its high support rank. -/
 abbrev Trigger (M : Model S P) (σ : ThyHBB4C.ProtocolSignature S) (rank : S.Value → Nat)
@@ -34,8 +71,6 @@ theorem frozen_class (h : ProtocolVM M σ) (hCM : CausalMonotonicity M σ)
   change Row M σ t b = Row M σ w a
   rw [lock] at hb ⊢
   exact funext (fun x => propext ⟨h.correlationTrans ht hb, h.correlationTrans ht (h.correlationSymm ht hb)⟩)
-
-abbrev Band := FrozenRecovery.Band
 
 /-- A direct decision support has its own learner's echo quorum in its strict past. -/
 def Supports (M : Model S P) (σ : ThyHBB4C.ProtocolSignature S) (rank : S.Value → Nat)
@@ -185,11 +220,6 @@ theorem handoff_iff_decided (h : ProtocolVM M σ) (hw : w.time ⪯ M.history.val
         have hval := direct_decision_high_report h hw hdepth hc hh ha hv hx
         exact Or.inl (hval ▸ hx)
       · exact Or.inr ⟨fun x hx => hhi ⟨x,hx⟩, hr⟩
-
-/-- A quorum of tuples satisfying a predicate is observed strictly before `w`. -/
-def SignedQuorum (M : Model S P) (w : World P S.EventType) (a : S.Value)
-    (F : World P S.EventType → Prop) : Prop :=
-  ∃ Q ∈ (M.learner a).quorums, ∀ p ∈ Q, ∃ e, e ≪ w ∧ e.place = p ∧ F e
 
 private theorem signed_lift {e : World P S.EventType} {F : World P S.EventType → Prop}
     (hw : w.time ⪯ M.history.val) (he : e ≪ w) (hq : SignedQuorum M e a F) :

@@ -1,8 +1,129 @@
-import ModalDistribution.LowerBound.HeterogeneousRecoverySafety
+import ModalDistribution.LowerBound.HeterogeneousRecoveryProtocol
 import ModalDistribution.LowerBound.PooledRecoveryProjection
 
+/-!
+# Concrete local actions of pooled frozen-row recovery in the canonical signature
 
-/-! # Concrete local actions of frozen-row recovery in the canonical signature -/
+The pooled vocabulary (tag codes over a learner pool, actions including fast delivery,
+and views recording sequential participants) lives in `FrozenRecovery.Pooled`. The local
+permissions and their safety are stated for learner-specific budgets.
+`PooledRecoveryProtocol` specializes them to one uniform budget.
+-/
+
+namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled
+
+open ModalDistribution.Logic ModalDistribution.Logic.Formula
+open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
+open ModalDistribution.LowerBound.BudgetDepth.Rounds
+open scoped Formula PreHistory
+
+open FrozenRecovery.Concrete (Matches signs echoRoot)
+
+variable {P V : Type} [Nonempty P]
+
+/-- A fixed topology-wide numbering of class tags. -/
+structure Code (V : Type) where
+  targets : Set V
+  index : Set V → Nat
+  injective : ∀ {C D}, C ⊆ targets → index C = index D → C = D
+
+inductive Action (V : Type) (r : Nat) where
+  | echo (v : V)
+  | vote (a v : V) (n : Fin (r+2))
+  | deliver (a v : V)
+  | fast (a v : V)
+  | trigger (C : Set V) (a : V)
+  | seal (C : Set V)
+  | echoR (C : Set V) (v : V)
+  | readyR (C : Set V) (v : V)
+
+/-- The physical code distinguishes every supported tag from all other tags.
+Only learners in the finite target pool may generate votes, triggers and deliveries. -/
+def Qualified {r : Nat} (code : Code V) : Action V r → Prop
+  | .echo _ => True
+  | .vote a _ _ | .deliver a _ | .fast a _ => a ∈ code.targets
+  | .trigger C a => C ⊆ code.targets ∧ a ∈ code.targets
+  | .seal C | .echoR C _ | .readyR C _ => C ⊆ code.targets
+
+/-- All auxiliary actions use reserved ranks and argument lists of length at most one. -/
+def Action.atom {r : Nat} (act : Action V r) (code : Code V) : (signature V).EventType :=
+  match act with
+  | .echo v => ⟨.echo,[v]⟩
+  | .vote a v n => ⟨.vote n.val,[a,v]⟩
+  | .deliver a v => ⟨.deliverSlow,[a,v]⟩
+  | .fast a v => ⟨.deliverFast,[a,v]⟩
+  | .trigger C a => ⟨.vote (r+2+4*code.index C),[a]⟩
+  | .seal C => ⟨.vote (r+2+4*code.index C+1),[]⟩
+  | .echoR C v => ⟨.vote (r+2+4*code.index C+2),[v]⟩
+  | .readyR C v => ⟨.vote (r+2+4*code.index C+3),[v]⟩
+
+theorem Action.atom_nonproposal {r : Nat} (act : Action V r) (code : Code V) :
+    (act.atom code).sym ≠ .propose := by cases act <;> simp [Action.atom]
+
+/-- The top level of every backward action guard reads exactly these facts. -/
+structure View (P V : Type) where
+  evidence : Set (World P (signature V).EventType)
+  row : V → V → Prop
+  sequential : P → Prop
+
+def view (κ : Correlation (signature V) P) (p : P) (h : PreHistory P (signature V).EventType) :
+    View P V := ⟨fun e => e ∈ h ∧ e.event ≠ †, κ p h,fun q => isSequential q h⟩
+
+def Seen (x : View P V) (E : (signature V).EventType) : Prop :=
+  ∃ e ∈ x.evidence, Matches E e
+
+def Own (x : View P V) (p : P) (E : (signature V).EventType) : Prop :=
+  ∃ e ∈ x.evidence, e.place = p ∧ Matches E e
+
+def Cert (T : Topology (signature V) P) (x : View P V) (a : V) (E : (signature V).EventType) : Prop :=
+  signs T a (fun e => e ∈ x.evidence ∧ Matches E e)
+
+def Present (code : Code V) (H : History P (signature V).EventType) (p : P)
+    {r : Nat} (a : Action V r) : Prop :=
+  ∃ e ∈ H.val, e.place = p ∧ Matches (a.atom code) e
+
+
+theorem Action.atom_injective {r : Nat} (code : Code V) {a b : Action V r}
+    (good : Qualified code a) (h : a.atom code = b.atom code) : a = b := by
+  cases a <;> cases b <;> simp only [Qualified] at good <;> simp_all [Action.atom, Fin.ext_iff]
+  all_goals first | have he := EventSymbol.vote.inj h.1 | have he := EventSymbol.vote.inj h
+  all_goals first | exact he | exact code.injective (by assumption) (by omega) | exact code.injective good.1 (by omega) | omega
+
+variable {r : Nat} {code : Code V} {M : Model (signature V) P}
+variable {T : Topology (signature V) P} {κ : Correlation (signature V) P}
+variable {w : World P (signature V).EventType}
+
+omit [Nonempty P] in
+theorem seen_iff {p : P} {h : PreHistory P (signature V).EventType} {E : (signature V).EventType} :
+    Seen (view κ p h) E ↔ ∃ t ∈ h, t.event = .some E := by
+  constructor
+  · rintro ⟨t,ht,he⟩; exact ⟨t,ht.1,he⟩
+  · rintro ⟨t,ht,he⟩; exact ⟨t,⟨ht,by rw [he]; exact fun h => nomatch h⟩,he⟩
+
+omit [Nonempty P] in
+theorem own_iff {p q : P} {h : PreHistory P (signature V).EventType} {E : (signature V).EventType} :
+    Own (view κ p h) q E ↔ ∃ t ∈ h, t.place = q ∧ t.event = .some E := by
+  constructor
+  · rintro ⟨t,ht,hp,he⟩; exact ⟨t,ht.1,hp,he⟩
+  · rintro ⟨t,ht,hp,he⟩; exact ⟨t,⟨ht,by rw [he]; exact fun h => nomatch h⟩,hp,he⟩
+
+omit [Nonempty P] in
+theorem cert_iff_has {a : V} {E : (signature V).EventType} :
+    Cert T (view κ w.place w.time) a E ↔ HasCert T a w E := by
+  constructor
+  · rintro ⟨Q,hQ,h⟩
+    refine ⟨Q,hQ,fun p hp => ?_⟩
+    obtain ⟨t,htp,ht,he⟩ := h p hp
+    exact ⟨t,ht.1,htp,he⟩
+  · rintro ⟨Q,hQ,h⟩
+    refine ⟨Q,hQ,fun p hp => ?_⟩
+    obtain ⟨t,ht,htp,he⟩ := h p hp
+    exact ⟨t,htp,⟨ht,by rw [he]; exact fun h => nomatch h⟩,he⟩
+
+abbrev ctx (r : Nat) (M : Model (signature V) P) (w : World P (signature V).EventType) :=
+  view (corrOf (symbols r).toBase M) w.place w.time
+
+end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled
 
 namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled
 
@@ -13,7 +134,9 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
 
-export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Matches signs echoRoot Seen Own Cert Present Qualified restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
+open FrozenRecovery (Row Band SignedQuorum)
+open FrozenRecovery.Concrete (Matches signs echoRoot safeSymbols safeModel)
+export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Seen Own Cert Present Qualified restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
 open FrozenRecovery.Pooled (Action)
 
 /-- Finite tag numbering together with the exact learner-specific budgets. -/
@@ -167,12 +290,12 @@ theorem auxiliary_backward (hb : Executions code r M) :
     obtain ⟨c,m,hm,hl,hs⟩ := hp.2.1 b u (own_iff.mpr hu) hc hne
     exact ⟨c,m,hm,hl,seen_iff.mp hs⟩
 
-export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (safeSymbols safeModel ctx)
+export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (ctx)
 
 theorem safetyVM (hb : Executions code r M) (he : Env (budgetSymbols code r) M) :
     ProtocolVM (safeModel r M) (safeSymbols r M) := by
   have hd : DistinctSymbols (safeSymbols r M) := by
-    constructor <;> intros <;> simp [FrozenRecovery.Pooled.safeSymbols,CertificateSafety.safetySymbols,symbols]
+    constructor <;> intros <;> simp [FrozenRecovery.Concrete.safeSymbols,CertificateSafety.safetySymbols,symbols]
   apply Stable.safety_model hd (auxiliary_backward hb)
   exact ⟨⟨fun _ => Nat.le_refl _,he.1.correlationSeq,he.1.correlationSymm,he.1.correlationTrans,
     he.1.correlationPast⟩,he.2⟩

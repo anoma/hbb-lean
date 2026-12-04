@@ -1,4 +1,4 @@
-import ModalDistribution.LowerBound.FrozenRecoveryProtocol
+import ModalDistribution.LowerBound.HeterogeneousRecoveryProtocol
 import ModalDistribution.LowerBound.FrozenRecoveryTags
 
 /-! # Enumerating every local frozen-recovery action for finite learner/value types -/

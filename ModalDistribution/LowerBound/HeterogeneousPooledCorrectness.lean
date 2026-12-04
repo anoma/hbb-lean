@@ -1,7 +1,6 @@
 import ModalDistribution.LowerBound.HeterogeneousPooledCompletion
 import ModalDistribution.LowerBound.HeterogeneousPooledLiveness
 import ModalDistribution.LowerBound.HeterogeneousRecoveryEnvironment
-import ModalDistribution.LowerBound.FastRecoveryEnvironment
 
 /-! # Correctness and original scheduling stability for finitely many learners
 
@@ -17,6 +16,7 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols EventSymbol)
 open FrozenRecovery.Pooled (Action)
+open FrozenRecovery.Concrete (Matches)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
@@ -92,7 +92,7 @@ theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (sign
   intro M hm Live H he keep
   apply FrozenRecovery.Concrete.EnvironmentTransfer.pullBudget FrozenRecovery.Concrete.DeliveryInvariant.recode
     FrozenRecovery.Concrete.DeliveryInvariant.recode_injective inv code.budget Live H
-  exact stable M hm.1 hm.2.1 hm.2.2 Live _ (FastRecovery.Concrete.DeliveryInvariant.backwardBudget
+  exact stable M hm.1 hm.2.1 hm.2.2 Live _ (FrozenRecovery.Concrete.DeliveryInvariant.backwardBudget
     inv code.budget (raw_auxiliary_backward he) (fun u hu a v hv q hq =>
       own_iff.mp ((permitted_of_matches (he u hu) (a := .fast a v) hv) q hq)))
     (fun p hp => HistoryRelabel.sequential_forward _ (keep p hp))

@@ -1,4 +1,5 @@
 import ModalDistribution.LowerBound.FrozenRecoveryActions
+import ModalDistribution.LowerBound.FrozenRecoveryProtocol
 import ModalDistribution.LowerBound.QuorumRounds
 import ModalDistribution.LowerBound.LocalHiding
 

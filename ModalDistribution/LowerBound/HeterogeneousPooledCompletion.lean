@@ -1,17 +1,56 @@
 import ModalDistribution.LowerBound.HeterogeneousPooledProvenance
-import ModalDistribution.LowerBound.PooledRecoveryCompletion
 import ModalDistribution.LowerBound.HeterogeneousRecoveryCompletion
 import ModalDistribution.LowerBound.PooledRecoveryProjection
 import ModalDistribution.LowerBound.LocalHiding
 
 /-!
-# Finite hiding completion for frozen-row recovery
+# Finite hiding completion for pooled frozen-row recovery
 
 The completion proof uses environment preservation on histories satisfying
 the local permissions and preserving every previously sequential participant.
 Each extension retains the old tuples, preserves the specified visibility
 restriction, adds no proposals and satisfies the original `ThyLive` theory.
+`PooledRecoveryCompletion` specializes it to one uniform budget.
 -/
+
+namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run
+
+open ModalDistribution.Logic ModalDistribution.Logic.Formula
+open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
+open ModalDistribution.LowerBound.BudgetDepth.Rounds
+open scoped Formula PreHistory
+
+variable {P V : Type}
+
+theorem view_layer {κ : Correlation (signature V) P}
+    (htick : Local.Hiding.TickInvariant κ) (p : P)
+    (H : History P (signature V).EventType) (ps : List P) :
+    view κ p (ObservationClosure.layer H ps).val = view κ p H.val := by
+  have he : (fun e : World P (signature V).EventType =>
+      e ∈ (ObservationClosure.layer H ps).val ∧ e.event ≠ †) =
+      (fun e => e ∈ H.val ∧ e.event ≠ †) := by
+    funext e
+    apply propext
+    constructor
+    · rintro ⟨hm, hn⟩
+      rcases ObservationClosure.mem_layer.mp hm with ⟨q, _, rfl⟩ | hm
+      · exact (hn rfl).elim
+      · exact ⟨hm, hn⟩
+    · rintro ⟨hm, hn⟩
+      exact ⟨ObservationClosure.subset_layer H ps e hm, hn⟩
+  unfold view
+  rw [he, htick p H ps]
+  congr 1
+  funext q
+  exact propext ObservationClosure.sequential_layer_iff
+
+theorem present_mono {code : Code V} {r : Nat}
+    {H K : History P (signature V).EventType} (hsub : H.val ⊆ K.val)
+    {p : P} {a : Action V r} (h : Present code H p a) : Present code K p a := by
+  obtain ⟨e, he, hp, ha⟩ := h
+  exact ⟨e, hsub e he, hp, ha⟩
+
+end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run
 
 namespace ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run
 
