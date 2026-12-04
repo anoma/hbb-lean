@@ -13,7 +13,7 @@ open ModalDistribution.LowerBound
 open BudgetDepth.Rounds (signature)
 open HBB4.Stable.Construction (append)
 
-def listedFin (n : Nat) (p : Fin n) : p ∈ List.finRange n := List.mem_ofFn.mpr ⟨p,rfl⟩
+theorem listedFin (n : Nat) (p : Fin n) : p ∈ List.finRange n := List.mem_ofFn.mpr ⟨p,rfl⟩
 
 def depthTwoPrefix {P : Type} (proposer receiver : P) (payload : Nat) :
     History P (signature Nat).EventType :=

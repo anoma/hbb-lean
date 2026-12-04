@@ -20,5 +20,5 @@ Liveness 2 for the slow path outright, and agreement and Liveness 2 for the fast
 path for learners satisfying `seqQuorum` at the end of time. `FiniteModel.lean`
 gives a finite live execution with both kinds of delivery. The paper-style
 presentation is `docs/hbb4c.tex`; the protocol instance built from the three
-groups is `LowerBound/HBB4Protocol.lean`.
+groups is `LowerBound/HBB4Analysis/HBB4Protocol.lean`.
 -/

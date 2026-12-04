@@ -18,7 +18,7 @@ quantity of the completed model) replaced by a static per-learner budget
 `depthBound`, together with the environment axiom `depthBound_dominates :
 maxDepth M l ≤ depthBound l`. Its rules are therefore local to the acting
 participant's past, which is what the protocol-level lower bound
-(`LowerBound/HBB4Protocol.lean`) needs. Agreement, Liveness 1 and 2 are proved
+(`LowerBound/HBB4Analysis/HBB4Protocol.lean`) needs. Agreement, Liveness 1 and 2 are proved
 for CM and VM exactly as for `ThyHBB4`; `FiniteModel` gives a finite live
 execution.
 -/
