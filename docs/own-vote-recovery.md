@@ -7,8 +7,8 @@ termination properties, and ordinary and hiding completion.
 
 The full protocol, ordinary and hiding completion, Agreement, both termination
 properties, and exact-depth witnesses are kernel-checked in
-[`OwnVoteRecovery.lean`](../ModalDistribution/LowerBound/OwnVoteRecovery.lean)
-and [`OwnVoteWitness.lean`](../ModalDistribution/LowerBound/OwnVoteWitness.lean).
+[`OwnVoteRecovery.lean`](../ModalDistribution/LowerBound/Recovery/OwnVoteRecovery.lean)
+and [`OwnVoteWitness.lean`](../ModalDistribution/LowerBound/Recovery/OwnVoteWitness.lean).
 The finite headline theorems are `HBB4.OwnVoteRecovery.finiteProtocol_correct`,
 `finiteProtocol_hidingCompletion`, and `finite_depth_tight`. The construction
 uses the original restricted `ThyLive` communication schemes.
@@ -34,7 +34,7 @@ the false completion assumption for the original historical-`UoO` rules.
 ## 1. Exact protocol
 
 Fix finite participant and value/learner sorts and parameters `π` from
-[`Topology.lean`](../ModalDistribution/LowerBound/Topology.lean), with `π.D=D`.
+[`Topology.lean`](../ModalDistribution/LowerBound/FuseLowerBound/Topology.lean), with `π.D=D`.
 Use its topology `T` and correlation function `κ`. Write `c` for the hub,
 `qi` for fuse `i`, `L` for the main learner, and `Li` for its side learners.
 Every other learner has minimal quorum `{c}` and correlates only with itself.
@@ -188,7 +188,7 @@ the history nor any echo/vote interpretation.
 The canonical versions of this reduction are checked as
 `CertificateSafety.auxiliaryVM`, `auxiliary_causalMonotone`, and
 `certificates_agree_of_backward` in
-[`CertificateSafety.lean`](../ModalDistribution/LowerBound/CertificateSafety.lean).
+[`CertificateSafety.lean`](../ModalDistribution/LowerBound/HBB4Analysis/CertificateSafety.lean).
 In particular, the original low delivery threshold need not dominate the
 realized depth. Only the unchanged echo and vote rules enter this argument.
 
@@ -463,7 +463,7 @@ Each non-null step makes a previously absent pair permanently present.
 Thus the process terminates after finitely many such steps; eligibility
 need not be monotone. This is the same finite saturation argument proved
 as `FiniteSaturation.exists_saturated` in
-[`FiniteSaturation.lean`](../ModalDistribution/LowerBound/FiniteSaturation.lean).
+[`FiniteSaturation.lean`](../ModalDistribution/LowerBound/FiniteHistories/FiniteSaturation.lean).
 Old ranks above `B` are allowed and fixed; they do not increase the finite
 set of new labels. At termination the exact local action obligations hold
 at every greatest null world.
@@ -480,7 +480,7 @@ Their participants are unchanged, preserving every outer quorum list in
 both Knowledge schemes. `LiveAlways` and `LiveSeq` follow from the constant
 live designation and preserved sequentiality. This is the visible-history
 version of the checked argument in
-[`ObservationClosure.lean`](../ModalDistribution/LowerBound/ObservationClosure.lean).
+[`ObservationClosure.lean`](../ModalDistribution/LowerBound/FiniteHistories/ObservationClosure.lean).
 
 No proposal is added. Every new world is at a prescribed live participant,
 and its old predecessors all belong to `Vis`. The topology and correlation
@@ -492,8 +492,8 @@ is `LiveSeq`. `fair_observes` is the event-body instance of `ThyLive`.
 Every execution rule is local to an exact world and its strict past, giving
 `local_closure`. Proposals are unrestricted and have a distinct constructor,
 giving `propose_free`. These properties use the original definitions in
-[`Statement.lean`](../ModalDistribution/LowerBound/Statement.lean) and
-[`OneRound.lean`](../ModalDistribution/LowerBound/OneRound.lean).
+[`Statement.lean`](../ModalDistribution/LowerBound/FuseLowerBound/Statement.lean) and
+[`OneRound.lean`](../ModalDistribution/LowerBound/FuseLowerBound/OneRound.lean).
 
 ## 7. The exact good-case depth
 

@@ -423,7 +423,7 @@ through equality of prehistories.
 
 The **height** of a prehistory is `1` plus the largest height of the times of
 its members, and `1` if it is empty. The **depth** of an event tuple is the
-height of its time (`worldDepth`, `LowerBound/Basic.lean`). So an event with
+height of its time (`worldDepth`, `LowerBound/FuseLowerBound/Basic.lean`). So an event with
 empty past has depth `1`, and in general an event is one deeper than the
 deepest event it has seen. In the example above the depths are `1`, `2`, `3`.
 Depth counts events along a causal chain. A "round" in which each member of a
@@ -823,7 +823,7 @@ provide the revised voting guards for Happy and Cascade Termination.
 ### 5.7 HBB4CLocal: obligations judged at the last tuple
 
 Testing `UoO` at the end of time is sufficient for fair completion but not
-necessary. `LowerBound/LocalFairness.lean` states the forward rules with the
+necessary. `LowerBound/HBB4Analysis/LocalFairness.lean` states the forward rules with the
 three voting obligations asked only at `Terminal` tuples, a participant's last
 tuple in the history: if a live participant, at its last tuple, sees the
 certificate and `UoO` holds there, then it has cast the vote. `Echo!` and the
@@ -860,7 +860,7 @@ the whole history.
 the end of time for the whole system, but none is needed. Along the tuples of a
 sequential participant an observation `♢↓Vote_n(l', v')` only ever becomes true
 and a correlation `l' ⋈ l` only ever becomes false, so at the last tuple they
-have the values `↕♢↓Vote_n(l', v')` and `⇕(l' ⋈ l)`. `LowerBound/LocalModal.lean`
+have the values `↕♢↓Vote_n(l', v')` and `⇕(l' ⋈ l)`. `LowerBound/HBB4Analysis/LocalModal.lean`
 defines `UoOEver(l, v)` as `UoO(l, v)` with its atoms read this way,
 
     ∀ l'. ⇕(l' ⋈ l) ⇒ ∀ v' ≠ v. ∀ n. ↕♢↓Vote_n(l', v') ⇒
@@ -885,7 +885,7 @@ are stated for learners in `Λ` (`CorrectOn`, `localProtocol_correctOn`). With
 The signature itself is not split into two sorts; that would be a change to the
 core definitions and to every module built on them.
 
-*Hiding completion.* `LowerBound/LocalHiding.lean` proves
+*Hiding completion.* `LowerBound/HBB4Analysis/LocalHiding.lean` proves
 `Protocol.HidingCompletion` for these rules, for finitely many participants and
 finitely many learners, on every topology `T` and correlation `κ`, in the
 canonical vocabulary with uniform budget `B`, under two conditions that do not
@@ -914,7 +914,7 @@ result for an arbitrary type of values: a protocol, correct for the learners in
 
 Fix a learner `L` and one of its quorums `Q`. Let `d` be an event that delivers
 some value for `L`. Its **cone** is `d` together with its causal past (`cone`,
-`LowerBound/Basic.lean`). Three conditions on `d` describe the good case.
+`LowerBound/FuseLowerBound/Basic.lean`). Three conditions on `d` describe the good case.
 
 `d` is **`Q`-only** (`UsesOnly Q d`) when every event in its cone is by a member
 of `Q`. The quorum has heard from nobody else.
@@ -950,7 +950,7 @@ say it has budget `B` when it promises its correctness properties in every
 environment in which `⋈seq` holds, `⋈` is coherent (symmetric, transitive,
 persistent along a participant's own past, causally monotone), and
 `maxDepth(l) ≤ B` for all `l`. In Lean these three conditions on a model are
-`EnvOK`, `Coherent` and `DepthLE` (`LowerBound/Basic.lean`). The lower bound
+`EnvOK`, `Coherent` and `DepthLE` (`LowerBound/FuseLowerBound/Basic.lean`). The lower bound
 needs the promise on one topology only.
 
 This is a **one-way coverage condition**: on the fixed topology and correlation,
@@ -992,7 +992,7 @@ formal budgeted upper bound for HBB4: `BudgetDepth.slow_delivery_depth` and
 These results are about the specification variant `ThyHBB4`, whose decision
 rank is `maxDepth(l)`.
 
-The chain of Section 5.3 is formalised in `LowerBound/Depth.lean`:
+The chain of Section 5.3 is formalised in `LowerBound/FuseLowerBound/Depth.lean`:
 `echo_depth` (an echo has depth at least `2`), `vote_depth` (a rank-`n` vote has
 depth at least `n + 3`), and
 
@@ -1002,11 +1002,11 @@ depth at least `n + 3`), and
 
 The side condition closes the fast path, as explained in Section 6.2.
 
-The bound is attained. `hbb4_depth_lower_bound` in `LowerBound/HBB4.lean`
+The bound is attained. `hbb4_depth_lower_bound` in `LowerBound/FuseLowerBound/HBB4.lean`
 exhibits, for every `D`, a causally monotone model of HBB4 in which
 `maxDepth(L) = D` and `Q` delivers at depth exactly `D + 4`.
 
-**The witness topology** (`LowerBound/Witness.lean`). Participants are the
+**The witness topology** (`LowerBound/FuseLowerBound/Witness.lean`). Participants are the
 natural numbers. Participant `0` is the only live one and `Q = {0}`. Learner `l`
 has as quorums the sets containing both `0` and `l`, so participant `0` is in
 every quorum. Learners `a, b ≤ D` are correlated when participants `a` and `b`
@@ -1017,7 +1017,7 @@ past; this is the delivery at depth `D + 4`. It then observes the `D`
 equivocations one at a time. Each observation removes one learner from the row
 of `L`, which is what makes `maxDepth(L) = D`.
 
-For budgeted `ThyHBB4C`, `LowerBound/BudgetDepth.lean` proves the complete
+For budgeted `ThyHBB4C`, `LowerBound/HBB4Analysis/BudgetDepth.lean` proves the complete
 chain under `BackwardRules` alone:
 
 | Theorem in namespace `BudgetDepth` | Bound |
@@ -1076,7 +1076,7 @@ closure properties. The next section sets that up.
 
 ### 9.1 What a protocol is
 
-`LowerBound/Statement.lean` defines a `Protocol` over a fixed vocabulary. The
+`LowerBound/FuseLowerBound/Statement.lean` defines a `Protocol` over a fixed vocabulary. The
 vocabulary names the symbols for `Propose`, `Deliver`, `live` and `⋈`; the
 protocol may use any other events it likes. A protocol specifies a set of executions, an environment predicate on models,
 and a fairness predicate on models, together with the five properties below.
@@ -1138,7 +1138,7 @@ run finish. The lower bound uses nothing else.
 
 ### 9.2 The theorems
 
-Both are in `LowerBound/Theorem.lean`, and both are stated on one particular
+Both are in `LowerBound/FuseLowerBound/Theorem.lean`, and both are stated on one particular
 topology, the *fuse topology* of Section 9.3. It is determined by parameters
 `π : Params S P`: a number `D`, a hub and `D` fuses, and `D + 2` learners, all
 distinct. Let `D ≥ 2`. Assume that the protocol's `env` holds in every model
@@ -1185,7 +1185,7 @@ delivery in a fair execution with `Q` live.
 
 ### 9.3 The fuse topology
 
-The topology and correlation function are built in `LowerBound/Topology.lean`
+The topology and correlation function are built in `LowerBound/FuseLowerBound/Topology.lean`
 (`Params`, with fields for the participants, the learners and `D`).
 
 There is one *hub* `c` and there are `D` *fuses* `q₁, …, q_D`. The learner `L`
@@ -1226,7 +1226,7 @@ so the adversary may choose their order after seeing the execution.
 Suppose an execution on the fuse topology contains a `Q`-only delivery `d` of a
 value `v` for `L` with an honest cone, and let `X` be its cone. Choose a value
 `v₁ ≠ v`. The adversary builds executions `E₁, E₂, …` in stages
-(`LowerBound/Proof.lean`).
+(`LowerBound/FuseLowerBound/Proof.lean`).
 
 In stage 1 the hub proposes `v₁` and nothing else happens. This is an execution
 by free proposals. Complete it fairly with `{q₁, c}` live. That is a live
@@ -1248,7 +1248,7 @@ The whole difficulty is in choosing which part of the cone to add at each
 stage, so that the fuse about to go live is never exposed. A fuse that went
 live at stage `t` has acted on what it had seen by then; any event of that fuse
 in the cone that is added later is incomparable with those actions and exposes
-it. So the schedule (`LowerBound/Schedule.lean`) is: `Y₁` is empty, and
+it. So the schedule (`LowerBound/FuseLowerBound/Schedule.lean`) is: `Y₁` is empty, and
 `Y_{t+1}` is the largest downward-closed part of `X` that contains no event of
 `q_t` outside `Y_t`.
 
@@ -1272,7 +1272,7 @@ without ever violating Agreement or either termination property.
 
 ### 9.5 Instances of the lower bound
 
-`LowerBound/HBB4Protocol.lean` defines `hbb4Protocol` from the original
+`LowerBound/HBB4Analysis/HBB4Protocol.lean` defines `hbb4Protocol` from the original
 `ThyHBB4C` backward rules, environment rules, and forward rules, with the
 abstract `Deliver` read as `DeliverSlow`. Locality, free proposals, the two
 fairness projections, and correctness are proved there under the extra
@@ -1281,7 +1281,7 @@ environment of Section 5.6, so this conditional instance cannot be
 instantiated there; finiteness and the bound `maxDepth ≤ D − 1` do not fix
 the stale obligation.
 
-`LowerBound/StableFairness.lean` defines the repaired theory of Section 5.6.
+`LowerBound/HBB4Analysis/StableFairness.lean` defines the repaired theory of Section 5.6.
 Voting obligations retain their actual observation or certificate trigger, but
 test `UoO` at the final world. Transfers also test final correlation, replacing
 the historical `⇕` condition. Echo and delivery obligations, backward rules, and
@@ -1368,7 +1368,7 @@ with exactly `Q` live. Its environment covers all models required by the
 universal fuse lower bound. Consequently **`B + 3` is the exact fuse bound
 under the literal `Protocol` definition**.
 
-The construction in `LowerBound/EarlyDeliveryProtocol.lean` is precise:
+The construction in `LowerBound/EarlyDelivery/EarlyDeliveryProtocol.lean` is precise:
 
 * Its permitted event histories satisfy the unchanged HBB4C backward rules.
 * Its abstract delivery symbol is `Vote_B`, rather than `DeliverSlow`.
@@ -1514,7 +1514,7 @@ analyzed independently.
 
 ### 10.4 Every stable exposure-based topology: frozen-row recovery
 
-The complete construction is in `LowerBound/FrozenRecovery*.lean`. Its detailed
+The complete construction is in `LowerBound/Recovery/FrozenRecovery*.lean`. Its detailed
 proof and rule list are in [`frozen-row-recovery.md`](frozen-row-recovery.md).
 The parameter is a positive uniform budget `B = r + 1`.
 
@@ -1862,7 +1862,7 @@ and particular topologies have optimum 2 or 3 (Section 1.3).
 
 ### 12.1 Hiding completion and the three-acceptor topology
 
-`Protocol.HidingCompletion` in `LowerBound/OneRound.lean` lets the adversary
+`Protocol.HidingCompletion` in `LowerBound/FuseLowerBound/OneRound.lean` lets the adversary
 choose a downward-closed set of visible old worlds, including all old worlds
 of participants designated live. A fair extension may observe no other old
 world at a newly added world. The ordinary `fair_completion` field does not
@@ -1927,11 +1927,11 @@ using a live quorum and a ballot above the visible prior ballots. Its semantic
 fairness condition is explicitly specified and satisfied by that construction.
 This is a complete checked Lean `Protocol` record: `Asymmetric.protocol`,
 `protocol_correct`, `protocol_hiding`, and `fair_depth_three` in
-`LowerBound/AsymmetricProtocol.lean`.
+`LowerBound/HBB4Analysis/AsymmetricProtocol.lean`.
 
 ### 12.3 Depth four is optimal when no row changes
 
-*Optimality of the depth.* `LowerBound/LocalThreeAcceptors.lean` settles the case
+*Optimality of the depth.* `LowerBound/HBB4Analysis/LocalThreeAcceptors.lean` settles the case
 in which no correlation row changes. The class is: three acceptors `x`, `y`,
 `z`, every learner's quorums are the sets containing two of them, and all
 learners are always correlated (`maxDepth_zero`: the realised depth is `0`). The
@@ -2127,7 +2127,7 @@ the decision `d` observes `e`. Normal echo/vote prerequisites give
 `depth(f) ≥ r + 3`, `depth(e) ≥ r + 4`, `depth(d) ≥ r + 5`.
 
 At `r = B − 1` this is `depth(d) ≥ B + 4`. The proof in
-`LowerBound/OrderedCertificateDepth.lean` assumes only the normal echo and vote
+`LowerBound/HBB4Analysis/OrderedCertificateDepth.lean` assumes only the normal echo and vote
 prerequisites; it places no original HBB restriction on the competing delivery
 rule. `early_certificate_depth` quantifies over every certificate quorum and
 requires a follower in each of them. Thus a valid ordering cannot establish the
@@ -2169,7 +2169,7 @@ environments where HBB4CLocal has the required hiding completion.
 
 #### A stable crossed-fuse topology
 
-`LowerBound/CrossedFuseStable.lean` adds two independent, self-only correlated
+`LowerBound/HBB4Analysis/CrossedFuseStable.lean` adds two independent, self-only correlated
 learners: one with minimal quorum `{f1,f2}`, the other with minimal quorum `{s}`.
 It keeps the five displayed quorum systems. The exact standard-environment
 condition becomes: `x,y,t,s` are globally sequential and at least one of
@@ -2362,7 +2362,7 @@ Other documents: `README.md` gives an overview of the whole repository;
 `PAPER_MAPPING.md` relates Lean names to the paper; `docs/hbb4c.tex`,
 `docs/hbb4-stable.tex` and `docs/hbb4-local.tex` present `ThyHBB4C`, the
 repaired theory and HBB4CLocal in the paper's style.
-`LowerBound/Theorem.lean` has a module comment on the form of the statements.
+`LowerBound/FuseLowerBound/Theorem.lean` has a module comment on the form of the statements.
 
 ### 14.1 Names for the same thing
 
@@ -2391,46 +2391,46 @@ repaired theory and HBB4CLocal in the paper's style.
 | `Examples/ThyHBB4C/VM.lean`, `Liveness.lean`, `LivenessTwo.lean`, `Safety.lean` | Its correctness theorems |
 | `Examples/ThyHBB4/` | The specification variant |
 | `Examples/ThyAgreement/`, `LowerBoundAgreement/` | Section 8: the correctness properties as axioms; the bound fails |
-| `LowerBound/Basic.lean` | Depth, `Q`-only deliveries, cones, the environment assumptions, `InjUpTo` |
-| `LowerBound/Depth.lean` | Depth of HBB4 events; `delivery_depth_of_usesOnly` |
-| `LowerBound/Witness.lean`, `LowerBound/HBB4.lean` | The witness topology and model; `hbb4_depth_lower_bound` |
-| `LowerBound/Statement.lean` | The notion of protocol and of correctness |
-| `LowerBound/Topology.lean` | The fuse topology and its properties |
-| `LowerBound/Histories.lean` | Building histories: unions, cones, restrictions |
-| `LowerBound/Schedule.lean` | The stage schedule and the depth lemmas |
-| `LowerBound/Proof.lean` | The staged construction |
-| `LowerBound/Theorem.lean` | `fuse_depth_lower_bound`, `fuse_depth_lower_bound_proposal`, and their existential forms `depth_lower_bound`, `depth_lower_bound_proposal` |
-| `LowerBound/Vacuity.lean` | With infinitely many distinct learners no correct protocol exists; imported and audited |
-| `LowerBound/HBB4Protocol.lean` | Original conditional protocol instance; its completion premise is separately refuted |
-| `LowerBound/OneRound.lean` | Section 12.1: the extra closure property and the three-acceptor result |
-| `LowerBound/BudgetDepth.lean` | Budgeted depth bounds, exact finite `B + 4` witness, singleton impossibility |
-| `LowerBound/CompletionAnalysis.lean` | Ten-world finite counterexample to original completion |
-| `LowerBound/ObservationClosure.lean` | Two null layers establish the exact restricted Knowledge schemes |
-| `LowerBound/FiniteSaturation.lean` | Finite enabled-action saturation without monotone enabledness |
-| `LowerBound/StableFairness.lean` | Separate final-guard fairness theory and correctness |
-| `LowerBound/StableCompletion.lean`, `StableSaturation.lean` | Finite extension construction, completion, unconditional correct protocol |
-| `LowerBound/StableWitness.lean` | Fair exact `B + 4` witness with exactly `Q` live |
-| `LowerBound/EarlyLiveness.lean`, `EarlyDeliveryProtocol.lean` | Exact abstract fuse depth `B + 3`, full-observation completion, failure of hiding completion |
-| `LowerBound/CertificateSafety.lean` | Conflicting rank-`r` certificates force `r+2` row changes; backward-only safety wrapper |
-| `LowerBound/OwnCompatibility.lean` | Row exhaustion and exact terminal-local voting permission |
-| `LowerBound/FrozenRecovery.lean`, `FrozenRecoveryProtocol.lean`, `FrozenRecoverySafety.lean`, `FrozenRecoveryLiveness.lean` | General frozen-row recovery protocol, concrete agreement, both liveness properties |
-| `LowerBound/FrozenRecoveryCompletion.lean`, `FrozenRecoveryEnvironment.lean`, `FrozenRecoveryWitness.lean`, `FrozenRecoveryCrossed.lean` | Ordinary and hiding completion, transfer from exposure-based old stability, exact good-case witnesses and the depth-four witness with an actual row change |
-| `LowerBound/FrozenRecoveryTags.lean`, `FrozenRecoveryActions.lean` | Finite encoding of class tags and complete action enumeration |
-| `LowerBound/FrozenRecoveryOptimality.lean` | One fixed correct protocol before all good-case choices, exact environment equality, original communication and the paired crossed-fuse depth gap |
-| `LowerBound/CrossedFuseHiding.lean`, `CrossedFuseStable.lean` | Original crossed-fuse hiding obstruction; stable seven-learner repair and exact HBB4CLocal witness |
-| `LowerBound/OrderedCertificateDepth.lean` | Causal depth added by a same-rank voting predecessor, using only normal prerequisites |
-| `LowerBound/LocalMatchingClock.lean`, `MatchingClockStability.lean` | Checked local protocol, matching lower bound, generic stability and null invariance of the delivery-sensitive clock |
-| `LowerBound/HeterogeneousPooledRecovery.lean`, `HeterogeneousPooledCompletion.lean`, `HeterogeneousPooledWitness.lean` | Combined arbitrary-value, finite-learner, variable-budget protocol, hiding completion and exact witnesses |
-| `LowerBound/HeterogeneousPooledFast.lean`, `HeterogeneousPooledFastContracts.lean`, `HeterogeneousPooledAllLive.lean` | Original fast-path contracts and genuine fast-delivery executions in the combined construction |
-| `LowerBound/HeterogeneousPooledExample.lean` | One non-exposure, natural-valued, mixed-budget example of the full theorem |
-| `LowerBound/UniversalRecovery.lean` | Whole original-domain family with an explicit conditional improvement and original-protocol fallback |
-| `LowerBound/TopologyDepthSynthesis.lean`, `TopologyDepthZero.lean` | Exact finite-history criterion, attained per-instance minimum, and zero-budget classification |
-| `LowerBound/TopologyDepth.lean`, `ZeroBudgetStar.lean`, `TopologyDepthSymmetry.lean`, `TopologyDepthExposure.lean` | Value-symmetric star, exact depths, exposure-based genuine-change separation and evaluated optimum two |
-| `LowerBound/B0Analysis.lean` | Vote and echo-certificate uniqueness at constant total correlation |
-| `LowerBound/ZeroBudgetBatch.lean` | Generic zero-budget row equality and certificate agreement across a prospective parallel batch |
-| `LowerBound/GlobalCausalEnvironment.lean` | `EnvOK` for globally honest histories under globally causally monotone correlation |
-| `LowerBound/EnvironmentFilter.lean` | Arbitrary-depth exclusion under per-model coherence, and checked failure of global causal monotonicity |
-| `LowerBound/HidingClock.lean`, `HidingClockExclusion.lean` | Globally causal, coherent, depth-one correlation and the universal arbitrary-depth bound under hiding completion |
+| `LowerBound/FuseLowerBound/Basic.lean` | Depth, `Q`-only deliveries, cones, the environment assumptions, `InjUpTo` |
+| `LowerBound/FuseLowerBound/Depth.lean` | Depth of HBB4 events; `delivery_depth_of_usesOnly` |
+| `LowerBound/FuseLowerBound/Witness.lean`, `LowerBound/FuseLowerBound/HBB4.lean` | The witness topology and model; `hbb4_depth_lower_bound` |
+| `LowerBound/FuseLowerBound/Statement.lean` | The notion of protocol and of correctness |
+| `LowerBound/FuseLowerBound/Topology.lean` | The fuse topology and its properties |
+| `LowerBound/FuseLowerBound/Histories.lean` | Building histories: unions, cones, restrictions |
+| `LowerBound/FuseLowerBound/Schedule.lean` | The stage schedule and the depth lemmas |
+| `LowerBound/FuseLowerBound/Proof.lean` | The staged construction |
+| `LowerBound/FuseLowerBound/Theorem.lean` | `fuse_depth_lower_bound`, `fuse_depth_lower_bound_proposal`, and their existential forms `depth_lower_bound`, `depth_lower_bound_proposal` |
+| `LowerBound/FuseLowerBound/Vacuity.lean` | With infinitely many distinct learners no correct protocol exists; imported and audited |
+| `LowerBound/HBB4Analysis/HBB4Protocol.lean` | Original conditional protocol instance; its completion premise is separately refuted |
+| `LowerBound/FuseLowerBound/OneRound.lean` | Section 12.1: the extra closure property and the three-acceptor result |
+| `LowerBound/HBB4Analysis/BudgetDepth.lean` | Budgeted depth bounds, exact finite `B + 4` witness, singleton impossibility |
+| `LowerBound/HBB4Analysis/CompletionAnalysis.lean` | Ten-world finite counterexample to original completion |
+| `LowerBound/FiniteHistories/ObservationClosure.lean` | Two null layers establish the exact restricted Knowledge schemes |
+| `LowerBound/FiniteHistories/FiniteSaturation.lean` | Finite enabled-action saturation without monotone enabledness |
+| `LowerBound/HBB4Analysis/StableFairness.lean` | Separate final-guard fairness theory and correctness |
+| `LowerBound/HBB4Analysis/StableCompletion.lean`, `StableSaturation.lean` | Finite extension construction, completion, unconditional correct protocol |
+| `LowerBound/HBB4Analysis/StableWitness.lean` | Fair exact `B + 4` witness with exactly `Q` live |
+| `LowerBound/EarlyDelivery/EarlyLiveness.lean`, `EarlyDeliveryProtocol.lean` | Exact abstract fuse depth `B + 3`, full-observation completion, failure of hiding completion |
+| `LowerBound/HBB4Analysis/CertificateSafety.lean` | Conflicting rank-`r` certificates force `r+2` row changes; backward-only safety wrapper |
+| `LowerBound/HBB4Analysis/OwnCompatibility.lean` | Row exhaustion and exact terminal-local voting permission |
+| `LowerBound/Recovery/FrozenRecovery.lean`, `FrozenRecoveryProtocol.lean`, `FrozenRecoverySafety.lean`, `FrozenRecoveryLiveness.lean` | General frozen-row recovery protocol, concrete agreement, both liveness properties |
+| `LowerBound/Recovery/FrozenRecoveryCompletion.lean`, `FrozenRecoveryEnvironment.lean`, `FrozenRecoveryWitness.lean`, `FrozenRecoveryCrossed.lean` | Ordinary and hiding completion, transfer from exposure-based old stability, exact good-case witnesses and the depth-four witness with an actual row change |
+| `LowerBound/Recovery/FrozenRecoveryTags.lean`, `FrozenRecoveryActions.lean` | Finite encoding of class tags and complete action enumeration |
+| `LowerBound/Recovery/FrozenRecoveryOptimality.lean` | One fixed correct protocol before all good-case choices, exact environment equality, original communication and the paired crossed-fuse depth gap |
+| `LowerBound/HBB4Analysis/CrossedFuseHiding.lean`, `CrossedFuseStable.lean` | Original crossed-fuse hiding obstruction; stable seven-learner repair and exact HBB4CLocal witness |
+| `LowerBound/HBB4Analysis/OrderedCertificateDepth.lean` | Causal depth added by a same-rank voting predecessor, using only normal prerequisites |
+| `LowerBound/Clocks/LocalMatchingClock.lean`, `MatchingClockStability.lean` | Checked local protocol, matching lower bound, generic stability and null invariance of the delivery-sensitive clock |
+| `LowerBound/Recovery/HeterogeneousPooledRecovery.lean`, `HeterogeneousPooledCompletion.lean`, `HeterogeneousPooledWitness.lean` | Combined arbitrary-value, finite-learner, variable-budget protocol, hiding completion and exact witnesses |
+| `LowerBound/Recovery/HeterogeneousPooledFast.lean`, `HeterogeneousPooledFastContracts.lean`, `HeterogeneousPooledAllLive.lean` | Original fast-path contracts and genuine fast-delivery executions in the combined construction |
+| `LowerBound/Recovery/HeterogeneousPooledExample.lean` | One non-exposure, natural-valued, mixed-budget example of the full theorem |
+| `LowerBound/Recovery/UniversalRecovery.lean` | Whole original-domain family with an explicit conditional improvement and original-protocol fallback |
+| `LowerBound/TopologyOptimum/TopologyDepthSynthesis.lean`, `TopologyDepthZero.lean` | Exact finite-history criterion, attained per-instance minimum, and zero-budget classification |
+| `LowerBound/TopologyOptimum/TopologyDepth.lean`, `ZeroBudgetStar.lean`, `TopologyDepthSymmetry.lean`, `TopologyDepthExposure.lean` | Value-symmetric star, exact depths, exposure-based genuine-change separation and evaluated optimum two |
+| `LowerBound/HBB4Analysis/B0Analysis.lean` | Vote and echo-certificate uniqueness at constant total correlation |
+| `LowerBound/HBB4Analysis/ZeroBudgetBatch.lean` | Generic zero-budget row equality and certificate agreement across a prospective parallel batch |
+| `LowerBound/FiniteHistories/GlobalCausalEnvironment.lean` | `EnvOK` for globally honest histories under globally causally monotone correlation |
+| `LowerBound/Clocks/EnvironmentFilter.lean` | Arbitrary-depth exclusion under per-model coherence, and checked failure of global causal monotonicity |
+| `LowerBound/Clocks/HidingClock.lean`, `HidingClockExclusion.lean` | Globally causal, coherent, depth-one correlation and the universal arbitrary-depth bound under hiding completion |
 | `audits/crossed_fuses/` | All-order static voting counterexamples, independent verification, explicit deliveries and restricted communication |
 | `audits/own_compatible/`, `scripts/check-own-compatible.py` | Fixed 55-world recovery regression under exact local voting permission |
 | `audits/hub_follows/`, `scripts/check-hub-follows.py` | Fixed 38-world counterexample and verifier |

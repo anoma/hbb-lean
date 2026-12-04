@@ -3,17 +3,17 @@
 When correlation depends only on which participants are sequential, a protocol satisfying the literal abstract interface delivers at depth `B + 3` on every quorum with two distinct members, and its completions stay within the budget. Its fairness requires live participants to observe every event, including events of silent participants.
 
 The general exposure-based construction is kernel-checked in
-[`ExposureProtocol.lean`](../ModalDistribution/LowerBound/ExposureProtocol.lean)
-and [`ExposureWitness.lean`](../ModalDistribution/LowerBound/ExposureWitness.lean).
+[`ExposureProtocol.lean`](../ModalDistribution/LowerBound/EarlyDelivery/ExposureProtocol.lean)
+and [`ExposureWitness.lean`](../ModalDistribution/LowerBound/EarlyDelivery/ExposureWitness.lean).
 `Exposure.protocol` is a concrete `Protocol`; `protocol_correct` proves all
 three correctness properties, `Construction.completion` supplies finite
 completion, and `exact_witness` attains `B + 3` with precisely the quorum live.
 The environment-preservation proof is in
-[`ExposureEnvironment.lean`](../ModalDistribution/LowerBound/ExposureEnvironment.lean).
+[`ExposureEnvironment.lean`](../ModalDistribution/LowerBound/FiniteHistories/ExposureEnvironment.lean).
 The fuse specialization is also checked as `HBB4.Early.finite_depth_tight`.
 
 The result concerns the literal abstract `Protocol` of
-[`Statement.lean`](../ModalDistribution/LowerBound/Statement.lean). Its fairness
+[`Statement.lean`](../ModalDistribution/LowerBound/FuseLowerBound/Statement.lean). Its fairness
 requires live participants to observe every actual non-null world, including
 worlds of participants that are not live. This is a stronger requirement than
 `ThyLive`. The construction does not assert `HidingCompletion` and does not
@@ -62,8 +62,8 @@ and vote-transfer correlation guards, are evaluated at the final history. It is 
 every actual non-null world `s`, there is an actual world `t` at `p` with
 `s ≪ t`; it observes the specific stored world `s`, not merely an equal event
 label at a different world. See
-[`StableFairness.lean`](../ModalDistribution/LowerBound/StableFairness.lean) and
-[`EarlyLiveness.lean`](../ModalDistribution/LowerBound/EarlyLiveness.lean).
+[`StableFairness.lean`](../ModalDistribution/LowerBound/HBB4Analysis/StableFairness.lean) and
+[`EarlyLiveness.lean`](../ModalDistribution/LowerBound/EarlyDelivery/EarlyLiveness.lean).
 
 This protocol has ordinary fair completion for **every** environment-valid
 finite prefix on `(T,κ)`. If at least one environment-valid history exists,
@@ -98,7 +98,7 @@ with every old tuple at its participant. No old incomparable pair is removed.
 This argument even applies when the acting participant was already
 nonsequential. Equation (2) is kernel-checked as
 `Stable.Construction.append_sequential_iff` in
-[`StableCompletion.lean`](../ModalDistribution/LowerBound/StableCompletion.lean).
+[`StableCompletion.lean`](../ModalDistribution/LowerBound/HBB4Analysis/StableCompletion.lean).
 
 Consider finitely many such appends. Let `H₀` be their starting history and
 let
@@ -232,14 +232,14 @@ Replacing a witness at the same participant preserves every outer quorum
 list. `LiveSeq` follows from (2), and `LiveAlways` follows from the constant
 live designation. This is the two-pass proof formalized, using parallel
 passes, in
-[`ObservationClosure.lean`](../ModalDistribution/LowerBound/ObservationClosure.lean).
+[`ObservationClosure.lean`](../ModalDistribution/LowerBound/FiniteHistories/ObservationClosure.lean).
 
 Repeat while an eligible participant-label pair is absent. Each non-null
 step makes one previously absent pair permanently present. The finite bound
 above proves termination; eligibility itself need not be monotone. The
 finite combinatorial argument is kernel-checked as
 `FiniteSaturation.exists_saturated` in
-[`FiniteSaturation.lean`](../ModalDistribution/LowerBound/FiniteSaturation.lean).
+[`FiniteSaturation.lean`](../ModalDistribution/LowerBound/FiniteHistories/FiniteSaturation.lean).
 
 At termination all stable forward obligations hold. An earlier actual
 trigger's positive observation or certificate lifts to the final history.
@@ -248,7 +248,7 @@ same final history. Therefore it gives an eligible pair, which is present.
 For fast delivery, `seqEchoes` also lifts: a participant sequential in the
 larger past was sequential in the smaller past, and its echo witness persists.
 This is the argument of `Stable.Construction.forward_of_saturated` in
-[`StableSaturation.lean`](../ModalDistribution/LowerBound/StableSaturation.lean).
+[`StableSaturation.lean`](../ModalDistribution/LowerBound/HBB4Analysis/StableSaturation.lean).
 The null passes are included before each termination check, so their actual
 worlds are covered as well.
 
@@ -356,7 +356,7 @@ a causally minimal world is at the delivering participant, and
 `AfterProposal` incorrectly requires a proposal strictly before it. This is
 kernel-checked as `BudgetDepth.no_afterProposal_singleton`; the zero-budget
 one-fuse specialization is `BudgetDepth.no_afterProposal_one_fuse` in
-[`BudgetDepth.lean`](../ModalDistribution/LowerBound/BudgetDepth.lean).
+[`BudgetDepth.lean`](../ModalDistribution/LowerBound/HBB4Analysis/BudgetDepth.lean).
 
 ## 6. What this decides, and what it does not
 

@@ -27,8 +27,8 @@ completion, the exact original environment, the original `ThyLive`, and all
 five original `FastGuarantees`. The lower bound ranges over every original
 correct protocol with hiding completion, including protocols without fast
 guarantees.
-[Exact decision equivalence](../ModalDistribution/LowerBound/ChangingExposureOptimum.lean) ·
-[Combined optimal fast protocol](../ModalDistribution/LowerBound/ChangingExposureOptimumFast.lean)
+[Exact decision equivalence](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimum.lean) ·
+[Combined optimal fast protocol](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumFast.lean)
 
 - **Computing the optimum.** Finite acceptance is equivalent to original
   realizability at every candidate depth.
@@ -55,8 +55,8 @@ and `ThyLive` keep their original definitions. When the protected list covers
 the whole value/learner type, `SeedProtectedOptimum.realizableOn_iff_original`
 identifies this predicate with the original
 `TopologyDepth.Synthesis.Realizable`.
-[Protected objective](../ModalDistribution/LowerBound/SeedProtectedOptimum.lean) ·
-[Target attainment](../ModalDistribution/LowerBound/SeedTargetAttainment.lean)
+[Protected objective](../ModalDistribution/LowerBound/SeedSearch/SeedProtectedOptimum.lean) ·
+[Target attainment](../ModalDistribution/LowerBound/SeedCompiler/SeedTargetAttainment.lean)
 
 The compiler preserves `FastGuarantees`: the `seqEchoes` backward guard,
 fast agreement with the original `seqQuorum` premise, fast-to-slow cascade,
@@ -64,8 +64,8 @@ historical fast forwarding, and all-live fast termination. Its public echo
 guard can delay an echo until finite continuation safety holds. The
 additional depth-three fast run with exactly one proposal is proved for the
 startup-enriched output in [optimal-fast-witness.md](optimal-fast-witness.md).
-[Fast contracts](../ModalDistribution/LowerBound/GuardedLearnerFastContracts.lean) ·
-[Public echo rule](../ModalDistribution/LowerBound/GuardedLearnerFastRules.lean)
+[Fast contracts](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastProtocol.lean) ·
+[Public echo rule](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastRules.lean)
 
 ## The finite formula
 
@@ -81,7 +81,7 @@ A common positive budget gives `U = B + 3`; zero protected budgets give
 [heterogeneous-recovery.md](heterogeneous-recovery.md) realizes depth `U` in
 the original environment, so this bound does not presuppose an optimal
 protocol.
-[Computed bound and original witness](../ModalDistribution/LowerBound/ChangingExposureOptimumBounds.lean)
+[Computed bound and original witness](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumBounds.lean)
 
 For each `d` from zero through `U`, enumerate the finite list `A_d` of
 normalized seed assignments. An assignment chooses one candidate delivery
@@ -117,8 +117,8 @@ over arbitrary finite runs or protocols.
 `ChangingExposureOptimum.select_iff_realizableOn` proves the equivalence at
 every depth. With no protected target the result is zero; otherwise it is
 at least two.
-[Executable search](../ModalDistribution/LowerBound/ChangingExposureOptimumSearch.lean) ·
-[Exact equivalence and minimum](../ModalDistribution/LowerBound/ChangingExposureOptimum.lean)
+[Executable search](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumSearch.lean) ·
+[Exact equivalence and minimum](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimum.lean)
 
 ## Why a finite syntax list covers every protocol
 
@@ -133,18 +133,18 @@ selected witnesses. Second, a permutation of event labels fixes null, proper
 proposals and proper slow deliveries, and sends every chosen auxiliary label
 into the reserved finite alphabet. Both preserve authors, causal
 accessibility, sequentiality, hereditary transitivity and exact causal depth.
-[List normalization](../ModalDistribution/LowerBound/FiniteSeedEncoding.lean) ·
-[Label normalization](../ModalDistribution/LowerBound/FiniteSeedLabels.lean) ·
-[Finite candidate theorem](../ModalDistribution/LowerBound/FiniteSeedSyntax.lean)
+[List normalization](../ModalDistribution/LowerBound/SyntaxTransport/FiniteSeedEncoding.lean) ·
+[Label normalization](../ModalDistribution/LowerBound/SyntaxTransport/FiniteSeedLabels.lean) ·
+[Finite candidate theorem](../ModalDistribution/LowerBound/SyntaxTransport/FiniteSeedSyntax.lean)
 
 The whole protocol is conjugated through these bijections. The transport
 preserves local closure, free proposals, ordinary and hiding completion,
 correctness, `ThyLive` and target witnesses. Because correlation is
 exposure-based and sequentiality is unchanged, the transported protocol has
 the same original environment, including the whole budget function.
-[List protocol transport](../ModalDistribution/LowerBound/HistoryAutomorphismTransport.lean) ·
-[Label protocol transport](../ModalDistribution/LowerBound/EventLabelProtocolTransport.lean) ·
-[Seed transport](../ModalDistribution/LowerBound/SeedNormalizationTransport.lean)
+[List protocol transport](../ModalDistribution/LowerBound/SyntaxTransport/HistoryAutomorphismTransport.lean) ·
+[Label protocol transport](../ModalDistribution/LowerBound/SyntaxTransport/EventLabelProtocolTransport.lean) ·
+[Seed transport](../ModalDistribution/LowerBound/SeedSearch/SeedNormalizationTransport.lean)
 
 Proposal provenance is forced by correctness. Suppose a seed slow delivery
 for a learner related at the empty history to a protected learner lacks its
@@ -152,8 +152,8 @@ delivered proposal in its strict past. With two distinct payloads, a
 proposal-free cone could be completed after adding a different sole
 proposal, contradicting Agreement and Happy Termination. Singleton and empty
 value types are handled by separate explicit constructions.
-[Restricted provenance](../ModalDistribution/LowerBound/HonestExposureProvenance.lean) ·
-[Singleton construction](../ModalDistribution/LowerBound/SeedSingletonComplete.lean)
+[Restricted provenance](../ModalDistribution/LowerBound/ExposureOptimum/HonestExposureProvenance.lean) ·
+[Singleton construction](../ModalDistribution/LowerBound/SeedSearch/SeedSingletonComplete.lean)
 
 ## Why unbounded histories have a finite exact test
 
@@ -172,18 +172,18 @@ continuation steps. Exact anchor tuples remain exact. A new non-anchor tuple
 with a nonempty strict past can be simulated by a fresh null tuple. Literal
 past lists are padded to prevent accidental tuple equality; padding preserves
 membership and the required sequentiality information.
-[Record and exact equality theorem](../ModalDistribution/LowerBound/FiniteContinuationState.lean) ·
-[Step simulation](../ModalDistribution/LowerBound/FiniteFrontierSimulation.lean) ·
-[Extension simulation](../ModalDistribution/LowerBound/FiniteContinuationSimulation.lean)
+[Record and exact equality theorem](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationState.lean) ·
+[Step simulation](../ModalDistribution/LowerBound/ContinuationKernel/FiniteFrontierSimulation.lean) ·
+[Extension simulation](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationSimulation.lean)
 
 A finite exploration records one actual representative per reachable record.
 It does not treat every bit pattern as realizable. Initial actions are
 restricted to exact anchors. This matches the generated rules: every new
 nonproposal action has a nonempty strict past, and all initial null and
 proper proposal tuples are already in `A`.
-[Finite representative exploration](../ModalDistribution/LowerBound/FiniteRepresentativeReachability.lean) ·
-[Exact anchored reachability](../ModalDistribution/LowerBound/FiniteContinuationReachability.lean) ·
-[Initial anchors](../ModalDistribution/LowerBound/InitialContinuationAnchors.lean)
+[Finite representative exploration](../ModalDistribution/LowerBound/ContinuationKernel/FiniteRepresentativeReachability.lean) ·
+[Exact anchored reachability](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationReachability.lean) ·
+[Initial anchors](../ModalDistribution/LowerBound/ContinuationKernel/InitialContinuationAnchors.lean)
 
 For every representative, learner and value, a node survives exactly when it
 belongs to the greatest finite set satisfying three conditions: it is safe
@@ -192,16 +192,16 @@ survives; and required normalized continuations and correlated protected
 learner transfers survive. Iterative deletion computes this set. The final
 Happy and Cascade tests inspect only representative histories, finite live
 masks, seed decisions, protected learners and values.
-[Finite greatest fixed point](../ModalDistribution/LowerBound/FiniteSafetyKernel.lean) ·
-[Concrete node graph](../ModalDistribution/LowerBound/FiniteContinuationKernel.lean) ·
-[Exact Boolean acceptance test](../ModalDistribution/LowerBound/FiniteContinuationChecksExecutable.lean)
+[Finite greatest fixed point](../ModalDistribution/LowerBound/ContinuationKernel/FiniteSafetyKernel.lean) ·
+[Concrete node graph](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationKernel.lean) ·
+[Exact Boolean acceptance test](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationChecksExecutable.lean)
 
 Two fresh common-view null layers make the required completion records
 independent of intermediate live actions. Recording only the set of exposed
 participants would not establish this. The same normalization proof derives
 necessary tests from an arbitrary original protocol and constructs completion
 for the generated protocol.
-[Normalization theorem](../ModalDistribution/LowerBound/FiniteFrontierNormalization.lean)
+[Normalization theorem](../ModalDistribution/LowerBound/ContinuationKernel/FiniteFrontierNormalization.lean)
 
 ## Correctness of the formula and compiler
 
@@ -212,8 +212,8 @@ test. Original ordinary and hiding completion give the finite continuation
 tests. Proposal provenance is required only for a seed learner related at
 the empty history to a protected learner. No assumption that admitted rows
 stay fixed is made.
-[General normalization completeness](../ModalDistribution/LowerBound/ChangingExposureOptimumComplete.lean) ·
-[Necessity of continuation checks](../ModalDistribution/LowerBound/FiniteContinuationChecksNecessary.lean)
+[General normalization completeness](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumComplete.lean) ·
+[Necessity of continuation checks](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationChecksNecessary.lean)
 
 For sufficiency, the compiler keeps the exact seed permissions and adds
 learner-indexed echoes, ranked votes, frozen-row recovery and public fast
@@ -223,17 +223,17 @@ New slow delivery checks seed safety. Finite saturation, followed by null
 observation layers, proves ordinary and hiding completion in the original
 environment. Every exact seed witness stays permitted, so recovery does not
 increase its scored depth.
-[Rules](../ModalDistribution/LowerBound/GuardedLearnerFastRules.lean) ·
-[Completion](../ModalDistribution/LowerBound/GuardedLearnerFastTerminal.lean) ·
-[Protocol and hiding](../ModalDistribution/LowerBound/GuardedLearnerFastProtocol.lean) ·
-[Finite input compiler](../ModalDistribution/LowerBound/GuardedLearnerFastCompiler.lean)
+[Rules](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastRules.lean) ·
+[Completion](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerTerminal.lean) ·
+[Protocol and hiding](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastProtocol.lean) ·
+[Finite input compiler](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastCompiler.lean)
 
 `ChangingExposureOptimum.Fast.synthesize_optimal_protocol` combines the
 successful finite search, the generated protocol, all target witnesses, the
 original contracts and the universal lower bound. If any original protocol
 attained a smaller cap, necessity would produce an accepted candidate at that
 cap, contradicting the choice of the first successful cap.
-[Combined theorem](../ModalDistribution/LowerBound/ChangingExposureOptimumFast.lean)
+[Combined theorem](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumFast.lean)
 
 ## Running the generated rules
 
@@ -246,9 +246,9 @@ learners, quorum bases, exposure table and budgets. They do not evaluate
 semantic set codes, a fairness predicate or an unspecified safety oracle:
 the executable evaluator replaces the semantic set-indexed class code with
 equivalent finite masks.
-[Output evaluator and specifications](../ModalDistribution/LowerBound/ChangingExposureOptimumExecutable.lean) ·
-[Finite permission checker](../ModalDistribution/LowerBound/GuardedLearnerFastExecutable.lean) ·
-[Finite recovery guards](../ModalDistribution/LowerBound/FiniteRecoveryGuards.lean)
+[Output evaluator and specifications](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOptimumExecutable.lean) ·
+[Finite permission checker](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastExecutable.lean) ·
+[Finite recovery guards](../ModalDistribution/LowerBound/GuardedRecovery/FiniteRecoveryGuards.lean)
 
 With finite input names encoded by integers, finite histories can be
 enumerated and filtered by `rulesCheck`. This is the meaning of "runnable"
@@ -265,15 +265,15 @@ computed answer with `TopologyDepth.Synthesis.first` at the same bound, and
 `ChangingExposureOptimum.known_depth` transfers every proved exact score to
 the executable search. These answers are proved, not obtained by running the
 exhaustive search on each example.
-[Equality with the original score](../ModalDistribution/LowerBound/ChangingExposureOriginalScore.lean)
+[Equality with the original score](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureOriginalScore.lean)
 
 | Instance | Computed answer | Exact proof |
 |---|---|---|
-| Star with a compulsory participant in every quorum | 2 | [Star exposure optimum](../ModalDistribution/LowerBound/TopologyDepthExposure.lean) |
-| Three participants; every learner has principal minimal quorum `{0,1}`; total zero-budget correlation | 3 | [Principal optimum](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean) |
-| Three acceptors, any two a quorum; total zero-budget correlation; at least two values | 4 | [Three-acceptor optimum](../ModalDistribution/LowerBound/TopologyDepthZero.lean) |
-| Repaired crossed fuses, budget one | 4 | [Crossed optimum](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean) |
-| Fuse instance with `B+1` fuses, `B≥1` | `B+3` | [Fuse upper and lower bounds](../ModalDistribution/LowerBound/FuseTopologyOptimum.lean) |
+| Star with a compulsory participant in every quorum | 2 | [Star exposure optimum](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthExposure.lean) |
+| Three participants; every learner has principal minimal quorum `{0,1}`; total zero-budget correlation | 3 | [Principal optimum](../ModalDistribution/LowerBound/TopologyOptimum/PrincipalTopologyOptimum.lean) |
+| Three acceptors, any two a quorum; total zero-budget correlation; at least two values | 4 | [Three-acceptor optimum](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthZero.lean) |
+| Repaired crossed fuses, budget one | 4 | [Crossed optimum](../ModalDistribution/LowerBound/TopologyOptimum/CrossedTopologyOptimum.lean) |
+| Fuse instance with `B+1` fuses, `B≥1` | `B+3` | [Fuse upper and lower bounds](../ModalDistribution/LowerBound/TopologyOptimum/FuseTopologyOptimum.lean) |
 
 For constant total correlation with one quorum system shared by every
 learner, a closed 2/3/4 criterion that needs no search is proved in
@@ -292,16 +292,16 @@ so the optimum is two, three or four for a nonempty target family
 the general search above computes which. Constant total correlation with one
 shared quorum system has a closed formula:
 [constant-total-classification.md](constant-total-classification.md).
-[Zero-budget rows](../ModalDistribution/LowerBound/ZeroBudgetExposureRows.lean) ·
-[Constant-total environment equality](../ModalDistribution/LowerBound/ConstantTotalOptimumBounds.lean)
+[Zero-budget rows](../ModalDistribution/LowerBound/ExposureCorrelation/ZeroBudgetExposureRows.lean) ·
+[Constant-total environment equality](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimumBounds.lean)
 
 ## Size and complexity bounds
 
 The implementation is an exhaustive decision procedure. The following are
 checked list-size and pass bounds, counting duplicate entries. They do not
 assume constant-cost candidate checks or cached representative tables.
-[Search-size proofs](../ModalDistribution/LowerBound/SeedSearchSize.lean) ·
-[Continuation-size proofs](../ModalDistribution/LowerBound/ChangingExposureSearchSize.lean)
+[Search-size proofs](../ModalDistribution/LowerBound/SeedSearch/SeedSearchSize.lean) ·
+[Continuation-size proofs](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureSearchSize.lean)
 
 Write `n` for participant-list length, `m` for value-list length, `ℓ` for
 protected-list length, and `t` for the target-key count. Then
@@ -350,7 +350,7 @@ The proof follows the actual representative selection loop: each selected
 representative comes from an earlier one, and one step at most doubles the
 relevant raw-list width and adds two. So the cut-enumeration bounds depend
 only on finite input data.
-[Representative growth](../ModalDistribution/LowerBound/FiniteContinuationRepresentativeSize.lean)
+[Representative growth](../ModalDistribution/LowerBound/ExposureOptimum/FiniteContinuationRepresentativeSize.lean)
 
 ## Open questions
 

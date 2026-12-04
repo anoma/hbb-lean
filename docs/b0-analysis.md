@@ -18,15 +18,15 @@ single-proposal deliveries for every value and designated quorum member.
 `AfterProposal` excludes depth below two. `Star.at_depth` also gives every exact
 depth at least two, including the requested depth three. The source may be
 chosen from the quorum other than the deliverer, as in `GoodCase`.
-[Protocol](../ModalDistribution/LowerBound/TopologyDepth.lean) ·
-[Environment and exact depths](../ModalDistribution/LowerBound/ZeroBudgetStar.lean)
+[Protocol](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepth.lean) ·
+[Environment and exact depths](../ModalDistribution/LowerBound/TopologyOptimum/ZeroBudgetStar.lean)
 
 This protocol selects a participant but no application value. `Permutation.star`
 proves invariance of executions, environment and fairness under every value
 permutation, leaving learner identifiers fixed. The early events use the
 external slow-delivery symbol, and every possible view fails the original fast
 echo test. Thus this answer does not rely on the distinguished-value exception
-below. [Value symmetry](../ModalDistribution/LowerBound/TopologyDepthSymmetry.lean)
+below. [Value symmetry](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthSymmetry.lean)
 
 There is also a topology whose **minimum is exactly three**, not merely an
 execution of depth three: three participants, total constant correlation, and
@@ -35,7 +35,7 @@ all targets within three. The lower bound uses participant `2` as deliverer in
 the eligible superset quorum consisting of all three participants and excludes
 depth two for arbitrary competing protocols. Thus each value in the zero-budget
 set `{2,3,4}` is realized as an instance optimum.
-[Principal.optimum_three](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean)
+[Principal.optimum_three](../ModalDistribution/LowerBound/TopologyOptimum/PrincipalTopologyOptimum.lean)
 
 A separate `HubFast` construction also attains two on the star while retaining
 the original fast-delivery contracts, arbitrary proposed values, a finite
@@ -43,19 +43,19 @@ protected learner pool and the exact original environment with individual
 budgets. It restricts hub echoes to agree with earlier hub endorsements. It has
 actual fast-delivery witnesses; the statement above that no view passes the
 fast echo test concerns only the slow-only `TopologyDepth.Star` protocol.
-[HubFast.Star.combined_budget and actual_fast](../ModalDistribution/LowerBound/HubFastStar.lean)
+[HubFast.Star.combined_budget and actual_fast](../ModalDistribution/LowerBound/TopologyOptimum/HubFastStar.lean)
 
 The rest of this note proves two results on the two-out-of-three topology
 `Tri`. Both protocol constructions are kernel-checked.
-[`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/ZeroBudgetCompletion.lean)
+[`ZeroBudgetCompletion.lean`](../ModalDistribution/LowerBound/HBB4Analysis/ZeroBudgetCompletion.lean)
 proves original HBB4 ordinary and hiding completion for every finite topology
 with constant total correlation, including `Tri`. Its concrete finite instance
 is `HBB4.ZeroBudget.CompletionConstruction.triProtocol`.
-[`AsymmetricProtocol.lean`](../ModalDistribution/LowerBound/AsymmetricProtocol.lean)
+[`AsymmetricProtocol.lean`](../ModalDistribution/LowerBound/HBB4Analysis/AsymmetricProtocol.lean)
 contains the value-asymmetric protocol, unbounded-ballot safety and recovery,
 `protocol_correct`, `protocol_hiding`, and the fair `fair_depth_three` witness,
 in namespace `Asymmetric`. The vote-uniqueness lemmas are in
-[`B0Analysis.lean`](../ModalDistribution/LowerBound/B0Analysis.lean).
+[`B0Analysis.lean`](../ModalDistribution/LowerBound/HBB4Analysis/B0Analysis.lean).
 
 The two results have different scopes:
 
@@ -551,7 +551,7 @@ delivering participant, whereas `AfterProposal` requires an earlier proposal
 for every world of that participant. This is kernel-checked as
 `BudgetDepth.no_afterProposal_singleton` and
 `BudgetDepth.no_afterProposal_one_fuse` in
-[`BudgetDepth.lean`](../ModalDistribution/LowerBound/BudgetDepth.lean).
+[`BudgetDepth.lean`](../ModalDistribution/LowerBound/HBB4Analysis/BudgetDepth.lean).
 The three-acceptor witness above uses a two-member quorum and avoids that
 obstruction.
 

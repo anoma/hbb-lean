@@ -89,7 +89,7 @@ alphabet must retain the learner identifiers required by that instance.
 The formula is independent of the number of protected learners once that
 list is nonempty.
 
-[Infinite exact classification](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
+[Infinite exact classification](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
 
 ## Why the finite-slice transfer is exact
 
@@ -130,10 +130,10 @@ serves full target quorums as well as basis quorums. The placeholder payload
 used while enumerating keys is discarded when the template is constructed.
 Every actual target payload is then supplied to the selected template.
 
-[Exact infinite safety test](../ModalDistribution/LowerBound/RichSeedFamilySafety.lean)
-· [Finite-slice equalities](../ModalDistribution/LowerBound/RichSeedFiniteSlices.lean)
-· [Ambient protocol and completion](../ModalDistribution/LowerBound/RichSeedFamilyProtocol.lean)
-· [All-target compiler](../ModalDistribution/LowerBound/RichSeedFamilyCompiler.lean)
+[Exact infinite safety test](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilySafety.lean)
+· [Finite-slice equalities](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFiniteSlices.lean)
+· [Ambient protocol and completion](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyProtocol.lean)
+· [All-target compiler](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyCompiler.lean)
 
 ## All three branches preserve the fast path
 
@@ -202,10 +202,10 @@ therefore gives a countable finite-list cover of the whole value type.
 cannot exist uniformly for every infinite Lean type, independently of
 latency or correctness. This does not obstruct the positive `Nat` result.
 
-[Enumeration obstruction](../ModalDistribution/LowerBound/PayloadEnumerationObstruction.lean)
-· [Computable full environment table](../ModalDistribution/LowerBound/ConstantTotalEnvironmentCertificate.lean)
-· [Infinite-family Boolean rules](../ModalDistribution/LowerBound/RichSeedFamilyExecutable.lean)
-· [Depth-four Boolean rules](../ModalDistribution/LowerBound/EmptySeedFastExecutable.lean)
+[Enumeration obstruction](../ModalDistribution/LowerBound/ConstantTotal/PayloadEnumerationObstruction.lean)
+· [Computable full environment table](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalEnvironmentCertificate.lean)
+· [Infinite-family Boolean rules](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyExecutable.lean)
+· [Depth-four Boolean rules](../ModalDistribution/LowerBound/ConstantTotal/EmptySeedFastExecutable.lean)
 
 ## Remaining scope
 

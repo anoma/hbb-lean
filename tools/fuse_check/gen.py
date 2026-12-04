@@ -81,7 +81,7 @@ class CNF:
 
 # ---------------------------------------------------------------- topologies
 def fuse(D):
-    """The fuse topology of LowerBound/Topology.lean with D fuses."""
+    """The fuse topology of LowerBound/FuseLowerBound/Topology.lean with D fuses."""
     qs = ['q%d' % i for i in range(1, D + 1)]
     ls = {'L': dict(Qs=[qs], fuses=[], row=True)}
     for i in range(1, D + 1):

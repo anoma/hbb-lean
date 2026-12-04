@@ -4,7 +4,7 @@ All six questions are answered in [`depth-gap.md`, Section 1](depth-gap.md#1-wha
 
 Frozen-row recovery shows that a protocol faster than HBB4CLocal exists, so the handoff's outcome 1 is ruled out. It does not yet meet outcome 2, which asks for a protocol that works on every topology HBB4CLocal works on. The new protocol covers only exposure-based correlations, one budget shared by all learners, and finitely many values. Questions 1–3 ask for those three gaps to be closed. Questions 4–6 ask whether the result answers the right question.
 
-The headline theorem these questions refer to is `HBB4.FrozenRecovery.Concrete.exists_protocol_of_exposure` (`LowerBound/FrozenRecoveryOptimality.lean`).
+The headline theorem these questions refer to is `HBB4.FrozenRecovery.Concrete.exists_protocol_of_exposure` (`LowerBound/Recovery/FrozenRecoveryOptimality.lean`).
 
 ## Gaps between frozen-row recovery and HBB4CLocal
 

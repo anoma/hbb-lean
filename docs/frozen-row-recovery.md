@@ -26,16 +26,16 @@ schedules are outside this existence theorem.
 
 | Property | Checked theorem |
 |---|---|
-| One protocol, exact environment equality, correctness, hiding completion and a witness for every eligible quorum and value | `Concrete.exists_protocol`, `exists_protocol_of_exposure` in [FrozenRecoveryOptimality.lean](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) |
-| Repaired crossed fuses with the same environment and one realized central row change | `Concrete.Crossed.correct`, `same_environment`, `paired_gap` in [FrozenRecoveryOptimality.lean](../ModalDistribution/LowerBound/FrozenRecoveryOptimality.lean) |
-| Complete abstract protocol correctness | `Concrete.protocol_correct` in [FrozenRecovery.lean](../ModalDistribution/LowerBound/FrozenRecovery.lean) |
-| Exposure-based stability transfer and nonvacuous general witness | `Concrete.EnvironmentTransfer.of_exposure` and `Concrete.goodCase` in [FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean) |
-| Frozen class, handoff value, abstract cross-mode agreement | `FrozenRecovery.frozen_class`, `handoff_iff_decided`, `outcomes_agree` in [FrozenRecoverySafety.lean](../ModalDistribution/LowerBound/FrozenRecoverySafety.lean) |
-| Actual fixed-signature actions, normal-vote safety interpretation, agreement of external deliveries | `Concrete.auxiliary_backward`, `safetyVM`, `agreement` in [FrozenRecoveryProtocol.lean](../ModalDistribution/LowerBound/FrozenRecoveryProtocol.lean) |
-| Happy and cascade termination | `Concrete.Progress.livenessOne`, `livenessTwo` in [FrozenRecoveryLiveness.lean](../ModalDistribution/LowerBound/FrozenRecoveryLiveness.lean) |
-| Ordinary and hiding completion, abstract protocol | `Concrete.completion`, `protocol`, `hidingCompletion` in [FrozenRecoveryCompletion.lean](../ModalDistribution/LowerBound/FrozenRecoveryCompletion.lean) |
-| Finite class encoding, action enumeration | `Concrete.finiteCode`, `actions`, `mem_actions` in [FrozenRecoveryActions.lean](../ModalDistribution/LowerBound/FrozenRecoveryActions.lean) |
-| Exact depth, quorum-only honest cone, `AfterProposal`, unique proposal tuple and live quorum | `Concrete.Witness.fair_exact` in [FrozenRecoveryWitness.lean](../ModalDistribution/LowerBound/FrozenRecoveryWitness.lean) |
+| One protocol, exact environment equality, correctness, hiding completion and a witness for every eligible quorum and value | `Concrete.exists_protocol`, `exists_protocol_of_exposure` in [FrozenRecoveryOptimality.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryOptimality.lean) |
+| Repaired crossed fuses with the same environment and one realized central row change | `Concrete.Crossed.correct`, `same_environment`, `paired_gap` in [FrozenRecoveryOptimality.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryOptimality.lean) |
+| Complete abstract protocol correctness | `Concrete.protocol_correct` in [FrozenRecovery.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecovery.lean) |
+| Exposure-based stability transfer and nonvacuous general witness | `Concrete.EnvironmentTransfer.of_exposure` and `Concrete.goodCase` in [FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryEnvironment.lean) |
+| Frozen class, handoff value, abstract cross-mode agreement | `FrozenRecovery.frozen_class`, `handoff_iff_decided`, `outcomes_agree` in [FrozenRecoverySafety.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoverySafety.lean) |
+| Actual fixed-signature actions, normal-vote safety interpretation, agreement of external deliveries | `Concrete.auxiliary_backward`, `safetyVM`, `agreement` in [FrozenRecoveryProtocol.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryProtocol.lean) |
+| Happy and cascade termination | `Concrete.Progress.livenessOne`, `livenessTwo` in [FrozenRecoveryLiveness.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryLiveness.lean) |
+| Ordinary and hiding completion, abstract protocol | `Concrete.completion`, `protocol`, `hidingCompletion` in [FrozenRecoveryCompletion.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryCompletion.lean) |
+| Finite class encoding, action enumeration | `Concrete.finiteCode`, `actions`, `mem_actions` in [FrozenRecoveryActions.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryActions.lean) |
+| Exact depth, quorum-only honest cone, `AfterProposal`, unique proposal tuple and live quorum | `Concrete.Witness.fair_exact` in [FrozenRecoveryWitness.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryWitness.lean) |
 
 ## Event vocabulary and rules
 
@@ -230,7 +230,7 @@ The quorum-intersection, coherence and depth-chain conditions transport to the o
 history. More generally the same proof holds whenever the correlation is invariant under this
 particular recoding. Exposure dependence also gives tick invariance.
 `EnvironmentTransfer.of_local`, `of_exposure` and `tick_of_exposure` check these statements in
-[FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean).
+[FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/Recovery/FrozenRecoveryEnvironment.lean).
 
 The literal domain of all correlations where HBB4CLocal has hiding completion is larger.
 At threshold `N=B+4` the clock correlation inspects external delivery depth. HBB4CLocal has
@@ -238,7 +238,7 @@ hiding completion and a witness of depth `B+4` for both values there. Every
 competitor satisfying hiding completion, standard coverage and `env → EnvOK` needs at least
 `B+4` in a quorum-only honest cone after a proposal. The checked theorems are
 `Local.MatchingClock.hiding_completion`, `fair_exact` and `lower_bound` in
-[LocalMatchingClock.lean](../ModalDistribution/LowerBound/LocalMatchingClock.lean).
+[LocalMatchingClock.lean](../ModalDistribution/LowerBound/Clocks/LocalMatchingClock.lean).
 This clock is a separate label-dependent case.
 
 For hiding completion start from any admissible execution prefix and legal `Live,Vis`. Preserve
@@ -264,10 +264,10 @@ sequentiality and live-observation conditions by `ThyLive` itself.
 ### Checked extension to a finite target set and arbitrary proposable values
 
 The extension is kernel-checked. `FrozenRecovery.Pooled.Run.goodCaseProtocol`
-in [PooledRecovery.lean](../ModalDistribution/LowerBound/PooledRecovery.lean)
+in [PooledRecovery.lean](../ModalDistribution/LowerBound/Recovery/PooledRecovery.lean)
 quantifies over arbitrary `V` and a finite learner list. The further combined
 `HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant` in
-[HeterogeneousPooledRecovery.lean](../ModalDistribution/LowerBound/HeterogeneousPooledRecovery.lean)
+[HeterogeneousPooledRecovery.lean](../ModalDistribution/LowerBound/Recovery/HeterogeneousPooledRecovery.lean)
 allows a separate advertised bound `B(a)` and includes the actual original fast
 permission and all its correctness and liveness contracts.
 
@@ -277,13 +277,13 @@ is used only in local permissions; the theorem's environment and actual
 correlation remain original. Projection preserves coherence and cannot increase
 row depth. The code separates every supported tag from all unsupported tags,
 so an unsupported semantic tag cannot alias a permitted action.
-[Projection](../ModalDistribution/LowerBound/PooledRecoveryProjection.lean)
-· [Tag code](../ModalDistribution/LowerBound/PooledRecoveryActions.lean)
+[Projection](../ModalDistribution/LowerBound/Recovery/PooledRecoveryProjection.lean)
+· [Tag code](../ModalDistribution/LowerBound/Recovery/PooledRecoveryActions.lean)
 
 The value set scheduled in a completion consists of the finitely many values
 actually proposed in the old prefix. Normal, handoff, recovery-echo, recovery-ready
 and fast-action provenance are proved in
-[HeterogeneousPooledProvenance.lean](../ModalDistribution/LowerBound/HeterogeneousPooledProvenance.lean).
+[HeterogeneousPooledProvenance.lean](../ModalDistribution/LowerBound/Recovery/HeterogeneousPooledProvenance.lean).
 The extension adds no proposal. The finite saturation argument therefore needs
 no global enumeration of values, no injection of the value type into naturals,
 and no decidable equality assumption on the value type. The list of protected

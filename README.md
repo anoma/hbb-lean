@@ -73,7 +73,7 @@ static depth budget, its axioms grouped into `BackwardRules`, `EnvRules` and
 `ForwardRules`, and two delivery events. Slow deliveries satisfy agreement and
 both liveness properties outright; fast deliveries agree with each other and
 with slow ones for learners `l` with `⊨ l ⋈ l ⇒ □[l] seq` (`agreementFast_modal`).
-`LowerBound/HBB4Protocol.lean` uses the three groups directly as the
+`LowerBound/HBB4Analysis/HBB4Protocol.lean` uses the three groups directly as the
 `executions`, `env` and `fair` of a `Protocol` on a given topology and
 correlation relation — locality, free proposals, fairness properties and
 correctness are conditional on fair completion (`Completion σ T κ`). That
@@ -183,6 +183,23 @@ ModalDistribution/
 │       ├── VM.lean            # VM agreement and both liveness results; CM ⇒ VM
 │       └── FiniteModel.lean   # Finite live protocol witness
 └── LowerBound/        # Delivery-depth bounds, protocol constructions and optimal-depth computation (see docs/depth-gap.md)
+    ├── FuseLowerBound/      # Framework and the fuse-topology lower bound; its HBB4 special case
+    ├── HBB4Analysis/        # Original HBB4 rules: budget depth, completion counterexample, stable and last-tuple fairness
+    ├── FiniteHistories/     # Shared finite-history constructions: saturation, observation layers, quorum rounds, environments
+    ├── SyntaxTransport/     # Relabelings and automorphisms of histories, event labels and payloads
+    ├── EarlyDelivery/       # B + 3 under full observation: early delivery and the globally causal compilers
+    ├── Recovery/            # B + 3 recovery protocols: own-vote, frozen-row, heterogeneous, pooled, universal
+    ├── Clocks/              # Hiding and matching clocks and the environment filter: correlation that reads deliveries
+    ├── TopologyOptimum/     # The optimum of one topology: finite-history criterion and exact small instances
+    ├── Uncomputability/     # Halting reductions showing the optimum is not computable in general
+    ├── ExposureCorrelation/ # Exposure-based correlation: profile environments, fixed rows, row codes
+    ├── ContinuationKernel/  # Finite continuation guard deciding seed safety under unbounded continuations
+    ├── SeedCompiler/        # Seed-ready and seed-class compilers for total correlation and fixed rows
+    ├── SeedSearch/          # Finite seed search, witness extraction and the protected optimum
+    ├── GuardedRecovery/     # Guarded learner-indexed recovery compiler for changing exposure rows
+    ├── ExposureOptimum/     # Exact optimum search for finite changing exposure tables
+    ├── PayloadCutoff/       # Computable payload cutoff for the exposure-table search
+    └── ConstantTotal/       # Constant total correlation: the quorum formula and its optimal compilers
 ```
 
 See [PAPER_MAPPING.md](PAPER_MAPPING.md) for a detailed mapping between paper definitions/theorems and their Lean implementations; the same mapping is embedded in the sources (every anchored declaration's doc comment begins with `Paper: <item>.`). One representational choice to be aware of: prehistories are list-backed, realising the paper's inductive-datatype presentation rather than the quotiented set-theoretic definition — see the note in PAPER_MAPPING.md.

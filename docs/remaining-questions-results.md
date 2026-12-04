@@ -64,9 +64,9 @@ The finite endpoint is
 is `InfinitePayloadDepthClassification.depthCheck_optimum_budget`;
 `nat_optimum` supplies the concrete computable fresh-value operation.
 `finite_payload_equality` equates the two original minimax quantities.
-[Finite theorem](../ModalDistribution/LowerBound/DepthThreeClassification.lean)
-· [Infinite theorem and exact equality](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
-· [Budget/environment equality](../ModalDistribution/LowerBound/ConstantTotalOptimumBounds.lean)
+[Finite theorem](../ModalDistribution/LowerBound/ConstantTotal/DepthThreeClassification.lean)
+· [Infinite theorem and exact equality](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
+· [Budget/environment equality](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimumBounds.lean)
 
 ### Running time and examples
 
@@ -129,8 +129,8 @@ revealed competing initial commitment belong to the source history; its
 source sequentiality forces their payloads to agree. The proof does not
 assume that all live authors remain sequential in an arbitrary competing
 graft.
-[Construction](../ModalDistribution/LowerBound/DoubleTripleSeedConstruction.lean)
-· [Agreement and completion safety](../ModalDistribution/LowerBound/DoubleTripleSeedSafety.lean)
+[Construction](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleSeedConstruction.lean)
+· [Agreement and completion safety](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleSeedSafety.lean)
 
 ### Why the condition is necessary
 
@@ -158,8 +158,8 @@ If `J` is itself a singleton and no quorum omits its member, Hub holds.
 Thus depth three implies Hub or double triple intersection. The protected
 depth-two theorem supplies the Pair exception. The depth-four construction
 then makes the classification exact.
-[Checked hiding exchange](../ModalDistribution/LowerBound/TripleQuorumLower.lean)
-· [Protected depth-two boundary](../ModalDistribution/LowerBound/ProtectedDepthTwoLower.lean)
+[Checked hiding exchange](../ModalDistribution/LowerBound/ConstantTotal/TripleQuorumLower.lean)
+· [Protected depth-two boundary](../ModalDistribution/LowerBound/ConstantTotal/ProtectedDepthTwoLower.lean)
 
 ## 2. Infinite payloads and the compiler
 
@@ -183,14 +183,14 @@ sequential-participant sets. There are at most `2^n` sets. On shared constant
 total correlation, the table is computed from the quorum basis by testing
 whether the set meets every pair quorum intersection. Its exactness is
 proved for the entire learner universe, including unprotected learners.
-[Executable full environment table](../ModalDistribution/LowerBound/ConstantTotalEnvironmentCertificate.lean)
+[Executable full environment table](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalEnvironmentCertificate.lean)
 
 For arbitrary stable exposure rules, an analogous finite admitted-profile
 table exists and gives an exact environment evaluator. Computing it from
 arbitrary infinite learner data is a separate requirement; the construction
 `FiniteEnvironmentCertificate.ofInstance` is explicitly noncomputable.
 No claim is made that protected rows alone determine the full environment.
-[General finite environment certificate](../ModalDistribution/LowerBound/FiniteEnvironmentCertificate.lean)
+[General finite environment certificate](../ModalDistribution/LowerBound/ExposureCorrelation/FiniteEnvironmentCertificate.lean)
 
 ### Equality with finite payloads
 
@@ -205,7 +205,7 @@ This result is stronger than the tower cutoff on this subclass. It proves
 equality of the optimum itself, hence equality of every decision
 `D* ≤ d`. It does not extend the general changing-exposure cutoff theorem
 across arbitrary learner/payload types.
-[Exact cross-type equality](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
+[Exact cross-type equality](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
 
 ### Runnable rules and all guarantees
 
@@ -239,9 +239,9 @@ unused throughout completion. Exact finite/infinite guard equivalence
 therefore remains valid in every extension, including the hiding extension.
 This is why the construction yields one protocol for all payloads rather
 than independently chosen finite protocols.
-[Infinite guard](../ModalDistribution/LowerBound/RichSeedFamilySafety.lean)
-· [Exact finite slices](../ModalDistribution/LowerBound/RichSeedFiniteSlices.lean)
-· [Completion and protocol](../ModalDistribution/LowerBound/RichSeedFamilyProtocol.lean)
+[Infinite guard](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilySafety.lean)
+· [Exact finite slices](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFiniteSlices.lean)
+· [Completion and protocol](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyProtocol.lean)
 
 `ConstantTotalOptimalProtocol.synthesize_optimal_protocol` assembles one
 protocol at the computed optimum with `Local.CorrectOn`, hiding completion,
@@ -249,7 +249,7 @@ the exact original environment, original `ThyLive`, all five
 `FastGuarantees`, every original slow target, and actual honest all-live
 fast delivery at depth three. The same selected protocol serves every
 protected learner, payload and designated deliverer.
-[Combined guarantees and optimality](../ModalDistribution/LowerBound/ConstantTotalOptimalProtocol.lean)
+[Combined guarantees and optimality](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimalProtocol.lean)
 · [Detailed compiler APIs](countable-constant-total-compiler.md)
 
 `ConstantTotalRuleCompiler.compile` is the integrated executable procedure.
@@ -258,8 +258,8 @@ function. `ConstantTotalRuleCompiler.compile_spec` proves that this exact
 function decides histories of the deterministically selected protocol,
 that the same protocol has all the stated guarantees, and that its depth
 is minimal among original correct hiding-completable protocols.
-[Executable selector](../ModalDistribution/LowerBound/ConstantTotalRuleCompiler.lean)
-· [Exact selector and optimal-protocol specification](../ModalDistribution/LowerBound/ConstantTotalSelectedProtocol.lean)
+[Executable selector](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalRuleCompiler.lean)
+· [Exact selector and optimal-protocol specification](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalSelectedProtocol.lean)
 
 A concrete unbounded-payload execution is available:
 
@@ -307,7 +307,7 @@ large.
 This refutes a universal joint-sort restriction argument. It does not
 refute a payload-only cutoff preserving the learner universe and the exact
 environment, which remains open for general changing exposure.
-[Checked exact 2-versus-3 family](../ModalDistribution/LowerBound/PayloadDomainRestrictionExact.lean)
+[Checked exact 2-versus-3 family](../ModalDistribution/LowerBound/ConstantTotal/PayloadDomainRestrictionExact.lean)
 
 ### Literally arbitrary infinite types cannot be runnable
 
@@ -321,7 +321,7 @@ the failure of computable enumeration: it excludes any countable listing.
 Therefore a positive deployment compiler must require effectively encoded
 payloads. This is a necessary input restriction; it does not modify
 `Local.CorrectOn`, hiding completion, latency, or `ThyLive`.
-[Free-proposal enumeration obstruction](../ModalDistribution/LowerBound/PayloadEnumerationObstruction.lean)
+[Free-proposal enumeration obstruction](../ModalDistribution/LowerBound/ConstantTotal/PayloadEnumerationObstruction.lean)
 
 ## 4. Verification and remaining questions
 

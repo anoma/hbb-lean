@@ -16,7 +16,7 @@ effectively enumerable infinite type with decidable equality. The original
 joint learner/payload sort is retained. Budgets may be any function
 `B : V → Nat`; under constant total correlation every correlation row has
 depth zero, so these budgets give the same original environment.
-[Budget equivalence](../ModalDistribution/LowerBound/ConstantTotalOptimumBounds.lean)
+[Budget equivalence](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimumBounds.lean)
 
 The exact original worst-target depth is
 
@@ -36,8 +36,8 @@ quorum basis. The procedure must test the depth-two conditions first: a hub
 instance need not satisfy the triple-intersection condition.
 Here `DoubleTriple` means that every three quorums have at least two
 distinct participants in common.
-[Finite criterion](../ModalDistribution/LowerBound/DepthThreeQuorumCheck.lean)
-· [Finite classification](../ModalDistribution/LowerBound/DepthThreeClassification.lean)
+[Finite criterion](../ModalDistribution/LowerBound/ConstantTotal/DepthThreeQuorumCheck.lean)
+· [Finite classification](../ModalDistribution/LowerBound/ConstantTotal/DepthThreeClassification.lean)
 
 `InfinitePayloadDepthClassification.depthCheck_optimum_budget` proves that the
 computed number is attained by one correct, hiding-completable protocol and is
@@ -53,13 +53,13 @@ also retain those identifiers, so it needs at least `max(2, ℓ)` elements.
 The theorem also allows comparison with a two-element type using a nonempty
 representative protected list, because every learner has the same quorum
 system and the optimum is independent of the number of protected names.
-[Infinite optimum and exact finite comparison](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
+[Infinite optimum and exact finite comparison](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
 
 The equality is not a license to delete arbitrary learner constraints. Its
 hypotheses say that every learner on both types uses precisely `L`, and every
 pair is correlated. The separate joint-sort restriction example changes these
 semantics and has exact values two and three.
-[Restriction counterexample](../ModalDistribution/LowerBound/PayloadDomainRestrictionExact.lean)
+[Restriction counterexample](../ModalDistribution/LowerBound/ConstantTotal/PayloadDomainRestrictionExact.lean)
 
 ## Finite input and effective payloads
 
@@ -78,7 +78,7 @@ one differs from every listed value. Finiteness of the list and infinitude of
 the enumeration's range prove termination. `FreshSupply` records the operation
 and its absence property; it does not assume that the complete payload type
 has a finite enumeration.
-[Fresh-value input and natural-number implementation](../ModalDistribution/LowerBound/RichSeedFamilyExecutable.lean)
+[Fresh-value input and natural-number implementation](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyExecutable.lean)
 
 No infinite learner-row table is required for this subclass. Every actual
 correlation row is the full learner set. For an arbitrary history, the
@@ -89,7 +89,7 @@ complete list of admitted profiles. `data_spec` proves equality with the
 original full `Environment` for arbitrary payload types and arbitrary budgets;
 the list has at most `2^n` entries. In particular, the procedure does not check
 only the protected learners and silently drop the other learners' constraints.
-[Complete environment evaluator](../ModalDistribution/LowerBound/ConstantTotalEnvironmentCertificate.lean)
+[Complete environment evaluator](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalEnvironmentCertificate.lean)
 
 The full environment equality is proved even when the budget function is
 supplied semantically. The generated permission evaluator never evaluates that
@@ -114,7 +114,7 @@ and all-live fast targets at depth three. Its second conclusion proves
 minimality against every original protected correct hiding-completable
 protocol. Thus protocol selection and the matching lower bound are proved
 together, including the depth-four branch.
-[Unified optimal-protocol compiler](../ModalDistribution/LowerBound/ConstantTotalOptimalProtocol.lean)
+[Unified optimal-protocol compiler](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimalProtocol.lean)
 
 The main executable entry point is
 `ConstantTotalRuleCompiler.compile participants allP learners anchor bases supply`.
@@ -125,23 +125,23 @@ the other branches use the computed triple-intersection test.
 `selectedProtocol`, all original guarantees, exact equality of the returned
 history checker with its execution predicate, and the optimum's lower bound.
 Every part of this endpoint refers to the same selected protocol.
-[Executable selector](../ModalDistribution/LowerBound/ConstantTotalRuleCompiler.lean)
-· [Complete deterministic compiler specification](../ModalDistribution/LowerBound/ConstantTotalSelectedProtocol.lean)
+[Executable selector](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalRuleCompiler.lean)
+· [Complete deterministic compiler specification](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalSelectedProtocol.lean)
 
 The hub protocol works for arbitrary payload types. Its exact original
 environment is identified by `HubFast.standard_environment_eq_budget`, and its
 target witnesses cover every designated deliverer, including the hub itself.
 `HubFast.fast_three` gives an all-live fast delivery of depth three on that same
 protocol.
-[Hub protocol and exact environment](../ModalDistribution/LowerBound/HubFastStar.lean)
-· [Hub fast witness](../ModalDistribution/LowerBound/HubFastDepthThree.lean)
+[Hub protocol and exact environment](../ModalDistribution/LowerBound/TopologyOptimum/HubFastStar.lean)
+· [Hub fast witness](../ModalDistribution/LowerBound/ConstantTotal/HubFastDepthThree.lean)
 
 The two-participant protocol keeps the original token-compatibility rule.
 `PairToken.Fast.realizableOn_budget` supplies the protected depth-two upper
 bound with no finite value cover. `PairToken.Fast.fast_three` gives the actual
 same-protocol all-live fast witness. Its executable history check quantifies
 only over event arguments written in the queried finite history.
-[Arbitrary-payload pair branch](../ModalDistribution/LowerBound/PairTokenFastCountable.lean)
+[Arbitrary-payload pair branch](../ModalDistribution/LowerBound/ConstantTotal/PairTokenFastCountable.lean)
 
 The depth-three branch is described below. The depth-four branch has no early
 seed permissions: its slow good case is proposal, public echo, ready
@@ -152,8 +152,8 @@ contracts, the all-target slow bound four and the actual all-live fast bound
 three on that same defined protocol. It needs no fresh-value operation.
 `EmptySeedFast.Executable.protocol_check_spec` directly identifies its Boolean
 history evaluator with the protocol's executions.
-[Empty-seed depth-four protocol](../ModalDistribution/LowerBound/EmptySeedFastProtocol.lean)
-· [Empty-seed executable rules](../ModalDistribution/LowerBound/EmptySeedFastExecutable.lean)
+[Empty-seed depth-four protocol](../ModalDistribution/LowerBound/ConstantTotal/EmptySeedFastProtocol.lean)
+· [Empty-seed executable rules](../ModalDistribution/LowerBound/ConstantTotal/EmptySeedFastExecutable.lean)
 
 ## The depth-three protocol
 
@@ -181,8 +181,8 @@ depth-three delivery both observe the proposal, so the original
 only the target quorum and has an honest delivery cone.
 `RichSeedTemplateEnumeration.coverage` proves that every original protected
 target has such a template for its actual payload.
-[Template enumeration and coverage](../ModalDistribution/LowerBound/RichSeedTemplateEnumeration.lean)
-· [Literal prefix construction](../ModalDistribution/LowerBound/DoubleTripleSeedConstruction.lean)
+[Template enumeration and coverage](../ModalDistribution/LowerBound/ConstantTotal/RichSeedTemplateEnumeration.lean)
+· [Literal prefix construction](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleSeedConstruction.lean)
 
 The protocol permits every tuple belonging to one of these histories, for
 every payload. This infinite family is a single fixed permission predicate;
@@ -211,7 +211,7 @@ Sequentiality of their union depends only on which participants author tuples
 in both histories. A template's candidate author set is independent of its
 payload. Consequently every absent payload induces the same graft sequential
 profile and the same environment answer. One unused value tests all of them.
-[Exact finite safety evaluator](../ModalDistribution/LowerBound/RichSeedFamilySafety.lean)
+[Exact finite safety evaluator](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilySafety.lean)
 
 Actual seed membership is also decidable without enumerating all payloads.
 For a queried tuple, test each template using each argument of that tuple as
@@ -245,9 +245,9 @@ to the fixed infinite-family rules.
 `complete_hidden` proves hiding completion with the original visibility
 condition. The argument preserves all old tuples literally and does not
 rename, restrict or identify learners or payloads.
-[Exact finite-slice equivalence](../ModalDistribution/LowerBound/RichSeedFiniteSlices.lean)
-· [Argument-support preservation](../ModalDistribution/LowerBound/SeedReadyFastPoolArguments.lean)
-· [Global protocol and completion](../ModalDistribution/LowerBound/RichSeedFamilyProtocol.lean)
+[Exact finite-slice equivalence](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFiniteSlices.lean)
+· [Argument-support preservation](../ModalDistribution/LowerBound/SeedCompiler/SeedReadyFastProtocol.lean)
+· [Global protocol and completion](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyProtocol.lean)
 
 ### Exact guarantees and fast path
 
@@ -267,8 +267,8 @@ The concrete returned protocol is `compiledProtocol`.
 `compiledProtocol_guarantees` and `compiledProtocol_fast_three` state the
 contracts for that same named protocol. When the depth-two boundary is false,
 the classification gives the matching lower bound three.
-[Complete compiler endpoint](../ModalDistribution/LowerBound/RichSeedFamilyCompiler.lean)
-· [Same-protocol fast witness](../ModalDistribution/LowerBound/RichSeedFamilyFastWitness.lean)
+[Complete compiler endpoint](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyCompiler.lean)
+· [Same-protocol fast witness](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyFastWitness.lean)
 
 ## Runnable rule evaluation
 
@@ -287,7 +287,7 @@ the complete environment certificate, finite participant and protected learner
 lists, the quorum basis and the fresh-value operation. They do not quantify
 computationally over all values. The public-echo consistency check inspects
 only arguments of actual predecessor tuples.
-[Executable local rules](../ModalDistribution/LowerBound/RichSeedFamilyExecutable.lean)
+[Executable local rules](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyExecutable.lean)
 
 The direct finite-input wrapper is
 `RichSeedCompiledExecutable.rulesCheck participants bases learners anchor supply H`.
@@ -295,7 +295,7 @@ It computes the templates and complete environment certificate itself.
 `protocol_check_spec` proves that its result is true exactly for the named
 `compiledProtocol`'s executions. The accompanying `perform` operation has the
 same finite input and an exact local-permission specification.
-[Direct compiled-protocol evaluator](../ModalDistribution/LowerBound/RichSeedCompiledExecutable.lean)
+[Direct compiled-protocol evaluator](../ModalDistribution/LowerBound/ConstantTotal/RichSeedCompiledExecutable.lean)
 
 For natural numbers or another effectively enumerable payload type, enumerate
 finite recursive history syntax, decide hereditary well-formedness, and filter
@@ -310,7 +310,7 @@ enumerable. In particular, the semantic protocol theorems can be instantiated
 on uncountable types, while an actual-history enumerator is impossible there
 because every payload has a permitted singleton free proposal. The runnable
 claim explicitly requires the effective countable payload presentation above.
-[Checked enumeration obstruction](../ModalDistribution/LowerBound/PayloadEnumerationObstruction.lean)
+[Checked enumeration obstruction](../ModalDistribution/LowerBound/ConstantTotal/PayloadEnumerationObstruction.lean)
 
 ## Verification and remaining scope
 

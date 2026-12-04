@@ -50,8 +50,8 @@ individual advertised budget function. The latter uses the checked
 fact that constant total correlation makes the original budgeted environment
 equal to its zero-budget environment.
 
-[Classification and exact optimum](../ModalDistribution/LowerBound/DepthThreeClassification.lean)
-· [Budget-independent environment](../ModalDistribution/LowerBound/ConstantTotalOptimumBounds.lean)
+[Classification and exact optimum](../ModalDistribution/LowerBound/ConstantTotal/DepthThreeClassification.lean)
+· [Budget-independent environment](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimumBounds.lean)
 
 `InfinitePayloadDepthClassification.nat_optimum` proves the same result for
 unbounded natural-number payloads. `finite_payload_equality` proves equality
@@ -61,7 +61,7 @@ value outside each finite list. To obtain a computable history enumerator,
 the payload type must additionally have an effective encoding/enumeration;
 `Nat` supplies both requirements. A fresh-value function alone does not
 imply countability.
-[Infinite optimum and equality with finite types](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
+[Infinite optimum and equality with finite types](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
 
 This is a complete answer to the constant-total, shared-quorum subcase of
 Question 2 in [final-optimality-questions.md](final-optimality-questions.md),
@@ -95,7 +95,7 @@ duplicate basis entries must first be read. The exponential bound concerns
 the normalized finite description. The original general optimizer remains
 available outside this theorem's scope.
 
-[Lean Boolean test and exact specification](../ModalDistribution/LowerBound/DepthThreeQuorumCheck.lean)
+[Lean Boolean test and exact specification](../ModalDistribution/LowerBound/ConstantTotal/DepthThreeQuorumCheck.lean)
 · [Runnable JSON classifier](../tools/quorum_depth.py)
 
 Example:
@@ -140,8 +140,8 @@ enumeration scans participant subsets, so it includes quorum supersets and
 every designated author. This is a direct construction; no search over
 candidate history syntax is used.
 
-[Exact three-layer prefix](../ModalDistribution/LowerBound/DoubleTripleSeedConstruction.lean)
-· [Computed all-target seed history](../ModalDistribution/LowerBound/DoubleTripleFiniteAssembly.lean)
+[Exact three-layer prefix](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleSeedConstruction.lean)
+· [Computed all-target seed history](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleFiniteAssembly.lean)
 
 ### Agreement between early deliveries
 
@@ -201,9 +201,9 @@ echoes occupy depth two and fast delivery occupies depth three.
 `DoubleTripleFastCompiler.compile_fast` states both the slow and fast
 properties for **one** returned protocol.
 
-[Seed safety and completion obligations](../ModalDistribution/LowerBound/DoubleTripleSeedSafety.lean)
-· [Combined protocol and actual fast witness](../ModalDistribution/LowerBound/DoubleTripleFastCompiler.lean)
-· [Existing executable local-rule interpreter](../ModalDistribution/LowerBound/SeedReadyFastExecutable.lean)
+[Seed safety and completion obligations](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleSeedSafety.lean)
+· [Combined protocol and actual fast witness](../ModalDistribution/LowerBound/ConstantTotal/DoubleTripleFastCompiler.lean)
+· [Existing executable local-rule interpreter](../ModalDistribution/LowerBound/SeedCompiler/SeedReadyFastExecutable.lean)
 
 ## Why the remaining cases require four
 
@@ -268,8 +268,8 @@ intersection. The protected depth-two theorem supplies the remaining
 exceptional pair boundary. Four is attained by the original zero-budget
 construction, so the lower bound is exact.
 
-[General two-author hiding exchange and depth-three boundary](../ModalDistribution/LowerBound/TripleQuorumLower.lean)
-· [Depth-two boundary for one protected learner](../ModalDistribution/LowerBound/ProtectedDepthTwoLower.lean)
+[General two-author hiding exchange and depth-three boundary](../ModalDistribution/LowerBound/ConstantTotal/TripleQuorumLower.lean)
+· [Depth-two boundary for one protected learner](../ModalDistribution/LowerBound/ConstantTotal/ProtectedDepthTwoLower.lean)
 
 ## Examples and scope relative to the requested table
 

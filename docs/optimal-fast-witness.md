@@ -15,7 +15,7 @@ are stated in [exposure-depth-questions.md](exposure-depth-questions.md).
 
 The headline theorem is
 `ChangingExposureStartupOptimum.synthesize_optimal_protocol` in
-[ChangingExposureStartupOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureStartupOptimum.lean).
+[ChangingExposureStartupOptimum.lean](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureStartupOptimum.lean).
 All declaration names in this note have prefix
 `ModalDistribution.LowerBound.`.
 [payload-target-cutoff.md](payload-target-cutoff.md) computes the same depth
@@ -29,7 +29,7 @@ The computed depth is the least cap accepted by the finite search of
 history and keeps the returned number literally unchanged. The universal
 lower bound quantifies over every original correct protocol with hiding
 completion; competitors need not provide a fast path.
-[Depth-preserving transformation](../ModalDistribution/LowerBound/ChangingExposureStartupOptimum.lean)
+[Depth-preserving transformation](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureStartupOptimum.lean)
 
 One protocol serves every original slow target. Each target specifies the
 protected learner, payload, whole quorum (including every eligible superset)
@@ -61,7 +61,7 @@ every proposal in its cone has its delivered value.
 `ChangingExposureWitnessPruning.conditions` proves this provenance property,
 preserves every target certificate, and re-establishes all compiler
 conditions.
-[Pruning and provenance](../ModalDistribution/LowerBound/ChangingExposureWitnessPruning.lean)
+[Pruning and provenance](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureWitnessPruning.lean)
 
 Second, `ChangingExposureStartup.enrich` adds one initial announcement at
 each participant. Its label is a fresh zero-argument vote label carrying no
@@ -69,8 +69,8 @@ payload. The announcements add no slow-delivery tuples. Existing target
 deliveries and their predecessor lists are identical before and after
 enrichment. The compiler chooses its recovery tags beyond the enlarged seed's
 vote labels, so announcement labels are distinct from recovery labels.
-[Enrichment and parameters](../ModalDistribution/LowerBound/ChangingExposureStartup.lean) ·
-[Fresh-label compiler proof](../ModalDistribution/LowerBound/GuardedLearnerFastCompiler.lean)
+[Enrichment and parameters](../ModalDistribution/LowerBound/ExposureOptimum/ChangingExposureStartup.lean) ·
+[Fresh-label compiler proof](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastCompiler.lean)
 
 The runtime functions are `ChangingExposureStartupOptimum.synthesize`,
 `rulesCheck` and `perform`. The first returns the exact depth and the finite
@@ -93,8 +93,8 @@ source tuples may acquire the same image. This can enlarge the set of
 sequential participants but never removes one. Exposure stability therefore
 transfers the original environment and every correlation edge used in the
 proof.
-[Causal projections](../ModalDistribution/LowerBound/SeedCausalProjection.lean) ·
-[Environment transfer](../ModalDistribution/LowerBound/SeedCausalEnvironment.lean)
+[Causal projections](../ModalDistribution/LowerBound/ContinuationKernel/SeedCausalProjection.lean) ·
+[Environment transfer](../ModalDistribution/LowerBound/ContinuationKernel/SeedCausalEnvironment.lean)
 
 The projection extends over arbitrary added tuples and over the canonical
 two-layer live normalization; source and target normalizations may use
@@ -102,15 +102,15 @@ different literal list padding. `FiniteContinuationProjection.Tracking.path`
 tracks the smaller-anchor guard through every path of the larger graph.
 A rejected guard has a bounded path to an opposing seed delivery, so the
 tracked guard rules out rejection when that delivery was retained.
-[Path simulation](../ModalDistribution/LowerBound/FiniteContinuationProjection.lean) ·
-[Finite failure witness](../ModalDistribution/LowerBound/FiniteContinuationCounterexample.lean)
+[Path simulation](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationProjection.lean) ·
+[Finite failure witness](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationCounterexample.lean)
 
 `FiniteContinuationEnrichment.enrich` consequently proves that adding seed
 tuples without adding any proper slow-delivery tuple preserves all
 continuation checks. It keeps the whole budget function, quorum system,
 correlation table and protected learner list. This theorem discharges the
 startup conditions; they are not an extra acceptance test of the optimizer.
-[Enrichment theorem](../ModalDistribution/LowerBound/FiniteContinuationEnrichment.lean)
+[Enrichment theorem](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationEnrichment.lean)
 
 ## Why the fast run has depth three
 
@@ -126,12 +126,12 @@ completion checks then establish safety for every protected learner.
 Preserving these exact initial anchor tuples is a successor-closed invariant
 of the finite graph, so the proof establishes the full continuation guard,
 not just its pointwise safety test.
-[Initial-layer guard](../ModalDistribution/LowerBound/FiniteContinuationStartup.lean)
+[Initial-layer guard](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationStartup.lean)
 
 The literal three-layer history satisfies the generated local rules.
 Ordinary completion supplies the fair all-live run, keeps the designated
 delivery world and its depth, and adds no proposals.
-[Literal run and completion](../ModalDistribution/LowerBound/GuardedLearnerFastWitness.lean)
+[Literal run and completion](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerFastWitness.lean)
 
 ## Pairwise locality of the continuation checks
 
@@ -142,7 +142,7 @@ continuation checks with its own anchors, the full history passes them. A
 Happy-test failure needs one opposing history; a Cascade-test failure needs a
 source history and one opposing history. The theorem is
 `FiniteContinuationPairChecks.checks_of_pairs`.
-[Pair theorem](../ModalDistribution/LowerBound/FiniteContinuationPairChecks.lean)
+[Pair theorem](../ModalDistribution/LowerBound/ContinuationKernel/FiniteContinuationPairChecks.lean)
 
 This does not show that two payloads determine the optimum. The pair theorem
 uses one fixed family of witnesses, while binary feasibility may choose

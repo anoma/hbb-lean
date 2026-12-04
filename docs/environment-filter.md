@@ -11,9 +11,9 @@ is not globally causally monotone.
 
 The exclusion and the failure of global causal monotonicity are
 kernel-checked in
-[`EnvironmentFilter.lean`](../ModalDistribution/LowerBound/EnvironmentFilter.lean).
+[`EnvironmentFilter.lean`](../ModalDistribution/LowerBound/Clocks/EnvironmentFilter.lean).
 The full protocol is kernel-checked in
-[`FilterProtocol.lean`](../ModalDistribution/LowerBound/FilterProtocol.lean):
+[`FilterProtocol.lean`](../ModalDistribution/LowerBound/Clocks/FilterProtocol.lean):
 `PaddedEcho.Filter.correct`, `hiding_completion`, and `fair_exact` prove
 correctness, hiding completion, and a fair exact-depth witness for either value.
 

@@ -13,7 +13,7 @@ This is the lower-bound half of the exact constant-total classification. The mat
 
 ## Formal endpoints
 
-The file is `ModalDistribution/LowerBound/TripleQuorumLower.lean`.
+The file is `ModalDistribution/LowerBound/ConstantTotal/TripleQuorumLower.lean`.
 
 - `minimal_pair` selects an inclusion-minimal quorum-pair intersection below a given quorum-pair intersection. For each selected point `q`, requiring all participants outside that intersection, together with `q`, to be sequential suffices for the original environment.
 - `other_author_down` proves that, in a depth-at-most-three target cone, a world authored by someone other than the designated deliverer cannot observe a world of that deliverer. The original `AfterProposal` condition supplies the depth-two lower bound for the deliverer's worlds.

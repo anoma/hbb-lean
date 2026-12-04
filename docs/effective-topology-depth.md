@@ -35,8 +35,8 @@ D^*(T,\kappa_{M,w},1)=
 Here the score is the original slow-delivery minimax score from
 [topology-depth.md](topology-depth.md). The quorum, deliverer, single-proposal,
 honesty, exact live-set and `AfterProposal` conventions are unchanged. One
-protocol must serve all targets. [Exact three/five classification](../ModalDistribution/LowerBound/HistoryOptimalityThree.lean)
-· [Explicit finite machine inputs and reduction](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean)
+protocol must serve all targets. [Exact three/five classification](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityThree.lean)
+· [Explicit finite machine inputs and reduction](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityMachines.lean)
 
 “Finite input” here means finite participants, finite values and a finite program
 for the correlation rule. A finite truth table for an **exposure-only** rule is
@@ -89,8 +89,8 @@ test and this mathematical correlation on every raw finite prehistory,
 including nonhereditary ones. `Machines.rule` specializes it to an explicit
 finite binary Turing program and finite input word. Missing transitions and
 transitions with no next state halt; omitted tape cells read as zero.
-[Evaluator and specification](../ModalDistribution/LowerBound/HistoryOptimalityComputable.lean)
-· [Finite transition interpreter](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean)
+[Evaluator and specification](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityComputable.lean)
+· [Finite transition interpreter](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityMachines.lean)
 
 ## 2. Every input remains in HBB4CLocal's original domain
 
@@ -105,12 +105,12 @@ These facts hold for every bounded test, independently of eventual success:
 | Nonempty standard environment | The empty history is an explicit seed. | `Finite.seed` |
 
 These are the original premises, not substitutes requiring a stronger
-environment. [Clock construction and proofs](../ModalDistribution/LowerBound/HistoryOptimalityObstruction.lean)
+environment. [Clock construction and proofs](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityObstruction.lean)
 
 The original local protocol supplies a depth-five witness for every target.
 More generally, `TopologyDepth.Synthesis.HBB4CLocal.upper` proves an all-target
 `B+4` bound at every constant budget under the original stability, null
-invariance and nonemptiness premises. [Generic original-protocol upper bound](../ModalDistribution/LowerBound/TopologyDepthLocalUpper.lean)
+invariance and nonemptiness premises. [Generic original-protocol upper bound](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthLocalUpper.lean)
 
 ## 3. Why a halting computation forces five
 
@@ -145,10 +145,10 @@ completion and exact standard-environment equality. It does not need a
 particular voting rule, correctness of the candidate, fairness of the measured
 execution, or even environment validity of the original measured execution.
 `Finite.lower_bound` is therefore strong enough to exclude any early permitted
-prefix later used in the compiler argument. [Universal exclusion](../ModalDistribution/LowerBound/HistoryOptimalityObstruction.lean)
+prefix later used in the compiler argument. [Universal exclusion](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityObstruction.lean)
 
 Together with the original-protocol upper bound this proves exact optimum five
-when the computation halts. [Minimax reduction](../ModalDistribution/LowerBound/HistoryOptimalityReduction.lean)
+when the computation halts. [Minimax reduction](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityReduction.lean)
 
 ## 4. Why nonhalting gives exact optimum three
 
@@ -176,7 +176,7 @@ bound on the reduction family.
 \iff 3\le n\ \land\bigl((\exists k\ R(k))\Rightarrow5\le n\bigr).
 \]
 
-[Explicit upper protocol and matching lower bound](../ModalDistribution/LowerBound/HistoryOptimalityThree.lean)
+[Explicit upper protocol and matching lower bound](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityThree.lean)
 
 The three/five equality is for the original slow-correctness comparison class.
 The stronger construction `Finite.fast_upper_of_none` also preserves the
@@ -185,7 +185,7 @@ case. The depth-five exclusion applies to fast-enabled competitors as well.
 Thus adding the fast requirements does not remove the strict-speedup
 undecidability obstruction. No claim is made here that the strengthened
 fast-preserving minimax is exactly three in the nonhalting case.
-[Fast-preserving nonhalting upper bound](../ModalDistribution/LowerBound/HistoryOptimalityFast.lean)
+[Fast-preserving nonhalting upper bound](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityFast.lean)
 
 ## 5. Consequences for the four requested goals
 
@@ -209,7 +209,7 @@ Lean checks the finite interpreter, its correlation evaluator and the exact
 reduction. This repository does not formalize the classical undecidability
 theorem itself. `optimum_five_iff_halts` and `optimum_three_iff_not_halts` are the
 precise checked endpoints to which that theorem is applied.
-[Machine reduction endpoints](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean)
+[Machine reduction endpoints](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityMachines.lean)
 
 ### An effective compiler of optimal protocols
 
@@ -235,7 +235,7 @@ checks neither fairness nor environment validity, and does not require a
 decision procedure for them. Local closure transfers a witness history to the
 canonical model with the fixed topology/correlation and no live participants.
 The exclusion theorem applies to that canonical finite execution.
-[Early-prefix equivalence](../ModalDistribution/LowerBound/HistoryOptimalityReduction.lean)
+[Early-prefix equivalence](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityReduction.lean)
 
 The result excludes effective compilers of executable local rules. It does not
 exclude a noneffective semantic choice of an abstract `Protocol`, which the
@@ -265,7 +265,7 @@ programs can be necessary and sufficient for this strict improvement. Any
 formula extending to these programs must therefore be noneffective. The
 matching clock is not merely an exceptional hand-picked counterexample: the
 bounded-computation family gives a uniform obstruction to recognizing exactly
-when its extra step is avoidable. [Speedup equivalence](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean)
+when its extra step is avoidable. [Speedup equivalence](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityMachines.lean)
 
 ## 6. Computable bounds and their limits
 
@@ -275,9 +275,9 @@ have the sharp universal interval `2 ≤ D* ≤ B+3`. On nonvacuous finite
 zero-budget instances with the original generic premises it is
 `2 ≤ D* ≤ 4`. On the full constant-budget class the original protocol gives
 `D* ≤ B+4`. These are class bounds; they need not be the optimum of the supplied
-instance. [Exposure bounds](../ModalDistribution/LowerBound/TopologyDepthSynthesis.lean)
-· [Zero-budget bounds](../ModalDistribution/LowerBound/TopologyDepthZero.lean)
-· [General upper bound](../ModalDistribution/LowerBound/TopologyDepthLocalUpper.lean)
+instance. [Exposure bounds](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthSynthesis.lean)
+· [Zero-budget bounds](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthZero.lean)
+· [General upper bound](../ModalDistribution/LowerBound/TopologyOptimum/TopologyDepthLocalUpper.lean)
 
 For the reduction family, `3 ≤ D* ≤ 5` is sharp at both endpoints. There is a
 complete executable bound evaluator for any chosen simulation budget `s`:
@@ -295,13 +295,13 @@ has optimum five; the explicit looping program has optimum three. Both exact
 claims are checked, including nonhalting of the looping program. Bounded
 simulation alone returns the interval `(3,5)` for the loop: failure to halt by
 the chosen cutoff is not a nonhalting certificate.
-[Runnable bounds and endpoint examples](../ModalDistribution/LowerBound/HistoryOptimalityMachines.lean)
+[Runnable bounds and endpoint examples](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityMachines.lean)
 
 There is no input-independent finite history cutoff that repairs the search.
 For every `k`, the correlation triggered by `R(n) := k ≤ n` agrees with the
 never-triggered correlation on every raw prehistory of height at most `k`, yet
 their optima are five and three. `Computable.finite_cutoff` proves the agreement.
-[Finite-query limit](../ModalDistribution/LowerBound/HistoryOptimalityComputable.lean)
+[Finite-query limit](../ModalDistribution/LowerBound/Uncomputability/HistoryOptimalityComputable.lean)
 
 “The best computable upper bound” also has no pointwise least solution over all
 computable functions on these program codes. If a computable upper bound is
@@ -312,7 +312,7 @@ therefore equal the noncomputable optimum everywhere. The same argument rules
 out a pointwise greatest computable lower bound. The formal patch lemmas are
 `DepthBoundSelection.no_least_upper` and `no_greatest_lower`. This leaves room
 for sharp class-wide bounds and for best bounds within a specified restricted
-formula language. [Finite-patch theorem](../ModalDistribution/LowerBound/DepthBoundSelection.lean)
+formula language. [Finite-patch theorem](../ModalDistribution/LowerBound/Uncomputability/DepthBoundSelection.lean)
 
 ## 7. Exact finite-topology results
 
@@ -330,7 +330,7 @@ The principal example's worst target has a designated deliverer outside the
 minimal quorum. Participant two is eligible in the superset quorum consisting
 of all three participants. The lower bound retains arbitrary initial auxiliary
 events, so it is not restricted to echo/vote protocols.
-[Principal instance](../ModalDistribution/LowerBound/PrincipalTopologyOptimum.lean)
+[Principal instance](../ModalDistribution/LowerBound/TopologyOptimum/PrincipalTopologyOptimum.lean)
 
 The crossed-fuse lower bound uses the always-correlated learners with principal
 quorums `{f1,x,t}`, `{f2,y,t}` and `{x,y}`. Two conflicting targets, both delivered
@@ -338,7 +338,7 @@ by `t`, cannot both have depth below four. A hiding-and-grafting argument keeps
 the necessary participants sequential in both histories and invokes cascade
 through `{x,y}`. The upper bound is one frozen recovery protocol
 chosen before every target. This instance lower bound is independent of the static voting-order audits.
-[Crossed instance](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean)
+[Crossed instance](../ModalDistribution/LowerBound/TopologyOptimum/CrossedTopologyOptimum.lean)
 
 ## 8. An explicit optimum protocol on the star, with the requested contracts
 
@@ -373,10 +373,10 @@ depth. The exposure specialization preserves the exact original budget-one
 environment and has an honest depth-two slow cone while every row realizes one
 change. Worlds outside that cone may be authored outside its quorum, as the
 original convention permits.
-[Rules, correctness and completion](../ModalDistribution/LowerBound/HubFastProtocol.lean)
-· [Targets](../ModalDistribution/LowerBound/HubFastWitness.lean)
-· [Pointwise budgets and fast runs](../ModalDistribution/LowerBound/HubFastStar.lean)
-· [Exposure specialization](../ModalDistribution/LowerBound/HubFastExposure.lean)
+[Rules, correctness and completion](../ModalDistribution/LowerBound/TopologyOptimum/HubFastProtocol.lean)
+· [Targets](../ModalDistribution/LowerBound/TopologyOptimum/HubFastWitness.lean)
+· [Pointwise budgets and fast runs](../ModalDistribution/LowerBound/TopologyOptimum/HubFastStar.lean)
+· [Exposure specialization](../ModalDistribution/LowerBound/TopologyOptimum/HubFastExposure.lean)
 
 `HubFast.Executable` provides total permission evaluation, one-action execution
 and finite schedule replay, with equivalence and preservation proofs. Running
@@ -385,7 +385,7 @@ not be finite. The checked replay uses protected learners `[7,9]` and value
 `1000000`, first slow-delivers at depth two, then emits three echoes and six
 fast deliveries. It returns eleven worlds and six fast deliveries. Fair and
 hiding completion are proved separately; the replay is not an autonomous fair
-network scheduler. [Executable rules and replay](../ModalDistribution/LowerBound/HubFastExecutable.lean)
+network scheduler. [Executable rules and replay](../ModalDistribution/LowerBound/TopologyOptimum/HubFastExecutable.lean)
 
 ## 9. Reproduction and scope boundary
 

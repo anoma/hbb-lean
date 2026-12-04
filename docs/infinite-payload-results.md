@@ -80,7 +80,7 @@ endorsing and delivering. These runs have depth two and satisfy
 `extended_lower` applies the universal `AfterProposal` lower bound. Hence
 `D* = 2` on the original `Nat` instance. `extended_stable` and
 `extended_nonempty` prove the required input hypotheses.
-[Checked original instance](../ModalDistribution/LowerBound/PayloadDomainRestriction.lean)
+[Checked original instance](../ModalDistribution/LowerBound/ConstantTotal/PayloadDomainRestriction.lean)
 
 ### Finite restriction: exact optimum three
 
@@ -103,7 +103,7 @@ two distinct values. `restricted_topology` proves literal equality of the
 restricted topology with the principal-quorum topology. Finally,
 `restriction_gap m` states the depth-two feasibility difference for every
 `m`. `principal_stable` and `principal_nonempty` verify the retained input.
-[Checked restriction gap](../ModalDistribution/LowerBound/PayloadDomainRestriction.lean)
+[Checked restriction gap](../ModalDistribution/LowerBound/ConstantTotal/PayloadDomainRestriction.lean)
 
 Every three retained quorums intersect at participants `0` and `1`. The
 constant-total classification therefore supplies the matching depth-three
@@ -111,7 +111,7 @@ protocol. `restricted_three` proves this upper bound, and `restriction_exact`
 states both exact endpoints together: the infinite original instance has
 optimum two and its finite joint-sort restriction has optimum three, for
 every `m`.
-[Checked exact restriction values](../ModalDistribution/LowerBound/PayloadDomainRestrictionExact.lean)
+[Checked exact restriction values](../ModalDistribution/LowerBound/ConstantTotal/PayloadDomainRestrictionExact.lean)
 
 Since `m` is arbitrary, the retained finite sort can exceed any proposed
 cardinality threshold depending only on `n`, `ℓ` and `d`. What fails is the
@@ -156,8 +156,8 @@ The row-range bound and supported-row code are proved in
 logical constructor `Code.ofList` uses equality of full sets and is
 noncomputable. Merely listing finitely many set-valued rows does not supply
 a decision procedure for equality of those sets.
-[Full-row code](../ModalDistribution/LowerBound/FiniteExposureRowCode.lean)
-· [Environment reduction](../ModalDistribution/LowerBound/ExposureProfileEnvironment.lean)
+[Full-row code](../ModalDistribution/LowerBound/ExposureCorrelation/FiniteExposureRowCode.lean)
+· [Environment reduction](../ModalDistribution/LowerBound/ExposureCorrelation/ExposureProfileEnvironment.lean)
 
 `FiniteEnvironmentCertificate.Data.check` is executable from item 2.
 `check_spec` proves that it decides the original `Environment` on arbitrary
@@ -166,7 +166,7 @@ specification and original stability assumption. `ofInstance_spec` and
 `ofInstance_length` prove existence of such a list with at most `2^n` rows.
 The `ofInstance` constructor is explicitly noncomputable when its semantic
 inputs provide no effective environment test.
-[Checked infinite-type environment evaluator](../ModalDistribution/LowerBound/FiniteEnvironmentCertificate.lean)
+[Checked infinite-type environment evaluator](../ModalDistribution/LowerBound/ExposureCorrelation/FiniteEnvironmentCertificate.lean)
 
 This is a sufficient description of the information needed by the proposed
 family compiler architecture, not a theorem that its remaining compiler
@@ -202,7 +202,7 @@ of `rows(n)[j](n,j)` when the jth entry exists, and `false` otherwise. If
 contradiction. This is the complete checked diagonal proof
 `bool_functions_not_listable`. The theorem `no_enumerable_protocol` combines
 it with `values_listable`.
-[Checked enumeration obstruction](../ModalDistribution/LowerBound/PayloadEnumerationObstruction.lean)
+[Checked enumeration obstruction](../ModalDistribution/LowerBound/ConstantTotal/PayloadEnumerationObstruction.lean)
 
 The obstruction concerns enumeration of actual histories carrying actual
 payload values. Enumerating schemas with an uninterpreted payload parameter
@@ -245,7 +245,7 @@ If the payload sequence also covers `V`, every payload has a copy. The
 construction uses classical choice and is explicitly an existence theorem.
 It does not by itself give an executable seed-membership test, an executable
 continuation guard, completion, or a runnable optimal protocol.
-[Checked countable family](../ModalDistribution/LowerBound/CountableUnaryCopies.lean)
+[Checked countable family](../ModalDistribution/LowerBound/PayloadCutoff/CountableUnaryCopies.lean)
 
 ## 5. Open: an infinite-payload compiler for changing exposure rows
 
@@ -327,7 +327,7 @@ These results remove the infinite-membership and infinite-safety-quantifier
 obstacles for this particular canonical family. The assembled protocol is
 described in section 7; the results do not prove a general
 changing-exposure payload cutoff.
-[Checked infinite-family guard evaluator](../ModalDistribution/LowerBound/RichSeedFamilySafety.lean)
+[Checked infinite-family guard evaluator](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilySafety.lean)
 
 `RichSeedFiniteSlices.finiteHistory` forms the union of the candidate histories
 for the finite template list and a selected finite payload list, using the
@@ -340,7 +340,7 @@ payloads, `depth_eq_three` and `tag_eq_two` prove that every such slice has
 `seedDepth = 3` and `freshTag = 2`. `shaped`, `clean` and `unary` supply the
 remaining literal-seed hypotheses used by the finite compiler. These slice
 theorems do not delete or rename any learner.
-[Checked finite-slice transfer](../ModalDistribution/LowerBound/RichSeedFiniteSlices.lean)
+[Checked finite-slice transfer](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFiniteSlices.lean)
 
 ## 7. The assembled constant-total compiler
 
@@ -360,9 +360,9 @@ slow target within three, and an all-live fast delivery of depth three on that
 same protocol for every payload. `RichSeedFamilyFast.Executable.rulesCheck_spec`
 provides exact terminating permission evaluation, using `natFresh` for natural
 numbers or a supplied effective fresh operation for another infinite type.
-[Compiler endpoint](../ModalDistribution/LowerBound/RichSeedFamilyCompiler.lean)
-· [Executable rules](../ModalDistribution/LowerBound/RichSeedFamilyExecutable.lean)
-· [Direct finite-input evaluator](../ModalDistribution/LowerBound/RichSeedCompiledExecutable.lean)
+[Compiler endpoint](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyCompiler.lean)
+· [Executable rules](../ModalDistribution/LowerBound/ConstantTotal/RichSeedFamilyExecutable.lean)
+· [Direct finite-input evaluator](../ModalDistribution/LowerBound/ConstantTotal/RichSeedCompiledExecutable.lean)
 
 `InfinitePayloadDepthClassification.depthCheck_optimum_budget` gives the
 exact two/three/four value for one common quorum system and constant total
@@ -373,20 +373,20 @@ The original ambient type is retained by the protocol construction. If a
 literal finite joint sort must retain `ℓ` distinct protected learner names,
 it needs at least `max(2, ℓ)` elements; the two-payload threshold does not
 remove those learner identifiers.
-[Checked optimum and finite-type equality](../ModalDistribution/LowerBound/InfinitePayloadDepthClassification.lean)
+[Checked optimum and finite-type equality](../ModalDistribution/LowerBound/ConstantTotal/InfinitePayloadDepthClassification.lean)
 
 `ConstantTotalOptimalProtocol.synthesize_optimal_protocol` unifies the hub,
 two-participant, rich depth-three and empty-seed depth-four branches. It returns
 one protocol with all original guarantees, every slow target within the
 computed optimum, every all-live fast target at depth three, and a matching
 lower bound against all protocols in the original comparison class.
-[Unified optimal-protocol compiler](../ModalDistribution/LowerBound/ConstantTotalOptimalProtocol.lean)
+[Unified optimal-protocol compiler](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalOptimalProtocol.lean)
 
 The executable `ConstantTotalRuleCompiler.compile` returns the optimum depth,
 the deterministically selected branch and its exact Boolean history checker.
 `compile_spec` proves that this actual output describes one protocol with all
 the stated guarantees and the matching lower bound.
-[Executable compiler and deterministic specification](../ModalDistribution/LowerBound/ConstantTotalSelectedProtocol.lean)
+[Executable compiler and deterministic specification](../ModalDistribution/LowerBound/ConstantTotal/ConstantTotalSelectedProtocol.lean)
 
 For effective countable payload encodings, finite recursive history syntax
 can be enumerated and filtered with the exact Boolean permission test. For

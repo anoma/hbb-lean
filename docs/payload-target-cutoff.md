@@ -8,8 +8,8 @@ in each depth test and returns the same depth and the same final protocol.
 
 The original correctness, hiding completion, environment, budgets, proposal
 freedom and `ThyLive` are kept throughout.
-[Exact cutoff theorem](../ModalDistribution/LowerBound/SelectedPayloadCutoff.lean) ·
-[Executable search and full endpoint](../ModalDistribution/LowerBound/PayloadCutoffSearch.lean)
+[Exact cutoff theorem](../ModalDistribution/LowerBound/PayloadCutoff/SelectedPayloadCutoff.lean) ·
+[Executable search and full endpoint](../ModalDistribution/LowerBound/PayloadCutoff/PayloadCutoffSearch.lean)
 
 The cutoff is larger than two, so this is not a two-payload theorem, and it
 does not give an infinite-payload compiler. It restricts which targets are
@@ -35,7 +35,7 @@ for every protected target whose payload belongs to `K`. In particular:
 This is `SelectedPayloadDepth.RealizableOn`. Targets are scored as in
 [changing-exposure-depth.md](changing-exposure-depth.md): protected learner,
 payload, whole quorum including supersets, and designated deliverer.
-[Definition and basic implications](../ModalDistribution/LowerBound/SelectedPayloadDepth.lean)
+[Definition and basic implications](../ModalDistribution/LowerBound/PayloadCutoff/SelectedPayloadDepth.lean)
 
 For a duplicate-free list `K`, `SelectedPayloadCutoff.iff_full` proves
 
@@ -108,7 +108,7 @@ C(n,\ell,d)\le S(r+1)^{r+1}.
 
 These are computable bounds; enumerating the resulting search space is not
 claimed to be practical.
-[Arithmetic equality and upper bound](../ModalDistribution/LowerBound/FiniteUnaryExtractionSize.lean)
+[Arithmetic equality and upper bound](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryExtractionSize.lean)
 
 ## Why the cutoff is valid
 
@@ -120,16 +120,16 @@ Proper slow labels mention only protected learners. Every proposal and every
 proper slow label in a target cone uses that target's payload. Auxiliary
 labels are reserved empty-argument votes. An initially unrelated learner can
 use direct depth-two seeds; this does not increase an already feasible cap.
-[Selected extraction](../ModalDistribution/LowerBound/SelectedPayloadSeeds.lean)
-· [Unary sanitization](../ModalDistribution/LowerBound/SelectedUnarySeedSanitization.lean)
-· [Inactive learner construction](../ModalDistribution/LowerBound/InactiveLearnerSeeds.lean)
+[Selected extraction](../ModalDistribution/LowerBound/PayloadCutoff/SelectedPayloadSeeds.lean)
+· [Unary sanitization](../ModalDistribution/LowerBound/PayloadCutoff/SelectedUnarySeedSanitization.lean)
+· [Inactive learner construction](../ModalDistribution/LowerBound/ExposureOptimum/InactiveLearnerSeeds.lean)
 
 For each selected payload, fix one ordered list of target roots. Its length
 is at most `t`: it includes every quorum subset and designated deliverer
 satisfying the target definition. Every root cone has at most `n*d` distinct
 tuples, so each payload family has at most `N` distinct tuples.
-[Ordered selected families](../ModalDistribution/LowerBound/SelectedUnarySeedFamilies.lean)
-· [Finite diagram bounds](../ModalDistribution/LowerBound/FiniteUnaryDiagram.lean)
+[Ordered selected families](../ModalDistribution/LowerBound/PayloadCutoff/SelectedUnarySeedFamilies.lean)
+· [Finite diagram bounds](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryDiagram.lean)
 
 ### 2. Retain the identities that local rules can inspect
 
@@ -138,17 +138,17 @@ learner indices, causal membership, equality of raw predecessor lists, and
 ordered target-root indices. Auxiliary labels and raw predecessor lists have
 separate indexed positions, called slots. The finite list of possible diagram
 codes has exactly `S` entries, including codes no history realizes.
-[Encoder](../ModalDistribution/LowerBound/FiniteUnaryDiagram.lean)
-· [Diagram realization](../ModalDistribution/LowerBound/FiniteSeedDiagram.lean)
+[Encoder](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryDiagram.lean)
+· [Diagram realization](../ModalDistribution/LowerBound/SyntaxTransport/FiniteSeedDiagram.lean)
 
 A pair of payload families is colored by which of their slot values are
 equal. There are at most `r` colors. A finite Ramsey argument extracts three
 families with the same diagram and one common pair color. In such a triple,
 cross-family equality can identify only equal slot indices, so every slot is
 either literally shared or private to its payload family.
-[Finite extraction](../ModalDistribution/LowerBound/FiniteHomogeneousTriple.lean)
-· [Equality-pattern theorem](../ModalDistribution/LowerBound/FiniteSlotCloning.lean)
-· [Selected protocol to prototypes](../ModalDistribution/LowerBound/SelectedUnaryProtocolExtraction.lean)
+[Finite extraction](../ModalDistribution/LowerBound/PayloadCutoff/FiniteHomogeneousTriple.lean)
+· [Equality-pattern theorem](../ModalDistribution/LowerBound/PayloadCutoff/FiniteSlotCloning.lean)
+· [Selected protocol to prototypes](../ModalDistribution/LowerBound/PayloadCutoff/SelectedUnaryProtocolExtraction.lean)
 
 ### 3. Make actual copies at the same depth
 
@@ -156,8 +156,8 @@ The intersection of two distinct single-payload histories is hereditary and
 has only null or reserved auxiliary labels. It can stay literally fixed while
 proper payload positions are renamed. Learner positions stay fixed, even when
 a learner identifier equals one of the payloads.
-[Common history](../ModalDistribution/LowerBound/UnarySeedCommonCore.lean)
-· [Payload-only event permutation](../ModalDistribution/LowerBound/PayloadEventAutomorphism.lean)
+[Common history](../ModalDistribution/LowerBound/PayloadCutoff/UnarySeedCommonCore.lean)
+· [Payload-only event permutation](../ModalDistribution/LowerBound/SyntaxTransport/PayloadEventAutomorphism.lean)
 
 Private auxiliary labels receive fresh reserved ranks. Private predecessor
 lists receive fresh lengths while keeping their member tuples. Global syntax
@@ -165,15 +165,15 @@ bijections preserve depth, authors, causal membership, all protected labels
 and equality of raw predecessor lists. This builds an actual finite history
 for each requested payload, with the same shared/private equality pattern as
 the prototype pair.
-[Fresh labels](../ModalDistribution/LowerBound/FiniteUnaryFreshLabels.lean)
-· [Fresh copy](../ModalDistribution/LowerBound/FiniteUnaryFreshCopy.lean)
-· [Finite family of copies](../ModalDistribution/LowerBound/FiniteUnaryCopies.lean)
+[Fresh labels](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryFreshLabels.lean)
+· [Fresh copy](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryFreshCopy.lean)
+· [Finite family of copies](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryCopies.lean)
 
 Each pair of copies is the image of the accepted prototype pair under one
 list automorphism, one auxiliary-label permutation and one payload-slot
 permutation. Acceptance transfers to the pair's **own** initial anchors; the
 proof does not assume two different anchor graphs are equal.
-[Pair acceptance](../ModalDistribution/LowerBound/FiniteUnaryCloneAcceptance.lean)
+[Pair acceptance](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryCloneAcceptance.lean)
 
 ### 4. Assemble one protocol for all targets
 
@@ -183,9 +183,9 @@ transport. The copied values are distinct, so equal-value pairs are the same
 stored copy. The family union is therefore accepted, and the compiler of
 [changing-exposure-depth.md](changing-exposure-depth.md) supplies one
 protocol serving every target at the original cap.
-[Exact pair equivalence](../ModalDistribution/LowerBound/FiniteSeedAcceptanceAssembly.lean)
-· [Target transport](../ModalDistribution/LowerBound/FiniteUnaryCloneTargets.lean)
-· [Protocol assembly](../ModalDistribution/LowerBound/FiniteUnaryCloneProtocol.lean)
+[Exact pair equivalence](../ModalDistribution/LowerBound/PayloadCutoff/FiniteSeedAcceptanceAssembly.lean)
+· [Target transport](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryCloneTargets.lean)
+· [Protocol assembly](../ModalDistribution/LowerBound/PayloadCutoff/FiniteUnaryCloneProtocol.lean)
 
 ## Runnable optimum and protocol generation
 
@@ -212,14 +212,14 @@ to `ChangingExposureStartupOptimum.synthesize`, on valid inputs. The final
 protocol keeps individual budgets, the exact environment, all five fast
 contracts, `ThyLive`, all optimal slow targets and the honest
 single-proposal fast run of depth three.
-[Search implementation and proofs](../ModalDistribution/LowerBound/PayloadCutoffSearch.lean)
+[Search implementation and proofs](../ModalDistribution/LowerBound/PayloadCutoff/PayloadCutoffSearch.lean)
 
 The cutoff reduces the number of selected target roots to at most
 `t * min(|V|, C(n, ell, d))`. Syntax enumeration, environment checks and guard
 checks still use the full ambient finite value list, and the final seed
 search uses the full target list. No overall runtime bound independent of
 `|V|` is claimed.
-[Selected-target enumeration](../ModalDistribution/LowerBound/SelectedPayloadOptimumSearch.lean)
+[Selected-target enumeration](../ModalDistribution/LowerBound/PayloadCutoff/SelectedPayloadOptimumSearch.lean)
 
 Because the computed optimum is unchanged, the proved exact instances of
 [changing-exposure-depth.md](changing-exposure-depth.md#known-exact-values)
@@ -234,22 +234,22 @@ general exposure tables with infinitely many payloads:
 - Completion scheduling can saturate only a finite pool of payloads read
   from the starting histories and protected learner list, keeping the local
   rules and full fairness obligations.
-  [Finite-pool completion](../ModalDistribution/LowerBound/GuardedLearnerFastValueProtocol.lean)
+  [Finite-pool completion](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerProtocol.lean)
 - A finite list of actual full exposure rows can be coded without an
   injection from every subset of an infinite value type into the naturals.
   Recovery actions explicitly require a supported row; the family rules and
   slow/fast agreement proofs use this qualification.
-  [Row code](../ModalDistribution/LowerBound/FiniteExposureRowCode.lean)
-  · [Family rules](../ModalDistribution/LowerBound/GuardedLearnerFamilyRules.lean)
-  · [Slow agreement](../ModalDistribution/LowerBound/GuardedLearnerFamilyAgreement.lean)
-  · [Fast agreement](../ModalDistribution/LowerBound/GuardedLearnerFamilyPublicSafety.lean)
+  [Row code](../ModalDistribution/LowerBound/ExposureCorrelation/FiniteExposureRowCode.lean)
+  · [Family rules](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerRules.lean)
+  · [Slow agreement](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerAgreement.lean)
+  · [Fast agreement](../ModalDistribution/LowerBound/GuardedRecovery/GuardedLearnerPublicSafety.lean)
 - Hereditary seed predicates may have infinitely many members. Their exact
   safety test agrees with the original test on every finite hereditary
   slice. A uniform seed-depth bound supplies finite null seals preserving the
   original graft environment for all such slices.
-  [Seed families](../ModalDistribution/LowerBound/SeedFamily.lean)
-  · [Safety](../ModalDistribution/LowerBound/SeedFamilySafety.lean)
-  · [Uniform depth seals](../ModalDistribution/LowerBound/SeedFamilySeals.lean)
+  [Seed families](../ModalDistribution/LowerBound/SeedCompiler/SeedFamily.lean)
+  · [Safety](../ModalDistribution/LowerBound/SeedCompiler/SeedFamilySafety.lean)
+  · [Uniform depth seals](../ModalDistribution/LowerBound/SeedCompiler/SeedFamilySeals.lean)
 
 ## Open questions
 
