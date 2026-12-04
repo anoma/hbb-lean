@@ -5,6 +5,49 @@ They include concrete `Protocol` records, their completion proofs, and their
 correctness theorems. The driver candidate has a checked obstruction to fair
 completion.
 
+## Update 04: exact finite synthesis for constant total correlation
+
+The finite optimizer computes the original protected minimax, with arbitrary
+quorum systems and the original individual budgets. It returns explicit
+parameters for executable rules, preserving correctness, hiding completion,
+the exact environment and `ThyLive`. Its fast extension has the original
+`FastGuarantees` and all-live, one-proposal honest fast executions at depth
+three. These fast witnesses use initial startup announcements and do not
+impose the separate slow-target `AfterProposal` condition. Changing exposure
+rows and exposure-only binary sufficiency are still unresolved.
+[Complete statement and proof](finite-exposure-depth.md)
+
+All names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| One executable optimal compiler, original protected objective, fast contracts and depth-three fast witness | `FiniteExposureSynthesis.constant_total` | [FiniteExposureSynthesis.lean](../ModalDistribution/LowerBound/FiniteExposureSynthesis.lean) |
+| No oracle in the exact finite feasibility test | `ConstantTotalOptimum.select_iff_realizable`; `SeedProtectedOptimum.select_iff_realizableOn` | [ConstantTotalOptimum.lean](../ModalDistribution/LowerBound/ConstantTotalOptimum.lean), [SeedProtectedOptimum.lean](../ModalDistribution/LowerBound/SeedProtectedOptimum.lean) |
+| Successful output by four and minimality against all protocols and all caps | `SeedProtectedOptimum.synthesize_optimum` | [SeedProtectedOptimumBounds.lean](../ModalDistribution/LowerBound/SeedProtectedOptimumBounds.lean) |
+| Exact original environment at arbitrary individual budgets equals the zero-budget environment on total correlation | `ConstantTotalOptimum.environment_eq_zero` | [ConstantTotalOptimumBounds.lean](../ModalDistribution/LowerBound/ConstantTotalOptimumBounds.lean) |
+| Finite candidate syntax covers every bounded honest witness family | `FiniteSeedSyntax.finite_candidates` | [FiniteSeedSyntax.lean](../ModalDistribution/LowerBound/FiniteSeedSyntax.lean) |
+| Full protocol transport through both normalization bijections | `HistoryAutomorphismTransport.realizable_transport`; `EventLabelProtocolTransport.realizable_transport` | [HistoryAutomorphismTransport.lean](../ModalDistribution/LowerBound/HistoryAutomorphismTransport.lean), [EventLabelProtocolTransport.lean](../ModalDistribution/LowerBound/EventLabelProtocolTransport.lean) |
+| Exact finite compiler tests and their necessity for arbitrary extensions | `ExposureSeedFiniteTest.checks_of_extension`; `SeedReady.Executable.parametersCheck_spec` | [ExposureSeedFiniteTest.lean](../ModalDistribution/LowerBound/ExposureSeedFiniteTest.lean), [SeedReadyExecutable.lean](../ModalDistribution/LowerBound/SeedReadyExecutable.lean) |
+| Executable pruning retains every target and all compiler conditions | `SeedWitnessPruning.conditions` | [SeedWitnessPruning.lean](../ModalDistribution/LowerBound/SeedWitnessPruning.lean) |
+| Exact fast rule execution and depth-three witness for actual output | `SeedOptimumSearch.Fast.perform_spec`; `compiled_fast_three` | [SeedOptimumFast.lean](../ModalDistribution/LowerBound/SeedOptimumFast.lean) |
+| Closed depth-two criterion for uniform quorum systems and at least two values | `DepthTwoClassification.cap_two_iff`; `Executable.boundaryCheck_iff_optimum_two` | [DepthTwoClassification.lean](../ModalDistribution/LowerBound/DepthTwoClassification.lean) |
+| Exact recursive counts of candidate tuples, assignments and full search ledger | `SeedSearchSize.assignments_length`; `searchLedger_length` | [SeedSearchSize.lean](../ModalDistribution/LowerBound/SeedSearchSize.lean) |
+| A budget-zero learner has the same exposure row at every admitted history | `ZeroBudgetExposureRows.row_eq_empty` | [ZeroBudgetExposureRows.lean](../ModalDistribution/LowerBound/ZeroBudgetExposureRows.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.FiniteExposureSynthesis
+python3 scripts/check-update-04.py
+```
+
+The integrated update-04 build passes all 322 jobs without warnings. The
+release audit checks 323 Lean files with no proof holes or declared axioms,
+and 455 relative documentation links with no missing targets. The root
+imports these endpoints and checks their axiom dependencies. The update-04
+records are separate from the immutable update-03 records.
+[Build record](verification-run-update-04.txt) ·
+[Source and documentation audit](verification-source-update-04.json)
+
 ## Update 03: delivery-invariant computation and finite exposure environment
 
 The exact invariant-family slow optimum is three for nonhalting and four for

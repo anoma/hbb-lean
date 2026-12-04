@@ -2,6 +2,18 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 04: exact finite synthesis on constant total correlation.** A
+terminating finite search now computes the original instance optimum for
+finite participants and values, arbitrary quorum systems, individual budgets
+and a designated finite protected learner list. Its output parameterizes
+runnable rules attaining every target, with the exact original environment,
+correctness, hiding completion, `ThyLive` and `FastGuarantees`, plus an all-live
+one-proposal honest fast witness at depth three. The proof
+normalizes arbitrary optimal witnesses into a finite syntax search and
+discharges the search's completeness premise. The general changing-exposure
+case and exposure-only binary sufficiency remain open.
+[Algorithm, exact scope and proofs](docs/finite-exposure-depth.md)
+
 **Good-case delivery depth.** The combined frozen-row recovery protocol supports
 arbitrary proposed values, a finite learner pool, separate learner budgets and
 the original fast path. With the original environment-stability and null-

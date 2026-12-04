@@ -68,6 +68,7 @@ import ModalDistribution.LowerBound.HistoryOptimalityFast
 import ModalDistribution.LowerBound.DepthBoundSelection
 import ModalDistribution.LowerBound.HubFastExecutable
 import ModalDistribution.LowerBound.HubFastExposure
+import ModalDistribution.LowerBound.FiniteExposureSynthesis
 import ModalDistribution.LowerBound.HonestConeFinite
 import ModalDistribution.LowerBound.ExposureProfileEnvironment
 import ModalDistribution.LowerBound.FuseTopologyOptimum
@@ -1219,3 +1220,43 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.TopologyDepth.Fuse.finite_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.TopologyDepth.Fuse.finite_optimum
+
+/-- info: 'ModalDistribution.LowerBound.FiniteExposureSynthesis.constant_total' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteExposureSynthesis.constant_total
+
+/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedProtectedOptimum.complete
+
+/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.synthesize_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedProtectedOptimum.synthesize_optimum
+
+/-- info: 'ModalDistribution.LowerBound.DepthTwoClassification.cap_two_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.DepthTwoClassification.cap_two_iff
+
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedSyntax.finite_candidates' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteSeedSyntax.finite_candidates
+
+/-- info: 'ModalDistribution.LowerBound.HistoryAutomorphismTransport.realizable_transport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.HistoryAutomorphismTransport.realizable_transport
+
+/-- info: 'ModalDistribution.LowerBound.EventLabelProtocolTransport.realizable_transport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.EventLabelProtocolTransport.realizable_transport
+
+/-- info: 'ModalDistribution.LowerBound.ExposureSeedFiniteTest.checks_of_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ExposureSeedFiniteTest.checks_of_extension
+
+/-- info: 'ModalDistribution.LowerBound.SeedWitnessPruning.conditions' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedWitnessPruning.conditions
+
+/-- info: 'ModalDistribution.LowerBound.SeedOptimumSearch.Fast.compiled_fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedOptimumSearch.Fast.compiled_fast_three

@@ -3,6 +3,11 @@
 Update 03, 2026-12-03. Archive:
 `hbb-lean-impossibility-2026-12-03-update-03-delivery-invariant.zip`.
 
+The subsequent [finite-exposure update](finite-exposure-depth.md) proves exact
+computation and runnable synthesis for constant total correlation. It does
+not settle changing exposure rows; the update-03 negative results below are
+unchanged.
+
 ## Status of the four questions
 
 This update proves the negative answer for delivery-invariant correlation

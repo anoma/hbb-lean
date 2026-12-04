@@ -1,0 +1,64 @@
+# Finite exposure optimum: continued investigation
+
+## Goal and fixed conventions
+
+Resolve the remaining questions in `docs/delivery-invariant-depth.md`: exact
+computability of the original slow minimax on finite exposure tables, effective
+construction of an optimal protocol with the requested fast contracts, and
+binary-payload sufficiency for that class. Keep the exact original environment,
+individual budgets, hiding completion, original ThyLive, one protocol for all
+targets, and existential one-proposal target latency. An environment evaluator
+or another example alone does not resolve these questions.
+
+## Current approaches
+
+1. Derive the order of correlation relations induced by admissible sequential
+   profiles, including observer independence. Use this to control projections.
+2. Prove the exact effect of deep null observations on compatibility with a
+   finite family of early decision cones. Use the resulting finite constraints
+   to analyze possible completion rules.
+3. Derive complete depth-two and depth-three classifications at zero budget,
+   then determine which parts extend to changing correlation profiles.
+4. Construct a value-generic protocol transformation preserving the exact
+   target cap, or produce an exposure-only payload separation.
+5. Prove a complete effective rule-construction theorem or an impossibility
+   reduction inside this class. Do not substitute current-correlation checks
+   for checks against hidden histories that can expose participants.
+
+## Completion criteria
+
+- [ ] An exact terminating algorithm and complexity bound, or a valid
+  exposure-preserving undecidability reduction.
+- [ ] Runnable optimum rules with all requested contracts, or a separate
+  effective-compiler obstruction.
+- [ ] An exact binary-payload transfer theorem or an exposure-only separation.
+- [ ] Independent review and full integrated Lean build of every new claim.
+- [ ] Updated documentation accurately distinguishes completed endpoints from
+  intermediate lemmas.
+- [ ] A new archive named update 04; update 03 remains unchanged.
+
+## Verified intermediate results
+
+The working modules `ExposureProfileOrder.lean`, `ExposureSeedExtension.lean`
+and `DepthTwoQuorumObstruction.lean` provide correlation-profile order,
+compatibility invariance after deep null observations, and a necessary
+proposer/deliverer intersection condition. These are intermediate results;
+none is marked as resolving the completion criteria above.
+
+## Checked endpoint for the constant-total subclass
+
+The finite witness normalization, full protocol conjugation, finite seed
+tests, explicit seed-ready completion, exact finite optimizer and protected
+list extension are complete. `FiniteExposureSynthesis.constant_total` attains
+the original optimum with an executable compiler, original individual-budget
+environment, hiding completion, `ThyLive`, `FastGuarantees`, and a separate
+all-live one-proposal honest fast witness at depth three. The fast witness
+uses initial startup announcements; the scored slow witness still has the
+original `AfterProposal` condition. The exact recursive search-size formula
+and the uniform-quorum depth-two classification are checked.
+
+The whole requested exposure class is not marked complete: changing rows,
+exposure-only binary sufficiency and extension of the optimum compiler to
+infinitely many values remain open. The new zero-budget row theorem reduces
+admitted correlations to a fixed partial equivalence relation; the
+class-specific compiler and its completeness proof are the next work.
