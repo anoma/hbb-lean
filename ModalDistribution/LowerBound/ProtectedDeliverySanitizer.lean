@@ -1,5 +1,5 @@
 import ModalDistribution.LowerBound.ProtectedDeliverySwap
-import ModalDistribution.LowerBound.GuardedLearnerFastTargets
+import ModalDistribution.LowerBound.GuardedLearnerFastProtocol
 
 /-! # Same-depth sanitization of compiled protocols
 

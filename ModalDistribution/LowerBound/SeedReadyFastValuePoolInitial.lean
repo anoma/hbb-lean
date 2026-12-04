@@ -1,5 +1,5 @@
 import ModalDistribution.LowerBound.SeedReadyFastInitial
-import ModalDistribution.LowerBound.GuardedLearnerFastValuePool
+import ModalDistribution.LowerBound.GuardedLearnerPool
 
 /-! # Initial completion histories over a finite payload pool
 

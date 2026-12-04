@@ -1,4 +1,5 @@
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryTerminalBase
+import ModalDistribution.LowerBound.GuardedLearnerContext
+import ModalDistribution.LowerBound.GuardedLearnerProgress
 
 /-! # Cascade from a generated guarded recovery decision
 
@@ -7,23 +8,24 @@ supplies the target learner's guard at the normalized visible history.
 The ranked and frozen branches then use finite saturation.
 -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerRecovery.Completion
+namespace ModalDistribution.LowerBound.GuardedLearner.Completion
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (view Matches Seen Own Cert signs seen_iff own_iff)
 open HBB4.HeterogeneousRecovery.Concrete (Environment)
-open FiniteFrontierExtension ExposureSeedSafety
+open FiniteFrontierExtension SeedFamilySafety
 open Progress (VisibleTag)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
 variable {A G : Hist P V} {live participants : List P} {M : Model (signature V) P}
+variable {learners values : List V} {classes : List (Set V)}
 
 /-- A globally certified event has an exact visible signer when the target
 has a live quorum and the two learners remain correlated. -/
-theorem Context.live_signer (ctx : Context cfg A G live participants M)
+theorem Context.live_signer (ctx : Context cfg A G live participants M learners values classes)
     {a b : V}
     (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
     {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums)
@@ -43,7 +45,7 @@ whose learner belongs to that frozen class. -/
 theorem ready_source_vote {H : Hist P V}
     (fresh : Fresh cfg) (rules : Rules cfg H) {C : Set V} {v : V}
     (ready : ∃ e ∈ H.val,
-      Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag) e) :
+      Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.index cfg.tag) e) :
     ∃ e ∈ H.val, ∃ a ∈ C, ∃ n,
       Matches (⟨.vote n,[a,v]⟩ : (signature V).EventType) e := by
   let N := PaddedEcho.run cfg.topology cfg.correlation (∅ : Set P) H
@@ -78,14 +80,14 @@ theorem handoff_decided_at_history {H : Hist P V}
     {C : Set V} {a b v : V} (sourceMember : a ∈ C) (targetMember : b ∈ C)
     {d : HBB4.FrozenRecovery.Band} (cert : GlobalCert cfg M d a v)
     (trigger : ∃ t ∈ M.history.val, ∃ c,
-      Matches ((Action.trigger C c : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t)
+      Matches ((Action.trigger C c : Action V cfg.ceiling).atom cfg.index cfg.tag) t)
     (p : P)
     (sealedCert : Cert cfg.topology (view cfg.correlation p H.val) b
-      ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag)) :
+      ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag)) :
     Handoff cfg (view cfg.correlation p H.val) C v := by
   let R := fun t : World P (signature V).EventType =>
     t ∈ (view cfg.correlation p H.val).evidence ∧
-      Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t
+      Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) t
   have quorum : ∃ b ∈ C, signs cfg.topology b R := ⟨b,targetMember,sealedCert⟩
   let final := finalWorld M p
   have possible : final.time ⪯ M.history.val := PreHistory.happensBeforeEq_refl _
@@ -99,10 +101,11 @@ theorem handoff_decided_at_history {H : Hist P V}
 
 /-- Every generated slow decision forces each correlated protected learner
 with a live quorum to deliver at the saturated visible history. -/
-theorem Context.late_cascade (ctx : Context cfg A G live participants M)
+theorem Context.late_cascade (ctx : Context cfg A G live participants M learners values classes)
     {d : World P (signature V).EventType} (memberD : d ∈ M.history.val)
     {a b v : V}
     (permission : Permitted cfg d.place ⟨d.time,M.history.time_hered memberD⟩ (.deliver a v))
+    (value : v ∈ values)
     (memberB : b ∈ cfg.learners)
     (edge : ∀ p, Correlated M (symbols 0).correlationSymb (finalWorld M p) a b)
     {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums) (qlive : ∀ q ∈ Q, q ∈ live) :
@@ -135,14 +138,15 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M)
     · obtain ⟨C,targetMember,tag⟩ := tagged
       obtain ⟨t,tH,k,tagLabel⟩ := tag
       have globalTag : ∃ t ∈ M.history.val, ∃ k,
-          Matches ((Action.trigger C k : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t :=
+          Matches ((Action.trigger C k : Action V cfg.ceiling).atom cfg.index cfg.tag) t :=
         ⟨t,ctx.subH t tH,k,tagLabel⟩
       have aC : a ∈ C := by
         let p : P := Classical.ofNonempty
         rw [← final_class ctx.fresh ctx.rules ctx.valid.2.1 ctx.valid.2.2 env
           (ctx.subH t tH) tagLabel p targetMember]
         exact env.1.correlationSymm (PreHistory.happensBeforeEq_refl _) (edge p)
-      apply Progress.sealed_recovery ctx.saturated memberB safe ⟨t,tH,k,tagLabel⟩
+      apply Progress.sealed_recovery ctx.saturated ctx.names value
+        (ctx.class_member memberB targetMember ⟨t,tH,k,tagLabel⟩) memberB safe ⟨t,tH,k,tagLabel⟩
         targetMember quorum qlive
       · intro p _ seals
         exact handoff_decided_at_history ctx.fresh ctx.rules ctx.valid.2.1 ctx.valid.2.2 env
@@ -150,13 +154,13 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M)
       · intro f fH u echo
         exact echoR_agrees_decided ctx.fresh ctx.rules ctx.valid.2.1 ctx.valid.2.2 env
           aC globalCert globalTag (ctx.subH f fH) echo
-    · exact Progress.normal_no_tag ctx.saturated ctx.fresh ctx.rulesH ctx.validH rank
+    · exact Progress.normal_no_tag ctx.saturated ctx.fresh ctx.rulesH ctx.validH rank ctx.names value ctx.rows
         (ctx.bound b memberB) memberB guard safe (ctx.rowGlobalToH edge) quorum qlive
         ⟨e,eH,label⟩ (fun C linked tag => tagged ⟨C,linked,tag⟩)
   · obtain ⟨t,before,tagLabel⟩ := seen_iff.mp trigger
     have tM := M.history.time_subset memberD t before
     have globalTag : ∃ t ∈ M.history.val, ∃ l,
-        Matches ((Action.trigger C l : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t :=
+        Matches ((Action.trigger C l : Action V cfg.ceiling).atom cfg.index cfg.tag) t :=
       ⟨t,tM,l,tagLabel⟩
     have targetMember : b ∈ C := by
       let p : P := Classical.ofNonempty
@@ -167,7 +171,7 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M)
       exact final_pair ctx.fresh ctx.rules ctx.valid.2.1 ctx.valid.2.2 env globalTag p
         c inClass b targetMember
     have signed : signs cfg.topology c (fun e => e ∈ M.history.val ∧
-        Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag) e) := by
+        Matches ((Action.readyR C v : Action V cfg.ceiling).atom cfg.index cfg.tag) e) := by
       refine ⟨U,sourceQuorum,?_⟩
       intro q inside
       obtain ⟨e,author,before,label⟩ := source q inside
@@ -181,7 +185,7 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M)
     have safe : Safe cfg.seed H cfg.topology cfg.correlation cfg.budget b v := ctx.laws.safe H b v guard
     let N := PaddedEcho.run cfg.topology cfg.correlation (∅ : Set P) H
     have visibleReady (p : P) : Seen (view cfg.correlation p H.val)
-        ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag) :=
+        ((Action.readyR C v : Action V cfg.ceiling).atom cfg.index cfg.tag) :=
       seen_iff.mpr ⟨r,rH,readyLabel⟩
     have visibleTag : VisibleTag cfg H C := by
       let p : P := Classical.ofNonempty
@@ -189,12 +193,12 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M)
         (w := finalWorld N p) (PreHistory.happensBeforeEq_refl _) (visibleReady p)
       obtain ⟨s,sH,label⟩ := seen_iff.mp seen
       exact ⟨s,sH,k,label⟩
-    apply Progress.recovery_finish ctx.saturated memberB safe visibleTag targetMember quorum
+    apply Progress.recovery_finish ctx.saturated ctx.names value memberB safe visibleTag targetMember quorum
     intro p inside
-    exact ctx.saturated p (qlive p inside) (.readyR C v) (Or.inr (visibleReady p))
+    exact ctx.saturated p (qlive p inside) (.readyR C v) (ctx.class_member memberB targetMember visibleTag) value (Or.inr (visibleReady p))
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Completion.Context.late_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.late_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Context.late_cascade
 
-end ModalDistribution.LowerBound.GuardedLearnerRecovery.Completion
+end ModalDistribution.LowerBound.GuardedLearner.Completion

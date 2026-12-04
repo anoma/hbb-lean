@@ -39,19 +39,19 @@ theorem prefix_rules (cfg : Config P V)
   · refine Step.late (.fast a v) rfl ?_ ?_ ?_
     · exact (echoes participants proposer v tag).hered
     · exact ⟨_,parallel_subset I participants _ _ present.1⟩
-    refine ⟨learner,?_⟩
+    refine ⟨rfl,learner,?_⟩
     intro q _
     exact ⟨_,parallel_mem I participants (fun _ => .some ⟨.echo,[v]⟩) (allP q),rfl,rfl⟩
   · rcases mem_parallel.mp old with ⟨q,_,rfl⟩ | old
     · refine Step.late (.publicEcho v) rfl ?_ ?_ ?_
       · exact I.hered
       · exact nonemptyI
-      refine ⟨Or.inl ⟨_,present.1,rfl⟩,guarded,?_,?_⟩
+      refine ⟨rfl,Or.inl ⟨_,present.1,rfl⟩,guarded,?_,?_⟩
       · intro b u owned
         obtain ⟨t,ht,_,echo⟩ := own_iff.mp owned
         rcases mem_parallel.mp ht with ⟨r,_,rfl⟩ | empty
         · by_cases same : r = proposer <;>
-            simp [World.event,initialLabel,same,echoAtom,SeedReady.Fast.startupAtom] at echo
+            simp [World.event,initialLabel,same,GuardedLearner.echoAtom,SeedReady.Fast.startupAtom] at echo
         · exact (mem_emptyHist _ empty).elim
       · intro u owned
         obtain ⟨t,ht,_,echo⟩ := own_iff.mp owned

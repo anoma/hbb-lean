@@ -1,5 +1,5 @@
-import ModalDistribution.LowerBound.GuardedLearnerFamilyPool
-import ModalDistribution.LowerBound.GuardedLearnerFamilyHandoff
+import ModalDistribution.LowerBound.GuardedLearnerPool
+import ModalDistribution.LowerBound.GuardedLearnerHandoff
 
 /-! # Progress using a finite payload pool
 
@@ -9,13 +9,14 @@ Every value-bearing saturation request uses the single supplied payload.
 Learner and frozen-class membership are recorded explicitly.
 -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFamily.Pool.Progress
+namespace ModalDistribution.LowerBound.GuardedLearner.Progress
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (view Seen Own Cert Matches signs seen_iff own_iff)
 open HBB4.HeterogeneousRecovery.Concrete (Environment)
+open Completion (Present SaturatedOn)
 open SeedFamilySafety
 open scoped Formula PreHistory
 
@@ -32,21 +33,21 @@ def Unblocked (cfg : Config P V) (H : History P (signature V).EventType)
     ∃ c m, n < m ∧ cfg.correlation p H.val b c ∧
       Seen (view cfg.correlation p H.val) ⟨.vote m,[c,v]⟩) ∧
   (∀ C, b ∈ C → ¬ Own (view cfg.correlation p H.val) p
-    ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag))
+    ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag))
 
 def VisibleTag (cfg : Config P V) (H : History P (signature V).EventType) (C : Set V) : Prop :=
   ∃ t ∈ H.val, ∃ a,
-    t.event = .some ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag)
+    t.event = .some ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag)
 
 theorem present_seen {p : P} {act : Action V cfg.ceiling}
     (present : Present cfg H p act) (observer : P) :
-    Seen (view cfg.correlation observer H.val) (act.atom cfg.classCode cfg.tag) := by
+    Seen (view cfg.correlation observer H.val) (act.atom cfg.index cfg.tag) := by
   obtain ⟨w,member,_,label⟩ := present
   exact seen_iff.mpr ⟨w,member,label⟩
 
 theorem visible_tag {C : Set V} (tag : VisibleTag cfg H C) (p : P) :
     ∃ a, Seen (view cfg.correlation p H.val)
-      ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag) := by
+      ((Action.trigger C a : Action V cfg.ceiling).atom cfg.index cfg.tag) := by
   obtain ⟨w,member,a,label⟩ := tag
   exact ⟨a,seen_iff.mpr ⟨w,member,label⟩⟩
 
@@ -62,13 +63,13 @@ theorem quorum_cert {b : V} {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums
 /-- Private learner echoes and original public echoes can jointly form
 one root certificate. -/
 theorem echo_quorum {b v : V} {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums)
-    (present : ∀ q ∈ Q, ∃ w ∈ H.val, w.place = q ∧ EchoLabel b v w)
+    (present : ∀ q ∈ Q, ∃ w ∈ H.val, w.place = q ∧ EchoLabel cfg b v w)
     (p : P) : EchoCert cfg (view cfg.correlation p H.val) b v := by
   refine ⟨Q,quorum,?_⟩
   intro q member
   obtain ⟨w,inside,author,label⟩ := present q member
   refine ⟨w,author,⟨inside,?_⟩,label⟩
-  rcases label with privateEcho | publicEcho
+  rcases label with privateEcho | ⟨_,publicEcho⟩
   · rw [privateEcho]
     exact fun impossible => nomatch impossible
   · rw [publicEcho]
@@ -129,10 +130,10 @@ theorem sealed_recovery (sat : SaturatedOn cfg live H learners values classes) {
     (tag : VisibleTag cfg H C) (linked : b ∈ C)
     {Q : Set P} (quorum : Q ∈ (cfg.topology b).quorums) (qlive : ∀ q ∈ Q, q ∈ live)
     (nominates : ∀ q ∈ live, Cert cfg.topology (view cfg.correlation q H.val) b
-      ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) →
+      ((Action.seal C : Action V cfg.ceiling).atom cfg.index cfg.tag) →
       Handoff cfg (view cfg.correlation q H.val) C v)
     (uniqueEcho : ∀ e ∈ H.val, ∀ u : V,
-      e.event = .some ((Action.echoR C u : Action V cfg.ceiling).atom cfg.classCode cfg.tag) → u = v) :
+      e.event = .some ((Action.echoR C u : Action V cfg.ceiling).atom cfg.index cfg.tag) → u = v) :
     ∀ p ∈ live, Present cfg H p (.deliver b v) := by
   have seals (q : P) (inside : q ∈ Q) : Present cfg H q (.seal C) :=
     sat q (qlive q inside) (.seal C) classMember trivial (visible_tag tag q)
@@ -204,8 +205,8 @@ theorem normal_no_tag (sat : SaturatedOn cfg live H learners values classes)
   · intro q _
     exact Or.inr ⟨a,n,symmetry q (edge q),seen q⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFamily.Pool.Progress.normal_no_tag' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Progress.normal_no_tag' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms normal_no_tag
 
-end ModalDistribution.LowerBound.GuardedLearnerFamily.Pool.Progress
+end ModalDistribution.LowerBound.GuardedLearner.Progress

@@ -1,13 +1,10 @@
-import ModalDistribution.LowerBound.LearnerEchoProvenance
-import ModalDistribution.LowerBound.SeedClassScopedParameters
-import ModalDistribution.LowerBound.FrozenRecoveryActions
+import ModalDistribution.LowerBound.GuardedLearnerFastRules
 
 /-! # Concrete guarded learner-indexed recovery rules
 
-The exact seed tuples remain permitted. New learner echoes and normal votes
-check a history-dependent guard. New slow deliveries check finite seed safety.
-Frozen recovery uses the original ranked handoff discipline. Every new
-nonproposal action has a nonempty strict past.
+The seed is an exact finite history, and every class code is supported.
+These are the shared guarded learner rules without public echoes or fast
+deliveries. `rules_iff` and `fresh_iff` state the correspondence.
 -/
 
 namespace ModalDistribution.LowerBound.GuardedLearnerRecovery
@@ -16,10 +13,11 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery.Concrete (View view Matches signs Seen Own Cert)
-open ExposureSeedSafety
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
+
+abbrev Hist (P V : Type) := History P (signature V).EventType
 
 structure Config (P V : Type) [Nonempty P] where
   seed : History P (signature V).EventType
@@ -32,10 +30,13 @@ structure Config (P V : Type) [Nonempty P] where
   ceiling : Nat
   guarded : History P (signature V).EventType → V → V → Prop
 
-def Config.rank (cfg : Config P V) (a : V) : Nat := cfg.budget a - 1
+abbrev Config.toFast (cfg : Config P V) : GuardedLearnerFast.Config P V :=
+  ⟨cfg.seed,cfg.topology,cfg.correlation,cfg.budget,cfg.learners,cfg.classCode,cfg.tag,
+    cfg.ceiling,cfg.guarded⟩
 
-def Config.symbols (cfg : Config P V) : ThyHBB4C.ProtocolSignature (signature V) :=
-  { BudgetDepth.Rounds.symbols 0 with depthBound := cfg.budget }
+/-- The shared configuration with this seed history and code, without public
+echoes or fast deliveries. -/
+abbrev Config.core (cfg : Config P V) : GuardedLearner.Config P V := cfg.toFast.core false
 
 inductive Action (V : Type) (r : Nat) where
   | echo (a v : V)
@@ -63,72 +64,27 @@ def Action.auxiliary {r : Nat} : Action V r → Prop
   | .deliver _ _ => False
   | _ => True
 
-theorem Action.atom_nonproposal {r : Nat} (act : Action V r)
-    (code : HBB4.FrozenRecovery.Concrete.Code V) (tag : Nat) :
-    (act.atom code tag).sym ≠ .propose := by
-  cases act <;> simp [Action.atom,echoAtom]
+def Action.core {r : Nat} : Action V r → GuardedLearner.Action V r
+  | .echo a v => .echo a v
+  | .vote a v n => .vote a v n
+  | .deliver a v => .deliver a v
+  | .trigger C a => .trigger C a
+  | .seal C => .seal C
+  | .echoR C v => .echoR C v
+  | .readyR C v => .readyR C v
 
-theorem Action.atom_injective {r : Nat} (code : HBB4.FrozenRecovery.Concrete.Code V)
-    (tag : Nat) {a b : Action V r} (same : a.atom code tag = b.atom code tag) : a = b := by
-  cases a <;> cases b <;> simp_all [Action.atom,echoAtom,Fin.ext_iff]
-  all_goals first | have he := BudgetDepth.Rounds.EventSymbol.vote.inj same.1 | have he := BudgetDepth.Rounds.EventSymbol.vote.inj same
-  all_goals first | exact he | exact code.injective (by omega) | omega
+theorem Action.core_atom {r : Nat} (act : Action V r)
+    (code : HBB4.FrozenRecovery.Concrete.Code V) (tag : Nat) :
+    act.core.atom code.index tag = act.atom code tag := by
+  cases act <;> rfl
 
 def Input (H : PreHistory P (signature V).EventType) (v : V) : Prop :=
   PaddedEcho.Proposed H v ∨
     ∃ x y : V, x ≠ y ∧ PaddedEcho.Proposed H x ∧ PaddedEcho.Proposed H y
 
-def EchoRoot (cfg : Config P V) (a v : V) (w : World P (signature V).EventType) : Prop :=
-  HBB4.HasCert cfg.topology a w (echoAtom a v)
-
-def Support (cfg : Config P V) (s : HBB4.FrozenRecovery.Band) (a v : V)
-    (w : World P (signature V).EventType) : Prop :=
-  match s with
-  | .direct => Matches ⟨.vote (cfg.rank a),[a,v]⟩ w ∧ EchoRoot cfg a v w
-  | .high => Matches ⟨.vote (cfg.rank a+1),[a,v]⟩ w
-
-def Reported (cfg : Config P V) (C : Set V)
-    (reports : Set (World P (signature V).EventType)) (s : HBB4.FrozenRecovery.Band) (v : V) : Prop :=
-  ∃ t ∈ reports, ∃ e, e ≪ t ∧ e.place = t.place ∧ ∃ a ∈ C, Support cfg s a v e
-
-def Handoff (cfg : Config P V) (x : View P V) (C : Set V) (v : V) : Prop :=
-  ∃ reports : Set (World P (signature V).EventType),
-    (∀ t ∈ reports, t ∈ x.evidence ∧
-      Matches ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) t) ∧
-    (∃ a ∈ C, signs cfg.topology a reports) ∧
-    (Reported cfg C reports .high v ∨
-      ((∀ u, ¬ Reported cfg C reports .high u) ∧ Reported cfg C reports .direct v))
-
-def VotePermission (cfg : Config P V) (p : P) (x : View P V) (a v : V) (n : Nat) : Prop :=
-  (match n with
-   | 0 => Cert cfg.topology x a (echoAtom a v) ∨
-       ∃ b m, x.row a b ∧ Seen x ⟨.vote m,[b,v]⟩
-   | m+1 => Cert cfg.topology x a ⟨.vote m,[a,v]⟩) ∧
-  (∀ b u, Own x p ⟨.vote n,[b,u]⟩ → x.row a b → u ≠ v →
-    ∃ c m, n < m ∧ x.row a c ∧ Seen x ⟨.vote m,[c,v]⟩) ∧
-  ∀ C, a ∈ C → Own x p ((Action.seal C : Action V cfg.ceiling).atom cfg.classCode cfg.tag) →
-    n ≠ cfg.rank a+1 ∧ (n = cfg.rank a → ¬ Cert cfg.topology x a (echoAtom a v))
-
 def Permitted (cfg : Config P V) (p : P) (H : History P (signature V).EventType)
     (act : Action V cfg.ceiling) : Prop :=
-  let x := view cfg.correlation p H.val
-  match act with
-  | .echo a v => a ∈ cfg.learners ∧ Input H.val v ∧ cfg.guarded H a v ∧
-      ∀ b u, Own x p (echoAtom b u) → x.row a b → v = u
-  | .vote a v n => a ∈ cfg.learners ∧ cfg.guarded H a v ∧ VotePermission cfg p x a v n.val
-  | .trigger C a =>
-      C = x.row a ∧ ∃ i j v u n k, i ∈ C ∧ j ∈ C ∧ v ≠ u ∧ cfg.rank a ≤ n ∧ cfg.rank a ≤ k ∧
-        Seen x ⟨.vote n,[i,v]⟩ ∧ Seen x ⟨.vote k,[j,u]⟩
-  | .seal C => ∃ a, Seen x ((Action.trigger C a : Action V cfg.ceiling).atom cfg.classCode cfg.tag)
-  | .echoR C v => Handoff cfg x C v ∧
-      ∀ u, Own x p ((Action.echoR C u : Action V cfg.ceiling).atom cfg.classCode cfg.tag) → v = u
-  | .readyR C v =>
-      (∃ a ∈ C, Cert cfg.topology x a ((Action.echoR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag)) ∨
-      Seen x ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag)
-  | .deliver a v => a ∈ cfg.learners ∧ Safe cfg.seed H cfg.topology cfg.correlation cfg.budget a v ∧
-      ((∃ d, signs cfg.topology a (fun e => e ∈ x.evidence ∧ Support cfg d a v e)) ∨
-       ∃ C, a ∈ C ∧ (∃ b, Seen x ((Action.trigger C b : Action V cfg.ceiling).atom cfg.classCode cfg.tag)) ∧
-        ∃ b ∈ C, Cert cfg.topology x b ((Action.readyR C v : Action V cfg.ceiling).atom cfg.classCode cfg.tag))
+  GuardedLearner.Permitted cfg.core p H act.core
 
 inductive Step (cfg : Config P V) (w : World P (signature V).EventType) : Prop
   | seed (member : w ∈ cfg.seed.val)
@@ -146,64 +102,52 @@ def Fresh (cfg : Config P V) : Prop :=
   ∀ w ∈ cfg.seed.val, ∀ act : Action V cfg.ceiling,
     act.auxiliary → w.event ≠ .some (act.atom cfg.classCode cfg.tag)
 
-theorem permitted_or_seed (cfg : Config P V)
-    {H : History P (signature V).EventType} (rules : Rules cfg H)
-    {w : World P (signature V).EventType} (member : w ∈ H.val)
-    {act : Action V cfg.ceiling} (label : w.event = .some (act.atom cfg.classCode cfg.tag)) :
-    w ∈ cfg.seed.val ∨ Permitted cfg w.place ⟨w.time,H.time_hered member⟩ act := by
-  cases rules w member _ label with
-  | seed old => exact Or.inl old
-  | proposal v prop =>
-    exact ((Action.atom_nonproposal act cfg.classCode cfg.tag)
-      (congrArg Signature.Event.sym (MaybeEvent.some.inj (label.symm.trans prop)))).elim
-  | late other otherLabel _ _ permission =>
-    have same := Action.atom_injective cfg.classCode cfg.tag
-      (MaybeEvent.some.inj (otherLabel.symm.trans label))
-    subst other
-    exact Or.inr permission
+theorem step_iff (cfg : Config P V) (w : World P (signature V).EventType) :
+    Step cfg w ↔ GuardedLearner.Step cfg.core w := by
+  constructor
+  · intro step
+    cases step with
+    | seed member => exact .seed member
+    | proposal v label => exact .proposal v label
+    | late act label past nonempty permitted =>
+      exact .late act.core ((act.core_atom cfg.classCode cfg.tag).symm ▸ label) past nonempty
+        (by cases act <;> trivial) permitted
+  · intro step
+    cases step with
+    | seed member => exact .seed member
+    | proposal v label => exact .proposal v label
+    | late act label past nonempty _ permitted =>
+      cases act with
+      | publicEcho v => exact nomatch permitted.1
+      | fast a v => exact nomatch permitted.1
+      | echo a v => exact .late (.echo a v) label past nonempty permitted
+      | vote a v n => exact .late (.vote a v n) label past nonempty permitted
+      | deliver a v => exact .late (.deliver a v) label past nonempty permitted
+      | trigger C a => exact .late (.trigger C a) label past nonempty permitted
+      | «seal» C => exact .late (.seal C) label past nonempty permitted
+      | echoR C v => exact .late (.echoR C v) label past nonempty permitted
+      | readyR C v => exact .late (.readyR C v) label past nonempty permitted
 
-theorem auxiliary_rule (cfg : Config P V) (fresh : Fresh cfg)
-    {H : History P (signature V).EventType} (rules : Rules cfg H)
-    {w : World P (signature V).EventType} (member : w ∈ H.val)
-    {act : Action V cfg.ceiling} (auxiliary : act.auxiliary)
-    (label : w.event = .some (act.atom cfg.classCode cfg.tag)) :
-    Permitted cfg w.place ⟨w.time,H.time_hered member⟩ act := by
-  rcases permitted_or_seed cfg rules member label with old | permitted
-  · exact (fresh.2 w old act auxiliary label).elim
-  · exact permitted
+theorem rules_iff (cfg : Config P V) (H : History P (signature V).EventType) :
+    Rules cfg H ↔ GuardedLearner.Rules cfg.core H :=
+  forall₂_congr fun w _ => forall₂_congr fun _ _ => step_iff cfg w
 
-theorem vote_rule (cfg : Config P V) (fresh : Fresh cfg)
-    {H : History P (signature V).EventType} (rules : Rules cfg H)
-    {w : World P (signature V).EventType} (member : w ∈ H.val)
-    {a v : V} {n : Nat} (label : w.event = .some ⟨.vote n,[a,v]⟩) :
-    a ∈ cfg.learners ∧ cfg.guarded ⟨w.time,H.time_hered member⟩ a v ∧
-      VotePermission cfg w.place (view cfg.correlation w.place w.time) a v n := by
-  cases rules w member _ label with
-  | seed old => exact (fresh.1 w old a v n label).elim
-  | proposal u prop => cases label.symm.trans prop
-  | late act other _ _ permission =>
-    have same := MaybeEvent.some.inj (other.symm.trans label)
-    cases act <;> simp [Action.atom,echoAtom] at same
-    rename_i b u m
-    rcases same with ⟨rank,rfl,rfl⟩
-    exact BudgetDepth.Rounds.EventSymbol.vote.inj rank ▸ permission
-
-theorem rules_sub {cfg : Config P V} {H J : History P (signature V).EventType}
-    (rules : Rules cfg H) (sub : J.val ⊆ H.val) : Rules cfg J :=
-  fun w hw => rules w (sub w hw)
-
-theorem initial_nonproposal_seed {cfg : Config P V}
-    {H : History P (signature V).EventType} (rules : Rules cfg H)
-    {w : World P (signature V).EventType} (member : w ∈ H.val)
-    (empty : ¬ ∃ e, e ∈ w.time) {E : (signature V).EventType} (label : w.event = .some E)
-    (nonproposal : ∀ v : V, E ≠ ⟨.propose,[v]⟩) : w ∈ cfg.seed.val := by
-  cases rules w member E label with
-  | seed old => exact old
-  | proposal v prop => exact (nonproposal v (MaybeEvent.some.inj (label.symm.trans prop))).elim
-  | late _ _ _ nonempty _ => exact (empty nonempty).elim
-
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.vote_rule' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms vote_rule
+theorem fresh_iff (cfg : Config P V) : Fresh cfg ↔ GuardedLearner.Fresh cfg.core := by
+  refine and_congr Iff.rfl (forall₂_congr fun w _ => ?_)
+  constructor
+  · intro fresh act auxiliary
+    cases act with
+    | publicEcho v => exact nomatch auxiliary
+    | fast a v => exact nomatch auxiliary
+    | echo a v => exact fresh (.echo a v) trivial
+    | vote a v n => exact fresh (.vote a v n) trivial
+    | deliver a v => exact auxiliary.elim
+    | trigger C a => exact fresh (.trigger C a) trivial
+    | «seal» C => exact fresh (.seal C) trivial
+    | echoR C v => exact fresh (.echoR C v) trivial
+    | readyR C v => exact fresh (.readyR C v) trivial
+  · intro fresh act auxiliary
+    rw [← Action.core_atom]
+    exact fresh act.core (by cases act <;> first | trivial | exact auxiliary)
 
 end ModalDistribution.LowerBound.GuardedLearnerRecovery

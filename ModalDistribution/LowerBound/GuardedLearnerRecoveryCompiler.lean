@@ -1,14 +1,13 @@
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryTargets
-import ModalDistribution.LowerBound.ChangingExposureParameters
-import ModalDistribution.LowerBound.ChangingExposureOptimumSearch
-import ModalDistribution.LowerBound.HeterogeneousRecovery
+import ModalDistribution.LowerBound.GuardedLearnerRecoveryProtocol
+import ModalDistribution.LowerBound.GuardedLearnerFastCompiler
 
 /-! # Finite-input compiler for changing exposure rows
 
 The normalized seed, finite exposure table, quorum basis, and learner budgets
 determine every local rule. All guard laws are discharged by the terminating
 finite kernel checks. The original environment and exact seed latency remain
-unchanged.
+unchanged. Seed normalization and its freshness consequences are those of
+`GuardedLearnerFast.Compiler`.
 -/
 
 namespace ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler
@@ -25,67 +24,7 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
 
-/-- Search normalization reserves all echo and two-argument vote labels for
-the generated continuation layer. -/
-def NormalizedSeed (F : Hist P V) : Prop :=
-  ∀ w ∈ F.val, FiniteSeedLabels.Critical w.event ∨ ∃ n,
-    w.event = FiniteSeedLabels.reserved n
-
-omit [Nonempty P] in
-theorem normalized_of_alphabet {F : Hist P V} {values : List V} {bound : Nat}
-    (listed : ∀ w ∈ F.val, w.event ∈ FiniteSeedLabels.alphabet values bound) :
-    NormalizedSeed F := by
-  intro w member
-  have label := listed w member
-  rcases List.mem_append.mp label with critical | reserved
-  · apply Or.inl
-    simp only [FiniteSeedLabels.criticalLabels,List.mem_append,List.mem_singleton,
-      List.mem_flatMap] at critical
-    rcases critical with (label | ⟨v,_,label⟩) | ⟨a,_,v,_,label⟩ <;> rw [label] <;> trivial
-  · obtain ⟨n,_,label⟩ := List.mem_map.mp reserved
-    exact Or.inr ⟨n,label.symm⟩
-
-omit [Nonempty P] in
-theorem NormalizedSeed.no_echo {F : Hist P V} (normal : NormalizedSeed F)
-    {w : World P (signature V).EventType} (member : w ∈ F.val) (args : List V) :
-    w.event ≠ .some ⟨.echo,args⟩ := by
-  intro label
-  rcases normal w member with critical | ⟨n,reserved⟩
-  · rw [label] at critical
-    exact critical
-  · cases label.symm.trans reserved
-
-omit [Nonempty P] in
-theorem NormalizedSeed.no_fast {F : Hist P V} (normal : NormalizedSeed F)
-    {w : World P (signature V).EventType} (member : w ∈ F.val) (args : List V) :
-    w.event ≠ .some ⟨.deliverFast,args⟩ := by
-  intro label
-  rcases normal w member with critical | ⟨n,reserved⟩
-  · rw [label] at critical
-    exact critical
-  · cases label.symm.trans reserved
-
-omit [Nonempty P] in
-theorem NormalizedSeed.no_nonempty_vote {F : Hist P V} (normal : NormalizedSeed F)
-    {w : World P (signature V).EventType} (member : w ∈ F.val) (n : Nat)
-    (args : List V) (nonempty : args ≠ []) : w.event ≠ .some ⟨.vote n,args⟩ := by
-  intro label
-  rcases normal w member with critical | ⟨m,reserved⟩
-  · rw [label] at critical
-    exact critical
-  · have same := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans reserved))
-    exact nonempty same
-
-omit [Nonempty P] in
-theorem fresh_vote {F : Hist P V} {w : World P (signature V).EventType}
-    (member : w ∈ F.val) {n : Nat} (later : SeedReady.freshTag F ≤ n) (args : List V) :
-    w.event ≠ .some ⟨.vote n,args⟩ := by
-  intro label
-  have bound := SeedReady.voteIndex_le (mem_toList.mpr member)
-  have index : SeedReady.voteIndex w = n := by simp only [SeedReady.voteIndex,label]
-  rw [index] at bound
-  unfold SeedReady.freshTag at later
-  omega
+abbrev NormalizedSeed (F : Hist P V) : Prop := GuardedLearnerFast.Compiler.NormalizedSeed F
 
 variable [DecidableEq P] [DecidableEq V]
 local instance : DecidableEq (World P (signature V).EventType) :=
@@ -107,23 +46,6 @@ noncomputable def config (F : Hist P V) (T : Topology (signature V) P)
   guarded := FiniteContinuationGuard.Guard participants values learners bases table B
     (anchors participants values F) F
 
-theorem config_fresh (F : Hist P V) (T : Topology (signature V) P)
-    (participants : List P) (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
-    (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (normal : NormalizedSeed F) : Fresh (config F T participants values allV learners bases table B) := by
-  refine ⟨?_,?_⟩
-  · intro w member a v n
-    exact normal.no_nonempty_vote member n [a,v] (by simp)
-  · intro w member act auxiliary label
-    cases act with
-    | echo a v => exact normal.no_echo member [a,v] label
-    | vote a v n => exact normal.no_nonempty_vote member n.val [a,v] (by simp) label
-    | deliver a v => exact auxiliary.elim
-    | trigger C a => exact normal.no_nonempty_vote member _ [a] (by simp) label
-    | «seal» C => exact fresh_vote member (by dsimp only [config]; omega) [] label
-    | echoR C v => exact normal.no_nonempty_vote member _ [v] (by simp) label
-    | readyR C v => exact normal.no_nonempty_vote member _ [v] (by simp) label
-
 theorem assumptions (F : Hist P V) (T : Topology (signature V) P)
     (participants : List P) (allP : ∀ p, p ∈ participants)
     (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
@@ -133,14 +55,15 @@ theorem assumptions (F : Hist P V) (T : Topology (signature V) P)
     Assumptions (config F T participants values allV learners bases table B)
       (anchors participants values F) participants values learners := by
   let cfg := config F T participants values allV learners bases table B
-  refine ⟨allP,allV,fun _ => Iff.rfl,
-    config_fresh F T participants values allV learners bases table B normal,
+  refine ⟨allP,fun _ => Iff.rfl,
+    (fresh_iff _).mpr
+      (GuardedLearnerFast.Compiler.config_fresh F T participants values allV learners bases table B normal false),
     fun a member => rank_le_ceiling member,table_exposure table,stable,?_,?_,parameters.1⟩
   · exact ⟨InitialContinuationAnchors.seed_subset participants values F,
       InitialContinuationAnchors.null_initial participants allP values F,
       InitialContinuationAnchors.proposal_initial participants allP values allV F⟩
   · intro live listed
-    exact guardLaws_of_checks cfg (anchors participants values F) participants allP values allV
+    exact GuardedLearner.guardLaws_of_checks cfg.toFast false (anchors participants values F) participants allP values allV
       learners bases basis table rfl (fun _ => Iff.rfl) (fun _ _ _ => Iff.rfl) stable
       (InitialContinuationAnchors.seed_subset participants values F) parameters.2.2 live listed
 
@@ -178,13 +101,8 @@ theorem normalized_of_assignment
     {F : Hist P V} {seeds : List (World P (signature V).EventType)}
     {participants : List P} {values : List V} {count cap : Nat}
     (member : seeds ∈ SeedHistoryFinite.boundedAssignments participants values count cap)
-    (built : SeedHistoryFinite.build seeds = some F) : NormalizedSeed F := by
-  apply normalized_of_alphabet (values := values)
-  intro w inside
-  obtain ⟨d,listed,before⟩ := (SeedHistoryFinite.build_sound built).1 w |>.mp inside
-  exact FiniteSeedSyntax.candidates_cone_labels participants _ _ cap
-    (((SeedHistoryFinite.boundedAssignments_spec participants values count cap seeds).mp member).2 d listed)
-    w before
+    (built : SeedHistoryFinite.build seeds = some F) : NormalizedSeed F :=
+  GuardedLearnerFast.Compiler.normalized_of_assignment member built
 
 /-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler.compiled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

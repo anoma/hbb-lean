@@ -1,22 +1,43 @@
-import ModalDistribution.LowerBound.GuardedLearnerRecoveryHandoff
+import ModalDistribution.LowerBound.GuardedLearnerHandoff
 
 /-! # Agreement of exact seeds and the guarded recovery layer -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerRecovery
+namespace ModalDistribution.LowerBound.GuardedLearner
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
-open ExposureSeedSafety ExposureSeedExtension
+open SeedFamilySafety ExposureSeedExtension
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {cfg : Config P V}
 
+/-- Exact agreement test on every pair of family seed cones. The full original
+environment and budget function are used for each graft. -/
+def SeedAgreement (family : SeedFamily P V)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat) : Prop :=
+  ∀ d (hd : family.member d) e (he : family.member e) a b v u,
+    d.event = .some ⟨.deliverSlow,[a,v]⟩ →
+    e.event = .some ⟨.deliverSlow,[b,u]⟩ →
+    Environment B T κ 0 (PaddedEcho.run T κ ∅ (unionHist (family.cone d hd) (family.cone e he))) →
+    (∀ p, κ p (unionHist (family.cone d hd) (family.cone e he)).val a b) → v = u
+
+theorem seedAgreement_ofHistory_iff (F : History P (signature V).EventType)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat) :
+    SeedAgreement (SeedFamily.ofHistory F) T κ B ↔ SeedClass.OriginalSeedAgreement F T κ B := by
+  constructor <;> intro agreement d hd e he a b v u dl el
+  · have result := agreement d hd e he a b v u dl el
+    rwa [(SeedFamily.ofHistory F).cone_eq hd F hd,
+      (SeedFamily.ofHistory F).cone_eq he F he] at result
+  · rw [(SeedFamily.ofHistory F).cone_eq hd F hd,
+      (SeedFamily.ofHistory F).cone_eq he F he]
+    exact agreement d hd e he a b v u dl el
+
 theorem agreement
     (fresh : Fresh cfg)
-    (early : SeedClass.OriginalSeedAgreement cfg.seed cfg.topology cfg.correlation cfg.budget)
+    (early : SeedAgreement cfg.seed cfg.topology cfg.correlation cfg.budget)
     (exposure : ExposureBased cfg.correlation)
     (stable : LocalEnvStable cfg.topology cfg.correlation cfg.budget)
     (participants : List P) (allP : ∀ p, p ∈ participants)
@@ -42,16 +63,16 @@ theorem agreement
       (PaddedEcho.run cfg.topology cfg.correlation ∅ M.history) :=
     ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
       rfl (PaddedEcho.run_corr ..) (fun _ => id)
-  rcases permitted_or_seed cfg rules dM (act := .deliver a v) dLabel with dSeed | dLate <;>
-    rcases permitted_or_seed cfg rules eM (act := .deliver b u) eLabel with eSeed | eLate
-  · let G := unionHist (coneHist cfg.seed d dSeed) (coneHist cfg.seed e eSeed)
+  rcases permitted_or_seed cfg rules dM (act := .deliver a v) dLabel with dSeed | ⟨_,dLate⟩ <;>
+    rcases permitted_or_seed cfg rules eM (act := .deliver b u) eLabel with eSeed | ⟨_,eLate⟩
+  · let G := unionHist (cfg.seed.cone d dSeed) (cfg.seed.cone e eSeed)
     have within : G.val ⊆ M.history.val := by
       intro w hw
       rcases mem_unionHist.mp hw with dw | ew
-      · rcases mem_coneHist.mp dw with rfl | before
+      · rcases (cfg.seed.mem_cone w).mp dw with rfl | before
         · exact dM
         · exact M.history.time_subset dM w before
-      · rcases mem_coneHist.mp ew with rfl | before
+      · rcases (cfg.seed.mem_cone w).mp ew with rfl | before
         · exact eM
         · exact M.history.time_subset eM w before
     have keep (p : P) : isSequential p M.history.val → isSequential p G.val :=
@@ -74,8 +95,8 @@ theorem agreement
       (cast_decision fresh rules valid.2.1 valid.2.2 dM dLate d.place)
       (cast_decision fresh rules valid.2.1 valid.2.2 eM eLate d.place)
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms agreement
 
-end ModalDistribution.LowerBound.GuardedLearnerRecovery
+end ModalDistribution.LowerBound.GuardedLearner

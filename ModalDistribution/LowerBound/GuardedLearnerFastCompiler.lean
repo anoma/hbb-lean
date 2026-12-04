@@ -1,5 +1,4 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastTargets
-import ModalDistribution.LowerBound.GuardedLearnerFastContracts
+import ModalDistribution.LowerBound.GuardedLearnerFastProtocol
 import ModalDistribution.LowerBound.ChangingExposureParameters
 import ModalDistribution.LowerBound.ChangingExposureOptimumSearch
 import ModalDistribution.LowerBound.HeterogeneousRecovery
@@ -108,10 +107,13 @@ noncomputable def config (F : Hist P V) (T : Topology (signature V) P)
   guarded := FiniteContinuationGuard.Guard participants values learners bases table B
     (anchors participants values F) F
 
+/-- The normalized seed carries no auxiliary label, whichever actions the
+protocol has. -/
 theorem config_fresh (F : Hist P V) (T : Topology (signature V) P)
     (participants : List P) (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
-    (normal : NormalizedSeed F) : Fresh (config F T participants values allV learners bases table B) := by
+    (normal : NormalizedSeed F) (fast : Bool) :
+    GuardedLearner.Fresh ((config F T participants values allV learners bases table B).core fast) := by
   refine ⟨?_,?_⟩
   · intro w member a v n
     exact normal.no_nonempty_vote member n [a,v] (by simp)
@@ -136,15 +138,15 @@ theorem assumptions (F : Hist P V) (T : Topology (signature V) P)
     Assumptions (config F T participants values allV learners bases table B)
       (anchors participants values F) participants values learners := by
   let cfg := config F T participants values allV learners bases table B
-  refine ⟨allP,allV,fun _ => Iff.rfl,
-    config_fresh F T participants values allV learners bases table B normal,
+  refine ⟨allP,fun _ => Iff.rfl,
+    (fresh_iff _).mpr (config_fresh F T participants values allV learners bases table B normal true),
     (fun _ member a v => normal.no_fast member [a,v]),
     fun a member => rank_le_ceiling member,table_exposure table,stable,?_,?_,parameters.1⟩
   · exact ⟨InitialContinuationAnchors.seed_subset participants values F,
       InitialContinuationAnchors.null_initial participants allP values F,
       InitialContinuationAnchors.proposal_initial participants allP values allV F⟩
   · intro live listed
-    exact guardLaws_of_checks cfg (anchors participants values F) participants allP values allV
+    exact GuardedLearner.guardLaws_of_checks cfg true (anchors participants values F) participants allP values allV
       learners bases basis table rfl (fun _ => Iff.rfl) (fun _ _ _ => Iff.rfl) stable
       (InitialContinuationAnchors.seed_subset participants values F) parameters.2.2 live listed
 

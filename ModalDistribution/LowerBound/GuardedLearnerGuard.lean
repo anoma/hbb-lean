@@ -1,4 +1,5 @@
-import ModalDistribution.LowerBound.GuardedLearnerFastState
+import ModalDistribution.LowerBound.GuardedLearnerState
+import ModalDistribution.LowerBound.GuardedLearnerFastRules
 import ModalDistribution.LowerBound.FiniteContinuationChecks
 
 /-! # Checked guard laws for the concrete ranked recovery layer
@@ -8,19 +9,17 @@ transfer of pointwise seed safety across a changing correlation row is assumed.
 Cross-learner transfer goes through the canonical live normalization.
 -/
 
-namespace ModalDistribution.LowerBound.GuardedLearnerFast
+namespace ModalDistribution.LowerBound.GuardedLearner
 
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
-open FiniteFrontierExtension FiniteContinuationReachability ExposureSeedSafety
+open FiniteFrontierExtension FiniteContinuationReachability SeedFamilySafety
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
-
-abbrev Hist (P V : Type) := History P (signature V).EventType
 
 structure GuardLaws (cfg : Config P V) (A : Hist P V) (live : List P) : Prop where
   safe : ∀ H a v, cfg.guarded H a v →
@@ -36,13 +35,13 @@ structure GuardLaws (cfg : Config P V) (A : Hist P V) (live : List P) : Prop whe
     (∃ Q ∈ (cfg.topology b).quorums, ∀ p ∈ Q, p ∈ live) →
     cfg.guarded (normalized A H live) b v
   cascade : ∀ H, InitialAnchors A emptyHist H → (∃ w, w ∈ H.val) →
-    ∀ d (hd : d ∈ cfg.seed.val) a v, d.event = .some ⟨.deliverSlow,[a,v]⟩ →
+    ∀ d (hd : cfg.seed.member d) a v, d.event = .some ⟨.deliverSlow,[a,v]⟩ →
     ∀ b, b ∈ cfg.learners →
     Environment cfg.budget cfg.topology cfg.correlation 0
-      (PaddedEcho.run cfg.topology cfg.correlation ∅ (unionHist H (coneHist cfg.seed d hd))) →
-    (∀ p ∈ live, isSequential p (unionHist H (coneHist cfg.seed d hd)).val) →
-    (∀ w ∈ (coneHist cfg.seed d hd).val, w.place ∈ live → w ∈ H.val) →
-    (∀ p, cfg.correlation p (unionHist H (coneHist cfg.seed d hd)).val a b) →
+      (PaddedEcho.run cfg.topology cfg.correlation ∅ (unionHist H (cfg.seed.cone d hd))) →
+    (∀ p ∈ live, isSequential p (unionHist H (cfg.seed.cone d hd)).val) →
+    (∀ w ∈ (cfg.seed.cone d hd).val, w.place ∈ live → w ∈ H.val) →
+    (∀ p, cfg.correlation p (unionHist H (cfg.seed.cone d hd)).val a b) →
     (∃ Q ∈ (cfg.topology b).quorums, ∀ p ∈ Q, p ∈ live) →
     cfg.guarded (normalized A H live) b v
   happy : ∀ H, InitialAnchors A emptyHist H → (∃ w, w ∈ H.val) →
@@ -84,7 +83,7 @@ theorem GuardLaws.cross_seed_agreement {cfg : Config P V} {A : Hist P V} {live :
     (validJ : Environment cfg.budget cfg.topology cfg.correlation 0
       (PaddedEcho.run cfg.topology cfg.correlation ∅ J))
     (edgeJ : ∀ p, cfg.correlation p J.val b c)
-    {d : World P (signature V).EventType} (seed : d ∈ cfg.seed.val) (present : d ∈ J.val)
+    {d : World P (signature V).EventType} (seed : cfg.seed.member d) (present : d ∈ J.val)
     (label : d.event = .some ⟨.deliverSlow,[c,v]⟩) : u = v :=
   safe_agrees_with_seed exposure stable participants allP sub validJ
     (laws.cross_safe guarded extension validG nonempty sequential member edgeG quorum)
@@ -98,7 +97,7 @@ local instance : DecidableEq (World P (signature V).EventType) :=
 
 /-- The finite kernel and its finite initial checks discharge every guard
 law required by the dynamic recovery compiler, in the original environment. -/
-theorem guardLaws_of_checks (cfg : Config P V) (A : Hist P V)
+theorem guardLaws_of_checks (cfg : GuardedLearnerFast.Config P V) (fast : Bool) (A : Hist P V)
     (participants : List P) (allP : ∀ p, p ∈ participants)
     (values : List V) (allV : ∀ v, v ∈ values) (learners : List V)
     (bases : V → List (List P)) (basis : ExposureProfileEnvironment.QuorumBasis cfg.topology bases)
@@ -112,13 +111,13 @@ theorem guardLaws_of_checks (cfg : Config P V) (A : Hist P V)
     (checks : FiniteContinuationChecks.Checks cfg.topology table cfg.budget
       participants values learners bases A cfg.seed)
     (live : List P) (listed : live ∈ ExposureSeedFiniteTest.liveLists participants) :
-    GuardLaws cfg A live := by
+    GuardLaws (cfg.core fast) A live := by
   have stable' : LocalEnvStable cfg.topology (ExposureProfileEnvironment.fromTable table) cfg.budget := by
     simpa only [correlation] using stable
   refine ⟨?_,?_,?_,?_,?_,?_⟩
   · intro H a v good
     have safe := ((guarded H a v).mp good).safe cfg.topology allP allV basis stable' within
-    simpa only [correlation] using safe
+    exact (ofHistory_iff ..).mpr (by simpa only [correlation] using safe)
   · intro H J a v good extension valid
     apply (guarded J a v).mpr
     exact ((guarded H a v).mp good).extend cfg.topology allP allV basis stable' extension
@@ -131,6 +130,7 @@ theorem guardLaws_of_checks (cfg : Config P V) (A : Hist P V)
       ((protectedLearners b).mp member) (by simpa only [correlation] using edge) quorum
   · intro H initial nonempty d hd a v label b member valid sequential visible edge quorum
     apply (guarded _ b v).mpr
+    rw [SeedFamily.cone_eq _ hd cfg.seed hd] at valid sequential visible edge
     exact checks.cascade_of_history allP stable' within initial nonempty live listed hd label
       ((protectedLearners b).mp member) (by simpa only [correlation] using valid) sequential visible
       (by simpa only [correlation] using edge) quorum
@@ -141,8 +141,8 @@ theorem guardLaws_of_checks (cfg : Config P V) (A : Hist P V)
 
 end Finite
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.guardLaws_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.guardLaws_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms guardLaws_of_checks
 
-end ModalDistribution.LowerBound.GuardedLearnerFast
+end ModalDistribution.LowerBound.GuardedLearner
