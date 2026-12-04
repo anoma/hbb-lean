@@ -18,7 +18,8 @@ namespace Context
 variable (π : Context V P)
 def κ : Correlation (signature V) P := correlation π.F
 variable (σ : ThyHBB4.ProtocolSignature (signature V))
-def mkModel (σ : ThyHBB4.ProtocolSignature (signature V)) (H : History P (signature V).EventType) (Live : Set P) : Model (signature V) P where
+def mkModel (σ : ThyHBB4.ProtocolSignature (signature V)) (H : History P (signature V).EventType) (Live : Set P) :
+    Model (signature V) P where
   history := H
   predInterp := fun p h => fun x =>
     (x = ⟨σ.liveSymb, []⟩ ∧ p ∈ Live) ∨ ∃ a b, x = ⟨σ.correlationSymb, [a, b]⟩ ∧ π.κ p h a b
@@ -125,7 +126,6 @@ structure Good (π : Context V P) (B : Nat)
 open HBB4.Stable.Construction (append mem_append append_subset append_mem append_sequential_iff)
 open HBB4.Stable.Construction (LocalRules local_of_backward backward_of_local)
 
-
 variable (π : Context V P) (B : Nat) (Live : Set P)
 
 theorem distinct_symbols : DistinctSymbols (symbols (V := V) B) := by
@@ -214,8 +214,6 @@ theorem initial_good (M₀ : Model (signature V) P)
     (fun _ ht => ht) (fun _ => Iff.rfl)
   · intro w hw hn; exact (hn hw).elim
   · exact hlive
-
-
 
 theorem append_backward (H : History P (signature V).EventType) (p : P) (a : Action V B)
     (hb : BackwardRules (run π B Live H) (symbols B))
@@ -491,7 +489,6 @@ theorem actions_complete (vs : List V) (hvs : ∀ v, v ∈ vs) (B : Nat) (a : Ac
     apply List.mem_flatMap.mpr
     exact ⟨l, hvs l, List.mem_flatMap.mpr ⟨v, hvs v,
       List.mem_append_right _ (List.mem_cons_of_mem _ (List.mem_cons_self))⟩⟩
-
 
 end Construction
 end ModalDistribution.LowerBound.Exposure

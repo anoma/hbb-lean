@@ -204,15 +204,18 @@ theorem optimum_two [Nonempty V] (ls : List V) (allV : ∀ v, v ∈ ls) (B : Nat
   have same : n = 2 := by omega
   rwa [same] at eq
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Star.combined_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HubFast.Star.combined_budget' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms combined_budget
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Star.actual_fast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HubFast.Star.actual_fast' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms actual_fast
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Star.optimum_two' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HubFast.Star.optimum_two' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms optimum_two
 

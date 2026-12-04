@@ -29,7 +29,8 @@ theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)
   · rintro ⟨u,hu,hp,hs⟩
     exact ⟨world f u,mem_map f hu,hp,(sat f M φ u fixed).mpr hs⟩
 
-theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm f φ = φ := by simp) :
+theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V))
+    (fixed : frm f φ = φ := by simp) :
     ObservedAt (model f M) (world f w) φ ↔ ObservedAt M w φ := by
   constructor
   · rintro ⟨t,ht,hs⟩
@@ -44,13 +45,15 @@ theorem inverse_occurs (M : Model (signature V) P) (φ : Formula (signature V)) 
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)) (fixed : frm f φ = φ := by simp) :
+theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V))
+    (fixed : frm f φ = φ := by simp) :
     OccursAt (inverseModel f M) p φ ↔ OccursAt M p φ := by
   have h := occursAt f (inverseModel f M) p φ fixed
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm f φ = φ := by simp) :
+theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType)
+    (φ : Formula (signature V)) (fixed : frm f φ = φ := by simp) :
     ObservedAt (inverseModel f M) (unworld f w) φ ↔ ObservedAt M w φ := by
   have h := observedAt f (inverseModel f M) (unworld f w) φ fixed
   rw [model_inverse,world_unworld] at h
@@ -85,10 +88,10 @@ theorem forward_correlation_congr {M N : Model (signature V) P}
     corrOf (symbols 0).toBase (model f M) = corrOf (symbols 0).toBase N := by
   funext p h a b
   have h' := congrArg (fun κ => κ p (backward f h) a b) same
-  change corrOf (symbols 0).toBase M p (backward f h) a b = corrOf (symbols 0).toBase N p (forward f (backward f h)) a b at h'
+  change corrOf (symbols 0).toBase M p (backward f h) a b =
+    corrOf (symbols 0).toBase N p (forward f (backward f h)) a b at h'
   rw [forward_backward] at h'
   exact h'
-
 
 def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => inverseModel f M ∈ Proto.executions
@@ -260,7 +263,8 @@ theorem correctOn (Proto : Protocol (signature V) P (symbols 0).toBase)
         ObservedAt (inverseModel f M) e ((symbols 0).toBase.propose v) := by
       obtain ⟨e,he,hl,hs⟩ := seen
       exact ⟨unworld f e,(mem_unworld_iff f M.history.val e).mpr he,
-        (inverse_sat f M (symbols 0).toBase.live e).mpr hl,(inverse_observedAt f M e ((symbols 0).toBase.propose v)).mpr hs⟩
+        (inverse_sat f M (symbols 0).toBase.live e).mpr hl,
+        (inverse_observedAt f M e ((symbols 0).toBase.propose v)).mpr hs⟩
     exact (inverse_occursAt f M p ((symbols 0).toBase.deliver l v)).mp
       (correct.2.1 (inverseModel f M) exec env fair l v targeted oldQ oldUnique oldSeen p
         ((inverse_sat f M (symbols 0).toBase.live (finalWorld M p)).mpr live))
@@ -366,7 +370,6 @@ theorem network (Proto : Protocol (signature V) P (symbols 0).toBase)
   intro M fair
   have transported := thyLive f (inverseModel f M) (network (inverseModel f M) fair)
   rwa [model_inverse] at transported
-
 
 section Exposure
 
@@ -476,7 +479,8 @@ theorem realizable_transport (T : Topology (signature V) P) (κ : Correlation (s
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.EventLabelProtocolTransport.realizable_transport' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.EventLabelProtocolTransport.realizable_transport' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realizable_transport
 

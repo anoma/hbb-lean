@@ -86,7 +86,8 @@ omit [Nonempty P] in
   obtain ⟨a,rfl⟩ := he
   cases a with
   | none => rw [show FixedSignatureEncoding.canonicalLabel .none = .none from rfl,encode_null,decode_null]
-  | some a => rw [show FixedSignatureEncoding.canonicalLabel (.some a) = .some (FixedSignatureEncoding.canonical a) from rfl,
+  | some a => rw [show FixedSignatureEncoding.canonicalLabel (.some a) =
+        .some (FixedSignatureEncoding.canonical a) from rfl,
       encode_atom,decode_atom]
 
 omit [Nonempty P] in
@@ -119,8 +120,10 @@ omit [Nonempty P] in
     · exact ⟨.some (.propose v),rfl⟩
     · exact ⟨.some (.echo v),rfl⟩
     · by_cases hnB : n = B
-      · exact ⟨.some (.deliver a v),by simp [Causal.auxiliary,hnB,FixedSignatureEncoding.canonicalLabel,FixedSignatureEncoding.canonical]⟩
-      · exact ⟨.some (.vote n a v),by simp [Causal.auxiliary,hnB,FixedSignatureEncoding.canonicalLabel,FixedSignatureEncoding.canonical]⟩
+      · exact ⟨.some (.deliver a v),
+          by simp [Causal.auxiliary,hnB,FixedSignatureEncoding.canonicalLabel,FixedSignatureEncoding.canonical]⟩
+      · exact ⟨.some (.vote n a v),
+          by simp [Causal.auxiliary,hnB,FixedSignatureEncoding.canonicalLabel,FixedSignatureEncoding.canonical]⟩
 
 omit [Nonempty P] in
  theorem encoding_wellFormed (H : History P (Canonical S).EventType) (hH : SourceRange (S := S) H) :
@@ -293,6 +296,7 @@ omit [Nonempty P] in
   have he' : EnvOK (symbols B).toBase (sourceModel σ T κ B M) := envOK_decode σ T κ B M hWF hT hκ he
   have hc' := coherent_decode σ T κ B M hWF hκ hc
   have hd' := depthLE_decode σ T κ B M hWF hκ hd
-  exact env_of_budget (Causal.auxiliary B) (B := B) (fun _ => Nat.le_refl _) _ he' ⟨hc'.symm,hc'.trans,hc'.past,hc'.mono⟩ hd'
+  exact env_of_budget (Causal.auxiliary B) (B := B) (fun _ => Nat.le_refl _) _ he'
+    ⟨hc'.symm,hc'.trans,hc'.past,hc'.mono⟩ hd'
 
 end ModalDistribution.LowerBound.EncodedCausal

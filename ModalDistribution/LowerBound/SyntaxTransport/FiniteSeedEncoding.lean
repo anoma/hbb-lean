@@ -245,7 +245,8 @@ theorem bounded_seed_pasts {P E : Type} (nodes : List (World P E))
   have inputLength : inputs.length = nodes.length := by simp [inputs]
   omega
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedEncoding.bounded_seed_pasts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedEncoding.bounded_seed_pasts' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms bounded_seed_pasts
 

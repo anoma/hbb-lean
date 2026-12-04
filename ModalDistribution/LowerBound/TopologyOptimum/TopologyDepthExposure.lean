@@ -112,7 +112,8 @@ theorem exact_change (a v : Value) :
   have hr : Rules 0 K := by
     intro t ht E hE
     rcases (mem t).mp ht with rfl | rfl | rfl | rfl
-    · exact Or.inr ⟨a,v,rfl,Or.inr ⟨by change (2 : Participant) ≠ 0; decide,s,hsA,rfl,Or.inl ⟨rfl,fun _ h => nomatch h⟩⟩⟩
+    · exact Or.inr ⟨a,v,rfl,Or.inr ⟨by change (2 : Participant) ≠ 0; decide,
+        s,hsA,rfl,Or.inl ⟨rfl,fun _ h => nomatch h⟩⟩⟩
     · exact Or.inl ⟨v,rfl⟩
     · cases hE
     · cases hE

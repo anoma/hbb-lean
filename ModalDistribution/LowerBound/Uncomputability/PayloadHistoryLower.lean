@@ -175,7 +175,8 @@ theorem crossing (E : Past → Prop)
     simpa [base,InvariantHistoryOptimality.base,Live] using hp
   have hd0 : d0 ∈ M'.history.val := sub' d0 ((memH d0).mpr (Or.inl mem0))
   obtain ⟨e,he,hex,deliver⟩ := correct.2.2 M' exec' env' fair' (0 : V) (2 : V) v0
-    (fun p => core_corr hk' clock' p _ _ (by unfold Core InvariantHistoryOptimality.Core; decide) (by unfold Core InvariantHistoryOptimality.Core; decide))
+    (fun p => core_corr hk' clock' p _ _ (by unfold Core InvariantHistoryOptimality.Core; decide)
+      (by unfold Core InvariantHistoryOptimality.Core; decide))
     quorum ⟨d0,hd0,ofEvent_transfer del0 hd0⟩ 0 xLive
   have keepDown : ∀ w ∈ M'.history.val, (w ∈ H0.val → w ∈ Vis) →
       ∀ u ∈ w.time, (u ∈ H0.val → u ∈ Vis) := by
@@ -241,7 +242,8 @@ theorem crossing (E : Past → Prop)
   have heFmem : e ∈ F.val := (memF e).mpr (Or.inl heN)
   have hd1F : d1 ∈ F.val := (memF d1).mpr (Or.inr mem1)
   exact correct.1 _ hxF heF (2 : V) (1 : V) v0 v1
-    (fun p => core_corr (model_corr E F ∅) clockF p _ _ (by unfold Core InvariantHistoryOptimality.Core; decide) (by unfold Core InvariantHistoryOptimality.Core; decide))
+    (fun p => core_corr (model_corr E F ∅) clockF p _ _ (by unfold Core InvariantHistoryOptimality.Core; decide)
+      (by unfold Core InvariantHistoryOptimality.Core; decide))
     ⟨e,heFmem,ofEvent_transfer deliver heFmem⟩ ⟨d1,hd1F,ofEvent_transfer del1 hd1F⟩
 
 theorem shallow_pair (E : Past → Prop)
@@ -298,7 +300,6 @@ theorem shallow_pair (E : Past → Prop)
       (cone_pasts_no_trigger mem1 place1 after1 depth1 w hw))
     Pad padPlace padExtend (Or.inl hit)
 
-
 def leftTarget : TopologyDepth.Synthesis.Target T :=
   ⟨0,0,(fun p => p ∈ base (0 : V)),(fun _ h => h),2,by change (2 : P) ∈ base (0 : V); decide,
     ⟨0,by change (0 : P) ∈ base (0 : V); decide,by decide⟩⟩
@@ -327,7 +328,8 @@ theorem lower_four (E : Past → Prop)
       honest0 honest1 after0 after1 (by omega) (by omega) Pad padPlace (padExtend Proto) hit
     exact ((by decide : (0 : V) ≠ 1) same).elim
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Lower.lower_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Lower.lower_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms lower_four
 

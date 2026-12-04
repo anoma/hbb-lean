@@ -52,8 +52,6 @@ theorem fair_good_observed (M₀ : Model (signature V) P)
   exact List.mem_flatMap.mpr ⟨p, (hps p).mpr ha.1,
     List.mem_map.mpr ⟨a, actions_complete vs hvs B a, rfl⟩⟩
 
-
-
 /-- The stronger dissemination fairness still admits finite completion on the
 exposure-based topology. -/
 theorem completion (π : Context V P) (B : Nat)
@@ -129,7 +127,6 @@ theorem protocol_correct (π : Context V P) (B : Nat)
   · intro M hb henv hf a b v hC hQ hv p hp
     exact HBB4.Early.livenessTwo_vote (Construction.distinct_symbols B)
       (Stable.toRules hb henv.1 hf.1) hf.2 hC hQ hv p hp
-
 
 /-- Every standard model on the selected pair is covered by the environment. -/
 theorem protocol_covers (π : Context V P) (B : Nat)

@@ -308,15 +308,18 @@ theorem realizable_iff (n : Nat) :
     exact ⟨M,exec,henv,fair,live,happy,unique,d,mem,deliver,place,only,honest,after,
       Nat.le_trans depth hn⟩
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.delivery_pair_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.delivery_pair_depth' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms delivery_pair_depth
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.optimum_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.optimum_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms optimum_four
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.realizable_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Crossed.realizable_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realizable_iff
 

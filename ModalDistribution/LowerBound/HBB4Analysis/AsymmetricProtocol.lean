@@ -228,7 +228,8 @@ theorem chosen_agree (H : History) (hex : Execution H)
       obtain ⟨t,ht,het⟩ := hr.1
       exact request_preserves_chosen H hex hseq m t (H.time_subset ha t ht) u het n v (by omega) hv
 
-/-- info: 'ModalDistribution.LowerBound.Asymmetric.chosen_agree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Asymmetric.chosen_agree' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms chosen_agree
 
@@ -1029,19 +1030,23 @@ theorem nonpreferred_delivery_depth {H : History} (hex : Execution H)
   have had := worldDepth_lt_of_accessible ha
   omega
 
-/-- info: 'ModalDistribution.LowerBound.Asymmetric.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Asymmetric.protocol_correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
 
-/-- info: 'ModalDistribution.LowerBound.Asymmetric.protocol_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Asymmetric.protocol_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_hiding
 
-/-- info: 'ModalDistribution.LowerBound.Asymmetric.fair_depth_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Asymmetric.fair_depth_three' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_depth_three
 
-/-- info: 'ModalDistribution.LowerBound.Asymmetric.nonpreferred_delivery_depth' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Asymmetric.nonpreferred_delivery_depth' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms nonpreferred_delivery_depth
 

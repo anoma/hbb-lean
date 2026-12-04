@@ -102,7 +102,8 @@ theorem rules_iff (ρ : V ≃ V) (hub : P) (H : History P (Event V)) :
     · apply Or.inl
       exact ⟨ρ.invFun u,(atom_iff ρ w.event ⟨.propose,[ρ.invFun u]⟩).mp (by rw [← ρ.right_inv u] at hu; exact hu)⟩
     · apply Or.inr
-      exact ⟨l,ρ.invFun u,(atom_iff ρ w.event ⟨.deliverSlow,[l,ρ.invFun u]⟩).mp (by rw [← ρ.right_inv u] at hu; exact hu),
+      exact ⟨l,ρ.invFun u,
+        (atom_iff ρ w.event ⟨.deliverSlow,[l,ρ.invFun u]⟩).mp (by rw [← ρ.right_inv u] at hu; exact hu),
         (can_iff ρ hub w.place w.time _).mp (by simp only [ρ.right_inv u] at hc ⊢; exact hc)⟩
   · intro hr w hw E hE
     obtain ⟨t,ht,rfl⟩ := (HistoryRelabel.mem_iff _ H.val _).mp hw

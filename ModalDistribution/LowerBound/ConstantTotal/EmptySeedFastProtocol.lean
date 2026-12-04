@@ -320,11 +320,13 @@ theorem fast_three (T : Topology (signature V) P) (B : V → Nat)
     rw [parallel_height S participants (fun _ => .some ⟨.echo,[v]⟩) (allP proposer)]
     rfl
 
-/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.within_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.within_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms within_four
 
-/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.fast_three' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fast_three
 

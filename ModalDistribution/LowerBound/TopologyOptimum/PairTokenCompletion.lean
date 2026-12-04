@@ -273,7 +273,8 @@ theorem correct (T : Topology (signature V) P) (κ : Correlation (signature V) P
   · intro M rules env fair a b v inLearners _ quorum delivery p _
     exact (fair.2 (everyone env quorum)).2 a v delivery b inLearners p
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.hidingCompletion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hidingCompletion
 

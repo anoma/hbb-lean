@@ -254,7 +254,8 @@ theorem seed (E : Past → Prop) : ∃ M, standard E M := by
     intro w u hw; exact (mem_emptyHist w hw).elim
   exact ⟨seq 0,seq 1,seq 2⟩
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.stable' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms stable
 

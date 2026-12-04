@@ -265,7 +265,6 @@ theorem height_TA_le (D : Nat) : ∀ k, k ≤ D + 3 → PreHistory.height (TA D 
 theorem height_TA (D k : Nat) (hk : k ≤ D + 3) : PreHistory.height (TA D k) = k + 1 :=
   Nat.le_antisymm (height_TA_le D k hk) (height_TA_ge D k)
 
-
 theorem height_TA_lt {D k k' : Nat} (h : k < k') :
     PreHistory.height (TA D k) < PreHistory.height (TA D k') :=
   PreHistory.height_lt_of_happensBefore ⟨0, lab D k, A_mem h⟩
@@ -540,7 +539,6 @@ theorem deliver_world {D : Nat} {w : Wd} {l v : Nat}
   · rcases lab_cases hl with ⟨_, hE⟩ | ⟨_, hE⟩ | ⟨r, _, _, hE⟩ | ⟨rfl, hE⟩ <;> simp at hE
     exact ⟨rfl, hE.1, hE.2⟩
   · simp at hE
-
 
 /-! ## Rows and depth -/
 

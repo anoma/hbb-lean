@@ -347,11 +347,13 @@ theorem realizable_iff (n : Nat) :
     exact ⟨M,exec,henv,fair,live,happy,unique,d,mem,deliver,place,only,honest,after,
       Nat.le_trans depth hn⟩
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Principal.outside_lower' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Principal.outside_lower' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms outside_lower
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Principal.optimum_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Principal.optimum_three' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms optimum_three
 

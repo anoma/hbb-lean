@@ -144,7 +144,8 @@ theorem fast_three
   · intro p
     exact seq p
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.Witness.fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.Witness.fast_three' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fast_three
 

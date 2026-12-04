@@ -105,7 +105,8 @@ theorem three_vote_values (π : Params S P)
       · exact Or.inr (Or.inl (side hl0 ho0 hl ho))
     · exact Or.inl (side hl0 hm0 hl hm)
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.three_vote_values' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.three_vote_values' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms three_vote_values
 

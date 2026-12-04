@@ -171,11 +171,13 @@ theorem realizable_zero_of_pair [Nonempty V] (T : Topology (signature V) P)
   letI : TwoParticipants P := ⟨p,q,different,covers⟩
   exact realizable T full ls allV (fun _ => 0)
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.combined_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.combined_budget' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms combined_budget
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.realizable_zero_of_pair' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.realizable_zero_of_pair' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realizable_zero_of_pair
 

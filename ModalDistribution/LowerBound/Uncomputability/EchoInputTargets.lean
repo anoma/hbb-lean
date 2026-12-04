@@ -126,8 +126,8 @@ theorem attains_with_input (T : Topology (signature V) P) (κ : Correlation (sig
       exact Layers.event_mem _ _ positive (actor 0)
   · exact Nat.le_of_eq (Layers.height_time _ _ (fun k => ⟨p,actor k⟩) 2)
 
-
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.EchoThree.attains_with_input' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.TopologyDepth.EchoThree.attains_with_input' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms attains_with_input
 

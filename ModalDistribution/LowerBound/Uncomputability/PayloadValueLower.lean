@@ -39,11 +39,13 @@ theorem full_optimum_four : first (standard Three) T 4 = some 4 := by
   have same : n = 4 := Nat.le_antisymm bound (full_lower_four n real)
   rwa [same] at eq
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.full_lower_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.full_lower_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms full_lower_four
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.full_optimum_four' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.full_optimum_four' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms full_optimum_four
 

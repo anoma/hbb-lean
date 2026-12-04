@@ -289,8 +289,6 @@ theorem depthLE_zero_of_sequential (R : Nat → Prop) (σ : ProtocolSignature S)
     have he := row_eq_of_k_iff R σ N L O x z hκ ⟨fun _ => hj, fun _ => hi⟩ a
     exact False.elim (hrows i j (by change 0 < 1; omega) he)
 
-
-
 omit [Nonempty P] in
 theorem k_layer_iff (R : Nat → Prop) (σ : ProtocolSignature S) (N : Nat)
     (L : S.Value) (x z : P) (H : History P S.EventType) (ps : List P) :
@@ -359,8 +357,10 @@ theorem envOK_of_no_z (R : Nat → Prop) (σ : ProtocolSignature S) (N : Nat)
     have hs := Params.isSequential_mono hsub (hseq p hp)
     change Sat.check M (fun q => isSequential (Event := S.EventType) q w.time) [L,L] Set.univ
     intro U hU V hV
-    have hU' : ∀ p ∈ Q, p ∈ U := by simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hU; exact hU
-    have hV' : ∀ p ∈ Q, p ∈ V := by simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hV; exact hV
+    have hU' : ∀ p ∈ Q, p ∈ U := by
+      simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hU; exact hU
+    have hV' : ∀ p ∈ Q, p ∈ V := by
+      simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hV; exact hV
     exact ⟨p, ⟨⟨trivial, hU' p hp⟩, hV' p hp⟩, hs⟩
   · subst a
     subst b
@@ -384,7 +384,6 @@ theorem envOK_of_no_z (R : Nat → Prop) (σ : ProtocolSignature S) (N : Nat)
         exact hV
       exact this x rfl
     exact ⟨x, ⟨⟨trivial, hU'⟩, hV'⟩, hs⟩
-
 
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction
 
@@ -499,8 +498,6 @@ theorem invariant_of_none (R : Nat → Prop) (none : ∀ n, ¬ R n) :
     HBB4.FrozenRecovery.Concrete.DeliveryInvariant.recode
     HBB4.FrozenRecovery.Concrete.DeliveryInvariant.recode_injective h)]
 
-
-
 theorem seed (R : Nat → Prop) :
     ∃ M, FrozenRecovery.Concrete.Environment T (κ R) 0 M := by
   let M := PaddedEcho.run T (κ R) ∅ emptyHist
@@ -557,7 +554,6 @@ theorem padding_evidence (R : Nat → Prop) (n : Nat) (hit : R n) :
     Evidence R (padding (n+1)).val :=
   ⟨(4,†,(padding n).val),append_mem (padding n) 4 †,n,
     Nat.le_trans (Nat.le_succ n) (padding_height n),hit⟩
-
 
 /-- A single successful bounded computation rules out every primary-quorum
 honest delivery before depth five, for every hiding-completable protocol on
@@ -717,16 +713,18 @@ theorem lower_bound (R : Nat → Prop) (hit : ∃ n, R n)
     exact k_of_sequential R σ 5 (0 : Fin 2) (2 : P) (3 : P)
       (F'.history.time_hered ht) (hpast t ht)
 
-
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.lower_bound' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.lower_bound' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms lower_bound
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.upper_of_none' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.upper_of_none' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upper_of_none
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.stable' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms stable
 

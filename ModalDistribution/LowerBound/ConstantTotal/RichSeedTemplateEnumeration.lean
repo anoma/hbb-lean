@@ -107,7 +107,8 @@ theorem nonempty_of_protected (L : Semifilter P) (triple : DoubleTriple L)
   apply nonempty_of_target L participants allP learners placeholder bases basis
   exact ⟨⟨placeholder,placeholder,Q,quorum,q,hq,p,hp,different⟩,learnerListed⟩
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedTemplateEnumeration.coverage' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedTemplateEnumeration.coverage' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms coverage
 

@@ -72,7 +72,8 @@ theorem compile_fast (L : Semifilter P) (triple : DoubleTriple L) (B : V → Nat
     exact SeedReady.Fast.Witness.fast_three F (T L) κTop B participants allP values allV learners anchor
       exposure stable total checks clean input unary nonempty proposer receiver a v member
 
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleFastCompiler.compile_fast' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleFastCompiler.compile_fast' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compile_fast
 

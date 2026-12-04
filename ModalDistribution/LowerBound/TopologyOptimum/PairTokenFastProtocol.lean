@@ -16,7 +16,6 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [TwoParticipants P]
 
-
 def Compatible (p : P) (h : PreHistory P (Event V)) (v : V) : Prop :=
   ∀ u, Seen p h u → u = v
 
@@ -453,15 +452,18 @@ theorem fastGuarantees (T : Topology (signature V) P) (κ : Correlation (signatu
   · rintro M rules fair everyone unique a ha v ⟨w,hw,label⟩ p
     exact ((fair.2.1 everyone).1 v ⟨w,hw,(ofEvent_iff.mp label).1⟩ unique a ha p).2
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.hidingCompletion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hidingCompletion
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correct
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.fastGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.fastGuarantees' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fastGuarantees
 

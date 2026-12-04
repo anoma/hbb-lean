@@ -220,7 +220,8 @@ theorem author_at_depth_two {s d : World P (Event V)} {p : P}
       have third := worldDepth_lt_of_accessible before
       omega
 
-/-- info: 'ModalDistribution.LowerBound.ProposalKnowledgeFootprint.exposure_quorum_hits' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ProposalKnowledgeFootprint.exposure_quorum_hits' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exposure_quorum_hits
 

@@ -181,7 +181,6 @@ theorem safe_iff_roots (templates : List (Template P V))
     rw [same] at valid
     exact each t listed v valid
 
-
 def testValues (H : Hist P V) (query fresh : V) : List V :=
   query :: fresh :: historyValues H
 
@@ -345,11 +344,13 @@ theorem check_spec (templates : List (Template P Nat))
 
 end NatPayload
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.safeCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.safeCheck_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms safeCheck_spec
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.NatPayload.check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.NatPayload.check_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms NatPayload.check_spec
 

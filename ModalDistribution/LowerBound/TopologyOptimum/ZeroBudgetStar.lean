@@ -233,7 +233,8 @@ theorem correct (κ : Correlation (signature Value) Participant) : (broadcast κ
 theorem hidingCompletion (κ : Correlation (signature Value) Participant) : (broadcast κ).HidingCompletion :=
   TopologyDepth.hidingCompletion T κ 0 ps allP vs allV
 
-theorem at_depth (κ : Correlation (signature Value) Participant) (a v : Value) (Q : Set Participant) (hQ : Q ∈ (T a).quorums)
+theorem at_depth (κ : Correlation (signature Value) Participant) (a v : Value) (Q : Set Participant)
+    (hQ : Q ∈ (T a).quorums)
     (q : Participant) (hq : q ∈ Q) (n : Nat) (hn : 2 ≤ n) :
     ∃ p ∈ Q, p ≠ q ∧ GoodExecution (broadcast κ) T κ Q p q a v n := by
   have h0 := hQ.1
@@ -246,7 +247,8 @@ theorem at_depth (κ : Correlation (signature Value) Participant) (a v : Value) 
         (hh ▸ (by decide : (2 : Participant) ≠ 0)) n hn
   · exact quorum_at_depth T κ 0 (fun _ _ h => h.1) ps allP vs allV a v Q hQ q 0 hq h0 (Ne.symm hh) n hn
 
-theorem exact (κ : Correlation (signature Value) Participant) (a v : Value) (Q : Set Participant) (hQ : Q ∈ (T a).quorums)
+theorem exact (κ : Correlation (signature Value) Participant) (a v : Value) (Q : Set Participant)
+    (hQ : Q ∈ (T a).quorums)
     (q : Participant) (hq : q ∈ Q) :
     ∃ p ∈ Q, p ≠ q ∧ GoodExecution (broadcast κ) T κ Q p q a v 2 :=
   at_depth κ a v Q hQ q hq 2 (Nat.le_refl _)

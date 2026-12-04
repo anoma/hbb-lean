@@ -129,11 +129,13 @@ theorem firstCap_eq_original
     (complete T (fromTable table) B participants allP values allV bases basis
       (ExposureProfileEnvironment.table_exposure table) stable total) bound
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimum.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimum.complete' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms complete
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimum.select_iff_realizable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimum.select_iff_realizable' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_iff_realizable
 

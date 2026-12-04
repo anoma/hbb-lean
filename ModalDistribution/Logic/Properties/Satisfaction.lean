@@ -822,7 +822,6 @@ theorem sat_diamondPast_iff_quorum_witness
 
 end DiamondMachinery
 
-
 variable {M : Model S P} {w : World P S.EventType} {φ : Formula S}
 
 theorem observedAt_iff : ObservedAt M w φ ↔ (⟪w⟫ ⊨[M] ♢ᶠ↓[[]] φ) := by

@@ -125,7 +125,8 @@ theorem triplePad_extend (Proto : Protocol Sig P σ) (E : Past → Prop)
   intro w hw _ _
   exact ⟨PaddedEcho.run T (κ E) L H2,exec2,rfl,rfl,sub w hw⟩
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.triplePad_extend' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.triplePad_extend' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms triplePad_extend
 

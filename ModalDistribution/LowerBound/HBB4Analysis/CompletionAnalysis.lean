@@ -521,7 +521,8 @@ theorem driver_no_rank_zero_extension {N : Model signature (Fin 3)}
   have hm0 := hcap hz
   omega
 
-/-- info: 'ModalDistribution.LowerBound.CompletionCounterexample.not_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CompletionCounterexample.not_completion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_completion
 

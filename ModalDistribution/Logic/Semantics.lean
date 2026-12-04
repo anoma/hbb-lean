@@ -524,7 +524,6 @@ theorem allPast
         exists_intro (M := M) (w := w)
           (body := fun v => body v) hWitness
 
-
 /-- Conjunction satisfaction unfolds to both conjuncts. -/
 @[simp] theorem and
     (M : Model S P)
@@ -737,7 +736,8 @@ theorem EndValid.imp_elim
     Sat.imp_elim (M := M) (w := ⟨p, †, M.history.val⟩)
       (φ := φ) (ψ := ψ) (hImp p) (hφ p)
 
-/-- Paper: Definition 3.4.10(3) (all-world validity □W⊨). Validity at every world whose history is a possible prefix, including final worlds. -/
+/-- Paper: Definition 3.4.10(3) (all-world validity □W⊨). Validity at every world whose history is a
+possible prefix, including final worlds. -/
 @[simp] def AllWorldValid
     (M : Model S P) (φ : Formula S) : Prop :=
   ∀ {t : World P S.EventType},
@@ -799,7 +799,6 @@ theorem active_iff_past_top
     obtain ⟨t, htMem, htPlace, -⟩ :=
       (Sat.past (M := M) (w := ⟨p, †, M.history.val⟩) (φ := ⊤ᶠ)).1 hPast
     exact ⟨t, htMem, htPlace⟩
-
 
 /-! ### Case analysis helpers for `∨ᶠ` and `∧ᶠ` -/
 

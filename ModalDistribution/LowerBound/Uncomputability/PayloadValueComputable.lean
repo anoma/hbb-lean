@@ -88,7 +88,8 @@ theorem correlationb_eq_true (p : P) (h : Past) (a b : V) :
 #guard_msgs in
 #eval correlationb 0 Scope.large.val 0 1
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.Computable.correlationb_eq_true' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.Computable.correlationb_eq_true' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correlationb_eq_true
 

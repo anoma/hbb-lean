@@ -214,7 +214,6 @@ theorem complete_repeat (T : Topology (signature V) P) (κ : Correlation (signat
   have huC := C.time_subset htC u hu
   exact (mem_filterHist.mp (hC.old u huC huA)).2
 
-
 theorem complete_repeat_env (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (N : Nat) (repeatAuthor : P) (stable : EnvironmentStable T κ N)
     (participants : List P) (allP : ∀ p, p ∈ participants)
@@ -279,11 +278,13 @@ theorem protocol_repeat_hiding (T : Topology (signature V) P) (κ : Correlation 
   exact ⟨M',rules,fair,⟨ht.trans env.1,hk.trans env.2.1,env'⟩,ht,hk,marks,sub,
     fun w hw hn => ⟨(new w hw hn).1,(new w hw hn).2.2⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Completion.complete_repeat' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Completion.complete_repeat' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Completion.complete_repeat
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.protocol_repeat_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.protocol_repeat_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_repeat_hiding
 
