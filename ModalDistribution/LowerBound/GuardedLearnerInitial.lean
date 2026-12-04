@@ -24,10 +24,6 @@ open scoped Formula PreHistory
 variable {P V : Type} [Nonempty P]
 
 omit [Nonempty P] in
-theorem normalized_subset (A H : Hist P V) (live : List P) : H.val ⊆ (normalized A H live).val :=
-  fun w hw => ObservationClosure.subset_twice _ live w ((rebase_members A H w).mpr hw)
-
-omit [Nonempty P] in
 theorem normalized_new {A H : Hist P V} {live : List P}
     {w : World P (signature V).EventType} (member : w ∈ (normalized A H live).val)
     (fresh : w ∉ H.val) : w.place ∈ live ∧ w.event = † :=

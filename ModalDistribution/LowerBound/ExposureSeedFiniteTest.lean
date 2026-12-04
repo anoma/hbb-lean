@@ -264,15 +264,33 @@ variable [DecidableEq P] [DecidableEq (W P V)]
 def liveLists (participants : List P) : List (List P) :=
   (ExposureProfileEnvironment.profiles participants).map fun mask => participants.filter mask
 
-theorem liveLists_complete (participants : List P) (allP : ∀ p, p ∈ participants)
-    (Live : Set P) : ∃ rs ∈ liveLists participants, ∀ p, p ∈ rs ↔ p ∈ Live := by
+theorem liveLists_within (participants : List P) {rs : List P} (member : rs ∈ liveLists participants) :
+    ∀ p ∈ rs, p ∈ participants := by
+  obtain ⟨mask,_,rfl⟩ := List.mem_map.mp member
+  exact fun _ hp => (List.mem_filter.mp hp).1
+
+theorem liveLists_complete_on (participants : List P) (Live : Set P)
+    (within : ∀ p ∈ Live, p ∈ participants) :
+    ∃ rs ∈ liveLists participants, ∀ p, p ∈ rs ↔ p ∈ Live := by
   classical
-  let mask : P → Bool := fun p => decide (p ∈ Live)
-  refine ⟨participants.filter mask,?_,?_⟩
-  · exact List.mem_map.mpr
-      ⟨mask,ExposureProfileEnvironment.profiles_complete participants allP mask,rfl⟩
-  · intro p
-    simp only [List.mem_filter, mask, decide_eq_true_eq, allP p, true_and]
+  let wanted : P → Bool := fun p => decide (p ∈ Live)
+  obtain ⟨mask,member,matching⟩ := ExposureProfileEnvironment.profiles_complete_on participants wanted
+  refine ⟨participants.filter mask,List.mem_map.mpr ⟨mask,member,rfl⟩,?_⟩
+  intro p
+  constructor
+  · intro inside
+    obtain ⟨listed,yes⟩ := List.mem_filter.mp inside
+    rw [matching p listed] at yes
+    exact of_decide_eq_true yes
+  · intro inside
+    apply List.mem_filter.mpr
+    refine ⟨within p inside,?_⟩
+    rw [matching p (within p inside)]
+    exact decide_eq_true inside
+
+theorem liveLists_complete (participants : List P) (allP : ∀ p, p ∈ participants)
+    (Live : Set P) : ∃ rs ∈ liveLists participants, ∀ p, p ∈ rs ↔ p ∈ Live :=
+  liveLists_complete_on participants Live (fun p _ => allP p)
 
 def happyBases (F : H P V) (participants : List P) (values : List V) : List (H P V) :=
   cuts F ++ (cuts F).flatMap fun E => (cuts F).flatMap fun A =>

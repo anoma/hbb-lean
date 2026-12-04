@@ -18,7 +18,7 @@ open ExposureProfileEnvironment (QuorumBasis)
 open RichSeedFamilySafety (Template)
 open PayloadEnumerationObstruction (eventValues historyValues)
 open SeedReady (readyAtom)
-open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert CanFast)
+open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert)
 open SeedReady.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec
   certificateCheck certificateCheck_spec)
 open SeedReady.Fast.Executable (fastCheck fastCheck_spec initialCheck initialCheck_spec)

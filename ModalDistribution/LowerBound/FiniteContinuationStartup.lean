@@ -30,13 +30,6 @@ local instance : DecidableEq (World P (signature V).EventType) :=
 abbrev Hist (P V : Type) := History P (signature V).EventType
 
 omit [Nonempty P] [DecidableEq P] [DecidableEq V] in
-theorem normalized_subset (A H : Hist P V) (live : List P) :
-    H.val ⊆ (normalized A H live).val := by
-  intro w hw
-  exact ObservationClosure.subset_layer _ live w
-    (ObservationClosure.subset_layer _ live w ((rebase_members A H w).mpr hw))
-
-omit [Nonempty P] [DecidableEq P] [DecidableEq V] in
 theorem normalized_sequential (A H : Hist P V) (live : List P) {p : P}
     (seq : isSequential p H.val) : isSequential p (normalized A H live).val := by
   apply ObservationClosure.sequential_twice_iff.mpr

@@ -16,7 +16,6 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P] [TwoParticipants P]
 
-abbrev CanFast := HubFast.CanFast (P := P) (V := V)
 
 def Compatible (p : P) (h : PreHistory P (Event V)) (v : V) : Prop :=
   ∀ u, Seen p h u → u = v
@@ -32,7 +31,7 @@ def Rules (ls : List V) (H : H P V) : Prop :=
     (∃ v, w.event = .some ⟨.propose,[v]⟩) ∨
     (∃ v, w.event = .some ⟨.echo,[v]⟩ ∧ CanEcho w.place w.time v) ∨
     (∃ l v, w.event = .some ⟨.deliverSlow,[l,v]⟩ ∧ l ∈ ls ∧ CanSlow w.place w.time v) ∨
-    ∃ l v, w.event = .some ⟨.deliverFast,[l,v]⟩ ∧ l ∈ ls ∧ CanFast w.time v
+    ∃ l v, w.event = .some ⟨.deliverFast,[l,v]⟩ ∧ l ∈ ls ∧ HubFast.CanFast w.time v
 
 omit [Nonempty P] in
 theorem echo_rule {ls : List V} {H : H P V} (hr : Rules ls H)
@@ -59,7 +58,7 @@ theorem slow_rule {ls : List V} {H : H P V} (hr : Rules ls H)
 omit [Nonempty P] in
 theorem fast_rule {ls : List V} {H : H P V} (hr : Rules ls H)
     {w} (hw : w ∈ H.val) {l v : V} (he : w.event = .some ⟨.deliverFast,[l,v]⟩) :
-    l ∈ ls ∧ CanFast w.time v := by
+    l ∈ ls ∧ HubFast.CanFast w.time v := by
   rcases hr w hw _ he with ⟨u,hu⟩ | ⟨u,hu,_⟩ | ⟨k,u,hu,_⟩ | ⟨k,u,hu,h⟩
   · cases he.symm.trans hu
   · cases he.symm.trans hu
@@ -146,7 +145,7 @@ def Qualified (ls : List V) : Action V → Prop
 def Permitted (p : P) (h : PreHistory P (Event V)) : Action V → Prop
   | .echo v => CanEcho p h v
   | .slow _ v => CanSlow p h v
-  | .fast _ v => CanFast h v
+  | .fast _ v => HubFast.CanFast h v
 
 def ActionPresent (H : H P V) (x : P × Action V) : Prop :=
   ∃ w ∈ H.val, w.place = x.1 ∧ w.event = .some x.2.atom
@@ -333,7 +332,7 @@ theorem complete (T : Topology (signature V) P) (κ : Correlation (signature V) 
   · intro p hp t ht htp a ha v hfast
     have hp' := (PaddedEcho.run_live T κ Live F (finalWorld N p)).mp hp
     have htL : t.place ∈ Live := htp ▸ hp'
-    have can : CanFast H.val v := by
+    have can : HubFast.CanFast H.val v := by
       intro q hq
       have hqC : isSequential q C.val := ObservationClosure.sequential_twice_iff.mpr hq
       have hqt : isSequential q t.time := isSequential_of_events_in

@@ -47,9 +47,9 @@ def fastCheck (participants : List P) (h : PreHistory P (signature V).EventType)
 omit [Nonempty P] in
 theorem fastCheck_spec (participants : List P) (allP : ∀ p, p ∈ participants)
     (h : PreHistory P (signature V).EventType) (v : V) :
-    fastCheck participants h v = true ↔ CanFast h v := by
+    fastCheck participants h v = true ↔ HubFast.CanFast h v := by
   simp only [fastCheck,decide_eq_true_eq,HubFast.Executable.sequentialCheck_spec,
-    HubFast.Executable.ownEchoCheck_spec,CanFast,HubFast.CanFast]
+    HubFast.Executable.ownEchoCheck_spec,HubFast.CanFast,HubFast.CanFast]
   exact ⟨fun guard p => guard p (allP p),fun guard p _ => guard p⟩
 
 def initialCheck (w : W P V) : Bool :=

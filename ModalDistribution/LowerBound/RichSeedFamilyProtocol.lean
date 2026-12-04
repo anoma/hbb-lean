@@ -192,7 +192,7 @@ theorem fast_rule
     (rules : Rules templates T₀ B learners anchor H)
     {w : W P V} (member : w ∈ H.val) {a v : V}
     (label : w.event = .some ⟨.deliverFast,[a,v]⟩) :
-    a ∈ learners ∧ SeedReady.Fast.CanFast w.time v := by
+    a ∈ learners ∧ HubFast.CanFast w.time v := by
   cases rules w member _ label with
   | seed old =>
     obtain ⟨t,_,u,present⟩ := (RichSeedFamilySafety.family_member templates w).mp old

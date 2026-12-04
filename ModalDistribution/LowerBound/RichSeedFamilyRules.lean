@@ -18,7 +18,7 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open ExposureSeedProjection ExposureSeedExtension
 open RichSeedFamilySafety (Template family)
 open SeedReady (readyAtom)
-open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert CanFast)
+open SeedReady.Fast (echoAtom startupAtom EchoNE AnyEchoCert)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] [DecidableEq P]
@@ -43,7 +43,7 @@ inductive Step (templates : List (Template P V))
       (deep : 3 < worldDepth w) (member : a ∈ learners)
       (cert : HBB4.HasCert T a w (readyAtom 2 v))
   | fast (a v : V) (label : w.event = .some ⟨.deliverFast,[a,v]⟩)
-      (member : a ∈ learners) (guard : CanFast w.time v)
+      (member : a ∈ learners) (guard : HubFast.CanFast w.time v)
   | startup (label : w.event = .some (startupAtom 2)) (initial : w.time = emptyHist.val)
 
 def Rules (templates : List (Template P V))

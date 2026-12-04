@@ -310,7 +310,7 @@ theorem terminal_from_sealed
       have readies := readyEvery ⟨b,member,key,R,hR,fun r hr => echoes r (rLive hr)⟩
       intro p live
       exact finish member key ⟨R,hR,rLive⟩ readies p ((frame.marks p _).mp live)
-  have fastFinish {a v : V} (member : a ∈ learners) (guard : CanFast H.val v)
+  have fastFinish {a v : V} (member : a ∈ learners) (guard : HubFast.CanFast H.val v)
       {p : P} (live : p ∈ Live) : OccursAt N p ((symbols 0).deliverFast a v) := by
     obtain ⟨w,hw,author,label⟩ := sat p live _
       (fast_mem tag code.classes learners values member (allV v)) (.fast a v rfl member guard)

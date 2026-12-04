@@ -6,7 +6,7 @@ import ModalDistribution.LowerBound.SeedReadyFastRules
 The original correlation program and environment are retained. The finite
 class code describes correlation only on histories admitted by that original
 environment. Each class has separate private echo and ready labels. Public
-echoes use the original HBB4C symbol and guard fast delivery by `CanFast`.
+echoes use the original HBB4C symbol and guard fast delivery by `HubFast.CanFast`.
 Private echoes respect prior public echoes; public echoes respect prior
 echoes from every class. Exact seed tuples retain their original permissions.
 Learners with empty correlation rows may deliver any observed proposal directly.
@@ -25,7 +25,6 @@ open scoped Formula PreHistory
 variable {P V : Type} [Nonempty P]
 
 abbrev Clean := SeedReady.Fast.Clean (P := P) (V := V)
-abbrev CanFast := HubFast.CanFast (P := P) (V := V)
 abbrev startupAtom := SeedReady.Fast.startupAtom (V := V)
 
 def PublicNE (w : World P (signature V).EventType) (v : V) : Prop :=
@@ -61,7 +60,7 @@ inductive Step (F : History P (signature V).EventType)
       (safe : ∀ b ∈ learners, Safe F ⟨w.time,past⟩ T κ B b v)
       (ne : PublicEchoNE tag code w v)
   | fast (a v : V) (label : w.event = .some ⟨.deliverFast,[a,v]⟩)
-      (member : a ∈ learners) (guard : CanFast w.time v)
+      (member : a ∈ learners) (guard : HubFast.CanFast w.time v)
   | startup (label : w.event = .some (startupAtom tag)) (initial : w.time = emptyHist.val)
 
 def Rules (F : History P (signature V).EventType)

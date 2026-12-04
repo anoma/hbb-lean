@@ -149,7 +149,7 @@ def canFastCheck (h : PreHistory P (Event V)) (v : V) : Bool :=
 
 omit [Nonempty P] in
 theorem canFastCheck_spec (h : PreHistory P (Event V)) (v : V) :
-    canFastCheck h v = true ↔ CanFast h v := by
+    canFastCheck h v = true ↔ HubFast.CanFast h v := by
   exact SeedReady.Fast.Executable.fastCheck_spec ps allP h v
 
 def stepCheck (learners : List V) (w : W P V) : Bool :=
@@ -167,7 +167,7 @@ theorem stepCheck_spec (learners : List V) (w : W P V) :
       (∃ v, w.event = .some ⟨.propose,[v]⟩) ∨
       (∃ v, w.event = .some ⟨.echo,[v]⟩ ∧ CanEcho w.place w.time v) ∨
       (∃ a v, w.event = .some ⟨.deliverSlow,[a,v]⟩ ∧ a ∈ learners ∧ CanSlow w.place w.time v) ∨
-      ∃ a v, w.event = .some ⟨.deliverFast,[a,v]⟩ ∧ a ∈ learners ∧ CanFast w.time v := by
+      ∃ a v, w.event = .some ⟨.deliverFast,[a,v]⟩ ∧ a ∈ learners ∧ HubFast.CanFast w.time v := by
   simp only [stepCheck,Bool.or_eq_true,decide_eq_true_eq,labelCheck_spec,
     canEchoCheck_spec,canSlowCheck_spec,canFastCheck_spec]
   constructor

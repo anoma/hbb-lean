@@ -14,6 +14,7 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open HBB4.FrozenRecovery (Band)
+open ExposureSeedFiniteTest (liveLists liveLists_within liveLists_complete_on)
 open HBB4.FrozenRecovery.Concrete (View view Matches Seen Own Cert signs Code)
 open ExposureProfileEnvironment (Table QuorumBasis fromTable rowCheck)
 open SeedReady.Executable (labelCheck labelCheck_spec proposedCheck proposedCheck_spec)
@@ -122,7 +123,7 @@ def HandoffSem (T : Topology (signature V) P) (B : V → Nat)
 def handoffCheck (values : List V) (bases : V → List (List P)) (B : V → Nat) (tag : Nat)
     (rootCheck : V → V → W P V → Bool) (h : PreHistory P (signature V).EventType)
     (mask : Mask V) (v : V) : Bool :=
-  (subLists h.toList).any fun reports =>
+  (liveLists h.toList).any fun reports =>
     decide ((∀ t ∈ reports, labelCheck t (sealAtom values tag mask) = true) ∧
       (∃ a ∈ values, mask a = true ∧ signsCheck bases reports a (fun _ => true) = true) ∧
       (reportedCheck values B rootCheck mask reports .high v = true ∨
@@ -148,7 +149,7 @@ theorem handoffCheck_spec (T : Topology (signature V) P)
     refine ⟨fun w => w ∈ reports,?_,?_,?_⟩
     · intro t member
       have label := seals t member
-      refine ⟨⟨mem_toList.mp (subLists_within h.toList listed t member),?_⟩,label⟩
+      refine ⟨⟨mem_toList.mp (liveLists_within h.toList listed t member),?_⟩,label⟩
       rw [label]
       exact fun impossible => nomatch impossible
     · obtain ⟨a,_,inside,signed⟩ := quorum
@@ -157,7 +158,7 @@ theorem handoffCheck_spec (T : Topology (signature V) P)
       · exact Or.inl high
       · exact Or.inr ⟨fun u => none u (allV u),direct⟩
   · rintro ⟨reports,seals,quorum,priority⟩
-    obtain ⟨listed,member,same⟩ := subLists_complete h.toList reports
+    obtain ⟨listed,member,same⟩ := liveLists_complete_on h.toList reports
       (fun t ht => mem_toList.mpr (seals t ht).1.1)
     have equal : (fun w => w ∈ listed) = reports := funext fun w => propext (same w)
     refine ⟨listed,member,?_,?_,?_⟩

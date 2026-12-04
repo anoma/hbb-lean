@@ -65,7 +65,7 @@ theorem fast_rule
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
     (clean : Clean F) (rules : Rules F T κ B learners code tag H)
     {w : World P (signature V).EventType} (mem : w ∈ H.val) {a v : V}
-    (label : w.event = .some ⟨.deliverFast,[a,v]⟩) : a ∈ learners ∧ CanFast w.time v := by
+    (label : w.event = .some ⟨.deliverFast,[a,v]⟩) : a ∈ learners ∧ HubFast.CanFast w.time v := by
   cases rules w mem _ label with
   | seed old => exact ((clean w old).2 a v label).elim
   | proposal u prop => cases label.symm.trans prop

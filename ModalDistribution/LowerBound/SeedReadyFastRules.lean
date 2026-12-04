@@ -42,7 +42,6 @@ theorem clean_of_alphabet
   · intro a v label
     exact FiniteSeedLabels.alphabet_no_fast values bound a v (label ▸ listed w hw)
 
-abbrev CanFast := HubFast.CanFast (P := P) (V := V)
 
 def Fresh (F : History P (signature V).EventType) (tag : Nat) : Prop :=
   ∀ w ∈ F.val, ∀ v : V,
@@ -81,7 +80,7 @@ inductive Step (F : History P (signature V).EventType)
       (member : a ∈ learners)
       (cert : HBB4.HasCert T a w (readyAtom tag v))
   | fast (a v : V) (label : w.event = .some ⟨.deliverFast,[a,v]⟩)
-      (member : a ∈ learners) (guard : CanFast w.time v)
+      (member : a ∈ learners) (guard : HubFast.CanFast w.time v)
   | startup (label : w.event = .some (startupAtom tag)) (initial : w.time = emptyHist.val)
 
 def Rules (F : History P (signature V).EventType)
@@ -175,7 +174,7 @@ theorem fast_rule
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {anchor : V} {tag : Nat}
     (clean : Clean F) (rules : Rules F T κ B learners anchor tag H)
     {w : World P (signature V).EventType} (mem : w ∈ H.val) {a v : V}
-    (label : w.event = .some ⟨.deliverFast,[a,v]⟩) : a ∈ learners ∧ CanFast w.time v := by
+    (label : w.event = .some ⟨.deliverFast,[a,v]⟩) : a ∈ learners ∧ HubFast.CanFast w.time v := by
   cases rules w mem _ label with
   | seed old => exact ((clean w old).2 a v label).elim
   | proposal u prop => cases label.symm.trans prop

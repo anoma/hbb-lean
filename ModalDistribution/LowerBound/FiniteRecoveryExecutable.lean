@@ -53,38 +53,6 @@ theorem masks_complete (values : List V) (allV : ∀ v, v ∈ values) (C : Set V
   change decide (v ∈ C) = true ↔ v ∈ C
   exact Iff.of_eq (decide_eq_true_eq (p := v ∈ C))
 
-section Subsets
-
-variable [DecidableEq α]
-
-def subLists (xs : List α) : List (List α) :=
-  (ExposureProfileEnvironment.profiles xs).map fun mask => xs.filter mask
-
-theorem subLists_within (xs : List α) {ys : List α} (member : ys ∈ subLists xs) :
-    ∀ y ∈ ys, y ∈ xs := by
-  obtain ⟨mask,_,rfl⟩ := List.mem_map.mp member
-  exact fun _ hy => (List.mem_filter.mp hy).1
-
-theorem subLists_complete (xs : List α) (C : Set α) (within : ∀ x ∈ C, x ∈ xs) :
-    ∃ ys ∈ subLists xs, ∀ x, x ∈ ys ↔ x ∈ C := by
-  classical
-  let wanted : α → Bool := fun x => decide (x ∈ C)
-  obtain ⟨mask,member,matching⟩ := ExposureProfileEnvironment.profiles_complete_on xs wanted
-  refine ⟨xs.filter mask,List.mem_map.mpr ⟨mask,member,rfl⟩,?_⟩
-  intro x
-  constructor
-  · intro inside
-    obtain ⟨listed,yes⟩ := List.mem_filter.mp inside
-    rw [matching x listed] at yes
-    exact of_decide_eq_true yes
-  · intro inside
-    apply List.mem_filter.mpr
-    refine ⟨within x inside,?_⟩
-    rw [matching x (within x inside)]
-    exact decide_eq_true inside
-
-end Subsets
-
 variable [DecidableEq P]
 local instance : DecidableEq (World P (signature V).EventType) :=
   ExposureSeedFiniteTest.Executable.worldDecidableEq

@@ -109,7 +109,7 @@ theorem arguments_of_completed
     obtain ⟨e,he,_,el⟩ := cert q hq
     exact echoMember (N.history.time_subset member e he) el
   have fastMember {w : World P (signature V).EventType} {v : V}
-      (member : w ∈ N.history.val) (guard : CanFast w.time v) : v ∈ values := by
+      (member : w ∈ N.history.val) (guard : HubFast.CanFast w.time v) : v ∈ values := by
     obtain ⟨Q,hQ⟩ := (T anchor).nonempty
     obtain ⟨q,_,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
     have seqPast : isSequential q w.time := isSequential_of_events_in

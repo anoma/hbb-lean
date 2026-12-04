@@ -298,6 +298,9 @@ def normalized (F H : History P E) (ps : List P) : History P E := twice (rebase 
 theorem rebase_members (F H : History P E) (w : World P E) :
     w ∈ (rebase F H).val ↔ w ∈ H.val := mem_padded H _ w
 
+theorem normalized_subset (F H : History P E) (ps : List P) : H.val ⊆ (normalized F H ps).val :=
+  fun w hw => ObservationClosure.subset_twice _ ps w ((rebase_members F H w).mpr hw)
+
 theorem rebase_fresh (F H : History P E) (nonempty : ∃ w, w ∈ H.val) (p : P) :
     tick (rebase F H) p ∉ F.val := by
   intro seed
