@@ -185,11 +185,7 @@ theorem terminal_from_sealed
     have sH : s ∈ H.val := ObservationClosure.twice_atom_original
       (C.time_subset eC s hs) (ofEvent_iff.mp ls).1
     have prop : PaddedEcho.Proposed H.val v := ⟨s,sH,(ofEvent_iff.mp ls).1⟩
-    obtain ⟨u,_,one⟩ := unique
-    have valueV := one v ⟨s,hN s sH,ofEvent_iff.mpr ⟨(ofEvent_iff.mp ls).1,hN s sH⟩⟩
-    have onlyProps : ∀ w ∈ H.val, ∀ t : V, w.event = .some ⟨.propose,[t]⟩ → t = v := by
-      intro w hw t label
-      exact (one t ⟨w,hN w hw,ofEvent_iff.mpr ⟨label,hN w hw⟩⟩).trans valueV.symm
+    have onlyProps := frame.only_proposal unique sH (ofEvent_iff.mp ls).1
     cases key : code.key b with
     | none =>
         intro p live
@@ -340,12 +336,9 @@ theorem terminal_from_sealed
     have everyone (q : P) : q ∈ Live := (frame.marks q _).mp (allLive q)
     obtain ⟨s,hs,sl⟩ := proposed
     have label := (ofEvent_iff.mp sl).1
-    have prop : PaddedEcho.Proposed H.val v := ⟨s,frame.liveAtom s hs (everyone s.place) _ label,label⟩
-    obtain ⟨u,_,one⟩ := unique
-    have valueV := one v ⟨s,hs,sl⟩
-    have onlyProps : ∀ w ∈ H.val, ∀ t : V, w.event = .some ⟨.propose,[t]⟩ → t = v := by
-      intro w hw t lab
-      exact (one t ⟨w,hN w hw,ofEvent_iff.mpr ⟨lab,hN w hw⟩⟩).trans valueV.symm
+    have sH := frame.liveAtom s hs (everyone s.place) _ label
+    have prop : PaddedEcho.Proposed H.val v := ⟨s,sH,label⟩
+    have onlyProps := frame.only_proposal unique sH label
     have safeEvery : ∀ b ∈ learners, Safe F H T κ B b v := by
       intro b hb
       obtain ⟨Q,hQ⟩ := (T b).nonempty

@@ -129,11 +129,7 @@ theorem terminal_from_sealed
     have sH : s ∈ H.val := ObservationClosure.twice_atom_original
       ((ObservationClosure.twice H ps).time_subset eC s hs) (ofEvent_iff.mp ls).1
     have prop : PaddedEcho.Proposed H.val v := ⟨s,sH,(ofEvent_iff.mp ls).1⟩
-    obtain ⟨u,_,one⟩ := unique
-    have valueV := one v ⟨s,hN s sH,ofEvent_iff.mpr ⟨(ofEvent_iff.mp ls).1,hN s sH⟩⟩
-    have onlyProps : ∀ w ∈ H.val, ∀ t : V, w.event = .some ⟨.propose,[t]⟩ → t = v := by
-      intro w hw t label
-      exact (one t ⟨w,hN w hw,ofEvent_iff.mpr ⟨label,hN w hw⟩⟩).trans valueV.symm
+    have onlyProps := frame.only_proposal unique sH (ofEvent_iff.mp ls).1
     have safeB := ExposureSeedFiniteTest.happy_of_checks T κ B exposure stable F participants allP
       values allV learners checks H Live good.seals member frame.saturatedValid
       frame.saturatedSequential ⟨Q,hQ,qLive⟩ onlyProps prop

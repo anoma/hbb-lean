@@ -507,6 +507,23 @@ theorem terminal_facts
       · exact Or.inr start
       · exact ((good.newOnly w prior start).2 v label).elim
 
+/-- With unique proposals in the terminal model, every proposal of the
+saturated history carries the value of any one of them. -/
+theorem Terminal.only_proposal
+    {Step : W P V → Prop} {F Old Start K : H P V}
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {Live : Set P} {ps : List P}
+    (frame : Terminal Step F Old Start K T κ B Live ps)
+    (unique : UniqueOccurrence (terminal T κ Live Old K ps) (symbols 0).toBase.propose)
+    {s : W P V} (hs : s ∈ K.val) {v : V} (label : s.event = .some ⟨.propose,[v]⟩) :
+    ∀ w ∈ K.val, ∀ t : V, w.event = .some ⟨.propose,[t]⟩ → t = v := by
+  obtain ⟨_,_,one⟩ := unique
+  have sN := frame.saturated s hs
+  have value := one v ⟨s,sN,ofEvent_iff.mpr ⟨label,sN⟩⟩
+  intro w hw t lab
+  have wN := frame.saturated w hw
+  exact (one t ⟨w,wN,ofEvent_iff.mpr ⟨lab,wN⟩⟩).trans value.symm
+
 variable [DecidableEq P] [DecidableEq (W P V)]
 
 /-- An early seed delivery in the terminal model was already old, and the

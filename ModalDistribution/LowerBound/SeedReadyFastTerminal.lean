@@ -259,12 +259,8 @@ theorem terminal_from_sealed
       (unique : UniqueOccurrence N (symbols 0).toBase.propose)
       (prop : PaddedEcho.Proposed H.val v) :
       ∀ p ∈ Live, Present H p (echoAtom tag v) := by
-    obtain ⟨u,_,one⟩ := unique
     obtain ⟨s,hs,sl⟩ := prop
-    have valueV := one v ⟨s,hN s hs,ofEvent_iff.mpr ⟨sl,hN s hs⟩⟩
-    have onlyProps : ∀ w ∈ H.val, ∀ t : V, w.event = .some ⟨.propose,[t]⟩ → t = v := by
-      intro w hw t label
-      exact (one t ⟨w,hN w hw,ofEvent_iff.mpr ⟨label,hN w hw⟩⟩).trans valueV.symm
+    have onlyProps := frame.only_proposal unique hs sl
     have safeB := happy_of_checks_mem T κ B exposure stable F participants allP
       values learners checks H Live good.seals member (good.inputs s hs v sl) frame.saturatedValid
       frame.saturatedSequential quorum onlyProps ⟨s,hs,sl⟩
