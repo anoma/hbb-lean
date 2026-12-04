@@ -11,7 +11,8 @@ namespace ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Progress
 open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound.BudgetDepth.Rounds
-open HeterogeneousRecovery.Pooled.Progress (Live here SharedTag)
+open HeterogeneousRecovery.Concrete.Progress (Live)
+open HeterogeneousRecovery.Pooled.Progress (here SharedTag)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {code : Code V} {r : Nat} {M : Model (signature V) P}

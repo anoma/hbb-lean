@@ -30,13 +30,13 @@ structure FastGuarantees (Proto : Protocol (signature V) P (symbols r).toBase)
   cascade : ∀ M ∈ Proto.executions, Proto.env M → Proto.fair M → ∀ a b v, b ∈ Λ →
     (∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b) →
     (⊨[M] (symbols r).seqQuorum a) →
-    (∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Progress.Live r M q) →
+    (∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Concrete.Progress.Live r M q) →
     Occurs M ((symbols r).deliverFast a v) →
-    ∀ p, Progress.Live r M p → OccursAt M p ((symbols r).deliverSlow b v)
-  forward : ∀ M, Proto.fair M → ∀ p, Progress.Live r M p →
+    ∀ p, Concrete.Progress.Live r M p → OccursAt M p ((symbols r).deliverSlow b v)
+  forward : ∀ M, Proto.fair M → ∀ p, Concrete.Progress.Live r M p →
     ∀ t ∈ M.history.val, t.place = p → ∀ a ∈ Λ, ∀ v,
     (⟪t⟫ ⊨[M] (symbols r).seqEchoes v) → OccursAt M p ((symbols r).deliverFast a v)
-  happy : ∀ M ∈ Proto.executions, Proto.fair M → (∀ p, Progress.Live r M p) →
+  happy : ∀ M ∈ Proto.executions, Proto.fair M → (∀ p, Concrete.Progress.Live r M p) →
     UniqueOccurrence M (symbols r).propose → ∀ a ∈ Λ, ∀ v,
     Occurs M ((symbols r).propose v) → ∀ p, OccursAt M p ((symbols r).deliverFast a v)
 
@@ -82,22 +82,22 @@ theorem livenessTwoFast (hb : Executions code r M) (he : Env (budgetSymbols code
     {a b v : V} (good : b ∈ code.targets)
     (hc : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
     (hsafe : ⊨[M] (symbols r).seqQuorum a)
-    (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Progress.Live r M q)
+    (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Concrete.Progress.Live r M q)
     (hv : Occurs M ((symbols r).deliverFast a v))
-    {p : P} (hp : Progress.Live r M p) :
+    {p : P} (hp : Concrete.Progress.Live r M p) :
     OccursAt M p ((symbols r).deliverSlow b v) :=
   Pooled.livenessTwoFast (projected_execution hb) (restrictModel_envBudget code.targets he)
     (projected_fair hf) bound good (fun p => ⟨fast_target hb hv,good,hc p⟩)
     (projected_seqQuorum hsafe) hQ hv hp
 
-theorem fast_forward (hf : Fair code r M) {p : P} (hp : Progress.Live r M p)
+theorem fast_forward (hf : Fair code r M) {p : P} (hp : Concrete.Progress.Live r M p)
     {t : World P (signature V).EventType} (ht : t ∈ M.history.val) (htp : t.place = p)
     {a v : V} (ha : a ∈ code.targets) (hE : ⟪t⟫ ⊨[M] (symbols r).seqEchoes v) :
     OccursAt M p ((symbols r).deliverFast a v) :=
   Pooled.fast_forward (projected_fair hf) hp ht htp ha hE
 
 theorem livenessFast (hb : Executions code r M) (hf : Fair code r M)
-    (hAll : ∀ p : P, Progress.Live r M p) {a v : V} (ha : a ∈ code.targets)
+    (hAll : ∀ p : P, Concrete.Progress.Live r M p) {a v : V} (ha : a ∈ code.targets)
     (hUnique : UniqueOccurrence M (symbols r).propose)
     (hProposed : Occurs M ((symbols r).propose v)) (p : P) :
     OccursAt M p ((symbols r).deliverFast a v) :=

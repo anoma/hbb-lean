@@ -305,7 +305,7 @@ theorem livenessTwo (bound : ∀ b, code.rank b ≤ r) (hb : Executions code r M
   obtain ⟨d,hd,hE⟩ := hdel
   have perm := permitted_of_matches (hb d hd) (a := .deliver a v) (ofEvent_iff.mp hE).1
   rcases perm with ⟨band,U,hU,hsg⟩ | ⟨C,ha,⟨l,hseen⟩,k,hk,U,hU,hsg⟩
-  · have source : GlobalCert M code band a v := by
+  · have source : GlobalCert M code.rank band a v := by
       refine ⟨U,hU,fun q hq => ?_⟩
       obtain ⟨u,hp,hu,hs⟩ := hsg q hq
       exact ⟨u,hp,M.history.time_subset hd u hu.1,hs⟩

@@ -97,13 +97,12 @@ def ExecutionStable (code : Code V) (T : Topology (signature V) P)
 
 namespace Completion
 
+open HeterogeneousRecovery.Concrete.Completion (run)
+
 variable (code : Code V) (T : Topology (signature V) P)
     (κ : Correlation (signature V) P) (r : Nat)
     (M₀ : Model (signature V) P) (Live : Set P)
     (Vis : Set (World P (signature V).EventType))
-
-def run (H : History P (signature V).EventType) : Model (signature V) P :=
-  PaddedEcho.run T κ Live (unionHist M₀.history H)
 
 def Eligible (H : History P (signature V).EventType) (p : P) (a : Action V r) : Prop :=
   p ∈ Live ∧ Qualified code a ∧ Enabled code T p (view (restrictCorr code.targets κ) p H.val) a
@@ -346,7 +345,7 @@ theorem completionOfExecutionStable (code : Code V) (T : Topology (signature V) 
     apply hsat (p, a) _ ha
     exact List.mem_flatMap.mpr ⟨p, (hps p).mpr ha.1, List.mem_map.mpr
       ⟨a, mem_actions hlearners ha.2.1 (by
-        let N := Completion.run T κ M₀ Live H
+        let N := HeterogeneousRecovery.Concrete.Completion.run T κ M₀ Live H
         let I := restrictModel code.targets N
         have incl : H.val ⊆ I.history.val := fun t ht => mem_unionHist.mpr (Or.inr ht)
         apply permitted_value (projected_execution hg.executions)
@@ -363,7 +362,7 @@ theorem completionOfExecutionStable (code : Code V) (T : Topology (signature V) 
           rcases mem_unionHist.mp hw with hold | hH
           · exact hold
           · exact Classical.byContradiction (fun hold => (hg.newOnly w hH hold).2 v hprop)), rfl⟩⟩)
-  refine ⟨Completion.run T κ M₀ Live H, hg.executions, hf, hg.environment, he.2.1.symm,
+  refine ⟨HeterogeneousRecovery.Concrete.Completion.run T κ M₀ Live H, hg.executions, hf, hg.environment, he.2.1.symm,
     (PaddedEcho.run_corr T κ Live _).trans he.2.2.symm,
     fun p h => PaddedEcho.run_live T κ Live _ (p, †, h),
     fun t ht => mem_unionHist.mpr (Or.inl ht), ?_⟩

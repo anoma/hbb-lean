@@ -39,12 +39,7 @@ theorem protocol_correct (code : Code V) (T : Topology (signature V) P)
 The original fast-delivery symbol is never permitted. -/
 theorem no_fast {code : Code V} {r : Nat} {M : Model (signature V) P}
     (hb : Executions code r M) {w : World P (signature V).EventType}
-    (hw : w ∈ M.history.val) (a v : V) : w.event ≠ .some ⟨.deliverFast, [a,v]⟩ := by
-  intro he
-  rcases hb w hw with hn | ⟨u,hp⟩ | ⟨act,ha,_⟩
-  · rw [he] at hn; cases hn
-  · rw [he] at hp; cases hp
-  · have h := MaybeEvent.some.inj (ha.symm.trans he)
-    cases act <;> simp [Action.atom] at h
+    (hw : w ∈ M.history.val) (a v : V) : w.event ≠ .some ⟨.deliverFast, [a,v]⟩ :=
+  HeterogeneousRecovery.Concrete.no_fast hb hw a v
 
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete

@@ -9,6 +9,7 @@ open ModalDistribution.Logic ModalDistribution.Logic.Formula
 open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open BudgetDepth.Rounds (signature symbols)
 open FrozenRecovery.Concrete (Matches safeSymbols safeModel)
+open HeterogeneousRecovery.Concrete (Support reportValue)
 open scoped Formula PreHistory
 open FrozenRecovery.Pooled (Action HasValue seen_iff own_iff)
 

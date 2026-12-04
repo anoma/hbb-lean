@@ -138,7 +138,7 @@ theorem agreementFast (hb : Executions code r M) (he : Env (budgetSymbols code r
 
 /-- A historical fast permission at any own actual world remains a terminal
 permission, so it incurs the original fast-delivery obligation. -/
-theorem fast_forward (hf : Fair code r M) {p : P} (hp : Progress.Live r M p)
+theorem fast_forward (hf : Fair code r M) {p : P} (hp : Concrete.Progress.Live r M p)
     {t : World P (signature V).EventType} (ht : t ∈ M.history.val) (htp : t.place = p)
     {a v : V} (ha : a ∈ code.targets) (hE : ⟪t⟫ ⊨[M] (symbols r).seqEchoes v) :
     OccursAt M p ((symbols r).deliverFast a v) := by
@@ -160,12 +160,12 @@ theorem livenessTwoFast (hb : Executions code r M) (he : Env (budgetSymbols code
     {a b v : V} (good : b ∈ code.targets)
     (hc : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
     (hsafe : ⊨[M] (symbols r).seqQuorum a)
-    (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Progress.Live r M q)
+    (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Concrete.Progress.Live r M q)
     (hv : Occurs M ((symbols r).deliverFast a v))
-    {p : P} (hp : Progress.Live r M p) :
+    {p : P} (hp : Concrete.Progress.Live r M p) :
     OccursAt M p ((symbols r).deliverSlow b v) := by
   obtain ⟨Q,hQ,hl⟩ := hQ
-  have echo (q : P) (hq : Progress.Live r M q) :
+  have echo (q : P) (hq : Concrete.Progress.Live r M q) :
       OccursAt M q (Formula.ofEvent ⟨.echo,[v]⟩) := by
     have seq : isSequential q M.history.val :=
       thyLive_liveSeq hf.1 (t := finalWorld M q) (PreHistory.happensBeforeEq_refl _) hq
@@ -201,7 +201,7 @@ theorem livenessTwoFast (hb : Executions code r M) (he : Env (budgetSymbols code
     exact Or.inl (Progress.live_quorum_cert hf (hl q hq) hQ hl (fun z hz => echo z (hl z hz)))
 
 theorem everyone_echoes (hb : Executions code r M) (hf : Fair code r M)
-    (hAll : ∀ p : P, Progress.Live r M p) {v : V}
+    (hAll : ∀ p : P, Concrete.Progress.Live r M p) {v : V}
     (hUnique : UniqueOccurrence M (symbols r).propose)
     (hProposed : Occurs M ((symbols r).propose v)) (q : P) :
     OccursAt M q (Formula.ofEvent ⟨.echo,[v]⟩) := by
@@ -226,7 +226,7 @@ theorem everyone_echoes (hb : Executions code r M) (hf : Fair code r M)
 /-- The original all-live, unique-value fast liveness follows from the empty
 learner-list instance of the unchanged Knowledge-box scheme. -/
 theorem livenessFast (hb : Executions code r M) (hf : Fair code r M)
-    (hAll : ∀ p : P, Progress.Live r M p) {a v : V} (ha : a ∈ code.targets)
+    (hAll : ∀ p : P, Concrete.Progress.Live r M p) {a v : V} (ha : a ∈ code.targets)
     (hUnique : UniqueOccurrence M (symbols r).propose)
     (hProposed : Occurs M ((symbols r).propose v)) (p : P) :
     OccursAt M p ((symbols r).deliverFast a v) := by

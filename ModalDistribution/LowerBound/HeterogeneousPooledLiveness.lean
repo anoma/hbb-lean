@@ -1,4 +1,5 @@
 import ModalDistribution.LowerBound.HeterogeneousPooledProtocol
+import ModalDistribution.LowerBound.HeterogeneousRecoveryLiveness
 
 /-! # Terminal knowledge and progress of frozen-row recovery -/
 
@@ -9,12 +10,11 @@ open ModalDistribution.Examples ModalDistribution.Examples.ThyHBB4C
 open ModalDistribution.LowerBound.BudgetDepth.Rounds
 open FrozenRecovery.Pooled (Action)
 open FrozenRecovery.Concrete (Matches signs safeSymbols safeModel)
+open HeterogeneousRecovery.Concrete.Progress (Live)
+open HeterogeneousRecovery.Concrete (GlobalCert)
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P] {code : Code V} {r : Nat} {M : Model (signature V) P}
-
-abbrev Live (r : Nat) (M : Model (signature V) P) (p : P) :=
-  IsLive (symbols r).toBase M p M.history.val
 
 noncomputable def terminal (hf : Fair code r M) (p : P) (hp : Live r M p) :=
   Classical.choose (hf.2 p hp)
@@ -307,7 +307,7 @@ theorem livenessTwo (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Ex
   obtain ⟨d,hd,hE⟩ := hdel
   have perm := permitted_of_matches (hb d hd) (a := .deliver a v) (ofEvent_iff.mp hE).1
   rcases perm with ⟨band,U,hU,hsg⟩ | ⟨C,ha,⟨l,hseen⟩,k,hk,U,hU,hsg⟩
-  · have source : GlobalCert M code band a v := by
+  · have source : GlobalCert M code.rank band a v := by
       refine ⟨U,hU,fun q hq => ?_⟩
       obtain ⟨u,hp,hu,hs⟩ := hsg q hq
       exact ⟨u,hp,M.history.time_subset hd u hu.1,hs⟩

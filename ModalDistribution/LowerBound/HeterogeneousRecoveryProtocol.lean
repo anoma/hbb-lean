@@ -291,12 +291,12 @@ theorem safetyVM (hb : Executions code r M) (he : Env (budgetSymbols code r) M) 
     he.1.correlationPast⟩,he.2⟩
 
 
-private theorem safe_event (E : (signature V).EventType) (he : w ∈ M.history.val) :
+theorem safe_event (E : (signature V).EventType) (he : w ∈ M.history.val) :
     (⟪w⟫ ⊨[safeModel r M] Formula.ofEvent E) ↔ Matches E w :=
   ⟨fun h => (ofEvent_iff.mp h).1, fun h => ofEvent_iff.mpr ⟨h,he⟩⟩
 
-theorem support_iff {d : Band} {a v : V} (he : w ∈ M.history.val) :
-    Supports (safeModel r M) (safeSymbols r M) code.rank d w a v ↔ Support M.learner code.rank d a v w := by
+theorem support_iff {rank : V → Nat} {d : Band} {a v : V} (he : w ∈ M.history.val) :
+    Supports (safeModel r M) (safeSymbols r M) rank d w a v ↔ Support M.learner rank d a v w := by
   cases d with
   | high => exact safe_event _ he
   | direct =>
@@ -309,8 +309,8 @@ theorem support_iff {d : Band} {a v : V} (he : w ∈ M.history.val) :
       · obtain ⟨t,hp,ht,he⟩ := h p hp; exact ⟨t,ht,hp,he⟩
     exact and_congr (safe_event _ he) hc
 
-theorem support_actual {d : Band} {a v : V}
-    (h : Supports (safeModel r M) (safeSymbols r M) code.rank d w a v) : w ∈ M.history.val := by
+theorem support_actual {rank : V → Nat} {d : Band} {a v : V}
+    (h : Supports (safeModel r M) (safeSymbols r M) rank d w a v) : w ∈ M.history.val := by
   cases d with
   | high => exact (ofEvent_iff.mp h).2
   | direct => exact (ofEvent_iff.mp h.1).2
@@ -325,9 +325,9 @@ theorem cast_trigger (hb : Executions code r M) {C : Set V} {a : V}
     f,hf,(safe_event _ (M.history.time_subset hw f hf)).mpr hfE⟩
   exact hC.trans (funext fun x => propext (stripLive_correlated M (safeSymbols r M).correlationSymb w a x).symm)
 
-theorem raw_cert (hw : w.time ⪯ M.history.val) {d : Band} {a v : V} :
-    DecisionCert (safeModel r M) (safeSymbols r M) code.rank d w a v ↔
-      signs M.learner a (fun e => e ≪ w ∧ Support M.learner code.rank d a v e) := by
+theorem raw_cert {rank : V → Nat} (hw : w.time ⪯ M.history.val) {d : Band} {a v : V} :
+    DecisionCert (safeModel r M) (safeSymbols r M) rank d w a v ↔
+      signs M.learner a (fun e => e ≪ w ∧ Support M.learner rank d a v e) := by
   constructor <;> rintro ⟨Q,hQ,h⟩ <;> refine ⟨Q,hQ,fun p hp => ?_⟩
   · obtain ⟨e,he,hp,hs⟩ := h p hp
     exact ⟨e,hp,he,(support_iff (past_mem hw he)).mp hs⟩
@@ -454,11 +454,11 @@ theorem final_pair (hb : Executions code r M) (he : Env (budgetSymbols code r) M
   rw [final_class hb he ht ha p hi]
   exact hj
 
-def GlobalCert (M : Model (signature V) P) (code : Code V) (d : Band) (a v : V) : Prop :=
-  signs M.learner a (fun e => e ∈ M.history.val ∧ Support M.learner code.rank d a v e)
+def GlobalCert (M : Model (signature V) P) (rank : V → Nat) (d : Band) (a v : V) : Prop :=
+  signs M.learner a (fun e => e ∈ M.history.val ∧ Support M.learner rank d a v e)
 
 theorem echoR_agrees_decided (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
-    {C : Set V} {a v u : V} (ha : a ∈ C) {d : Band} (hc : GlobalCert M code d a v)
+    {C : Set V} {a v u : V} (ha : a ∈ C) {d : Band} (hc : GlobalCert M code.rank d a v)
     (htr : ∃ t ∈ M.history.val, ∃ l, Matches ((Action.trigger C l : Action V r).atom code) t)
     (hw : w ∈ M.history.val) (hE : Matches ((Action.echoR C u : Action V r).atom code) w) :
     u = v := by
@@ -475,7 +475,7 @@ theorem echoR_agrees_decided (hb : Executions code r M) (he : Env (budgetSymbols
 normal source even when the deciding participant is silent. -/
 theorem handoff_decided (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
     {C : Set V} {a k v : V} (ha : a ∈ C) (hk : k ∈ C) {d : Band}
-    (hc : GlobalCert M code d a v)
+    (hc : GlobalCert M code.rank d a v)
     (htr : ∃ t ∈ M.history.val, ∃ l, Matches ((Action.trigger C l : Action V r).atom code) t)
     (hw : w ∈ M.history.val) (hs : Cert M.learner (ctx r M w) k ((Action.seal C : Action V r).atom code)) :
     handoff code M.learner r (ctx r M w) C v := by
@@ -537,5 +537,16 @@ theorem agreement (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
     (w := finalWorld M e.place) (PreHistory.happensBeforeEq_refl _) (safe_depth he)
     ((stripLive_correlated M _ _ a b).mpr (hc e.place))
     (cast_decision hb e.place hem (ofEvent_iff.mp hv).1) (cast_decision hb e.place hf (ofEvent_iff.mp hu).1)
+
+/-- The original fast-delivery symbol is never permitted. -/
+theorem no_fast
+    (hb : Executions code r M) {w : World P (signature V).EventType}
+    (hw : w ∈ M.history.val) (a v : V) : w.event ≠ .some ⟨.deliverFast,[a,v]⟩ := by
+  intro he
+  rcases hb w hw with hn | ⟨u,hp⟩ | ⟨act,ha,_⟩
+  · rw [he] at hn; cases hn
+  · rw [he] at hp; cases hp
+  · have h := MaybeEvent.some.inj (ha.symm.trans he)
+    cases act <;> simp [Action.atom] at h
 
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete

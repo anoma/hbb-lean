@@ -136,6 +136,7 @@ variable {P V : Type} [Nonempty P]
 
 open FrozenRecovery (Row Band SignedQuorum)
 open FrozenRecovery.Concrete (Matches signs echoRoot safeSymbols safeModel)
+open HeterogeneousRecovery.Concrete (Support reportValue GlobalCert safe_event support_iff support_actual raw_cert)
 export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Seen Own Cert Present Qualified restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
 open FrozenRecovery.Pooled (Action)
 
@@ -149,16 +150,6 @@ def Code.rank (code : Code V) (a : V) : Nat := code.budget a - 1
 
 def budgetSymbols (code : Code V) (r : Nat) : ThyHBB4C.ProtocolSignature (signature V) :=
   { symbols r with depthBound := code.budget }
-
-def Support (T : Topology (signature V) P) (rank : V → Nat) (s : Band) (a v : V)
-    (e : World P (signature V).EventType) : Prop :=
-  match s with
-  | .direct => Matches ⟨.vote (rank a),[a,v]⟩ e ∧ echoRoot T a v e
-  | .high => Matches ⟨.vote (rank a+1),[a,v]⟩ e
-
-def reportValue (T : Topology (signature V) P) (rank : V → Nat) (C : Set V)
-    (R : Set (World P (signature V).EventType)) (s : Band) (v : V) : Prop :=
-  ∃ t ∈ R, ∃ e, e ≪ t ∧ e.place = t.place ∧ ∃ a ∈ C, Support T rank s a v e
 
 def handoff (code : Code V) (T : Topology (signature V) P) (r : Nat) (x : View P V)
     (C : Set V) (v : V) : Prop :=
@@ -301,30 +292,6 @@ theorem safetyVM (hb : Executions code r M) (he : Env (budgetSymbols code r) M) 
     he.1.correlationPast⟩,he.2⟩
 
 
-private theorem safe_event (E : (signature V).EventType) (he : w ∈ M.history.val) :
-    (⟪w⟫ ⊨[safeModel r M] Formula.ofEvent E) ↔ Matches E w :=
-  ⟨fun h => (ofEvent_iff.mp h).1, fun h => ofEvent_iff.mpr ⟨h,he⟩⟩
-
-theorem support_iff {d : Band} {a v : V} (he : w ∈ M.history.val) :
-    Supports (safeModel r M) (safeSymbols r M) code.rank d w a v ↔ Support M.learner code.rank d a v w := by
-  cases d with
-  | high => exact safe_event _ he
-  | direct =>
-    have hc : (⟪w⟫ ⊨[safeModel r M] (safeSymbols r M).echoCertificate a v) ↔
-        echoRoot M.learner a v w := by
-      change (⟪w⟫ ⊨[safeModel r M] □ᶠ↓[[a]] (Formula.ofEvent ⟨.echo,[v]⟩)) ↔ _
-      rw [cert_iff (M := safeModel r M) (M.time_le_of_mem he)]
-      constructor <;> rintro ⟨Q,hQ,h⟩ <;> refine ⟨Q,hQ,fun p hp => ?_⟩
-      · obtain ⟨t,ht,hp,he⟩ := h p hp; exact ⟨t,hp,ht,he⟩
-      · obtain ⟨t,hp,ht,he⟩ := h p hp; exact ⟨t,ht,hp,he⟩
-    exact and_congr (safe_event _ he) hc
-
-theorem support_actual {d : Band} {a v : V}
-    (h : Supports (safeModel r M) (safeSymbols r M) code.rank d w a v) : w ∈ M.history.val := by
-  cases d with
-  | high => exact (ofEvent_iff.mp h).2
-  | direct => exact (ofEvent_iff.mp h.1).2
-
 theorem cast_trigger (hb : Executions code r M) {C : Set V} {a : V}
     (hw : w ∈ M.history.val) (hE : Matches ((Action.trigger C a : Action V r).atom code) w) :
     Trigger (safeModel r M) (safeSymbols r M) code.rank w a C := by
@@ -334,15 +301,6 @@ theorem cast_trigger (hb : Executions code r M) {C : Set V} {a : V}
   refine ⟨?_,i,j,v,u,n,k,hi,hj,hn,hnr,hkr,⟨e,he,(safe_event _ (M.history.time_subset hw e he)).mpr heE⟩,
     f,hf,(safe_event _ (M.history.time_subset hw f hf)).mpr hfE⟩
   exact hC.trans (funext fun x => propext (stripLive_correlated M (safeSymbols r M).correlationSymb w a x).symm)
-
-theorem raw_cert (hw : w.time ⪯ M.history.val) {d : Band} {a v : V} :
-    DecisionCert (safeModel r M) (safeSymbols r M) code.rank d w a v ↔
-      signs M.learner a (fun e => e ≪ w ∧ Support M.learner code.rank d a v e) := by
-  constructor <;> rintro ⟨Q,hQ,h⟩ <;> refine ⟨Q,hQ,fun p hp => ?_⟩
-  · obtain ⟨e,he,hp,hs⟩ := h p hp
-    exact ⟨e,hp,he,(support_iff (past_mem hw he)).mp hs⟩
-  · obtain ⟨e,hp,he,hs⟩ := h p hp
-    exact ⟨e,he,hp,(support_iff (past_mem hw he)).mpr hs⟩
 
 theorem raw_signed (hw : w.time ⪯ M.history.val) {k : V} (E : (signature V).EventType) :
     SignedQuorum (safeModel r M) w k (fun t => t ∈ M.history.val ∧ Matches E t) ↔
@@ -464,11 +422,8 @@ theorem final_pair (hb : Executions code r M) (he : Env (budgetSymbols code r) M
   rw [final_class hb he ht ha p hi]
   exact hj
 
-def GlobalCert (M : Model (signature V) P) (code : Code V) (d : Band) (a v : V) : Prop :=
-  signs M.learner a (fun e => e ∈ M.history.val ∧ Support M.learner code.rank d a v e)
-
 theorem echoR_agrees_decided (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
-    {C : Set V} {a v u : V} (ha : a ∈ C) {d : Band} (hc : GlobalCert M code d a v)
+    {C : Set V} {a v u : V} (ha : a ∈ C) {d : Band} (hc : GlobalCert M code.rank d a v)
     (htr : ∃ t ∈ M.history.val, ∃ l, Matches ((Action.trigger C l : Action V r).atom code) t)
     (hw : w ∈ M.history.val) (hE : Matches ((Action.echoR C u : Action V r).atom code) w) :
     u = v := by
@@ -485,7 +440,7 @@ theorem echoR_agrees_decided (hb : Executions code r M) (he : Env (budgetSymbols
 normal source even when the deciding participant is silent. -/
 theorem handoff_decided (hb : Executions code r M) (he : Env (budgetSymbols code r) M)
     {C : Set V} {a k v : V} (ha : a ∈ C) (hk : k ∈ C) {d : Band}
-    (hc : GlobalCert M code d a v)
+    (hc : GlobalCert M code.rank d a v)
     (htr : ∃ t ∈ M.history.val, ∃ l, Matches ((Action.trigger C l : Action V r).atom code) t)
     (hw : w ∈ M.history.val) (hs : Cert M.learner (ctx r M w) k ((Action.seal C : Action V r).atom code)) :
     handoff code M.learner r (ctx r M w) C v := by

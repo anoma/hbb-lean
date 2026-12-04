@@ -27,16 +27,6 @@ def LocalEnvStable (T : Topology (signature V) P) (κ : Correlation (signature V
 theorem localEnvStable_constant (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (B : Nat) : LocalEnvStable T κ (fun _ => B) ↔ Local.Hiding.EnvStable T κ B := Iff.rfl
 
-theorem no_fast {code : Code V} {r : Nat} {M : Model (signature V) P}
-    (hb : Executions code r M) {w : World P (signature V).EventType}
-    (hw : w ∈ M.history.val) (a v : V) : w.event ≠ .some ⟨.deliverFast,[a,v]⟩ := by
-  intro he
-  rcases hb w hw with hn | ⟨u,hp⟩ | ⟨act,ha,_⟩
-  · rw [he] at hn; cases hn
-  · rw [he] at hp; cases hp
-  · have h := MaybeEvent.some.inj (ha.symm.trans he)
-    cases act <;> simp [Action.atom] at h
-
 /-- Relabel only external slow-delivery arguments. Every old non-delivery
 backward rule remains true, and the exact variable budget survives pullback. -/
 theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (signature V) P}

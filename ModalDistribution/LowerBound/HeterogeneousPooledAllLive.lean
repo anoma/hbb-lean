@@ -25,7 +25,7 @@ theorem allLive_both (T : Topology (signature V) P) (κ : Correlation (signature
     let proto := protocolOfExecutionStable code T κ r (executionStable_of_deliveryInvariant code inv stable)
       tick participants allP ls (fun _ h => h)
     ∃ M ∈ proto.executions, proto.env M ∧ proto.fair M ∧
-      (∀ z, Progress.Live r M z) ∧
+      (∀ z, Concrete.Progress.Live r M z) ∧
       (∀ b ∈ ls, ∀ z, OccursAt M z ((symbols r).deliverFast b v)) ∧
       (∃ s ∈ M.history.val, s.event = .some ⟨.propose,[v]⟩ ∧
         ∀ w ∈ M.history.val, ∀ u, w.event = .some ⟨.propose,[u]⟩ → w = s) ∧
@@ -39,7 +39,7 @@ theorem allLive_both (T : Topology (signature V) P) (κ : Correlation (signature
   have allQ : Set.univ ∈ (T a).quorums := (T a).upwardClosed hQ (fun _ _ => trivial)
   obtain ⟨M,hM,he,hf,_,_,hL,happy,⟨s,hs,hE,hunique⟩,d,hd,hev,hdq,_,honest,after,depth⟩ :=
     goodCase T κ B participants allP ls es tick seed a ha v Set.univ allQ p q trivial trivial hne
-  have allLive (z : P) : Progress.Live r M z := (hL z _).mpr trivial
+  have allLive (z : P) : Concrete.Progress.Live r M z := (hL z _).mpr trivial
   have props : Occurs M ((symbols r).propose v) := ⟨s,hs,ofEvent_iff.mpr ⟨hE,hs⟩⟩
   have hg := protocol_fastGuarantees code T κ r (local_bound B ls) es tick participants allP ls (fun _ h => h)
   exact ⟨M,hM,he,hf,allLive,fun b hb z => hg.happy M hM hf allLive happy.2.1 b hb v props z,

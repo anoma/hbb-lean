@@ -76,7 +76,8 @@ theorem exact_one_change (v : Learner) :
     rcases mem_start.mp hw with ho | rfl | rfl
     · change Allowed (finiteCode values allV) T (corrOf (symbols 0).toBase M₀) 0 w
       rw [show corrOf (symbols 0).toBase M₀ = κ from hk]
-      exact Witness.allowed voters x y c v 0 _ hps hQ ho
+      exact HeterogeneousRecovery.Concrete.allowed voters x y c v 0 ((finiteCode values allV).uniform 0)
+        (Nat.le_refl 0) hps hQ ho
     · exact Or.inl rfl
     · exact Or.inl rfl
   have keep (p : P) (hn : p ≠ f1) : isSequential p M₀.history.val := by
