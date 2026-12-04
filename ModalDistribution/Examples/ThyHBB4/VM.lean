@@ -280,7 +280,7 @@ variable {S : Signature} {P : Type} [Nonempty P]
 variable {M : Model S P} {σ : ProtocolSignature S}
 
 /-- CM ⇒ VM. -/
-def ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
+theorem ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
   { h.toBaseProtocol with voteMonotone := h.voteMonotone }
 
 end ModalDistribution.Examples.ThyHBB4

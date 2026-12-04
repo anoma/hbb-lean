@@ -144,7 +144,7 @@ theorem findPair_sound (participants : List P) (bases : List (List P)) {pair : P
   obtain ⟨hp,hq⟩ := (mem_pairs participants pair.1 pair.2).mp member
   exact ⟨hp,hq,property⟩
 
-def pairInstance (participants : List P) (allP : ∀ p, p ∈ participants)
+@[reducible] def pairInstance (participants : List P) (allP : ∀ p, p ∈ participants)
     (bases : List (List P)) (pair : P × P) (found : findPair participants bases = some pair) :
     PairToken.TwoParticipants P where
   first := pair.1
@@ -219,7 +219,8 @@ def perform (output : Output P V) (H : Hist P V) (p : P) (event : (signature V).
   let next := HBB4.Stable.Construction.append H p (.some event)
   if output.checkHistory next then some next else none
 
-def uniformBasis (L : Semifilter P) (bases : List (List P)) (basis : Basis L bases) :
+omit [DecidableEq P] [DecidableEq V] [Nonempty P] in
+theorem uniformBasis (L : Semifilter P) (bases : List (List P)) (basis : Basis L bases) :
     ExposureProfileEnvironment.QuorumBasis (RichSeedFamilyFast.T (V := V) L) (fun _ => bases) :=
   ⟨fun _ Q hq => basis.sound Q hq,fun _ Q hq => basis.covers Q hq⟩
 

@@ -27,7 +27,7 @@ open scoped PreHistory Formula
 set_option autoImplicit false
 
 -- Fix at Type 0 to match Syntax.lean
-variable {S : Signature.{0, 0, 0}} {P : Type} [Nonempty P]
+variable {S : Signature.{0}} {P : Type} [Nonempty P]
 
 /-- Quorum-intersection check for the `♢` clause of `Sat`.
 
@@ -100,7 +100,7 @@ def QuorumAt (M : Model S P) (w : World P S.EventType)
 
 namespace Sat
 
-variable {S : Signature.{0, 0, 0}} {P : Type} [Nonempty P]
+variable {S : Signature.{0}} {P : Type} [Nonempty P]
 variable {M : Model S P}
 variable {w : World P S.EventType}
 variable {p : P} {evt : MaybeEvent S.EventType}
