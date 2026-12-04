@@ -125,21 +125,6 @@ theorem fast_public_echo
     (isSequential_of_events_in (fun w hw _ => H.time_subset hd w hw) sequential)
   exact ⟨e,H.time_subset hd e he,author,el⟩
 
-theorem sequential_in_class_quorum
-    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
-    (rows : FixedRows T κ B code) {M : Model (signature V) P} (valid : Environment B T κ 0 M)
-    {a : V} {c : Nat} (key : code.key a = some c) {Q : Set P} (quorum : Q ∈ (T a).quorums) :
-    ∃ p ∈ Q, isSequential p M.history.val := by
-  let observer : P := Classical.ofNonempty
-  have corr : Correlated M (symbols 0).correlationSymb (finalWorld M observer) a a := by
-    change corrOf (symbols 0).toBase M observer M.history.val a a
-    rw [valid.2.2]
-    exact (rows M valid observer a a).mpr ⟨c,key,key⟩
-  obtain ⟨p,hp,seq⟩ := (sat_diamond_pair_iff M (finalWorld M observer) a a Formula.seq).mp
-    (valid.1.1.correlationSeq (PreHistory.happensBeforeEq_refl _) corr)
-    Q (valid.2.1.symm ▸ quorum) Q (valid.2.1.symm ▸ quorum)
-  exact ⟨p,hp.1,seq⟩
-
 theorem fast_agreement
     {F : History P (signature V).EventType} {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {B : V → Nat} {learners : Set V} {code : Code V} {tag : Nat}
@@ -155,7 +140,8 @@ theorem fast_agreement
   have label := (ofEvent_iff.mp dl).1
   have inLearners := (fast_rule clean rules hd label).1
   obtain ⟨Q,hQ⟩ := (T a).nonempty
-  obtain ⟨p,_,seq⟩ := sequential_in_class_quorum rows valid keyA hQ
+  obtain ⟨p,_,seq⟩ := SeedReady.Fast.sequential_in_quorum valid
+    (fun p => (rows M valid p a a).mpr ⟨c,keyA,keyA⟩) hQ
   rcases occurs_deliver_iff.mp right with slow | fast
   · obtain ⟨e,he,el⟩ := slow
     have eLabel := (ofEvent_iff.mp el).1
@@ -177,7 +163,8 @@ theorem fast_agreement
           exact cert
       obtain ⟨w,hw,f,_,keyF,R,hR,members⟩ :=
         ready_cert_has_echo_cert (fun _ mem _ label => ready_rule fresh rules mem label) he cert
-      obtain ⟨q,hq,seqQ⟩ := sequential_in_class_quorum rows valid keyF hR
+      obtain ⟨q,hq,seqQ⟩ := SeedReady.Fast.sequential_in_quorum valid
+        (fun p => (rows M valid p f f).mpr ⟨c,keyF,keyF⟩) hR
       obtain ⟨s,hs,author,sl⟩ := members q hq
       exact public_private_agree clean fresh rules seqQ (fast_public_echo clean rules seqQ hd label)
         ⟨s,M.history.time_subset hw s hs,author,sl⟩

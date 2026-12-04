@@ -234,21 +234,21 @@ theorem fast_echo
     (isSequential_of_events_in (fun w hw _ => H.time_subset hd w hw) sequential)
   exact ⟨e,H.time_subset hd e he,author,el⟩
 
+/-- A quorum of a learner correlated with itself has a sequential member. -/
 theorem sequential_in_quorum
     {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
-    (total : ∀ p h a b, κ p h a b) {M : Model (signature V) P}
-    (valid : Environment B T κ 0 M) (a : V) {Q : Set P} (quorum : Q ∈ (T a).quorums) :
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M) {a : V}
+    (self : ∀ p, κ p M.history.val a a) {Q : Set P} (quorum : Q ∈ (T a).quorums) :
     ∃ q ∈ Q, isSequential q M.history.val := by
   let observer : P := Classical.ofNonempty
   have corr : Correlated M (symbols 0).correlationSymb (finalWorld M observer) a a := by
     change corrOf (symbols 0).toBase M observer M.history.val a a
     rw [valid.2.2]
-    exact total ..
+    exact self observer
   obtain ⟨q,member,seq⟩ := (sat_diamond_pair_iff M (finalWorld M observer) a a Formula.seq).mp
     (valid.1.1.correlationSeq (PreHistory.happensBeforeEq_refl _) corr)
     Q (valid.2.1.symm ▸ quorum) Q (valid.2.1.symm ▸ quorum)
   exact ⟨q,member.1,seq⟩
-
 
 theorem fast_agrees_with_certificate
     {F : History P (signature V).EventType} {T : Topology (signature V) P}
@@ -261,7 +261,7 @@ theorem fast_agrees_with_certificate
     {a b v u : V} (label : d.event = .some ⟨.deliverFast,[a,v]⟩)
     (cert : HBB4.HasCert T b e (echoAtom tag u)) : v = u := by
   obtain ⟨Q,hQ,echoes⟩ := cert
-  obtain ⟨p,hp,seq⟩ := sequential_in_quorum total valid b hQ
+  obtain ⟨p,hp,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
   obtain ⟨w,hw,author,wl⟩ := echoes p hp
   exact echoes_agree fresh rules seq (fast_echo clean rules seq hd label)
     ⟨w,M.history.time_subset he w hw,author,wl⟩
@@ -281,7 +281,7 @@ theorem fast_agreement
   obtain ⟨d,hd,dl⟩ := left
   have label := (ofEvent_iff.mp dl).1
   obtain ⟨Q,hQ⟩ := (T anchor).nonempty
-  obtain ⟨p,_,seq⟩ := sequential_in_quorum total valid anchor hQ
+  obtain ⟨p,_,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
   rcases occurs_deliver_iff.mp right with slow | fast
   · obtain ⟨e,he,el⟩ := slow
     have eLabel := (ofEvent_iff.mp el).1

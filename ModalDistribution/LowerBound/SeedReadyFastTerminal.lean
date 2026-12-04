@@ -222,15 +222,7 @@ theorem terminal_from_sealed
     exact ⟨z,H.time_subset member z hz,zp,zl⟩
   have fastMember {v : V} (guard : CanFast H.val v) : v ∈ values := by
     obtain ⟨Q,hQ⟩ := (T anchor).nonempty
-    let observer : P := Classical.ofNonempty
-    have edge : Correlated (PaddedEcho.run T κ ∅ H) (symbols 0).correlationSymb
-        (finalWorld (PaddedEcho.run T κ ∅ H) observer) anchor anchor := by
-      change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ H) observer H.val anchor anchor
-      rw [PaddedEcho.run_corr]
-      exact total ..
-    obtain ⟨q,_,seq⟩ := (sat_diamond_pair_iff (PaddedEcho.run T κ ∅ H)
-        (finalWorld (PaddedEcho.run T κ ∅ H) observer) anchor anchor Formula.seq).mp
-      (frame.saturatedValid.1.1.correlationSeq (PreHistory.happensBeforeEq_refl _) edge) Q hQ Q hQ
+    obtain ⟨q,_,seq⟩ := sequential_in_quorum frame.saturatedValid (fun p => total ..) hQ
     obtain ⟨w,hw,_,label⟩ := guard q seq
     exact echoMember hw label
   have finish {b v : V} (member : b ∈ learners)

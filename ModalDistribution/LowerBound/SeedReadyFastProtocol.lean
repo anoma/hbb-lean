@@ -111,14 +111,7 @@ theorem arguments_of_completed
   have fastMember {w : World P (signature V).EventType} {v : V}
       (member : w ∈ N.history.val) (guard : CanFast w.time v) : v ∈ values := by
     obtain ⟨Q,hQ⟩ := (T anchor).nonempty
-    let observer : P := Classical.ofNonempty
-    have edge : Correlated N (symbols 0).correlationSymb (finalWorld N observer) anchor anchor := by
-      change corrOf (symbols 0).toBase N observer N.history.val anchor anchor
-      rw [valid.2.2]
-      exact total ..
-    have qN : Q ∈ (N.learner anchor).quorums := by rw [valid.2.1]; exact hQ
-    obtain ⟨q,_,seq⟩ := (sat_diamond_pair_iff N (finalWorld N observer) anchor anchor Formula.seq).mp
-      (valid.1.1.correlationSeq (PreHistory.happensBeforeEq_refl _) edge) Q qN Q qN
+    obtain ⟨q,_,seq⟩ := sequential_in_quorum valid (fun p => total ..) hQ
     have seqPast : isSequential q w.time := isSequential_of_events_in
       (fun t ht _ => N.history.time_subset member t ht) seq
     obtain ⟨e,he,_,el⟩ := guard q seqPast
