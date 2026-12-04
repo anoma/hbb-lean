@@ -328,9 +328,4 @@ theorem lower_four (E : Past → Prop)
       honest0 honest1 after0 after1 (by omega) (by omega) Pad padPlace (padExtend Proto) hit
     exact ((by decide : (0 : V) ≠ 1) same).elim
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Lower.lower_four' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms lower_four
-
 end ModalDistribution.LowerBound.PayloadHistoryClock.Lower

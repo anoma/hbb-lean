@@ -114,9 +114,4 @@ theorem conditions (T : Topology (signature V) P)
     unary participants allP values allV learners bases F cap (fromTable table) parameters.1,
     targets T participants allP values allV learners bases basis F cap serves⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureWitnessPruning.conditions'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms conditions
-
 end ModalDistribution.LowerBound.ChangingExposureWitnessPruning

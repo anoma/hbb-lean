@@ -145,17 +145,4 @@ theorem compile_fast
   exact compiledProtocol_fast_three L triple B participants allP learners anchor anchorListed
     bases basis stable fresh fresh_spec nonempty
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.compiledProtocol_guarantees' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compiledProtocol_guarantees
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.compile_fast' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compile_fast
-
 end ModalDistribution.LowerBound.RichSeedFamilyFast

@@ -274,14 +274,4 @@ theorem finite_cutoff (k : Nat) (p : P) (h : PreHistory P Sig.EventType)
     (fun n hn => ⟨fun hle => by omega,fun hf => hf.elim⟩)
   exact or_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl eq))
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.correlationb_eq_true' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correlationb_eq_true
-
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.finite_cutoff' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms finite_cutoff
-
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable

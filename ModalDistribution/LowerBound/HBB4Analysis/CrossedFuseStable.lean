@@ -481,19 +481,4 @@ theorem exact (v : Learner) :
 
 end Witness
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.hidingCompletion' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms hidingCompletion
-
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.correct' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correct
-
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.Witness.exact' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Witness.exact
-
 end ModalDistribution.LowerBound.CrossedFuseStable

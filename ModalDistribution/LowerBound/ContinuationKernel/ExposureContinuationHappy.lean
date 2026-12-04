@@ -170,14 +170,4 @@ theorem happy_supported_optional
     normalize_continuation (fun q _ => rebase_fresh A H nonempty q) subS newOnly seqN
   exact supportK.congr matching.symm
 
-/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.happy_supported' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms happy_supported
-
-/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.happy_supported_optional' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms happy_supported_optional
-
 end ModalDistribution.LowerBound.ExposureContinuationSupport

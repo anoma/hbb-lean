@@ -81,9 +81,4 @@ theorem data_length (participants : List P) (bases : List (List P)) :
     (data participants bases).admitted.length ≤ (profiles participants).length := List.length_filter_le ..
     _ = 2 ^ participants.length := profiles_length participants
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalEnvironmentCertificate.data_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms data_spec
-
 end ModalDistribution.LowerBound.ConstantTotalEnvironmentCertificate

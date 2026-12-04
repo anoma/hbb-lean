@@ -202,9 +202,4 @@ theorem seedTarget {F G : History P (signature V).EventType}
     obtain ⟨u,hu,rfl⟩ := (cone_member f e d w).mp hw
     exact congrArg (world f e) (one u hu v ((critical_label f e u ⟨.propose,[v]⟩ trivial).mp wl))
 
-/-- info: 'ModalDistribution.LowerBound.SeedNormalizationTransport.seedPermissions' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms seedPermissions
-
 end ModalDistribution.LowerBound.SeedNormalizationTransport

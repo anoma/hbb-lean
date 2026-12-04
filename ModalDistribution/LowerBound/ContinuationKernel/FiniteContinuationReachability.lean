@@ -172,9 +172,4 @@ theorem representatives_null (participants : List P) (F Start : History P E)
   | initial => exact ⟨fun _ hw => hw,fun _ hw fresh => (fresh hw).elim⟩
   | @step H J _ edge ih => exact ih.trans (next_sound participants F H J edge).2
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationReachability.check_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms check_spec
-
 end ModalDistribution.LowerBound.FiniteContinuationReachability

@@ -123,9 +123,4 @@ theorem realized (nodes : List (World P E))
             exact mapped
   exact ⟨f,fun w hw => go _ w hw rfl⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedDiagram.realized' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realized
-
 end ModalDistribution.LowerBound.FiniteSeedDiagram

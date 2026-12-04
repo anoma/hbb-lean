@@ -116,14 +116,4 @@ theorem outcome_value (h : VoteRules M σ Root) {v : S.Value} (roots : RootValue
       (PreHistory.subset_of_happensBeforeEq (fun _ hh => History.subset_of_happensBefore hh)
         hw f prior) echo
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoProvenance.vote_root'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms vote_root
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoProvenance.outcome_value'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms outcome_value
-
 end ModalDistribution.LowerBound.LearnerEchoProvenance

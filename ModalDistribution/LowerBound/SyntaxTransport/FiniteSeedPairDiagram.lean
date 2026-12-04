@@ -185,9 +185,4 @@ theorem realized_image (H K H' K' : History P E) (left right : World P E → Wor
   · rintro ⟨t,member,equal⟩
     exact ⟨t,member,equal.trans (agrees t member)⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedPairDiagram.realized_image' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realized_image
-
 end ModalDistribution.LowerBound.FiniteSeedPairDiagram

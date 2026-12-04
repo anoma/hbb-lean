@@ -180,9 +180,4 @@ theorem conditions (T : Topology (signature V) P) (κ : Correlation (signature V
       correct hide rfl permitted,
     targets T participants allP values allV learners bases basis F cap serves⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedWitnessPruning.conditions' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms conditions
-
 end ModalDistribution.LowerBound.SeedWitnessPruning

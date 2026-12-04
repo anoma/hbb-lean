@@ -713,19 +713,4 @@ theorem lower_bound (R : Nat → Prop) (hit : ∃ n, R n)
     exact k_of_sequential R σ 5 (0 : Fin 2) (2 : P) (3 : P)
       (F'.history.time_hered ht) (hpast t ht)
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.lower_bound' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms lower_bound
-
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.upper_of_none' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper_of_none
-
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.stable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms stable
-
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite

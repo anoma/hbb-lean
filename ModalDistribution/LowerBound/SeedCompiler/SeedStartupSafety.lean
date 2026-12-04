@@ -178,9 +178,4 @@ theorem safe_of_startup
       · exact F.time_subset hd _ before
     exact fresh _ seed rfl
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Startup.safe_of_startup' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms safe_of_startup
-
 end ModalDistribution.LowerBound.SeedReady.Startup

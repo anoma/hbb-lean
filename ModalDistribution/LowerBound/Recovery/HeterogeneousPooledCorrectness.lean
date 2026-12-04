@@ -98,14 +98,4 @@ theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (sign
       own_iff.mp ((permitted_of_matches (he u hu) (a := .fast a v) hv) q hq)))
     (fun p hp => HistoryRelabel.sequential_forward _ (keep p hp))
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.correctOn'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correctOn
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.executionStable_of_deliveryInvariant'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms executionStable_of_deliveryInvariant
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run

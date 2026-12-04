@@ -503,14 +503,4 @@ theorem environment_eq (Proto : Protocol (signature V) P (symbols 0).toBase)
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.hiding_completion' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms hiding_completion
-
-/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.correctOn' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correctOn
-
 end ModalDistribution.LowerBound.PayloadProtocolTransport

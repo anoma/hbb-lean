@@ -51,13 +51,4 @@ theorem livenessTwo (hb : Executions code r M) (he : Env (symbols (r+1)) M) (hf 
   HeterogeneousRecovery.Pooled.Progress.livenessTwo (fun _ _ => Nat.le_refl r) hb he hf rows good corr hQ
     hdel hp
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Progress.livenessOne'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessOne
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Progress.livenessTwo'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessTwo
-
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Progress

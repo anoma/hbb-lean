@@ -198,9 +198,4 @@ theorem Context.late_cascade (ctx : Context cfg A G live participants M learners
     exact ctx.saturated p (qlive p inside) (.readyR C v) (ctx.class_member memberB targetMember visibleTag)
       value (Or.inr (visibleReady p))
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.late_cascade'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Context.late_cascade
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

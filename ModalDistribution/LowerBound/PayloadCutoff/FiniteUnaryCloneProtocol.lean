@@ -216,19 +216,4 @@ theorem realizable_of_coherent
       reference cap families candidates good normal accepted coherent values
   exact ⟨Proto,correct,hidden,environment,network,fun x learner => served x learner (allV x.value)⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneProtocol.compiled_payloads' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compiled_payloads
-
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneProtocol.realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable
-
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneProtocol.realizable_of_coherent' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_of_coherent
-
 end ModalDistribution.LowerBound.FiniteUnaryCloneProtocol

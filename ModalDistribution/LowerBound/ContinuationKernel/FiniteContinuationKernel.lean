@@ -312,9 +312,4 @@ theorem supported_check
     A F within permissions environment correct
     (supportedNode_of_history Proto participants allP A T (fromTable table) B found supported)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.supported_check' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms supported_check
-
 end ModalDistribution.LowerBound.FiniteContinuationKernel

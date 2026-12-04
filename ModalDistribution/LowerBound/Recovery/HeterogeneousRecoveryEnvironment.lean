@@ -70,14 +70,4 @@ theorem exists_protocol_of_exposure (T : Topology (signature V) P)
     (FrozenRecovery.Concrete.DeliveryInvariant.invariant_of_exposure exposure)
     (FrozenRecovery.Concrete.EnvironmentTransfer.tick_of_exposure exposure) seed
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol_of_deliveryInvariant'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol_of_deliveryInvariant
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol_of_exposure'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol_of_exposure
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete

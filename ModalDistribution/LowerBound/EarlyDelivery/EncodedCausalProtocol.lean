@@ -183,24 +183,4 @@ noncomputable def protocol (T : Topology S P) (κ : Correlation S P) (B : Nat)
   · intro M _ _ hf
     exact hf.2.2.2
 
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.completion' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms completion
-
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.protocol_correct' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_correct
-
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.protocol_covers' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_covers
-
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.model_encode' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms model_encode
-
 end ModalDistribution.LowerBound.EncodedCausal

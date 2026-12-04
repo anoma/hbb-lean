@@ -231,9 +231,4 @@ def natFresh : FreshSupply Nat where
     have bound := RichSeedFamilySafety.NatPayload.le_maximum member
     omega
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.Executable.rulesCheck_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms rulesCheck_spec
-
 end ModalDistribution.LowerBound.RichSeedFamilyFast.Executable

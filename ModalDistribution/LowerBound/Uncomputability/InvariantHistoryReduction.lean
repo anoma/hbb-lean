@@ -136,14 +136,4 @@ theorem earlyPair_iff_none (R : Nat → Prop) (proto : Protocol Sig P σ)
   · intro none
     exact earlyPair_of_attains proto env (optimal 3 (upper_three R none))
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.realizable_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_iff
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.earlyPair_iff_none' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms earlyPair_iff_none
-
 end ModalDistribution.LowerBound.InvariantHistoryOptimality

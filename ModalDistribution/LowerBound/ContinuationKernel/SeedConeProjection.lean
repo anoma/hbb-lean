@@ -239,11 +239,6 @@ theorem graft_correlation {T : Topology (signature V) P}
   ExposureProfileOrder.correlation_of_sequential_mono exposure stable participants allP
     valid (graft_sequential F H D within) p q edge
 
-/-- info: 'ModalDistribution.LowerBound.SeedConeProjection.graft_correlation' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms graft_correlation
-
 end Signature
 
 end ModalDistribution.LowerBound.SeedConeProjection

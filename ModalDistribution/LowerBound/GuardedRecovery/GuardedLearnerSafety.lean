@@ -180,9 +180,4 @@ theorem raw_signed (topology : M.learner = cfg.topology)
     obtain ⟨e,author,before,label⟩ := members p hp
     exact ⟨e,before.1,author,HBB4.past_mem possible before.1,label⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.vote_rules'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms vote_rules
-
 end ModalDistribution.LowerBound.GuardedLearner

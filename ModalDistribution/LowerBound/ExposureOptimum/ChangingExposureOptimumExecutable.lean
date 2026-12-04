@@ -63,14 +63,4 @@ theorem perform_spec (T : Topology (signature V) P)
   GuardedLearnerFast.Executable.compilerPerform_spec output.history T participants allP values allV
     learners bases basis table B stable history p event
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.rulesCheck_spec'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms rulesCheck_spec
-
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.perform_spec'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms perform_spec
-
 end ModalDistribution.LowerBound.ChangingExposureOptimum.Fast

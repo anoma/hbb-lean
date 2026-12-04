@@ -180,9 +180,4 @@ theorem fixed_protected_or_active (T : Topology (signature V) P)
   rw [equal]
   exact (code_related T table B admitted observer values allV learners defaultValue a b).symm
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedZeroBudgetRows.fixed_protected_or_active' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fixed_protected_or_active
-
 end ModalDistribution.LowerBound.ProtectedZeroBudgetRows

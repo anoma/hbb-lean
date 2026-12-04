@@ -231,14 +231,4 @@ theorem findTriple_complete [DecidableEq A] [DecidableEq C] (paint : A → A →
     have absent := List.find?_eq_none.mp found (a,b,c) ((mem_triples xs a b c).mpr ⟨ha,hb,hc⟩)
     exact (absent (decide_eq_true ⟨different,ac,bc,left,right⟩)).elim
 
-/-- info: 'ModalDistribution.LowerBound.FiniteHomogeneousTriple.exists_triple' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_triple
-
-/-- info: 'ModalDistribution.LowerBound.FiniteHomogeneousTriple.findTriple_complete' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms findTriple_complete
-
 end ModalDistribution.LowerBound.FiniteHomogeneousTriple

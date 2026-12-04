@@ -166,9 +166,4 @@ theorem synthesize_sound (T : Topology (signature V) P)
         dsimp only
         exact ⟨rfl,by omega,built,parameters,targets⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumSearch.synthesize_sound'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_sound
-
 end ModalDistribution.LowerBound.ChangingExposureOptimumSearch

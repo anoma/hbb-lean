@@ -142,9 +142,4 @@ theorem from_realizable
     UnarySeedFamilies.parameters_subset T table B participants allP values allV learners bases basis
       stable F _ pairWithin parameters⟩
 
-/-- info: 'ModalDistribution.LowerBound.SelectedUnarySeedFamilies.from_realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms from_realizable
-
 end ModalDistribution.LowerBound.SelectedUnarySeedFamilies

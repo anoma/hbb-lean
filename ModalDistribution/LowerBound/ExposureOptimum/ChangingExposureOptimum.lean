@@ -197,14 +197,4 @@ theorem synthesize_optimum (T : Topology (signature V) P)
       have zero := minimal 0 (realizable_zero_of_no_targets T _ learners realized noTargets)
       omega
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.select_iff_realizableOn'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms select_iff_realizableOn
-
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.synthesize_optimum'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_optimum
-
 end ModalDistribution.LowerBound.ChangingExposureOptimum

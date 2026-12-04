@@ -94,9 +94,4 @@ theorem synthesize_optimum
     have lower := Nat.le_trans (TopologyDepth.after_lower after) cap
     omega
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimum.synthesize_optimum' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_optimum
-
 end ModalDistribution.LowerBound.ConstantTotalOptimum

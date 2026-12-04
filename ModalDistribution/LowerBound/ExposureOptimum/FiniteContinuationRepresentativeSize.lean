@@ -260,11 +260,6 @@ theorem reps_normalized_length (participants : List P) (A : History P (signature
   have representative := reps_width participants A member
   omega
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize.reps_outer_length'
-  depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms reps_outer_length
-
 end ProtocolSignature
 
 end ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize

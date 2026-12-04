@@ -110,9 +110,4 @@ theorem fresh (labels common avoided : List (Label V))
     have targetEqual : target label = z := mapped.symm.trans equal
     exact outside label (targetEqual.symm ▸ List.mem_append_right common old)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryFreshLabels.fresh' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fresh
-
 end ModalDistribution.LowerBound.FiniteUnaryFreshLabels

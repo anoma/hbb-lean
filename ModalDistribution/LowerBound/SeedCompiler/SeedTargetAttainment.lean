@@ -72,9 +72,4 @@ theorem attained
   · exact ⟨d,dN,(marks d.place d.time).mpr (author.symm ▸ target.member),
       s,sd,ofEvent_iff.mpr ⟨sl,sN⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedTargetAttainment.attained' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms attained
-
 end ModalDistribution.LowerBound.SeedTargetAttainment

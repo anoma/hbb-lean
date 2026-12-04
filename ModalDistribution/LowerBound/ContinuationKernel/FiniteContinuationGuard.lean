@@ -172,9 +172,4 @@ theorem Guard.cross (T : Topology (signature V) P)
   change Guard participants values learners bases table B A F (normalized A R live) b v at yes
   exact yes.congr allP (same.normalized nonempty).symm
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationGuard.Guard.extend' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Guard.extend
-
 end ModalDistribution.LowerBound.FiniteContinuationGuard

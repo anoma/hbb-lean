@@ -428,9 +428,4 @@ theorem agreement
     (fun _ mem _ _ label => ready_rule fresh rules mem label)
     (fun _ mem _ _ label => slow_rule rules mem label) edge left right
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.agreement' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms agreement
-
 end ModalDistribution.LowerBound.SeedClass

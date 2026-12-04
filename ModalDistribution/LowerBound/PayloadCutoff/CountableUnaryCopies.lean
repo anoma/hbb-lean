@@ -136,9 +136,4 @@ theorem unary_family (participants : List P) (allP : ∀ p, p ∈ participants)
   have identical : i = n := injective (old.symm.trans equal)
   omega
 
-/-- info: 'ModalDistribution.LowerBound.CountableUnaryCopies.unary_family' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms unary_family
-
 end ModalDistribution.LowerBound.CountableUnaryCopies

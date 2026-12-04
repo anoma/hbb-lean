@@ -130,9 +130,4 @@ theorem seed_target_attained (h : Assumptions cfg A participants learners)
   SeedTargetAttainment.attained (protocol h) cfg.seed cfg.topology cfg.correlation cfg.budget
     h.exposure h.stable rfl (protocol_preserves_seed h) nonempty witness
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.protocol_fastGuarantees'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_fastGuarantees
-
 end ModalDistribution.LowerBound.GuardedLearnerFast

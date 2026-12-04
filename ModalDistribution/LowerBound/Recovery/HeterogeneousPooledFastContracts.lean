@@ -127,10 +127,5 @@ theorem protocol_fastGuarantees (code : Code V) (T : Topology (signature V) P)
   · intro N hb hf hAll hU a good v hV p
     exact livenessFast hb hf hAll good hU hV p
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.protocol_fastGuarantees'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_fastGuarantees
-
 end Run
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled

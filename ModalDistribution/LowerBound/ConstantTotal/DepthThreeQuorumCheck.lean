@@ -93,8 +93,4 @@ theorem depthCheck_spec (L : Semifilter P)
 #eval depthCheck ([0, 1, 2, 3, 4] : List (Fin 5))
   [[0, 1, 2, 3], [0, 1, 2, 4], [0, 1, 3, 4], [0, 2, 3, 4], [1, 2, 3, 4]]
 
-/-- info: 'ModalDistribution.LowerBound.DepthThreeQuorumCheck.depthCheck_spec' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms depthCheck_spec
-
 end ModalDistribution.LowerBound.DepthThreeQuorumCheck

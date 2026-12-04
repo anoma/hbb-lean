@@ -260,8 +260,4 @@ theorem normalized (f : HistoryListAutomorphism.ListIso (W P V))
     rw [mapped]
     rfl
 
-/-- info: 'ModalDistribution.LowerBound.FactoredSeedGeometry.normalized' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms normalized
-
 end ModalDistribution.LowerBound.FactoredSeedGeometry

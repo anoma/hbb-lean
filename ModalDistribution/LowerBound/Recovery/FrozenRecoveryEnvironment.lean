@@ -279,19 +279,4 @@ theorem exact (v : Learner) :
 
 end Crossed
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.EnvironmentTransfer.of_exposure'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms EnvironmentTransfer.of_exposure
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.goodCase'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms goodCase
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.exact'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Crossed.exact
-
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete

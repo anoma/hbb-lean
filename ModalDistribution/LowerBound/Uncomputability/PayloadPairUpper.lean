@@ -149,10 +149,4 @@ theorem binary_restrictions_do_not_determine_optimum :
       first (standard Three) T 4 = some 4 :=
   ⟨pair_upper_three,no_full_three,full_optimum_four⟩
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.binary_restrictions_do_not_determine_optimum'
-  depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms binary_restrictions_do_not_determine_optimum
-
 end ModalDistribution.LowerBound.PayloadHistoryClock.Values

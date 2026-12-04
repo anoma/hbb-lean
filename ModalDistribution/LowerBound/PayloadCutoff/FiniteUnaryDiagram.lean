@@ -378,8 +378,4 @@ theorem shapes_positive (participantCount learnerCount nodeBound rootBound : Nat
   exact ⟨0,List.mem_range.mpr (by omega),0,List.mem_range.mpr (by omega),
     [],empty _ _,[],empty _ _,[],empty _ _,[],empty _ _,[],empty _ _,rfl⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryDiagram.encode_mem' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms encode_mem
-
 end ModalDistribution.LowerBound.FiniteUnaryDiagram

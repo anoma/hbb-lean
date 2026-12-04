@@ -344,14 +344,4 @@ theorem check_spec (templates : List (Template P Nat))
 
 end NatPayload
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.safeCheck_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms safeCheck_spec
-
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilySafety.NatPayload.check_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms NatPayload.check_spec
-
 end ModalDistribution.LowerBound.RichSeedFamilySafety

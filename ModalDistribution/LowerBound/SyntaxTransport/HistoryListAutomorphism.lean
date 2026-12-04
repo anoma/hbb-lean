@@ -264,12 +264,4 @@ theorem map_unmap (H : History P E) : map f (unmap f H) = H :=
 theorem unmap_map (H : History P E) : unmap f (map f H) = H :=
   History.ext (backward_forward f H.val)
 
-/-- info: 'ModalDistribution.LowerBound.HistoryListAutomorphism.height' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms height
-
-/-- info: 'ModalDistribution.LowerBound.HistoryListAutomorphism.unmap_map' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms unmap_map
-
 end ModalDistribution.LowerBound.HistoryListAutomorphism

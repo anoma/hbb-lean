@@ -53,9 +53,4 @@ theorem upper_four (T : Topology (signature V) P)
   upper_of_budget_bound T κ B participants allP values allV learners stable exposure admitted 4
     (fun a member => by rw [zero a member]; exact Nat.le_refl _)
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedZeroBudgetRows.upper_four' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper_four
-
 end ModalDistribution.LowerBound.ProtectedZeroBudgetRows

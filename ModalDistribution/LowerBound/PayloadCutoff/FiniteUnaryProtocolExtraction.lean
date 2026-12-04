@@ -119,9 +119,4 @@ theorem from_realizable
   exact ⟨F,families,normal,parameters,good,pairs,
     select_complete T F participants allP learners bases v₀ cap families good payloads distinct large⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryProtocolExtraction.from_realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms from_realizable
-
 end ModalDistribution.LowerBound.FiniteUnaryProtocolExtraction

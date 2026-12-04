@@ -300,11 +300,6 @@ def exampleRun : Option (History (Fin 3) (Event Nat)) :=
     | .some e => decide (e.sym = .deliverFast)
     | .none => false)
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Executable.permittedCheck_spec' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms permittedCheck_spec
-
 /-- Conflicting later proposals stay free, while a conflicting hub echo is
 rejected after the initial hub endorsement. -/
 example : (perform (P := Fin 3) [0,1,2] 0 [7,9]

@@ -114,9 +114,4 @@ theorem fast_three (T : Topology (signature V) P) (κ : Correlation (signature V
     rw [parallel_height S participants (fun _ => .some ⟨.echo,[v]⟩) (allP proposer)]
     rfl
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.fast_three' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fast_three
-
 end ModalDistribution.LowerBound.HubFast

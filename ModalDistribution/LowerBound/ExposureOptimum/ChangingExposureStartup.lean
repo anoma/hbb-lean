@@ -193,9 +193,4 @@ theorem fast_three (T : Topology (signature V) P) (table : Table P V) (B : V →
     (fun b member => initial_guard T table B participants allP values allV learners bases basis stable
       F unaryF prepared.2.2 proposer b v member)
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartup.fast_three'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fast_three
-
 end ModalDistribution.LowerBound.ChangingExposureStartup

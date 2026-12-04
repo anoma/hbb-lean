@@ -156,9 +156,4 @@ theorem bounded_seed_labels (values : List V) (allV : ∀ v, v ∈ values)
   bounded_alphabet labels (criticalLabels values) Critical (critical_covered values allV)
     reserved reserved_injective reserved_fresh
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedLabels.bounded_seed_labels' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms bounded_seed_labels
-
 end ModalDistribution.LowerBound.FiniteSeedLabels

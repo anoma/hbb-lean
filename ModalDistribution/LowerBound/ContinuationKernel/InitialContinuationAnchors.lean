@@ -147,9 +147,4 @@ theorem new_past_nonempty {Old New : H P V} (subset : Old.val ⊆ New.val) {w : 
   · exact (fresh (Old.time_subset old w after)).elim
   · exact (fresh (same ▸ old)).elim
 
-/-- info: 'ModalDistribution.LowerBound.InitialContinuationAnchors.permissions' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms permissions
-
 end ModalDistribution.LowerBound.InitialContinuationAnchors

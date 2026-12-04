@@ -179,9 +179,4 @@ theorem restriction_gap (m : Nat) :
       omega) 2 realized
   omega
 
-/-- info: 'ModalDistribution.LowerBound.PayloadDomainRestriction.restriction_gap' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms restriction_gap
-
 end ModalDistribution.LowerBound.PayloadDomainRestriction

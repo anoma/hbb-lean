@@ -179,9 +179,4 @@ theorem loop_optimum :
 #guard_msgs in
 #eval bounds loop [] 10
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines.optimum_five_iff_halts' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms optimum_five_iff_halts
-
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction.Machines

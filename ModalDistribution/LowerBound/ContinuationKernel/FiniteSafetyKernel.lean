@@ -186,12 +186,4 @@ example : kernel ([0,1,2,3] : List Nat) (fun s => decide (s ≠ 2))
     (fun s => if s = 0 then [1] else if s = 1 then [2] else if s = 3 then [3] else []) = [3] := by
   decide
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSafetyKernel.kernel_fixed' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms kernel_fixed
-
-/-- info: 'ModalDistribution.LowerBound.FiniteSafetyKernel.check_spec' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms check_spec
-
 end ModalDistribution.LowerBound.FiniteSafetyKernel

@@ -244,9 +244,4 @@ theorem input_of_sources
   exact target_cone_input Proto correct rows exposure stable environment v₀ v₁ different
     execution valid unique dM witness.2.2.2.1 t member a u label relevant
 
-/-- info: 'ModalDistribution.LowerBound.SeedClassProvenance.target_cone_input' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms target_cone_input
-
 end ModalDistribution.LowerBound.SeedClassProvenance

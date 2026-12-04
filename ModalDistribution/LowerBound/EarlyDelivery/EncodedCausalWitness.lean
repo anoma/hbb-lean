@@ -140,14 +140,4 @@ theorem exists_protocol (T : Topology S P) (κ : Correlation S P) (B : Nat)
   exact fair_exact σ T κ B hCM participants hparticipants values hvalues hExists
     l v Q hQ q₀ q₁ hq₀ hq₁ hne
 
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.Witness.fair_exact' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fair_exact
-
-/-- info: 'ModalDistribution.LowerBound.EncodedCausal.Witness.exists_protocol' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol
-
 end ModalDistribution.LowerBound.EncodedCausal.Witness

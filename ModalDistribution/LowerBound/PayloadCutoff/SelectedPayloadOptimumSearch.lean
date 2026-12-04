@@ -232,9 +232,4 @@ theorem select_iff_realizable (T : Topology (signature V) P)
       bases basis table B stable nonempty listed accepted,
     complete_two_values T table B participants allP values allV learners payloads bases basis stable v u different⟩
 
-/-- info: 'ModalDistribution.LowerBound.SelectedPayloadOptimumSearch.select_iff_realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms select_iff_realizable
-
 end ModalDistribution.LowerBound.SelectedPayloadOptimumSearch

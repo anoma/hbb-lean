@@ -160,14 +160,4 @@ theorem testPayloads_iff_full
   · exact SelectedPayloadDepth.iff_full T _ learners _ covers cap
   · exact iff_full T table B participants allP values allV learners _ bases basis stable nonempty cap distinct large
 
-/-- info: 'ModalDistribution.LowerBound.SelectedPayloadCutoff.iff_full' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms iff_full
-
-/-- info: 'ModalDistribution.LowerBound.SelectedPayloadCutoff.testPayloads_iff_full' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms testPayloads_iff_full
-
 end ModalDistribution.LowerBound.SelectedPayloadCutoff

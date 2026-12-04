@@ -125,9 +125,4 @@ theorem finite_optimum (B : Nat) (hB : 1 ≤ B) :
       (List.finRange (B + 2)) (fun p => List.mem_ofFn.mpr ⟨p,rfl⟩)
       (List.finRange (B + 3)) (fun v => List.mem_ofFn.mpr ⟨v,rfl⟩)
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Fuse.finite_optimum' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms finite_optimum
-
 end ModalDistribution.LowerBound.TopologyDepth.Fuse

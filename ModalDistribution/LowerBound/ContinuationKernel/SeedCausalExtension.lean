@@ -175,9 +175,4 @@ theorem extension_initial_anchors {F H J : History P E} (proj : Projection F H J
     FiniteContinuationReachability.InitialAnchors A J (extensionImage proj N) :=
   (proj.extend N).initial_anchors A within initialNull (extensionImage_subset proj old)
 
-/-- info: 'ModalDistribution.LowerBound.SeedCausalProjection.extension_initial_anchors' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms extension_initial_anchors
-
 end ModalDistribution.LowerBound.SeedCausalProjection

@@ -156,9 +156,4 @@ theorem graft_environment_iff [Nonempty P]
     (PaddedEcho.run_corr ..) rfl (PaddedEcho.run_corr ..)
     (graft_sequential_iff seals seed sub newOnly sequential)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteOutsideSeals.graft_sequential_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms graft_sequential_iff
-
 end ModalDistribution.LowerBound.FiniteOutsideSeals

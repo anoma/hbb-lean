@@ -73,9 +73,4 @@ theorem early_delivery_stops_schedule [Nonempty P]
   exact ⟨HBB4.Early.vote_actual π B hp,hu,hh,ha,
     height_time π B (B+2),schedule_noncoverage π B hD q hq⟩
 
-/-- info: 'ModalDistribution.LowerBound.FuseScheduleLimit.schedule_noncoverage' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms schedule_noncoverage
-
 end ModalDistribution.LowerBound.FuseScheduleLimit

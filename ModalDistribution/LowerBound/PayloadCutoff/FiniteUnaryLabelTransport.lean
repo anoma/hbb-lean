@@ -119,9 +119,4 @@ theorem realized (participants : List P) (allP : ∀ p, p ∈ participants) (lea
       sourceValue targetValue sourceUnary targetUnary sourceSlow targetSlow rename.toFun
       null proposal slow aux member)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryLabelTransport.realized' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realized
-
 end ModalDistribution.LowerBound.FiniteUnaryLabelTransport

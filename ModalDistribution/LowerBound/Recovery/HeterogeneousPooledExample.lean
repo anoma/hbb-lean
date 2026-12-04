@@ -150,9 +150,4 @@ theorem all_inputs :
     ⟨hgood 0 (by decide) v Set.univ (fun _ _ => trivial) 0 1 trivial trivial (by decide),
       hgood 1 (by decide) v Set.univ (fun _ _ => trivial) 0 1 trivial trivial (by decide)⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms all_inputs
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample

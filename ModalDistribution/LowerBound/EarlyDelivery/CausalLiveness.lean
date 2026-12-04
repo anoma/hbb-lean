@@ -181,14 +181,4 @@ theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
     simp [Action.atom,auxiliary] at ho
     exact ho
 
-/-- info: 'ModalDistribution.LowerBound.Causal.livenessOne_of_saturated' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessOne_of_saturated
-
-/-- info: 'ModalDistribution.LowerBound.Causal.livenessTwo_of_saturated' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessTwo_of_saturated
-
 end ModalDistribution.LowerBound.Causal

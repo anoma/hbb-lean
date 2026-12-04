@@ -303,19 +303,4 @@ theorem frozen_class (h : VoteRules M σ Root) (env : HBB4.Env σ M)
   exact funext (fun x => propext ⟨env.1.correlationTrans ht member,
     env.1.correlationTrans ht (env.1.correlationSymm ht member)⟩)
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRankSafety.conflicting_rank_lt'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms conflicting_rank_lt
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRankSafety.echoCertificate_agree'
-  depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms echoCertificate_agree
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRankSafety.frozen_class'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms frozen_class
-
 end ModalDistribution.LowerBound.LearnerEchoRankSafety

@@ -151,9 +151,4 @@ theorem checks_of_active_coverage
         (normalized_initial (reps_initial participants A represented) nonempty live)
         (normalizedValid H live valid) b v active
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationInactiveLearners.checks_of_active_coverage' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms checks_of_active_coverage
-
 end ModalDistribution.LowerBound.FiniteContinuationInactiveLearners

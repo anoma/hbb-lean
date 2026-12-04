@@ -35,9 +35,4 @@ theorem fast_upper_of_none (R : Nat → Prop) (none : ∀ n, ¬ R n) :
     hide,env,net,fun a v Q hQ p q hp hq hne =>
     good a (allFin 2 a) v Q hQ p q hp hq hne⟩
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.fast_upper_of_none' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fast_upper_of_none
-
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite

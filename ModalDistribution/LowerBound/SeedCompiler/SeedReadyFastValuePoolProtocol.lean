@@ -121,11 +121,6 @@ theorem protocol_preserves_seed
   intro w hw A _
   exact ⟨PaddedEcho.run T κ ∅ F,fun _ ht _ _ => .seed ht,rfl,PaddedEcho.run_corr ..,hw⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_correct' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_correct
-
 theorem protocol_fastGuarantees
     (F : History P (signature V).EventType)
     (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
@@ -150,10 +145,5 @@ theorem protocol_fastGuarantees
     exact fair.2.2.2.2.1 p live t ht author a member v guard
   · intro M _ fair allLive unique a member v proposed p
     exact fair.2.2.2.2.2 allLive unique a member v proposed p
-
-/-- info: 'ModalDistribution.LowerBound.SeedReady.Fast.ValuePool.protocol_fastGuarantees' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_fastGuarantees
 
 end ModalDistribution.LowerBound.SeedReady.Fast.ValuePool

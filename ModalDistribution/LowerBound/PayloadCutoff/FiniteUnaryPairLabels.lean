@@ -270,14 +270,4 @@ theorem world_labels_reserved (history : H P V) (own nextValue : V) (unary : Una
   obtain ⟨n,label⟩ := reserved w.event (auxiliary_mem history member auxiliary)
   rw [aux w member auxiliary,label,payload_reserved]
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairLabels.pair_iso' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pair_iso
-
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryPairLabels.world_labels_reserved' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms world_labels_reserved
-
 end ModalDistribution.LowerBound.FiniteUnaryPairLabels

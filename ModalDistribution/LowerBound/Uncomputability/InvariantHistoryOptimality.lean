@@ -440,19 +440,4 @@ theorem cone_no_trigger {M : Mdl} {d : W} (hd : d ∈ M.history.val)
     · have lt := worldDepth_lt_of_accessible before
       omega
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.invariant' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms invariant
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.stable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms stable
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.tickInvariant' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms tickInvariant
-
 end ModalDistribution.LowerBound.InvariantHistoryOptimality

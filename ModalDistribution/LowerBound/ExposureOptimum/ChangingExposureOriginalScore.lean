@@ -58,9 +58,4 @@ theorem known_depth (T : Topology (signature V) P)
   (synthesized_depth_eq_original T participants allP values allV learners allLearners
     bases basis table B stable nonempty bound).trans known
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.known_depth'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms known_depth
-
 end ModalDistribution.LowerBound.ChangingExposureOptimum

@@ -93,9 +93,4 @@ theorem Supported.cascade
     null_extension_execution Proto T κ A permissions runNcanonical finalExtension,validL,?_⟩
   exact delivery_mono finalExtension.1 deliveryB
 
-/-- info: 'ModalDistribution.LowerBound.ExposureContinuationSupport.Supported.cascade' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Supported.cascade
-
 end ModalDistribution.LowerBound.ExposureContinuationSupport

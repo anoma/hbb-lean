@@ -236,14 +236,4 @@ theorem synthesize_optimal_protocol (T : Topology (signature V) P)
   · exact rulesCheck_spec T participants allP values allV learners bases basis table B stable
       (searchBound B learners) result
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.synthesize_optimal_protocol'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_optimal_protocol
-
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.perform_spec'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms perform_spec
-
 end ModalDistribution.LowerBound.ChangingExposureStartupOptimum

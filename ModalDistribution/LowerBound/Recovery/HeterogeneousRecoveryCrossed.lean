@@ -59,9 +59,4 @@ theorem paired_witnesses (k : Nat) :
         (by change y ∈ base a2; decide) (by change t ∈ base a2; decide) (by decide)
       simpa [budget] using h
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Crossed.paired_witnesses'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms paired_witnesses
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Crossed

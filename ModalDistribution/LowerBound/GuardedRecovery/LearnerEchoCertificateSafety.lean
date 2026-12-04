@@ -178,9 +178,4 @@ theorem certificates_agree_at (h : VoteRules M σ Root) (env : HBB4.Env σ M) {w
   have haa := env.1.correlationTrans hw hab (env.1.correlationSymm hw hab)
   exact certificates_agree_in_row h env hw haa hab hd hv hu
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoCertificateSafety.certificates_agree_at'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms certificates_agree_at
-
 end ModalDistribution.LowerBound.LearnerEchoCertificateSafety

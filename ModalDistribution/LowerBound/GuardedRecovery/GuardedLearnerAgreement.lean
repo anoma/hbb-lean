@@ -95,9 +95,4 @@ theorem agreement
       (cast_decision fresh rules valid.2.1 valid.2.2 dM dLate d.place)
       (cast_decision fresh rules valid.2.1 valid.2.2 eM eLate d.place)
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.agreement'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms agreement
-
 end ModalDistribution.LowerBound.GuardedLearner

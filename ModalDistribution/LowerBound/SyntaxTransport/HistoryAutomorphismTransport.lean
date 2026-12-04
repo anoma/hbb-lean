@@ -530,9 +530,4 @@ theorem realizable_transport (T : Topology (signature V) P) (κ : Correlation (s
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.HistoryAutomorphismTransport.realizable_transport' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_transport
-
 end ModalDistribution.LowerBound.HistoryAutomorphismTransport

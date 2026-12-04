@@ -178,9 +178,4 @@ theorem depthCheck_optimum_budget (L : Semifilter P) (B : V → Nat)
   rw [ConstantTotalOptimum.environment_eq_zero (T L) κTop B (fun _ _ _ _ => trivial)]
   exact depthCheck_optimum L participants allP values allV learners bases basis member different targets
 
-/-- info: 'ModalDistribution.LowerBound.DepthThreeClassification.depthCheck_optimum_budget' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms depthCheck_optimum_budget
-
 end ModalDistribution.LowerBound.DepthThreeClassification

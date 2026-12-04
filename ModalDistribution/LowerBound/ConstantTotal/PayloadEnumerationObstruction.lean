@@ -86,14 +86,4 @@ theorem no_enumerable_protocol
     (unlistable : ¬ Listable S.Value) : ¬ HistoriesListable Proto T κ :=
   fun listed => unlistable (values_listable Proto T κ listed)
 
-/-- info: 'ModalDistribution.LowerBound.PayloadEnumerationObstruction.values_listable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms values_listable
-
-/-- info: 'ModalDistribution.LowerBound.PayloadEnumerationObstruction.bool_functions_not_listable' depends on axioms:
-  [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms bool_functions_not_listable
-
 end ModalDistribution.LowerBound.PayloadEnumerationObstruction

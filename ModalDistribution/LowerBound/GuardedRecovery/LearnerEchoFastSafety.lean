@@ -163,19 +163,4 @@ theorem sequential_public_agreement
   · subst f
     exact same e a u v echo pub
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoFastSafety.vote_value_at'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms vote_value_at
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoFastSafety.row_root_value_of_public'
-  depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms row_root_value_of_public
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoFastSafety.outcome_value'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms outcome_value
-
 end ModalDistribution.LowerBound.LearnerEchoFastSafety

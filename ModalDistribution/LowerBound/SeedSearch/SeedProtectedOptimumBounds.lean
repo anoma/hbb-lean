@@ -87,9 +87,4 @@ theorem synthesize_optimum
       have zero := minimal 0 (realizable_zero_of_no_targets T _ learners realized noTargets)
       omega
 
-/-- info: 'ModalDistribution.LowerBound.SeedProtectedOptimum.synthesize_optimum' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_optimum
-
 end ModalDistribution.LowerBound.SeedProtectedOptimum

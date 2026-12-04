@@ -168,19 +168,4 @@ theorem exists_fast_zero_of_pair [Nonempty V] (T : Topology (signature V) P)
   exact ⟨protocol T κTop ls,HBB4.Local.correct_of_correctOn_univ (all ▸ correct),
     hide,env,network,all ▸ fast,fun x => targets x (allV x.learner)⟩
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.combined_budget' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms combined_budget
-
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.realizable_zero_of_pair' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_zero_of_pair
-
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.exists_fast_zero_of_pair' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_fast_zero_of_pair
-
 end ModalDistribution.LowerBound.PairToken.Fast

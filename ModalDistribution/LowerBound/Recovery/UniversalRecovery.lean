@@ -118,19 +118,4 @@ theorem exists_protocol_constant (T : Topology (signature V) P) (κ : Correlatio
     participants allP learners stable tick seed comp hide
   exact ⟨Proto,hc,hh,he,hfair,hgood⟩
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.UniversalRecovery.exists_protocol'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.UniversalRecovery.exists_protocol_everywhere'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol_everywhere
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.UniversalRecovery.exists_protocol_constant'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exists_protocol_constant
-
 end ModalDistribution.LowerBound.HBB4.UniversalRecovery

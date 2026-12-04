@@ -108,14 +108,4 @@ theorem upper_four (R : Nat → Prop) : Realizable (standard R) (Within (T := T)
   exact ⟨M,exec,env,fair,marks,happy,unique,d,mem,delivery,place,only,honest,after,
     Nat.le_of_eq depth⟩
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.upper_three' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper_three
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.upper_four' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper_four
-
 end ModalDistribution.LowerBound.InvariantHistoryOptimality

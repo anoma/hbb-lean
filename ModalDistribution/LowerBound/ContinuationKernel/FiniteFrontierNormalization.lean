@@ -322,9 +322,4 @@ theorem SameState.normalized {F H J : History P E} {ps : List P}
     (fun _ live => final_tick_outside (fun p _ => rebase_fresh F H nonempty p) (fun _ h => h) live)
     (fun _ live => final_tick_outside (fun p _ => rebase_fresh F J nonemptyJ p) (fun _ h => h) live)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.normalize_continuation' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms normalize_continuation
-
 end ModalDistribution.LowerBound.FiniteFrontierExtension

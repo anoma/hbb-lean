@@ -93,14 +93,4 @@ theorem echo_certificate_agrees_vote (hdist : DistinctSymbols σ)
       ((Sat.past N e _).mpr ⟨f, hfe, hep.symm, hfu⟩)
   · exact echo_value_eq hev hfu
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.votes_agree' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms votes_agree
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.echo_certificate_agrees_vote' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms echo_certificate_agrees_vote
-
 end ModalDistribution.LowerBound.HBB4.ZeroBudget

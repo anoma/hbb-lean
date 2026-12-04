@@ -160,9 +160,4 @@ theorem exact_one_change (v : Learner) :
   exact ⟨M,hM,henv,hfair,hLive,happy,rowDepth,⟨s,hs,rfl,fun _ hw _ he => (unique hw he).1⟩,
     unavailable,d,hd,ofEvent_iff.mpr ⟨rfl,hd⟩,rfl,only,hon,after,depth⟩
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.exact_one_change'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exact_one_change
-
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed

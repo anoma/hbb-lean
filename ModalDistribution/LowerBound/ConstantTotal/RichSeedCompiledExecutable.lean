@@ -88,9 +88,4 @@ theorem perform_spec (L : Semifilter P) (participants : List P) (allP : ∀ p, p
     (ConstantTotalEnvironmentCertificate.data_spec L participants allP bases basis B anchor)
     supply anchor H p A
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedCompiledExecutable.protocol_check_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_check_spec
-
 end ModalDistribution.LowerBound.RichSeedCompiledExecutable

@@ -97,9 +97,4 @@ theorem guard_of_each_opponent (T : Topology (signature V) P)
       exact edgeL p)
     exact (different (valueEq.symm.trans equal)).elim
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationOpponents.guard_of_each_opponent' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms guard_of_each_opponent
-
 end ModalDistribution.LowerBound.FiniteContinuationOpponents

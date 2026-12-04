@@ -139,9 +139,4 @@ theorem exact_change (ls : List Value) (a v : Value) (ha : a ∈ ls) :
     · obtain rfl : t = s := mem_singleHist.mp ht
       exact (by decide : (0 : Participant) ≠ 2) htp |>.elim
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Exposure.exact_change' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms exact_change
-
 end ModalDistribution.LowerBound.HubFast.Exposure

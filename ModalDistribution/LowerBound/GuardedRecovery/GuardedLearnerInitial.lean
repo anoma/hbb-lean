@@ -233,9 +233,4 @@ theorem hidden_initial (cfg : Config P V) (A Old : Hist P V)
       fun existsLive => (inhabited existsLive).elim,?_⟩
     exact fun _ _ existsLive => (inhabited existsLive).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.normalize_good'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms normalize_good
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

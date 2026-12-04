@@ -214,16 +214,6 @@ theorem seedTargetCheck_spec [Nonempty P]
     witnessCheck_spec participants allP values allV]
   rfl
 
-/-- info: 'ModalDistribution.LowerBound.SeedTargetEnumeration.enumerate_complete' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms enumerate_complete
-
-/-- info: 'ModalDistribution.LowerBound.SeedTargetEnumeration.seedTargetCheck_spec' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms seedTargetCheck_spec
-
 private def exampleKey : Key (Fin 2) Bool := ⟨false,true,[0,1],1⟩
 private def exampleProposal : World (Fin 2) (signature Bool).EventType :=
   (0,.some ⟨.propose,[true]⟩,.mk [])

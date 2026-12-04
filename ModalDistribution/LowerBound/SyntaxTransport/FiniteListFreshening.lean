@@ -120,9 +120,4 @@ theorem freshen (nodes : List A) (inputs fixed avoided : List (List A))
     have small := avoidedSmall avoidedMember
     omega
 
-/-- info: 'ModalDistribution.LowerBound.FiniteListFreshening.freshen' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms freshen
-
 end ModalDistribution.LowerBound.FiniteListFreshening

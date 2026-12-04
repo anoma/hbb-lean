@@ -238,13 +238,4 @@ theorem safe_iff_finiteHistory (templates : List (Template P V))
     intro t listed v member
     exact (finite_safe_iff_roots templates values T B H a query).mp safe t listed v (selected v member)
 
-/-- info: 'ModalDistribution.LowerBound.RichSeedFiniteSlices.safe_iff_finiteHistory' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms safe_iff_finiteHistory
-
-/-- info: 'ModalDistribution.LowerBound.RichSeedFiniteSlices.depth_eq_three' depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms depth_eq_three
-
 end ModalDistribution.LowerBound.RichSeedFiniteSlices

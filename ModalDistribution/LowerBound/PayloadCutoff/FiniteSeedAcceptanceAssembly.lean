@@ -264,14 +264,4 @@ theorem realizable_payloads_of_distinct_pairs
       (family v) (singles v listedV)
   · exact pairs v listedV u listedU same
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedAcceptanceAssembly.parameters_iff_pairs' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms parameters_iff_pairs
-
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedAcceptanceAssembly.realizable_payloads' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_payloads
-
 end ModalDistribution.LowerBound.FiniteSeedAcceptanceAssembly

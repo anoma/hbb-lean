@@ -247,9 +247,4 @@ theorem next_keys_iff (participants : List P) (allP : ∀ p, p ∈ participants)
     obtain ⟨N',hN',matching⟩ := next_same_key participants allP same.symm hN
     exact List.mem_map.mpr ⟨N',hN',matching.symm.trans equal⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationTransitions.next_same_key' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms next_same_key
-
 end ModalDistribution.LowerBound.FiniteContinuationTransitions

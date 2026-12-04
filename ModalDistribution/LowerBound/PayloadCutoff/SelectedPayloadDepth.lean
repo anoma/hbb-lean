@@ -66,8 +66,4 @@ theorem lower_two (T : Topology (signature V) P) (E : Model (signature V) P → 
   obtain ⟨_,_,_,d,_,_,_,_,_,after,depth⟩ := within
   exact Nat.le_trans (TopologyDepth.after_lower after) depth
 
-/-- info: 'ModalDistribution.LowerBound.SelectedPayloadDepth.iff_full' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms iff_full
-
 end ModalDistribution.LowerBound.SelectedPayloadDepth

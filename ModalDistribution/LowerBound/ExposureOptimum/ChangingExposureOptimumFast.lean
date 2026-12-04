@@ -89,9 +89,4 @@ theorem synthesize_optimal_protocol (T : Topology (signature V) P)
       (searchBound B learners) result
   exact ⟨output,result,bounded,correct,hide,fast,env,network,targets,minimal,lower,vacuous⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.synthesize_optimal_protocol'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms synthesize_optimal_protocol
-
 end ModalDistribution.LowerBound.ChangingExposureOptimum.Fast

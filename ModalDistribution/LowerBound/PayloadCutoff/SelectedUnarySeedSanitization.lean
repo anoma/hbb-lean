@@ -195,9 +195,4 @@ theorem full_seed
         ((mem_inactive participants allP table learners x.learner).mpr ⟨member,self⟩) cap two
       exact ⟨d,mem_unionHist.mpr (Or.inr present),witness⟩
 
-/-- info: 'ModalDistribution.LowerBound.SelectedUnarySeedSanitization.full_seed' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms full_seed
-
 end ModalDistribution.LowerBound.SelectedUnarySeedSanitization

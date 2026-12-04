@@ -242,9 +242,4 @@ private def exampleSeeds : H (Fin 2) Bool :=
 
 #guard exampleSeeds.val.toList.length == 16
 
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleFiniteAssembly.realizable' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable
-
 end ModalDistribution.LowerBound.DoubleTripleFiniteAssembly

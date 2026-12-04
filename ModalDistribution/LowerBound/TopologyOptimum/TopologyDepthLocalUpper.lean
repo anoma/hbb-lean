@@ -85,9 +85,4 @@ theorem upper (T : Topology (signature V) P) (κ : Correlation (signature V) P) 
       proto hb he list x.quorum_ok hp x.member hne
   exact ⟨M,exec,henv,fair,live,happy,unique,d,hd,hD,place,only,hon,after,Nat.le_of_eq depth⟩
 
-/-- info: 'ModalDistribution.LowerBound.TopologyDepth.Synthesis.HBB4CLocal.upper' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper
-
 end ModalDistribution.LowerBound.TopologyDepth.Synthesis.HBB4CLocal

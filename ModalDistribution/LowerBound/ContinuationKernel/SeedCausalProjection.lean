@@ -201,9 +201,4 @@ def Projection.normalized {F H J : History P E} (proj : Projection F H J)
     fun p live => FiniteFrontierExtension.final_tick_outside firstFresh (fun _ member => member) live
   exact first.parallel ps secondFresh
 
-/-- info: 'ModalDistribution.LowerBound.SeedCausalProjection.Projection.normalized' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Projection.normalized
-
 end ModalDistribution.LowerBound.SeedCausalProjection

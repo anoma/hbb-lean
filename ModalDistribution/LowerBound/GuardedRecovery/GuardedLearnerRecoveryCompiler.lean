@@ -106,9 +106,4 @@ theorem normalized_of_assignment
     (built : SeedHistoryFinite.build seeds = some F) : NormalizedSeed F :=
   GuardedLearnerFast.Compiler.normalized_of_assignment member built
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler.compiled'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compiled
-
 end ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler

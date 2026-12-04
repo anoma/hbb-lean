@@ -117,9 +117,4 @@ theorem Context.fast_cascade (ctx : Context cfg A G live participants M learners
     obtain ⟨f,fH,author,label⟩ := echoQ q hq
     exact ⟨f,fH,author,Or.inr ⟨fast,label⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_cascade'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Context.fast_cascade
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

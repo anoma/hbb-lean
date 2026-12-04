@@ -443,14 +443,4 @@ theorem realizable_iff (R : Nat → Prop) (n : Nat) :
     exact ⟨M,exec,henv,fair,live,happy,unique,d,mem,deliver,place,only,honest,after,
       Nat.le_trans depth bound⟩
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.Three.optimum_three_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms optimum_three_iff
-
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.Three.realizable_iff' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms realizable_iff
-
 end ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.Three

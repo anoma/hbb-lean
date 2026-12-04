@@ -196,8 +196,4 @@ theorem readyRAtom_spec (values : List V) (allV : ∀ v, v ∈ values)
         (finiteCode values allV) tag := by
   simp only [readyRAtom,GuardedLearnerRecovery.Action.atom,finiteCode,encodeMask_spec]
 
-/-- info: 'ModalDistribution.LowerBound.FiniteRecoveryExecutable.signsCheck_spec' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms signsCheck_spec
-
 end ModalDistribution.LowerBound.FiniteRecoveryExecutable

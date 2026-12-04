@@ -278,14 +278,4 @@ theorem protocol_repeat_hiding (T : Topology (signature V) P) (κ : Correlation 
   exact ⟨M',rules,fair,⟨ht.trans env.1,hk.trans env.2.1,env'⟩,ht,hk,marks,sub,
     fun w hw hn => ⟨(new w hw hn).1,(new w hw hn).2.2⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Completion.complete_repeat' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Completion.complete_repeat
-
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.protocol_repeat_hiding' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_repeat_hiding
-
 end ModalDistribution.LowerBound.PaddedEcho

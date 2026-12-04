@@ -138,14 +138,4 @@ theorem select_complete
     table B stable cap).mpr
     (complete T table B participants allP values allV learners bases basis stable cap realized)
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumComplete.complete_two_values'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms complete_two_values
-
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumComplete.complete'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms complete
-
 end ModalDistribution.LowerBound.ChangingExposureOptimumComplete

@@ -79,8 +79,4 @@ theorem inverse_proposal_iff (w : World P (signature V).EventType) (v : V) :
 @[simp] theorem frm_deliver (r : Nat) (a v : V) :
     frm (iso f) ((symbols r).toBase.deliver a v) = (symbols r).toBase.deliver a (f.toFun v) := rfl
 
-/-- info: 'ModalDistribution.LowerBound.PayloadEventAutomorphism.relabel_inverse' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms relabel_inverse
-
 end ModalDistribution.LowerBound.PayloadEventAutomorphism

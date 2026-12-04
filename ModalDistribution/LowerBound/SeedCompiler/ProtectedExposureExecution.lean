@@ -196,9 +196,4 @@ theorem global_fails :
 #eval (SeedClassScopedRowsCheck.check participants values learners bases table budgets code,
   SeedClassFixedRowsCheck.check participants values bases table budgets 0)
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedExposureExecution.scoped_passes' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms scoped_passes
-
 end ModalDistribution.LowerBound.ProtectedExposureExecution

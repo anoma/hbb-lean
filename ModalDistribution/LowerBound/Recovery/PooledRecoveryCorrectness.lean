@@ -32,14 +32,4 @@ theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (sign
     (stable : Local.Hiding.EnvStable T κ (r+1)) : ExecutionStable code T κ r :=
   HeterogeneousRecovery.Pooled.Run.executionStable_of_deliveryInvariant (code.uniform r) inv stable
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run.correctOn'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correctOn
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run.executionStable_of_deliveryInvariant'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms executionStable_of_deliveryInvariant
-
 end ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled.Run

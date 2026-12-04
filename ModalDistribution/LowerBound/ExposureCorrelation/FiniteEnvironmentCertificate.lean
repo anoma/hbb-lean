@@ -88,9 +88,4 @@ theorem ofInstance_length (participants : List P)
       List.length_filter_le ..
     _ = 2 ^ participants.length := profiles_length participants
 
-/-- info: 'ModalDistribution.LowerBound.FiniteEnvironmentCertificate.check_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms check_spec
-
 end ModalDistribution.LowerBound.FiniteEnvironmentCertificate

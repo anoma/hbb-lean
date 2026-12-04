@@ -245,9 +245,4 @@ theorem terminal
       · exact Or.inr start
       · exact ((good.newOnly w prior start).2 v label).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.terminal'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms terminal
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

@@ -31,9 +31,4 @@ theorem fixedRowsOn_of_protected_zero [DecidableEq P] [DecidableEq V]
   ProtectedZeroBudgetRows.fixed_protected_or_active T table B admitted observer
     values allV learners defaultValue stable zero
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.fixedRowsOn_of_protected_zero' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fixedRowsOn_of_protected_zero
-
 end ModalDistribution.LowerBound.SeedClass

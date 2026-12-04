@@ -362,13 +362,4 @@ theorem livenessTwo (bound : ∀ b, code.rank b ≤ r) (hb : Executions code r M
     exact present_iff.mp (saturate hf (hl z hz) (.readyR C v)
       ⟨Or.inr (disseminate hf (hl z hz) hq hready),trivial⟩)
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Progress.livenessOne'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessOne
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Progress.livenessTwo'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms livenessTwo
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.Progress

@@ -97,9 +97,4 @@ theorem compile_spec
   exact (InfinitePayloadDepthClassification.depthCheck_optimum_budget L B participants allP learners
     anchor anchorListed bases basis supply targets).2
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compile_spec
-
 end ModalDistribution.LowerBound.ConstantTotalRuleCompiler

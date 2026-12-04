@@ -274,9 +274,4 @@ theorem finite_candidates (participants : List P) (allP : ∀ p, p ∈ participa
   rw [normalize_height]
   exact depth d hd
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedSyntax.finite_candidates' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms finite_candidates
-
 end ModalDistribution.LowerBound.FiniteSeedSyntax

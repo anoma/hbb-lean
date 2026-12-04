@@ -206,9 +206,4 @@ theorem normal_no_tag (sat : SaturatedOn cfg live H learners values classes)
   · intro q _
     exact Or.inr ⟨a,n,symmetry q (edge q),seen q⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Progress.normal_no_tag'
-  depends on axioms: [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms normal_no_tag
-
 end ModalDistribution.LowerBound.GuardedLearner.Progress

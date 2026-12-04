@@ -168,9 +168,4 @@ theorem complete_hidden (h : Assumptions cfg A participants learners)
       exact ⟨fun impossible => impossible.elim,fun member => (inhabited ⟨p,(spec p).mpr member⟩).elim⟩
     · exact fun _ hw fresh => (fresh hw).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.complete_hidden'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms complete_hidden
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

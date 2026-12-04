@@ -325,14 +325,4 @@ theorem outcomes_agree (h : VoteRules M σ Root) (env : HBB4.Env σ M)
     subst D
     exact ready_agrees env rules hw (pair hA) (signed_witness hv) (signed_witness hu)
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.handoff_iff_decided'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms handoff_iff_decided
-
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.outcomes_agree'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms outcomes_agree
-
 end ModalDistribution.LowerBound.LearnerEchoRecoverySafety

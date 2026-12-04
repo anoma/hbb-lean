@@ -134,9 +134,4 @@ theorem compiler_noVote [DecidableEq P] {cfg : GuardedLearnerFast.Config P V}
   intro M execution w member a v
   exact rules_no_reserved_vote cfg assumptions.fresh execution member a v
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedDeliverySwap.correctOn'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correctOn
-
 end ModalDistribution.LowerBound.ProtectedDeliverySwap

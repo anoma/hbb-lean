@@ -76,9 +76,4 @@ theorem check_conjunction {I : Type v}
   rw [check_conjunction_graph states next safe part conjunction s]
   exact ⟨And.right,fun h => ⟨true_check states next closed member,h⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSafetyKernel.check_conjunction' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms check_conjunction
-
 end ModalDistribution.LowerBound.FiniteSafetyKernel

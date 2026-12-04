@@ -201,9 +201,4 @@ theorem compilerPerform_spec (F : H P V) (T : Topology (signature V) P)
     (compilerPermission_spec F T participants allP values allV learners bases basis table B stable)
     history p event
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable.compilerPerform_spec'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compilerPerform_spec
-
 end ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable

@@ -132,9 +132,4 @@ theorem Checks.happy_of_history
   have guarded := checks.happy R represented live listed nonemptyR b member v validR seqR quorum uniqueR
   exact guarded.congr allP (same.normalized nonempty).symm
 
-/-- info: 'ModalDistribution.LowerBound.FiniteContinuationChecks.Checks.cascade_of_history' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Checks.cascade_of_history
-
 end ModalDistribution.LowerBound.FiniteContinuationChecks

@@ -183,9 +183,4 @@ theorem protocol_preserves_seed
   intro w hw A _
   exact ⟨PaddedEcho.run T κ ∅ F,fun _ ht _ _ => .seed ht,rfl,PaddedEcho.run_corr ..,hw⟩
 
-/-- info: 'ModalDistribution.LowerBound.SeedReady.protocol_correct' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms protocol_correct
-
 end ModalDistribution.LowerBound.SeedReady

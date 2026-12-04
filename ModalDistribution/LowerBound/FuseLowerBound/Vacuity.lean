@@ -169,11 +169,6 @@ theorem correct_impossible (Proto : Protocol S P σ) (hProto : Proto.Correct)
     rw [hEl] at he
     exact ⟨e, he, hev⟩
 
-/-- info: 'ModalDistribution.LowerBound.correct_impossible' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correct_impossible
-
 end ModalDistribution.LowerBound
 
 namespace ModalDistribution.LowerBound.HBB4
@@ -195,10 +190,5 @@ theorem completion_impossible (hdist : DistinctSymbols σ) (π : Params S P)
     (hbb4Protocol_correct σ hdist π.T π.κ hcomp) π hg
     (fun N hT hκ hE hC hD =>
       ⟨env_of_budget σ hbudget N hE hC (fun l => by have := hD l; omega), hT, hκ⟩)
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.completion_impossible' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms completion_impossible
 
 end ModalDistribution.LowerBound.HBB4

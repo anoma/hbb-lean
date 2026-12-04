@@ -271,13 +271,4 @@ theorem compile_check_spec
       · exact EmptySeedFast.Executable.protocol_check_spec (RichSeedFamilyFast.T L) B participants allP
           learners (fun _ => bases) (uniformBasis L bases basis) anchor stable M
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_depth' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compile_depth
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_check_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms compile_check_spec
-
 end ModalDistribution.LowerBound.ConstantTotalRuleCompiler

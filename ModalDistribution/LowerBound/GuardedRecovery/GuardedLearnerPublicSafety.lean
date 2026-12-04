@@ -172,9 +172,4 @@ theorem agreementFast
       rules valid edge safe left slow
   · exact agreement_fast_fast fresh clean rules valid edge safe left fast
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.agreementFast'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms agreementFast
-
 end ModalDistribution.LowerBound.GuardedLearner

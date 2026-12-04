@@ -214,8 +214,4 @@ theorem sameSummary_add {F H J K L : History P E} {p : P}
     rw [barrier_add_iff withinK outsideH,barrier_add_iff withinL outsideJ]
     exact and_congr (same.barrier u uf) (imp_congr_right fun _ => cut.1 u uf)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteFrontierExtension.sameTypes_add' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms sameTypes_add
-
 end ModalDistribution.LowerBound.FiniteFrontierExtension

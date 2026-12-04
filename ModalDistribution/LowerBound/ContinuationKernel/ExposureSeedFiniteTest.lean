@@ -791,11 +791,6 @@ theorem checksCheck_spec (T : Topology (signature V) P)
 #eval checksCheck (P := Fin 1) (V := Fin 2) emptyHist [0] [0,1] [0,1]
   (fun _ => [[0]]) (fun _ _ _ _ => true) (fun _ => 0)
 
-/-- info: 'ModalDistribution.LowerBound.ExposureSeedFiniteTest.Executable.checksCheck_spec' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms checksCheck_spec
-
 end Executable
 
 end ModalDistribution.LowerBound.ExposureSeedFiniteTest

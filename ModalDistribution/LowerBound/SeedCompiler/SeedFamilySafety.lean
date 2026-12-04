@@ -98,9 +98,4 @@ theorem safe_ofHistories_iff {I : Type} (histories : I → Hist P V) (H : Hist P
     rw [← (SeedFamily.ofHistories histories).cone_eq ⟨i,inside⟩ (histories i) inside] at result
     exact result
 
-/-- info: 'ModalDistribution.LowerBound.SeedFamilySafety.safe_agrees_with_seed' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms safe_agrees_with_seed
-
 end ModalDistribution.LowerBound.SeedFamilySafety

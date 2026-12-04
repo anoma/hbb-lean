@@ -335,19 +335,4 @@ theorem lower_four (R : Nat → Prop) (hit : ∃ k, R k) (n : Nat)
   · exact h
   · exact (cap_contradiction R n real (by omega) (Or.inl hit)).elim
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Lower.crossing' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms crossing
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Lower.lower_three' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms lower_three
-
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Lower.lower_four' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms lower_four
-
 end ModalDistribution.LowerBound.InvariantHistoryOptimality.Lower

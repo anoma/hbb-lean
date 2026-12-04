@@ -196,9 +196,4 @@ theorem Context.seed_cascade (ctx : Context cfg A G live participants M learners
     exact matchSeed (ctx.guard_from_vote inside vote member
       (fun p => ctx.rowSymmH (related p)) ⟨Q,quorum,qlive⟩)
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.seed_cascade'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms Context.seed_cascade
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

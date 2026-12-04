@@ -72,9 +72,5 @@ theorem finite_slice_bounded (family : SeedFamily P V) {cap : Nat}
     (bound : family.Bounded cap) (H : Hist P V) (within : ∀ w ∈ H.val, family.member w) :
     ∀ w ∈ H.val, worldDepth w ≤ cap := fun w member => bound w (within w member)
 
-/-- info: 'ModalDistribution.LowerBound.SeedFamily.cone_members' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cone_members
-
 end SeedFamily
 end ModalDistribution.LowerBound

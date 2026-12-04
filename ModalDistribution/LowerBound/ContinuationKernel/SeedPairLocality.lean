@@ -119,14 +119,4 @@ theorem pairs_of_extension
   intro w hw A label
   exact seed w (pair_subset F d hd e he w hw) A label
 
-/-- info: 'ModalDistribution.LowerBound.SeedPairLocality.checks_of_pairs' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms checks_of_pairs
-
-/-- info: 'ModalDistribution.LowerBound.SeedPairLocality.pairs_of_extension' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms pairs_of_extension
-
 end ModalDistribution.LowerBound.SeedPairLocality

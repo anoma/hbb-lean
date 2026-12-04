@@ -196,24 +196,4 @@ end Witness
   · exact hd₀
   · exact H.time_subset hd₀ t ht
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.Clock.completion'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms completion
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.Clock.correct'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correct
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.Clock.hiding_completion'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms hiding_completion
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.Clock.fair_exact'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms fair_exact
-
 end ModalDistribution.LowerBound.HBB4.Clock

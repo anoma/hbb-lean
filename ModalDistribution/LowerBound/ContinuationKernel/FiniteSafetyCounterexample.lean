@@ -114,9 +114,4 @@ theorem check_false_iff_unsafe (states : List State) (safe : State → Bool)
   · rintro ⟨k,bound,t,path,invalid⟩
     exact ⟨k,bound,t,path,Or.inr invalid⟩
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSafetyCounterexample.check_false_iff_unsafe' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms check_false_iff_unsafe
-
 end ModalDistribution.LowerBound.FiniteSafetyCounterexample

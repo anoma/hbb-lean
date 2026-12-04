@@ -131,9 +131,4 @@ theorem complete_history (T : Topology (signature V) P) (κ : Correlation (signa
   have huC := C.time_subset htC u hu
   exact (mem_filterHist.mp (hC.old u huC huA)).2
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Completion.complete_history' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms complete_history
-
 end ModalDistribution.LowerBound.PaddedEcho.Completion

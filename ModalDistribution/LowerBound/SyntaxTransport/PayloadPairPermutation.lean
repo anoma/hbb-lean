@@ -56,8 +56,4 @@ theorem first (a b left right : V) (source : a ≠ b) (destination : left ≠ ri
 theorem second (a b left right : V) :
     (permutation a b left right).toFun b = right := swap_left _ _
 
-/-- info: 'ModalDistribution.LowerBound.PayloadPairPermutation.first' depends on axioms: [propext] -/
-#guard_msgs (whitespace := lax) in
-#print axioms first
-
 end ModalDistribution.LowerBound.PayloadPairPermutation

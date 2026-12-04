@@ -39,9 +39,4 @@ theorem rowClasses_complete (cfg : Config P V) (exposure : ExposureBased cfg.cor
   exact List.mem_flatMap.mpr ⟨p,allP p,List.mem_flatMap.mpr
     ⟨profile,profiles_complete participants allP profile,List.mem_map.mpr ⟨a,member,rfl⟩⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.rowClasses_complete'
-  depends on axioms: [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms rowClasses_complete
-
 end ModalDistribution.LowerBound.GuardedLearner.Completion

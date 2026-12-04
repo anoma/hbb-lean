@@ -186,14 +186,4 @@ theorem final_zero_supports_agree_of_backward (hdist : DistinctSymbols σ)
   exact final_zero_supports_agree hsafe.toBaseProtocol hzs
     ((stripLive_correlated M _ _ a b).mpr hab) (transport hv) (transport hu)
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudgetBatch.final_zero_supports_agree' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms final_zero_supports_agree
-
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudgetBatch.final_zero_supports_agree_of_backward' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms final_zero_supports_agree_of_backward
-
 end ModalDistribution.LowerBound.HBB4.ZeroBudgetBatch

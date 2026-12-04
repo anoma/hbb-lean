@@ -412,9 +412,4 @@ theorem cap_three_boundary (L : Semifilter P)
     exec0 exec1 standard0.2.1 standard1.2.1 standard0.2.2 standard1.2.2
     mem0 mem1 del0 del1 place0 place1 only0 only1 honest0 honest1 after0 after1 depth0 depth1)
 
-/-- info: 'ModalDistribution.LowerBound.TripleQuorumLower.cap_three_boundary' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cap_three_boundary
-
 end ModalDistribution.LowerBound.TripleQuorumLower

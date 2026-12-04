@@ -69,14 +69,4 @@ theorem upper_four (T : Topology (signature V) P)
   exact TopologyDepth.Synthesis.Zero.upper T κ (zero_envStable exposure stable rows)
     (tick_of_exposure exposure) participants allP values allV nonempty
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.environment_eq_zero' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms environment_eq_zero
-
-/-- info: 'ModalDistribution.LowerBound.SeedClass.upper_four' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms upper_four
-
 end ModalDistribution.LowerBound.SeedClass

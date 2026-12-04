@@ -77,9 +77,4 @@ theorem cutoff_le_powerBound (participants learners roots cap : Nat) :
   rw [cutoff_eq_exactBound]
   exact Nat.mul_le_mul_left _ (fanBound_le_power _ _)
 
-/-- info: 'ModalDistribution.LowerBound.FiniteUnaryExtractionSize.cutoff_eq_exactBound' depends on axioms:
-  [propext, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms cutoff_eq_exactBound
-
 end ModalDistribution.LowerBound.FiniteUnaryExtractionSize

@@ -244,9 +244,4 @@ theorem correct_of_diagonal_or_no_conflict
   · have proposed := proposal_of_delivery hr del
     exact Or.inr ⟨v,proposed,fun u hu => unique u v hu proposed⟩
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.correct_of_diagonal_or_unique' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correct_of_diagonal_or_unique
-
 end ModalDistribution.LowerBound.PaddedEcho

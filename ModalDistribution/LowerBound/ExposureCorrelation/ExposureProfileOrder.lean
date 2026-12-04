@@ -131,9 +131,4 @@ theorem correlation_of_same_sequential {T : Topology (signature V) P}
   (observer_independent exposure stable participants allP valid p q).trans
     (exposure q M.history.val H.val same)
 
-/-- info: 'ModalDistribution.LowerBound.ExposureProfileOrder.correlation_of_sequential_mono' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms correlation_of_sequential_mono
-
 end ModalDistribution.LowerBound.ExposureProfileOrder

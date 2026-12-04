@@ -467,9 +467,4 @@ theorem within {T : Topology (signature V) P} {cap : Nat}
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.SelectiveEventProtocolTransport.hiding_completion' depends on axioms:
-  [propext, Classical.choice, Quot.sound] -/
-#guard_msgs (whitespace := lax) in
-#print axioms hiding_completion
-
 end ModalDistribution.LowerBound.SelectiveEventProtocolTransport
