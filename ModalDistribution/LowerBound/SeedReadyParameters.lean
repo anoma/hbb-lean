@@ -60,14 +60,20 @@ def SeedInput (F : History P (signature V).EventType) : Prop :=
   ∀ d ∈ F.val, ∀ a v : V, d.event = .some ⟨.deliverSlow,[a,v]⟩ →
     PaddedEcho.Proposed d.time v
 
-theorem seedAgreement_of_extension
+/-- In an extension protocol with agreement that permits the seed tuples, two
+seed deliveries agree whenever their joint cone is admitted and their learners
+are correlated there. -/
+theorem seed_cones_agree
     (Proto : Protocol (signature V) P (symbols 0).toBase)
     (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
     (agreement : Proto.Agreement) (environment : Proto.env = Environment B T κ 0)
-    (total : ∀ p h a b, κ p h a b)
-    (F : History P (signature V).EventType) (seed : SeedPermissions Proto T κ F) :
-    SeedAgreement F T κ B := by
-  intro d hd e he a b v u dl el valid
+    (F : History P (signature V).EventType) (seed : SeedPermissions Proto T κ F)
+    {d : World P (signature V).EventType} (hd : d ∈ F.val)
+    {e : World P (signature V).EventType} (he : e ∈ F.val) {a b v u : V}
+    (dl : d.event = .some ⟨.deliverSlow,[a,v]⟩) (el : e.event = .some ⟨.deliverSlow,[b,u]⟩)
+    (valid : Environment B T κ 0
+      (PaddedEcho.run T κ ∅ (unionHist (coneHist F d hd) (coneHist F e he))))
+    (edge : ∀ p, κ p (unionHist (coneHist F d hd) (coneHist F e he)).val a b) : v = u := by
   let H := unionHist (coneHist F d hd) (coneHist F e he)
   let M := PaddedEcho.run T κ ∅ H
   have within : H.val ⊆ F.val := by
@@ -87,8 +93,19 @@ theorem seedAgreement_of_extension
   · intro p
     change corrOf (symbols 0).toBase M p M.history.val a b
     rw [show corrOf (symbols 0).toBase M = κ from PaddedEcho.run_corr ..]
-    exact total ..
+    exact edge p
   · exact ⟨d,dM,ofEvent_iff.mpr ⟨dl,dM⟩⟩
   · exact ⟨e,eM,ofEvent_iff.mpr ⟨el,eM⟩⟩
+
+theorem seedAgreement_of_extension
+    (Proto : Protocol (signature V) P (symbols 0).toBase)
+    (T : Topology (signature V) P) (κ : Correlation (signature V) P) (B : V → Nat)
+    (agreement : Proto.Agreement) (environment : Proto.env = Environment B T κ 0)
+    (total : ∀ p h a b, κ p h a b)
+    (F : History P (signature V).EventType) (seed : SeedPermissions Proto T κ F) :
+    SeedAgreement F T κ B := by
+  intro d hd e he a b v u dl el valid
+  exact seed_cones_agree Proto T κ B agreement environment F seed hd he dl el valid
+    (fun p => total ..)
 
 end ModalDistribution.LowerBound.SeedReady

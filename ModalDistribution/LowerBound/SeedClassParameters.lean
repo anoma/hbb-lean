@@ -22,28 +22,8 @@ theorem seedAgreement_of_extension
     (F : History P (signature V).EventType) (seed : SeedPermissions Proto T κ F) :
     SeedAgreement F T κ B code := by
   intro d hd e he a b v u dl el related valid
-  let H := unionHist (coneHist F d hd) (coneHist F e he)
-  let M := PaddedEcho.run T κ ∅ H
-  have within : H.val ⊆ F.val := by
-    intro w hw
-    rcases mem_unionHist.mp hw with left | right
-    · rcases mem_coneHist.mp left with rfl | before
-      · exact hd
-      · exact F.time_subset hd w before
-    · rcases mem_coneHist.mp right with rfl | before
-      · exact he
-      · exact F.time_subset he w before
-  have exec : M ∈ Proto.executions := generated_execution Proto T κ F seed H
-    (fun w hw _ _ => Or.inl (within w hw)) ∅
-  have dM : d ∈ M.history.val := mem_unionHist.mpr (Or.inl (mem_coneHist.mpr (Or.inl rfl)))
-  have eM : e ∈ M.history.val := mem_unionHist.mpr (Or.inr (mem_coneHist.mpr (Or.inl rfl)))
-  apply agreement M exec (environment ▸ valid) a b v u
-  · intro p
-    change corrOf (symbols 0).toBase M p M.history.val a b
-    rw [show corrOf (symbols 0).toBase M = κ from PaddedEcho.run_corr ..]
-    exact (rows M valid p a b).mpr related
-  · exact ⟨d,dM,ofEvent_iff.mpr ⟨dl,dM⟩⟩
-  · exact ⟨e,eM,ofEvent_iff.mpr ⟨el,eM⟩⟩
+  exact SeedReady.seed_cones_agree Proto T κ B agreement environment F seed hd he dl el valid
+    (fun p => (rows _ valid p a b).mpr related)
 
 omit [Nonempty P] in
 /-- Normalization preserves the class-local proposal provenance condition. -/
