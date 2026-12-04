@@ -220,10 +220,12 @@ theorem checks
     exact happy_safe L B F J shape (fun p => p ∈ rs)
       (sealed_has_deep_seals F.val.toList E r rs) rQ rLive unique
 
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedSafety.checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedSafety.checks' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms checks
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedSafety.seed_agreement' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedSafety.seed_agreement' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms seed_agreement
 

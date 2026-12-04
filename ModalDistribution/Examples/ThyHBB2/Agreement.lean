@@ -207,7 +207,6 @@ theorem agreement_modal
   · exact observedAt_final_iff.mp (observedAt_iff.mpr hDeliver₁)
   · exact observedAt_final_iff.mp (observedAt_iff.mpr hDeliver₂)
 
-
 end ThyHBB2
 end Examples
 end ModalDistribution

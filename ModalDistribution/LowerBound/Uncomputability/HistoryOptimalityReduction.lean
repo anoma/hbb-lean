@@ -142,15 +142,18 @@ theorem earlyPrefix_iff_none (R : Nat → Prop) (Proto : Protocol Sig P σ)
       exact ⟨M,hx,fixed.2.1,fixed.2.2.trans (PaddedEcho.run_corr ..).symm,hw⟩
     exact ⟨M.history,hN,d,hd,(ofEvent_iff.mp del).1,only,hon,after,Nat.le_trans depth cap⟩
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.feasible_four_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.feasible_four_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms feasible_four_iff
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.optimum_five_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.optimum_five_iff' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms optimum_five_iff
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.earlyPrefix_iff_none' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Finite.earlyPrefix_iff_none' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms earlyPrefix_iff_none
 

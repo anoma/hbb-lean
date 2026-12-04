@@ -149,7 +149,8 @@ theorem not_exposure : ¬ HBB4.FrozenRecovery.Concrete.EnvironmentTransfer.Expos
   · exact (by decide : (0 : V) ≠ 1) same
   · exact small_clock_false hk
 
-/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.Scope.not_exposure' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadHistoryClock.Values.Scope.not_exposure' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_exposure
 

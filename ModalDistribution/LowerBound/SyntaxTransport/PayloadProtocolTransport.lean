@@ -26,7 +26,8 @@ theorem occurs (M : Model (signature V) P) (φ : Formula (signature V)) (fixed :
   · rintro ⟨u,hu,hs⟩
     exact ⟨world (iso f) u,mem_map (iso f) hu,(sat (iso f) M φ u fixed).mpr hs⟩
 
-theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)) (fixed : frm (iso f) φ = φ := by simp) :
+theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V))
+    (fixed : frm (iso f) φ = φ := by simp) :
     OccursAt (model (iso f) M) p φ ↔ OccursAt M p φ := by
   constructor
   · rintro ⟨t,ht,hp,hs⟩
@@ -35,7 +36,8 @@ theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)
   · rintro ⟨u,hu,hp,hs⟩
     exact ⟨world (iso f) u,mem_map (iso f) hu,hp,(sat (iso f) M φ u fixed).mpr hs⟩
 
-theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm (iso f) φ = φ := by simp) :
+theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V))
+    (fixed : frm (iso f) φ = φ := by simp) :
     ObservedAt (model (iso f) M) (world (iso f) w) φ ↔ ObservedAt M w φ := by
   constructor
   · rintro ⟨t,ht,hs⟩
@@ -50,13 +52,15 @@ theorem inverse_occurs (M : Model (signature V) P) (φ : Formula (signature V)) 
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)) (fixed : frm (iso f) φ = φ := by simp) :
+theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V))
+    (fixed : frm (iso f) φ = φ := by simp) :
     OccursAt (inverseModel (iso f) M) p φ ↔ OccursAt M p φ := by
   have h := occursAt f (inverseModel (iso f) M) p φ fixed
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm (iso f) φ = φ := by simp) :
+theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType)
+    (φ : Formula (signature V)) (fixed : frm (iso f) φ = φ := by simp) :
     ObservedAt (inverseModel (iso f) M) (unworld (iso f) w) φ ↔ ObservedAt M w φ := by
   have h := observedAt f (inverseModel (iso f) M) (unworld (iso f) w) φ fixed
   rw [model_inverse,world_unworld] at h
@@ -91,10 +95,10 @@ theorem forward_correlation_congr {M N : Model (signature V) P}
     corrOf (symbols 0).toBase (model (iso f) M) = corrOf (symbols 0).toBase N := by
   funext p h a b
   have h' := congrArg (fun κ => κ p (backward (iso f) h) a b) same
-  change corrOf (symbols 0).toBase M p (backward (iso f) h) a b = corrOf (symbols 0).toBase N p (forward (iso f) (backward (iso f) h)) a b at h'
+  change corrOf (symbols 0).toBase M p (backward (iso f) h) a b =
+    corrOf (symbols 0).toBase N p (forward (iso f) (backward (iso f) h)) a b at h'
   rw [forward_backward] at h'
   exact h'
-
 
 def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => inverseModel (iso f) M ∈ Proto.executions
@@ -109,7 +113,8 @@ def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (s
     intro M fair p live w member A label liveW
     have oldW := (mem_unworld_iff f M.history.val w).mpr member
     have oldP := (inverse_sat (iso f) M (symbols 0).toBase.live (finalWorld M p)).mpr live
-    have oldLive : IsLive (symbols 0).toBase (inverseModel (iso f) M) (unworld (iso f) w).place (unworld (iso f) w).time := by
+    have oldLive :
+        IsLive (symbols 0).toBase (inverseModel (iso f) M) (unworld (iso f) w).place (unworld (iso f) w).time := by
       change IsLive (symbols 0).toBase M w.place (forward (iso f) (backward (iso f) w.time))
       rwa [forward_backward]
     obtain ⟨e,he,ep,observed⟩ := Proto.fair_observes (inverseModel (iso f) M) fair p oldP
@@ -444,7 +449,6 @@ theorem network (Proto : Protocol (signature V) P (symbols 0).toBase)
   have transported := thyLive f (inverseModel (iso f) M) (network (inverseModel (iso f) M) fair)
   rwa [model_inverse] at transported
 
-
 section Exposure
 
 open BudgetDepth.Rounds (signature symbols)
@@ -499,11 +503,13 @@ theorem environment_eq (Proto : Protocol (signature V) P (symbols 0).toBase)
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.hiding_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.hiding_completion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hiding_completion
 
-/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.correctOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadProtocolTransport.correctOn' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correctOn
 

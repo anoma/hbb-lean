@@ -360,11 +360,13 @@ theorem local_not_hiding (Λ : Set Learner)
   · intro M _ _ _ _ hf
     exact hf.1
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseHiding.not_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CrossedFuseHiding.not_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_hiding
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseHiding.local_not_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CrossedFuseHiding.local_not_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms local_not_hiding
 

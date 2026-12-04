@@ -300,7 +300,8 @@ def exampleRun : Option (History (Fin 3) (Event Nat)) :=
     | .some e => decide (e.sym = .deliverFast)
     | .none => false)
 
-/-- info: 'ModalDistribution.LowerBound.HubFast.Executable.permittedCheck_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HubFast.Executable.permittedCheck_spec' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms permittedCheck_spec
 

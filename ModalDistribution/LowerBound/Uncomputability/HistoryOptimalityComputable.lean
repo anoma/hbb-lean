@@ -77,7 +77,6 @@ decreasing_by
 
 local instance : DecidableEq (PreHistory P Sig.EventType) := historyDecEq
 
-
 def sequentialb (p : P) (h : PreHistory P Sig.EventType) : Bool :=
   h.toList.all fun t => h.toList.all fun u =>
     decide (t.place = p → u.place = p →
@@ -169,7 +168,6 @@ theorem correlationb_eq_true (test : Nat → Bool) (p : P) (h : PreHistory P Sig
     clockb_eq_true,κ,correlation]
   exact or_congr Iff.rfl and_assoc
 
-
 /-- A bounded interpreter for any total computable machine transition. The
 transition returns `none` exactly when it halts. -/
 def runSteps {C : Type} (step : C → Option C) : Nat → Option C → Option C
@@ -221,7 +219,6 @@ def sample (n : Nat) : History P Sig.EventType :=
 #guard_msgs in
 #eval machineCorrelation (fun n : Nat => if n = 0 then none else some (n-1))
   4 0 (sample 6).val 1 1
-
 
 /-- Every computation index queried by the evidence test is strictly below the
 height of the history being queried. -/
@@ -277,11 +274,13 @@ theorem finite_cutoff (k : Nat) (p : P) (h : PreHistory P Sig.EventType)
     (fun n hn => ⟨fun hle => by omega,fun hf => hf.elim⟩)
   exact or_congr Iff.rfl (and_congr Iff.rfl (and_congr Iff.rfl eq))
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.correlationb_eq_true' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.correlationb_eq_true' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correlationb_eq_true
 
-/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.finite_cutoff' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HistoryOptimalityObstruction.Computable.finite_cutoff' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms finite_cutoff
 

@@ -259,7 +259,8 @@ private theorem backward (v : Learner) : run (history v) ∈ protocol.executions
     · intro _ _ hh; cases hh
     · intro _ _ _ hh; cases hh
     · intro l u he
-      have hh : c = l ∧ v = u := by have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he); simp at hs; exact hs
+      have hh : c = l ∧ v = u := by
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he); simp at hs; exact hs
       obtain ⟨rfl,rfl⟩ := hh
       exact certificate v
     · intro _ _ hh; cases hh
@@ -480,15 +481,18 @@ theorem exact (v : Learner) :
 
 end Witness
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.hidingCompletion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.hidingCompletion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hidingCompletion
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correct
 
-/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.Witness.exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.CrossedFuseStable.Witness.exact' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Witness.exact
 

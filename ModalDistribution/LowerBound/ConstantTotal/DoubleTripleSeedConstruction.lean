@@ -213,10 +213,12 @@ theorem unary (qs : List P) (proposer deliverer : P) (a v : V) :
   simp at hs
   exact hs
 
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedConstruction.certificate' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedConstruction.certificate' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms certificate
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedConstruction.witness' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedConstruction.witness' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms witness
 

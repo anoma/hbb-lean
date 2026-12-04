@@ -346,13 +346,16 @@ theorem protocol_fastGuarantees
     exact fair.2.2.2.2.2 allLive unique a member v proposed p
 
 /- The protocol statements retain the original environment and liveness. -/
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_hiding
-/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_fastGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.RichSeedFamilyFast.protocol_fastGuarantees' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_fastGuarantees
 

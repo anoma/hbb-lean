@@ -193,7 +193,8 @@ theorem protocol_of_table (T : Topology (signature V) P) (κ : Correlation (sign
     executions := fun M => Supported E reply M.history
     env := E
     fair := Terminal
-    fair_sequential := fun M hf p hp => thyLive_liveSeq hf.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) hp
+    fair_sequential := fun M hf p hp =>
+      thyLive_liveSeq hf.1 (t := finalWorld M p) (PreHistory.happensBeforeEq_refl _) hp
     fair_observes := by
       intro M hf p hp w hw A hA hl
       have h := thyLive_knowledgeDiamond hf.1 [] (.ofEvent A) (.event A)

@@ -102,11 +102,15 @@ theorem loop_optimum :
 #guard_msgs in
 #eval bounds loop [] 10
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.Machines.optimum_four_iff_halts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.Machines.optimum_four_iff_halts'
+  depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms optimum_four_iff_halts
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.Machines.earlyPair_iff_not_halts' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.Machines.earlyPair_iff_not_halts'
+  depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms earlyPair_iff_not_halts
 

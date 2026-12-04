@@ -861,7 +861,6 @@ theorem correlationImpliesQuorumIntersection
     correlationImpliesPairwiseQuorumIntersection
       (M := M) hTheory hSomeone
 
-
 end ThyHBB3
 end Examples
 end ModalDistribution

@@ -156,7 +156,8 @@ theorem perform_spec (T : Topology (signature V) P) (B : V → Nat)
     (singleHist 0 (.some (⟨.propose,[(1000000 : Nat)]⟩ : (signature Nat).EventType)))
     1 (.some ⟨.deliverFast,[(7 : Nat),(1000000 : Nat)]⟩)))
 
-/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.Executable.protocol_check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.EmptySeedFast.Executable.protocol_check_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_check_spec
 

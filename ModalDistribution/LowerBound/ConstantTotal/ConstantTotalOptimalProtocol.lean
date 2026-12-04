@@ -132,7 +132,8 @@ theorem synthesize_optimal_protocol (L : Semifilter P) (B : V → Nat)
         bases basis supply stable nonempty
     · exact four_guarantees L B participants allP learners anchor stable nonempty
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimalProtocol.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalOptimalProtocol.synthesize_optimal_protocol' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms synthesize_optimal_protocol
 

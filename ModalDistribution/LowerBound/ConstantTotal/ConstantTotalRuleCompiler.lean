@@ -250,7 +250,8 @@ theorem compile_check_spec
     (stable : HBB4.HeterogeneousRecovery.Concrete.LocalEnvStable (RichSeedFamilyFast.T L) κTop B)
     (supply : FreshSupply V) (M : Model (signature V) P) :
     (compile participants allP learners anchor bases supply).checkHistory M.history = true ↔
-      M ∈ (selectedProtocol L participants allP learners anchor anchorListed bases basis B stable supply).executions := by
+      M ∈ (selectedProtocol L participants allP learners anchor anchorListed bases basis B stable
+        supply).executions := by
   unfold compile selectedProtocol
   split
   · rename_i hub found
@@ -270,10 +271,12 @@ theorem compile_check_spec
       · exact EmptySeedFast.Executable.protocol_check_spec (RichSeedFamilyFast.T L) B participants allP
           learners (fun _ => bases) (uniformBasis L bases basis) anchor stable M
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_depth' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compile_depth
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalRuleCompiler.compile_check_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compile_check_spec
 

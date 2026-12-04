@@ -179,7 +179,8 @@ theorem finite_cutoff (k : Nat) (p : P) (h : Past) (bound : PreHistory.height h 
   unfold κ
   rw [clock]
 
-/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.correlationb_eq_true' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InvariantHistoryOptimality.Computable.correlationb_eq_true' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correlationb_eq_true
 

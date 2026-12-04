@@ -137,7 +137,8 @@ theorem cap_two_boundary (L : Semifilter P)
   obtain ⟨U,hu,W,hw,within⟩ := pair.2 Set.univ fullQuorum
   exact ⟨p,q,pair.1,fun x => (within x (every U hu x) (every W hw x)).2,every⟩
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedDepthTwoLower.cap_two_boundary' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ProtectedDepthTwoLower.cap_two_boundary' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms cap_two_boundary
 

@@ -25,7 +25,8 @@ theorem occurs (M : Model (signature V) P) (φ : Formula (signature V)) (fixed :
   · rintro ⟨u,hu,hs⟩
     exact ⟨world f.toBaseIso u,mem_map f.toBaseIso hu,(sat f.toBaseIso M φ u fixed).mpr hs⟩
 
-theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
+theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V))
+    (fixed : frm f.toBaseIso φ = φ := by simp) :
     OccursAt (model f.toBaseIso M) p φ ↔ OccursAt M p φ := by
   constructor
   · rintro ⟨t,ht,hp,hs⟩
@@ -34,7 +35,8 @@ theorem occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)
   · rintro ⟨u,hu,hp,hs⟩
     exact ⟨world f.toBaseIso u,mem_map f.toBaseIso hu,hp,(sat f.toBaseIso M φ u fixed).mpr hs⟩
 
-theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
+theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V))
+    (fixed : frm f.toBaseIso φ = φ := by simp) :
     ObservedAt (model f.toBaseIso M) (world f.toBaseIso w) φ ↔ ObservedAt M w φ := by
   constructor
   · rintro ⟨t,ht,hs⟩
@@ -43,19 +45,22 @@ theorem observedAt (M : Model (signature V) P) (w : World P (signature V).EventT
   · rintro ⟨u,hu,hs⟩
     exact ⟨world f.toBaseIso u,mem_map f.toBaseIso hu,(sat f.toBaseIso M φ u fixed).mpr hs⟩
 
-theorem inverse_occurs (M : Model (signature V) P) (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
+theorem inverse_occurs (M : Model (signature V) P) (φ : Formula (signature V))
+    (fixed : frm f.toBaseIso φ = φ := by simp) :
     Occurs (inverseModel f.toBaseIso M) φ ↔ Occurs M φ := by
   have h := occurs f (inverseModel f.toBaseIso M) φ fixed
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
+theorem inverse_occursAt (M : Model (signature V) P) (p : P) (φ : Formula (signature V))
+    (fixed : frm f.toBaseIso φ = φ := by simp) :
     OccursAt (inverseModel f.toBaseIso M) p φ ↔ OccursAt M p φ := by
   have h := occursAt f (inverseModel f.toBaseIso M) p φ fixed
   rw [model_inverse] at h
   exact h.symm
 
-theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType) (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
+theorem inverse_observedAt (M : Model (signature V) P) (w : World P (signature V).EventType)
+    (φ : Formula (signature V)) (fixed : frm f.toBaseIso φ = φ := by simp) :
     ObservedAt (inverseModel f.toBaseIso M) (unworld f.toBaseIso w) φ ↔ ObservedAt M w φ := by
   have h := observedAt f (inverseModel f.toBaseIso M) (unworld f.toBaseIso w) φ fixed
   rw [model_inverse,world_unworld] at h
@@ -81,7 +86,8 @@ theorem unworld_accessible (u v : World P (signature V).EventType) :
 
 theorem correlation_congr {M N : Model (signature V) P}
     (same : corrOf (symbols 0).toBase M = corrOf (symbols 0).toBase N) :
-    corrOf (symbols 0).toBase (inverseModel f.toBaseIso M) = corrOf (symbols 0).toBase (inverseModel f.toBaseIso N) := by
+    corrOf (symbols 0).toBase (inverseModel f.toBaseIso M) =
+      corrOf (symbols 0).toBase (inverseModel f.toBaseIso N) := by
   funext p h a b
   exact congrArg (fun κ => κ p (forward f.toBaseIso h) a b) same
 
@@ -90,10 +96,10 @@ theorem forward_correlation_congr {M N : Model (signature V) P}
     corrOf (symbols 0).toBase (model f.toBaseIso M) = corrOf (symbols 0).toBase N := by
   funext p h a b
   have h' := congrArg (fun κ => κ p (backward f.toBaseIso h) a b) same
-  change corrOf (symbols 0).toBase M p (backward f.toBaseIso h) a b = corrOf (symbols 0).toBase N p (forward f.toBaseIso (backward f.toBaseIso h)) a b at h'
+  change corrOf (symbols 0).toBase M p (backward f.toBaseIso h) a b =
+    corrOf (symbols 0).toBase N p (forward f.toBaseIso (backward f.toBaseIso h)) a b at h'
   rw [forward_backward] at h'
   exact h'
-
 
 def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (signature V) P (symbols 0).toBase where
   executions := fun M => inverseModel f.toBaseIso M ∈ Proto.executions
@@ -108,7 +114,8 @@ def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (s
     intro M fair p live w member A label liveW
     have oldW := (mem_unworld_iff f M.history.val w).mpr member
     have oldP := (inverse_sat f.toBaseIso M (symbols 0).toBase.live (finalWorld M p)).mpr live
-    have oldLive : IsLive (symbols 0).toBase (inverseModel f.toBaseIso M) (unworld f.toBaseIso w).place (unworld f.toBaseIso w).time := by
+    have oldLive : IsLive (symbols 0).toBase (inverseModel f.toBaseIso M)
+        (unworld f.toBaseIso w).place (unworld f.toBaseIso w).time := by
       change IsLive (symbols 0).toBase M w.place (forward f.toBaseIso (backward f.toBaseIso w.time))
       rwa [forward_backward]
     obtain ⟨e,he,ep,observed⟩ := Proto.fair_observes (inverseModel f.toBaseIso M) fair p oldP
@@ -129,7 +136,8 @@ def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (s
     have inM : world f.toBaseIso w ∈ M.history.val := by
       have := mem_map f.toBaseIso hw
       simpa only [inverse_history,forward_backward] using this
-    obtain ⟨N,execN,topN,corrN,memN⟩ := sources (world f.toBaseIso w) inM (raw f.toBaseIso A) (world_label f.toBaseIso label)
+    obtain ⟨N,execN,topN,corrN,memN⟩ :=
+      sources (world f.toBaseIso w) inM (raw f.toBaseIso A) (world_label f.toBaseIso label)
     have oldMem : w ∈ (inverseModel f.toBaseIso N).history.val := by
       have := (mem_unworld_iff f N.history.val (world f.toBaseIso w)).mpr memN
       rwa [unworld_world] at this
@@ -257,7 +265,8 @@ theorem correctOn (Proto : Protocol (signature V) P (symbols 0).toBase)
     · exact (inverse_occurs f M ((symbols 0).toBase.deliver b u) (frm_deliver f 0 b u secondKept)).mpr second
   · intro M exec env fair l v targeted quorum unique seen p live
     have oldQ : ∃ Q ∈ ((inverseModel f.toBaseIso M).learner l).quorums,
-        ∀ q ∈ Q, (⟪finalWorld (inverseModel f.toBaseIso M) q⟫ ⊨[inverseModel f.toBaseIso M] (symbols 0).toBase.live) := by
+        ∀ q ∈ Q,
+          (⟪finalWorld (inverseModel f.toBaseIso M) q⟫ ⊨[inverseModel f.toBaseIso M] (symbols 0).toBase.live) := by
       obtain ⟨Q,qQ,qLive⟩ := quorum
       exact ⟨Q,qQ,fun q hq => (inverse_sat f.toBaseIso M (symbols 0).toBase.live (finalWorld M q)).mpr (qLive q hq)⟩
     have oldUnique : UniqueOccurrence (inverseModel f.toBaseIso M) (symbols 0).toBase.propose := by
@@ -269,18 +278,21 @@ theorem correctOn (Proto : Protocol (signature V) P (symbols 0).toBase)
         ObservedAt (inverseModel f.toBaseIso M) e ((symbols 0).toBase.propose v) := by
       obtain ⟨e,he,hl,hs⟩ := seen
       exact ⟨unworld f.toBaseIso e,(mem_unworld_iff f M.history.val e).mpr he,
-        (inverse_sat f.toBaseIso M (symbols 0).toBase.live e).mpr hl,(inverse_observedAt f M e ((symbols 0).toBase.propose v)).mpr hs⟩
+        (inverse_sat f.toBaseIso M (symbols 0).toBase.live e).mpr hl,
+        (inverse_observedAt f M e ((symbols 0).toBase.propose v)).mpr hs⟩
     exact (inverse_occursAt f M p ((symbols 0).toBase.deliver l v) (frm_deliver f 0 l v targeted)).mp
       (correct.2.1 (inverseModel f.toBaseIso M) exec env fair l v targeted oldQ oldUnique oldSeen p
         ((inverse_sat f.toBaseIso M (symbols 0).toBase.live (finalWorld M p)).mpr live))
   · intro M exec env fair a b v targeted edge quorum delivered p live
     have sourceKept := only M exec a v delivered
     have oldEdge : ∀ q,
-        Correlated (inverseModel f.toBaseIso M) (symbols 0).toBase.correlationSymb (finalWorld (inverseModel f.toBaseIso M) q) a b :=
+        Correlated (inverseModel f.toBaseIso M) (symbols 0).toBase.correlationSymb
+          (finalWorld (inverseModel f.toBaseIso M) q) a b :=
       fun q => (inverse_sat f.toBaseIso M (Formula.ofPredicate ⟨(symbols 0).toBase.correlationSymb,[a,b]⟩)
         (finalWorld M q)).mpr (edge q)
     have oldQ : ∃ Q ∈ ((inverseModel f.toBaseIso M).learner b).quorums,
-        ∀ q ∈ Q, (⟪finalWorld (inverseModel f.toBaseIso M) q⟫ ⊨[inverseModel f.toBaseIso M] (symbols 0).toBase.live) := by
+        ∀ q ∈ Q,
+          (⟪finalWorld (inverseModel f.toBaseIso M) q⟫ ⊨[inverseModel f.toBaseIso M] (symbols 0).toBase.live) := by
       obtain ⟨Q,qQ,qLive⟩ := quorum
       exact ⟨Q,qQ,fun q hq => (inverse_sat f.toBaseIso M (symbols 0).toBase.live (finalWorld M q)).mpr (qLive q hq)⟩
     exact (inverse_occursAt f M p ((symbols 0).toBase.deliver b v) (frm_deliver f 0 b v targeted)).mp
@@ -370,7 +382,6 @@ theorem network (Proto : Protocol (signature V) P (symbols 0).toBase)
   have transported := thyLive f (inverseModel f.toBaseIso M) (network (inverseModel f.toBaseIso M) fair)
   rwa [model_inverse] at transported
 
-
 section Exposure
 
 open BudgetDepth.Rounds (signature symbols)
@@ -456,7 +467,8 @@ theorem within {T : Topology (signature V) P} {cap : Nat}
 
 end Exposure
 
-/-- info: 'ModalDistribution.LowerBound.SelectiveEventProtocolTransport.hiding_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SelectiveEventProtocolTransport.hiding_completion' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hiding_completion
 

@@ -223,15 +223,18 @@ local instance : TwoParticipants (Fin 2) :=
 
 end Computation
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.realizableOn_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.realizableOn_budget' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realizableOn_budget
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.fast_three' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fast_three
 
-/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.Executable.rulesCheck_spec' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PairToken.Fast.Executable.rulesCheck_spec' depends on axioms:
+  [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Executable.rulesCheck_spec
 

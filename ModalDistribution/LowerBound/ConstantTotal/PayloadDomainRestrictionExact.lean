@@ -55,7 +55,8 @@ theorem restriction_exact (m : Nat) :
       simp only [Fin.val_zero,Fin.val_one] at values
       omega) cap realized
 
-/-- info: 'ModalDistribution.LowerBound.PayloadDomainRestriction.restriction_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PayloadDomainRestriction.restriction_exact' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms restriction_exact
 

@@ -528,11 +528,13 @@ theorem triProtocol_correct : triProtocol.Correct :=
 theorem triProtocol_hiding : triProtocol.HidingCompletion :=
   protocol_hiding _ _ _ _ _
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.protocol_correct' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.protocol_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.ZeroBudget.protocol_hiding' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_hiding
 

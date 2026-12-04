@@ -104,7 +104,8 @@ theorem fresh_copy (nodes avoided : List (World P E))
     omega
   · exact freshLabel (normalize f e w) collision rfl
 
-/-- info: 'ModalDistribution.LowerBound.FiniteSeedFreshCopy.fresh_copy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedFreshCopy.fresh_copy' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fresh_copy
 

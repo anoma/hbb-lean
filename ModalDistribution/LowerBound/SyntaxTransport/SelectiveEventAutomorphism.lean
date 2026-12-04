@@ -170,7 +170,8 @@ theorem critical_event_iff (f : Iso V learners) (w : World P (signature V).Event
     rw [h]
     exact f.critical (.some A) critical
 
-theorem inverse_critical_event_iff (f : Iso V learners) (w : World P (signature V).EventType) (A : (signature V).EventType)
+theorem inverse_critical_event_iff (f : Iso V learners) (w : World P (signature V).EventType)
+    (A : (signature V).EventType)
     (critical : Critical learners (.some A)) :
     (unworld f w).event = .some A ↔ w.event = .some A := by
   change f.equiv.invFun w.event = .some A ↔ _

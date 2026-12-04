@@ -85,7 +85,8 @@ theorem four_realizable (L : Semifilter P)
     four_compiler L participants allP learners
   exact ⟨Proto,correct,hide,environment,network,targets⟩
 
-/-- info: 'ModalDistribution.LowerBound.ConstantTotalArbitraryUpper.four_compiler' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ConstantTotalArbitraryUpper.four_compiler' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms four_compiler
 

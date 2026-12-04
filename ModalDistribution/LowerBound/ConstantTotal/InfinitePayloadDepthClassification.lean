@@ -144,11 +144,13 @@ theorem nat_optimum (L : Semifilter P) (B : Nat → Nat)
       ∀ cap, RealizableOn (T L) E learners cap → depthCheck participants bases ≤ cap :=
   depthCheck_optimum_budget L B participants allP learners anchor member bases basis natFresh targets
 
-/-- info: 'ModalDistribution.LowerBound.InfinitePayloadDepthClassification.finite_payload_equality' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InfinitePayloadDepthClassification.finite_payload_equality' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms finite_payload_equality
 
-/-- info: 'ModalDistribution.LowerBound.InfinitePayloadDepthClassification.nat_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InfinitePayloadDepthClassification.nat_optimum' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms nat_optimum
 

@@ -22,7 +22,9 @@ def Environment (T : Topology (signature V) P) (κ : Correlation (signature V) P
 theorem prefix_backward (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (ps : List P) (p q : P) (a v : V) {Q : Set P} (list : ∀ b, b ∈ ps ↔ b ∈ Q)
     (hQ : Q ∈ (T a).quorums) :
-    BackwardRules (HBB4.Local.Hiding.model T κ ∅ (HBB4.FrozenRecovery.Concrete.Witness.history ps p q a v 0)) (symbols 0) := by
+    BackwardRules
+      (HBB4.Local.Hiding.model T κ ∅ (HBB4.FrozenRecovery.Concrete.Witness.history ps p q a v 0))
+      (symbols 0) := by
   let R := HBB4.FrozenRecovery.Concrete.Witness.rounds ps p a v 0
   let M := HBB4.Local.Hiding.model T κ ∅ R
   have hb : BackwardRules M (symbols 0) :=
@@ -36,7 +38,8 @@ theorem prefix_backward (T : Topology (signature V) P) (κ : Correlation (signat
     · intro l u h; cases h
     · intro l u n h; cases h
     · intro l u h
-      obtain ⟨rfl,rfl⟩ : a = l ∧ v = u := by have hs := congrArg Signature.Event.args (MaybeEvent.some.inj h); simp at hs; exact hs
+      obtain ⟨rfl,rfl⟩ : a = l ∧ v = u := by
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj h); simp at hs; exact hs
       refine ⟨Q,hQ,fun b hq => ⟨QuorumRounds.event ps p a v 2 b,Layers.event_mem _ _ (by decide) ?_,rfl,rfl⟩⟩
       change b ∈ QuorumRounds.actors ps p 2
       rw [QuorumRounds.actors,if_neg (by decide)]

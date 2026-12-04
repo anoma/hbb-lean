@@ -147,7 +147,6 @@ theorem deliver_box_witness
     History.subset_of_happensBefore (H := M.history) hBefore_history
   exact ⟨tDeliver, ht_mem_history, hSubset_history, hBox_at_event⟩
 
-
 /-- A delivery observed at the end of time yields a reporting-learner quorum of
 votes at the end of time, by `Deliver?` and box lifting. -/
 theorem deliver_to_vote_box_end
@@ -169,7 +168,6 @@ theorem deliver_to_vote_box_end
     lift_boxPast_to_end (M := M)
       (t := tDeliver)
       (hSubset := hSubset) (hBox := hBox) p
-
 
 /-- The instantiated `Deliver!` implication: live knowledge of a vote quorum
 eventually yields a delivery. This is the form consumed by Lemma 6.4.3. -/
@@ -227,10 +225,13 @@ theorem echo_of_unique_proposal
   obtain ⟨unique, _, hUnique⟩ := hUnique
   obtain ⟨u, e, he, hp, hEcho⟩ := hForward w hw v hLive hProposal
   obtain ⟨source, hSource, hPropose⟩ := hProposal
-  have hv := hUnique v ⟨source, PreHistory.subset_of_happensBeforeEq (fun {_} h => History.subset_of_happensBefore h) hw source hSource, hPropose⟩
+  have hv := hUnique v ⟨source,
+    PreHistory.subset_of_happensBeforeEq (fun {_} h => History.subset_of_happensBefore h) hw source hSource,
+    hPropose⟩
   obtain ⟨source', hSource', hPropose'⟩ := hBackward e he u hEcho
   have hu := hUnique u ⟨source',
-    PreHistory.subset_of_happensBeforeEq (fun {_} h => History.subset_of_happensBefore h) (M.time_le_of_mem he) source' hSource', hPropose'⟩
+    PreHistory.subset_of_happensBeforeEq (fun {_} h => History.subset_of_happensBefore h) (M.time_le_of_mem he)
+      source' hSource', hPropose'⟩
   have huv : u = v := hu.trans hv.symm
   exact ⟨e, he, hp, huv ▸ hEcho⟩
 

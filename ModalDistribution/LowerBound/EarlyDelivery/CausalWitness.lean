@@ -305,7 +305,8 @@ theorem fair_exact (C : Context V P) (B : Nat)
     delivery_honest ps q₀ l v B hps q₁ hq₁,delivery_after ps q₀ l v B q₁ hne,
     delivery_depth ps q₀ l v B hps hq₀ q₁⟩
 
-/-- info: 'ModalDistribution.LowerBound.Causal.Witness.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.Causal.Witness.fair_exact' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_exact
 

@@ -67,7 +67,8 @@ theorem chosenProposer_spec (L : Semifilter P) (k : K P V)
     exact (missing (decide_eq_true different)).elim
   | some p =>
     simp only [chosenProposer,found,Option.getD_some]
-    exact ⟨List.mem_of_find?_eq_some found,of_decide_eq_true (List.find?_some (p := fun x : P => decide (x ≠ k.deliverer)) found)⟩
+    exact ⟨List.mem_of_find?_eq_some found,
+      of_decide_eq_true (List.find?_some (p := fun x : P => decide (x ≠ k.deliverer)) found)⟩
 
 /-- A fully computed honest prefix for a target key. -/
 def keyHistory (k : K P V) : H P V :=
@@ -241,7 +242,8 @@ private def exampleSeeds : H (Fin 2) Bool :=
 
 #guard exampleSeeds.val.toList.length == 16
 
-/-- info: 'ModalDistribution.LowerBound.DoubleTripleFiniteAssembly.realizable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.DoubleTripleFiniteAssembly.realizable' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms realizable
 

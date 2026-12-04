@@ -26,7 +26,8 @@ namespace ModalDistribution
 
 universe u v
 
-/-- Paper: Definition 3.1.1(1); values double as learners per Remark 3.3.8. A logical signature packages the symbols and values. -/
+/-- Paper: Definition 3.1.1(1); values double as learners per Remark 3.3.8. A logical signature packages
+the symbols and values. -/
 structure Signature where
   /-- Event symbols. -/
   EventSymb : Type u

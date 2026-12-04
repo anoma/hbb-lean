@@ -4,7 +4,8 @@ import ModalDistribution.Examples.ThyHBB4.VM
 /-!
 # Vocabulary for the HBB4 depth lower bound
 
-Exposure-based correlation relations, and a concrete HBB4 vocabulary, shared by the witness model (`Witness.lean`) and the
+Exposure-based correlation relations, and a concrete HBB4 vocabulary, shared by the witness model
+(`Witness.lean`) and the
 theorem (`HBB4.lean`).
 -/
 
