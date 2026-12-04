@@ -213,7 +213,8 @@ theorem perform_spec (T : Topology (signature V) P)
   accepts_iff (stepCheck_spec T participants allP values allV learners bases basis table B stable
     F code (SeedReady.freshTag F)) H₀ p A
 
-/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.perform_spec' depends on axioms:
+  [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms perform_spec
 

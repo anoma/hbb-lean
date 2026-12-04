@@ -1,4 +1,5 @@
 import ModalDistribution.LowerBound.SeedClassFixedRowsCheck
+import ModalDistribution.LowerBound.SeedClassScopedBounds
 import ModalDistribution.LowerBound.TopologyDepthZero
 
 /-! # Depth four suffices whenever admitted exposure rows are fixed
@@ -21,43 +22,6 @@ open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]
 
-theorem possible_row_eq {T : Topology (signature V) P}
-    {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
-    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (rows : FixedRows T κ B code) {M : Model (signature V) P}
-    (valid : Environment B T κ 0 M) {w : World P (signature V).EventType}
-    (possible : w.time ⪯ M.history.val) (a : V) :
-    correlationRow (Correlated M (symbols 0).correlationSymb) a w = code.Related a := by
-  have formed : isHereditarilyTransitive w.time := by
-    rcases possible with before | same
-    · exact M.history.hered.desc before
-    · rw [same]
-      exact M.history.hered
-  let H : History P (signature V).EventType := ⟨w.time,formed⟩
-  have admitted := ExposureProfileEnvironment.environment_of_sequential_mono exposure stable valid
-    (N := PaddedEcho.run T κ ∅ H) rfl (PaddedEcho.run_corr ..)
-    (fun p seq => isSequential_of_possible possible seq)
-  funext b
-  change corrOf (symbols 0).toBase M w.place w.time a b = code.Related a b
-  rw [valid.2.2]
-  exact propext (rows _ admitted w.place a b)
-
-theorem realized_depth_zero {T : Topology (signature V) P}
-    {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V}
-    (exposure : ExposureBased κ) (stable : LocalEnvStable T κ B)
-    (rows : FixedRows T κ B code) {M : Model (signature V) P}
-    (valid : Environment B T κ 0 M) (a : V) :
-    maxDepth M (Correlated M (symbols 0).correlationSymb) a = 0 := by
-  by_cases zero : maxDepth M (Correlated M (symbols 0).correlationSymb) a = 0
-  · exact zero
-  · have positive : 0 < maxDepth M (Correlated M (symbols 0).correlationSymb) a := by omega
-    obtain ⟨worlds,possible,_,different⟩ := maxDepth_attained M
-      (Correlated M (symbols 0).correlationSymb) a
-    have left := possible_row_eq exposure stable rows valid (possible ⟨0,by omega⟩) a
-    have right := possible_row_eq exposure stable rows valid (possible ⟨1,by omega⟩) a
-    exact (different ⟨0,by omega⟩ ⟨1,by omega⟩ (by show 0 < 1; omega)
-      (left.trans right.symm)).elim
-
 /-- The correlation function is identical on both sides. Only its advertised
 budget changes, and fixed admitted rows prove that this changes no model. -/
 theorem environment_eq_zero {T : Topology (signature V) P}
@@ -72,7 +36,8 @@ theorem environment_eq_zero {T : Topology (signature V) P}
     refine ⟨HBB4.env_of_budget (symbols 0) (B := 0) (fun _ => Nat.le_refl _) M
       valid.1.1.correlationSeq
       ⟨valid.1.1.correlationSymm,valid.1.1.correlationTrans,valid.1.1.correlationPast,valid.1.2⟩
-      (fun a => Nat.le_of_eq (realized_depth_zero exposure stable rows valid a)),valid.2⟩
+      (fun a => Nat.le_of_eq
+        (Scoped.realized_depth_zero exposure stable (rows.on fun _ => True) valid trivial)),valid.2⟩
   · intro valid
     refine ⟨HBB4.env_of_budget {symbols 0 with depthBound := B} (B := 0)
       (fun a => Nat.zero_le (B a)) M valid.1.1.correlationSeq

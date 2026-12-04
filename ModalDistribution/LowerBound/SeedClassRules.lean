@@ -50,6 +50,82 @@ def FixedRows (T : Topology (signature V) P) (κ : Correlation (signature V) P)
   ∀ M : Model (signature V) P, Environment B T κ 0 M →
     ∀ p a b, κ p M.history.val a b ↔ code.Related a b
 
+/-- Complete rows are required only for listed learners and learners with a
+class key. -/
+def FixedRowsOn (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (learners : Set V) (code : Code V) : Prop :=
+  ∀ M : Model (signature V) P, Environment B T κ 0 M → ∀ p a,
+    (a ∈ learners ∨ ∃ c, code.key a = some c) → ∀ b,
+      κ p M.history.val a b ↔ code.Related a b
+
+/-- Every coded edge is an edge of the original admitted correlation relation. -/
+def SoundRows (T : Topology (signature V) P) (κ : Correlation (signature V) P)
+    (B : V → Nat) (code : Code V) : Prop :=
+  ∀ M : Model (signature V) P, Environment B T κ 0 M →
+    ∀ p a b, code.Related a b → κ p M.history.val a b
+
+theorem FixedRows.on
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {code : Code V} (rows : FixedRows T κ B code) (learners : Set V) :
+    FixedRowsOn T κ B learners code :=
+  fun M valid p a _ b => rows M valid p a b
+
+theorem FixedRowsOn.sound
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code) :
+    SoundRows T κ B code := by
+  intro M valid p a b edge
+  obtain ⟨c,ac,bc⟩ := edge
+  exact (rows M valid p a (Or.inr ⟨c,ac⟩) b).mpr ⟨c,ac,bc⟩
+
+theorem FixedRowsOn.protected
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    (p : P) {a b : V} (member : a ∈ learners) :
+    κ p M.history.val a b ↔ code.Related a b :=
+  rows M valid p a (Or.inl member) b
+
+theorem FixedRowsOn.right
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {M : Model (signature V) P} (valid : Environment B T κ 0 M)
+    (p : P) {a b : V} (scope : b ∈ learners ∨ ∃ c, code.key b = some c) :
+    κ p M.history.val a b ↔ code.Related a b := by
+  constructor
+  · intro edge
+    have semantic : Correlated M (symbols 0).correlationSymb (finalWorld M p) a b := by
+      change corrOf (symbols 0).toBase M p M.history.val a b
+      rwa [valid.2.2]
+    have reverse := valid.1.1.correlationSymm (w := finalWorld M p)
+      (PreHistory.happensBeforeEq_refl _) semantic
+    change corrOf (symbols 0).toBase M p M.history.val b a at reverse
+    rw [valid.2.2] at reverse
+    exact code.related_symm ((rows M valid p b scope a).mp reverse)
+  · exact rows.sound M valid p a b
+
+theorem FixedRowsOn.safe_change_learner
+    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
+    {learners : Set V} {code : Code V} (rows : FixedRowsOn T κ B learners code)
+    {F H : History P (signature V).EventType} {a b v : V}
+    (related : code.Related a b) (safe : Safe F H T κ B a v) : Safe F H T κ B b v := by
+  intro d hd c u label
+  dsimp only
+  intro valid edge
+  apply safe d hd c u label valid
+  intro p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val a c
+  rw [PaddedEcho.run_corr]
+  apply rows.sound _ valid p a c
+  apply code.related_trans related
+  obtain ⟨k,_,bk⟩ := related
+  apply (rows _ valid p b (Or.inr ⟨k,bk⟩) c).mp
+  have old := edge p
+  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
+    (unionHist H (coneHist F d hd)).val b c at old
+  simp only [PaddedEcho.run_corr] at old; exact old
+
 def echoAtom (tag c : Nat) (v : V) : (signature V).EventType :=
   ⟨.vote (tag+2*c),[v]⟩
 
@@ -205,27 +281,6 @@ theorem slow_rule
       exact hs
     obtain ⟨rfl,rfl⟩ := eq
     exact Or.inr ⟨member,premise⟩
-
-theorem safe_change_learner
-    {T : Topology (signature V) P} {κ : Correlation (signature V) P} {B : V → Nat}
-    {code : Code V} (rows : FixedRows T κ B code)
-    {F H : History P (signature V).EventType} {a b v : V}
-    (related : code.Related a b) (safe : Safe F H T κ B a v) : Safe F H T κ B b v := by
-  intro d hd c u label
-  dsimp only
-  intro valid edge
-  apply safe d hd c u label valid
-  intro p
-  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
-    (unionHist H (coneHist F d hd)).val a c
-  rw [PaddedEcho.run_corr]
-  apply (rows _ valid p a c).mpr
-  apply code.related_trans related
-  apply (rows _ valid p b c).mp
-  have old := edge p
-  change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
-    (unionHist H (coneHist F d hd)).val b c at old
-  simp only [PaddedEcho.run_corr] at old; exact old
 
 omit [Nonempty P] in
 /-- A class ready certificate is backed by an echo certificate of a listed

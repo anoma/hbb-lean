@@ -167,7 +167,7 @@ theorem terminal_from_sealed
           values allV learners checks H Live good.seals member frame.saturatedValid frame.saturatedSequential
           ⟨Q,hQ,qLive⟩ onlyProps prop
         have echoes := echoEvery class_mem
-          (safe_change_learner rows ⟨c,key,code.anchor_key c class_mem⟩ safeB) prop (by
+          ((rows.on fun _ => True).safe_change_learner ⟨c,key,code.anchor_key c class_mem⟩ safeB) prop (by
             intro w hw t label
             obtain ⟨s,hs,lab⟩ := (echo_rule fresh good.rules hw label).2.1
             exact onlyProps s (H.time_subset hw s hs) t lab)
@@ -190,14 +190,15 @@ theorem terminal_from_sealed
     have readies : ∀ p ∈ Live, Present H p (readyAtom tag c v) := by
       rcases slow_rule frame.rules hd lab with early | ⟨_,slowPrem⟩
       · obtain ⟨dOld,safeB⟩ := frame.early_safe good visible oldSequential exposure stable
-          participants allP learners checks hd early lab member (fun _ graftValid p => (rows _ graftValid p a b).mpr ⟨c,keyA,keyB⟩)
+          participants allP learners checks hd early lab member
+          (fun _ graftValid p => (rows _ graftValid p a b).mpr ⟨c,keyA,keyB⟩)
           ⟨R,hR,rLive⟩
         obtain ⟨r,hr,_⟩ := (T b).pairwiseInter hR hR
         have prop : PaddedEcho.Proposed H.val v := by
           obtain ⟨s,hs,ls⟩ := seedSeen d dOld early a v lab ⟨b,member,c,keyA,keyB⟩ ⟨r,rLive hr⟩
           exact ⟨s,good.subset s hs,ls⟩
         have echoes := echoEvery class_mem
-          (safe_change_learner rows ⟨c,keyB,code.anchor_key c class_mem⟩ safeB) prop (by
+          ((rows.on fun _ => True).safe_change_learner ⟨c,keyB,code.anchor_key c class_mem⟩ safeB) prop (by
           intro w hw u label
           exact safe_agrees_with_seed exposure stable participants allP
             (fun s hs => hN s (H.time_subset hw s hs))
