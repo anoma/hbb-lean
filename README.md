@@ -2,6 +2,19 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 07: exact computation for every finite exposure table.** A
+terminating finite search now computes the original protected worst-target
+optimum with changing correlation rows, arbitrary finite quorum systems and
+individual budgets. One explicit compiled protocol attains the answer with
+original correctness, hiding completion, `ThyLive`, and all five fast
+contracts. The lower bound applies to all original correct hiding protocols.
+Exposure-only binary/infinite-value sufficiency and a general one-proposal
+depth-three fast witness remain open.
+[Formula, compiler, checked proofs and remaining work](docs/changing-exposure-depth.md)
+
+The update notes below describe earlier scopes; update 07 supersedes their
+open finite-exposure computation and synthesis questions.
+
 **Update 06: exact synthesis with fixed protected exposure rows.** Only
 protected rows and their related rows need be fixed. Unrelated unprotected
 rows may change and have positive budgets. Zero protected budgets suffice.
@@ -42,8 +55,8 @@ Exposure-based correlations satisfy the recoding condition. A delivery-sensitive
 matching clock satisfies the original generic hypotheses but forces `B+4`.
 The positive-budget `B+3` bound is sharp in the worst topology, while a
 value-symmetric star has exact instance optimum two, even with one actual row
-change. An exact finite-history synthesis characterization states the optimum
-for each fixed finite instance; it is not a terminating decision algorithm.
+change. The earlier finite-history characterization is now accompanied by the
+terminating finite-exposure algorithm in update 07.
 [All six follow-up answers](docs/depth-gap.md) ·
 [Combined theorem](docs/combined-recovery.md) ·
 [Declarations and reproduction commands](docs/verification.md)

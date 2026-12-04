@@ -1,5 +1,12 @@
 # Effective instance-optimal delivery depth
 
+**Current result: update 07.** The exact optimizer now covers every finite
+exposure table and finite value type, with changing rows, individual budgets,
+original correctness/hiding/network guarantees and all fast contracts.
+Exposure-only binary/infinite-value sufficiency remains open. The earlier
+status statements below are historical.
+[Current formula, compiler and scope](changing-exposure-depth.md)
+
 ## Update 03: computation within the delivery-invariant class
 
 The new follow-up result stays within `DeliveryInvariant.Invariant` on **both**

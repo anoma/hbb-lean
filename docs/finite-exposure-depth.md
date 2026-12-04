@@ -1,5 +1,12 @@
 # Computing optimum depth for finite exposure instances
 
+**Current result: update 07.** The exact optimizer now covers every finite
+exposure table and finite value type, with changing rows, individual budgets,
+original correctness/hiding/network guarantees and all fast contracts.
+Exposure-only binary/infinite-value sufficiency remains open. The earlier
+status statements below are historical.
+[Current formula, compiler and scope](changing-exposure-depth.md)
+
 **Later result, update 06:** exact synthesis now needs fixed rows only on the
 protected scope and its related rows. Unrelated unprotected rows may change.
 [Latest scope and checked compiler](protected-exposure-depth.md)

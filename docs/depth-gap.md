@@ -1,5 +1,22 @@
 # How deep must a delivery be? The depth gap for heterogeneous broadcast
 
+## Update 07: exact computation for every finite exposure table
+
+The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).
+
+Changing protected correlation rows are now covered. A terminating finite
+search computes the original optimum for finite participants and values,
+with individual budgets and a finite protected learner list. Its actual
+compiled protocol retains the original environment, correctness, hiding
+completion, `ThyLive` and all five `FastGuarantees`; necessity gives the
+matching lower bound against every original protocol. The exposure-only
+two-value/infinite-value reduction and a general one-proposal depth-three
+fast witness remain open.
+[Finite formula, compiler, proof and remaining issues](changing-exposure-depth.md)
+
+Updates 03–06 below record earlier scopes; their open finite-exposure
+questions are superseded by update 07.
+
 ## Update 06: exact synthesis with fixed protected exposure rows
 
 The questions are stated in [`exposure-depth-questions.md`](exposure-depth-questions.md).

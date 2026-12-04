@@ -1,5 +1,40 @@
 # Verification and proof map
 
+## Update 07: exact synthesis for changing exposure rows
+
+All finite exposure tables are covered under original stability and a
+nonempty original environment. Values and participants are finite; learner
+budgets and the protected list remain individual and unchanged. The exact
+search, universal lower bound, concrete fast protocol and actual executable
+permission checker are checked. Binary/infinite-value sufficiency and a
+general one-proposal fast depth-three witness remain open.
+[Formula and scope](changing-exposure-depth.md)
+
+All declaration names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Original cap feasibility equals finite acceptance | `ChangingExposureOptimum.select_iff_realizableOn` | [ChangingExposureOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureOptimum.lean) |
+| Successful exact search with original universal lower bound | `ChangingExposureOptimum.synthesize_optimum` | [ChangingExposureOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureOptimum.lean) |
+| One optimal protocol with all original fast contracts | `ChangingExposureOptimum.Fast.synthesize_optimal_protocol` | [ChangingExposureOptimumFast.lean](../ModalDistribution/LowerBound/ChangingExposureOptimumFast.lean) |
+| Actual returned protocol's execution and action checkers | `ChangingExposureOptimum.Fast.rulesCheck_spec`; `perform_spec` | [ChangingExposureOptimumExecutable.lean](../ModalDistribution/LowerBound/ChangingExposureOptimumExecutable.lean) |
+| Equality with the earlier topology score | `ChangingExposureOptimum.synthesized_depth_eq_original`; `known_depth` | [ChangingExposureOriginalScore.lean](../ModalDistribution/LowerBound/ChangingExposureOriginalScore.lean) |
+| Completeness from every original correct hiding protocol | `ChangingExposureOptimumComplete.complete` | [ChangingExposureOptimumComplete.lean](../ModalDistribution/LowerBound/ChangingExposureOptimumComplete.lean) |
+| Original hiding completion of generated fast rules | `GuardedLearnerFast.protocol_hiding` | [GuardedLearnerFastProtocol.lean](../ModalDistribution/LowerBound/GuardedLearnerFastProtocol.lean) |
+| Original five fast contracts | `GuardedLearnerFast.protocol_fastGuarantees` | [GuardedLearnerFastContracts.lean](../ModalDistribution/LowerBound/GuardedLearnerFastContracts.lean) |
+| Finite graph and search size bounds | Checked enumeration lemmas | [ChangingExposureSearchSize.lean](../ModalDistribution/LowerBound/ChangingExposureSearchSize.lean) |
+
+```sh
+lake build
+lake build ModalDistribution.LowerBound.ChangingExposureOptimumExecutable
+python3 scripts/check-update-07.py
+```
+
+[Update-07 build record](verification-run-update-07.txt) ·
+[Update-07 source and documentation audit](verification-source-update-07.json)
+
+The earlier update sections below record their historical scopes.
+
 ## Update 06: exact synthesis with fixed protected exposure rows
 
 The exact finite optimizer now permits changing unprotected rows. Zero
