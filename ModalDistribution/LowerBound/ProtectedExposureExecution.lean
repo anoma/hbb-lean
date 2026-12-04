@@ -1,4 +1,4 @@
-import ModalDistribution.LowerBound.ProtectedExposureSynthesis
+import ModalDistribution.LowerBound.SeedClassScopedRowsCheck
 import ModalDistribution.LowerBound.SeedClassFixedRowsCheck
 import ModalDistribution.Examples.ThyHBB4.Semantics
 
