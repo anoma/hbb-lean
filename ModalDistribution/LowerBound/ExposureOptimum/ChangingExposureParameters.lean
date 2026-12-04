@@ -105,7 +105,8 @@ theorem seedInput_of_image
     (SeedNormalizationTransport.past_member f e u _).mpr ⟨s,sd,rfl⟩,
     (SeedNormalizationTransport.critical_label f e s ⟨.propose,[v]⟩ trivial).mpr sl⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureParameters.parametersCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureParameters.parametersCheck_spec'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms parametersCheck_spec
 

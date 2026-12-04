@@ -138,7 +138,8 @@ noncomputable def protocol (T : Topology (signature V) P)
     (bound : Nat) {output : Output P V}
     (result : synthesize participants values learners bases table B bound = some output) :
     Protocol (signature V) P (symbols 0).toBase :=
-  let conditions := synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
+  let conditions :=
+    synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
   GuardedLearnerRecovery.Compiler.protocol output.history T participants allP values allV learners
     bases basis table B stable conditions.1 conditions.2.1
 
@@ -156,7 +157,8 @@ theorem compiled (T : Topology (signature V) P)
       (∀ M, Proto.fair M → M ⊨ᵀ ThyLive (symbols 0).liveSymb) ∧
       ∀ x : Target T, x.learner ∈ learners →
         ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ Within output.depth x M := by
-  have conditions := synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
+  have conditions :=
+    synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
   exact GuardedLearnerRecovery.Compiler.compiled output.history T participants allP values allV learners
     bases basis table B stable conditions.1 conditions.2.1 nonempty conditions.2.2
 
@@ -195,11 +197,13 @@ theorem synthesize_optimum (T : Topology (signature V) P)
       have zero := minimal 0 (realizable_zero_of_no_targets T _ learners realized noTargets)
       omega
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.select_iff_realizableOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.select_iff_realizableOn'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_iff_realizableOn
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.synthesize_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.synthesize_optimum'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms synthesize_optimum
 

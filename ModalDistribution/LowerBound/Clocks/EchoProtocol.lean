@@ -170,7 +170,6 @@ theorem certificates_agree {M : Model (signature V) P} {N : Nat}
   obtain ⟨e,he,hep,hs⟩ := ho
   exact ⟨e,he,hep.trans htp,hs⟩
 
-
 /-- Interpretation used by completion; local permissions never inspect live. -/
 def run (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (Live : Set P) (H : History P (signature V).EventType) : Model (signature V) P where

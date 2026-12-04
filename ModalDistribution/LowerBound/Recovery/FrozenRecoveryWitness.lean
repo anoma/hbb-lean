@@ -271,7 +271,8 @@ theorem fair_exact (Proto : Protocol (signature V) P (symbols r).toBase)
   fair_exact_of_executions ps p q a v r code Proto includeExec
     (fun M hT hk _ hseq => honestEnv M hT hk hseq) hps hQ hp hq hne
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Witness.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Witness.fair_exact'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_exact
 

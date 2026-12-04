@@ -43,7 +43,8 @@ theorem synthesized_depth_eq_original (T : Topology (signature V) P)
     (synthesize participants values learners bases table B bound).map Output.depth =
       TopologyDepth.Synthesis.first (Environment B T (fromTable table) 0) T bound :=
   (ChangingExposureOptimumSearch.synthesize_depth participants values learners bases table B bound).trans
-    (firstCap_eq_original T participants allP values allV learners allLearners bases basis table B stable nonempty bound)
+    (firstCap_eq_original T participants allP values allV learners allLearners bases basis table B stable
+      nonempty bound)
 
 theorem known_depth (T : Topology (signature V) P)
     (participants : List P) (allP : ∀ p, p ∈ participants)
@@ -57,7 +58,8 @@ theorem known_depth (T : Topology (signature V) P)
   (synthesized_depth_eq_original T participants allP values allV learners allLearners
     bases basis table B stable nonempty bound).trans known
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.known_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.known_depth'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms known_depth
 

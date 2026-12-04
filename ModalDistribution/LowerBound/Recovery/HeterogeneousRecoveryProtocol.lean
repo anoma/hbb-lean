@@ -64,7 +64,6 @@ def signs (T : Topology (signature V) P) (a : V)
 def echoRoot (T : Topology (signature V) P) (a v : V) (w : World P (signature V).EventType) : Prop :=
   signs T a (fun e => e ≪ w ∧ Matches ⟨.echo,[v]⟩ e)
 
-
 def Seen (x : View P V) (E : (signature V).EventType) : Prop :=
   ∃ e ∈ x.evidence, Matches E e
 
@@ -77,7 +76,6 @@ def Cert (T : Topology (signature V) P) (x : View P V) (a : V) (E : (signature V
 def Present (code : Code V) (H : History P (signature V).EventType) (p : P)
     {r : Nat} (a : Action V r) : Prop :=
   ∃ e ∈ H.val, e.place = p ∧ Matches (a.atom code) e
-
 
 theorem Action.atom_injective {r : Nat} (code : Code V) {a b : Action V r}
     (h : a.atom code = b.atom code) : a = b := by
@@ -221,7 +219,6 @@ def Fair (code : Code V) (r : Nat) (M : Model (signature V) P) : Prop :=
         Enabled code M.learner p (view (corrOf (symbols r).toBase M) p t.time) a →
           Present code M.history p a
 
-
 variable {r : Nat} {code : Code V} {M : Model (signature V) P}
 variable {T : Topology (signature V) P} {κ : Correlation (signature V) P}
 variable {w : World P (signature V).EventType}
@@ -289,7 +286,6 @@ theorem safetyVM (hb : Executions code r M) (he : Env (budgetSymbols code r) M) 
   apply Stable.safety_model hd (auxiliary_backward hb)
   exact ⟨⟨fun _ => Nat.le_refl _,he.1.correlationSeq,he.1.correlationSymm,he.1.correlationTrans,
     he.1.correlationPast⟩,he.2⟩
-
 
 theorem safe_event (E : (signature V).EventType) (he : w ∈ M.history.val) :
     (⟪w⟫ ⊨[safeModel r M] Formula.ofEvent E) ↔ Matches E w :=
@@ -421,7 +417,6 @@ noncomputable def recoveryRules (hb : Executions code r M) :
     · exact Or.inl ⟨k,hk,(raw_signed (M.time_le_of_mem he) _).mpr hq⟩
     · obtain ⟨f,hf,hE⟩ := seen_iff.mp hs
       exact Or.inr ⟨f,hf,M.history.time_subset he f hf,hE⟩
-
 
 theorem safe_depth (he : Env (budgetSymbols code r) M) (a : V) :
     maxDepth (safeModel r M) (Correlated (safeModel r M) (safeSymbols r M).correlationSymb) a ≤ code.rank a+1 := by

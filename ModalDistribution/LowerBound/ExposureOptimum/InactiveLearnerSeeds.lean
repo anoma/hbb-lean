@@ -167,7 +167,8 @@ theorem parameters
     exact FiniteContinuationInactiveEnrichment.enrich_inactive T participants allP values allV
       learners bases basis table B stable F G within retained restored
 
-/-- info: 'ModalDistribution.LowerBound.InactiveLearnerSeeds.parameters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.InactiveLearnerSeeds.parameters'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms parameters
 

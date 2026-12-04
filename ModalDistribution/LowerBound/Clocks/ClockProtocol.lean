@@ -120,21 +120,24 @@ theorem attainable (B N : Nat) (_hB : 1 ≤ B) (hN : 3 ≤ N) :
   exact ⟨protocol N,correct N,hiding_completion N,
     fun _ hT hκ he _ _ => ⟨hT,hκ,he⟩,fair_exact N hN⟩
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.correct'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correct
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.hiding_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.hiding_completion'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hiding_completion
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.fair_exact'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_exact
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.attainable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Clock.attainable'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms attainable
-
 
 end ModalDistribution.LowerBound.PaddedEcho.Clock

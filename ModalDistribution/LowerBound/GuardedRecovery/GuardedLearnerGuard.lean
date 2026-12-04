@@ -141,7 +141,8 @@ theorem guardLaws_of_checks (cfg : GuardedLearnerFast.Config P V) (fast : Bool) 
 
 end Finite
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.guardLaws_of_checks' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.guardLaws_of_checks'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms guardLaws_of_checks
 

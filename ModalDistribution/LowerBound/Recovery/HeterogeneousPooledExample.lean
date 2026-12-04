@@ -105,7 +105,8 @@ private theorem environment {M : Model S P} (ht : M.learner = T) (hk : corrOf σ
     rcases (corr hk _ _ _).mp hab with ha | hm
     · exact Or.inl ha
     · exact Or.inr (fun ⟨t,ht,he⟩ => hm ⟨t,accessible_trans hw ht hu,he⟩)
-  apply env_of_budget { symbols 0 with depthBound := B } (B := 1) (fun a => Nat.succ_le_succ (Nat.zero_le a)) M _ _ (depth hk)
+  apply env_of_budget { symbols 0 with depthBound := B } (B := 1)
+    (fun a => Nat.succ_le_succ (Nat.zero_le a)) M _ _ (depth hk)
   · intro w hw a b _
     apply (sat_diamond_pair_iff M w a b Formula.seq).mpr
     intro U hU R hR
@@ -149,7 +150,8 @@ theorem all_inputs :
     ⟨hgood 0 (by decide) v Set.univ (fun _ _ => trivial) 0 1 trivial trivial (by decide),
       hgood 1 (by decide) v Set.univ (fun _ _ => trivial) 0 1 trivial trivial (by decide)⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.NaturalExample.all_inputs'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms all_inputs
 

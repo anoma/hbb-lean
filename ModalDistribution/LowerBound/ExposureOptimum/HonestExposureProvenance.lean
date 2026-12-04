@@ -51,7 +51,6 @@ theorem SeedInput.proposed_of_edge {T : Topology (signature V) P}
     {p : P} (edge : κ p M.history.val a b) : PaddedEcho.Proposed d.time v :=
   input d member a v label ⟨b,learner,emptyRelated_of_edge exposure stable participants allP valid edge⟩
 
-
 theorem proposal_exists
     (Proto : Protocol (signature V) P (Base V)) {learners : Set V}
     (correct : HBB4.Local.CorrectOn Proto learners)
@@ -278,7 +277,8 @@ theorem input_of_sources
   exact target_cone_input Proto correct exposure stable environment v₀ v₁ different
     execution valid unique dM witness.2.2.2.1 t member a u label relevant
 
-/-- info: 'ModalDistribution.LowerBound.HonestExposureProvenance.target_cone_input' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HonestExposureProvenance.target_cone_input'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms target_cone_input
 

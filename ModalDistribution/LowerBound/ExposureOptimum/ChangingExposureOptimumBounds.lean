@@ -64,7 +64,8 @@ theorem upper
     bounded_protocol T κ B participants allP learners exposure stable nonempty
   exact ⟨Proto,correct,hide,environment,network,targets⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumBounds.upper' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumBounds.upper'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms upper
 

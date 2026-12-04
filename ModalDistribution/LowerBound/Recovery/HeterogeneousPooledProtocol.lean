@@ -82,12 +82,15 @@ def Present (code : Code V) (H : History P (signature V).EventType) (p : P)
     {r : Nat} (a : Action V r) : Prop :=
   ∃ e ∈ H.val, e.place = p ∧ Matches (a.atom code) e
 
-
 theorem Action.atom_injective {r : Nat} (code : Code V) {a b : Action V r}
     (good : Qualified code a) (h : a.atom code = b.atom code) : a = b := by
   cases a <;> cases b <;> simp only [Qualified] at good <;> simp_all [Action.atom, Fin.ext_iff]
   all_goals first | have he := EventSymbol.vote.inj h.1 | have he := EventSymbol.vote.inj h
-  all_goals first | exact he | exact code.injective (by assumption) (by omega) | exact code.injective good.1 (by omega) | omega
+  all_goals first
+    | exact he
+    | exact code.injective (by assumption) (by omega)
+    | exact code.injective good.1 (by omega)
+    | omega
 
 variable {r : Nat} {code : Code V} {M : Model (signature V) P}
 variable {T : Topology (signature V) P} {κ : Correlation (signature V) P}
@@ -138,7 +141,8 @@ open FrozenRecovery (Row Band SignedQuorum)
 open FrozenRecovery.Concrete (Matches signs echoRoot safeSymbols safeModel)
 open HeterogeneousRecovery.Concrete (Support reportValue GlobalCert safe_event support_iff support_actual raw_cert
   safe_causal)
-export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Seen Own Cert Present Qualified restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
+export ModalDistribution.LowerBound.HBB4.FrozenRecovery.Pooled (Action View view Seen Own Cert Present Qualified
+  restrictCorr restrictModel restrictModel_envBudget restrictModel_corr restrictModel_thyLive)
 open FrozenRecovery.Pooled (Action)
 
 /-- Finite tag numbering together with the exact learner-specific budgets. -/
@@ -202,7 +206,8 @@ def Enabled (code : Code V) (T : Topology (signature V) P) {r : Nat} (p : P)
 def Allowed (code : Code V) (T : Topology (signature V) P) (κ : Correlation (signature V) P)
     (r : Nat) (w : World P (signature V).EventType) : Prop :=
   w.event = † ∨ (∃ v, w.event = .some ⟨.propose,[v]⟩) ∨
-    ∃ act : Action V r, Matches (act.atom code) w ∧ Qualified code act ∧ Permitted code T w.place (view κ w.place w.time) act
+    ∃ act : Action V r, Matches (act.atom code) w ∧ Qualified code act ∧
+      Permitted code T w.place (view κ w.place w.time) act
 
 def Executions (code : Code V) (r : Nat) (M : Model (signature V) P) : Prop :=
   ∀ w ∈ M.history.val, Allowed code M.learner (corrOf (symbols r).toBase M) r w
@@ -213,7 +218,6 @@ def Fair (code : Code V) (r : Nat) (M : Model (signature V) P) : Prop :=
       ∃ t, OwnVoteRecovery.Terminal M p t ∧ ∀ a : Action V r,
         Qualified code a → Enabled code M.learner p (view (corrOf (symbols r).toBase M) p t.time) a →
           Present code M.history p a
-
 
 variable {r : Nat} {code : Code V} {M : Model (signature V) P}
 variable {T : Topology (signature V) P} {κ : Correlation (signature V) P}
@@ -291,7 +295,6 @@ theorem safetyVM (hb : Executions code r M) (he : Env (budgetSymbols code r) M) 
   apply Stable.safety_model hd (auxiliary_backward hb)
   exact ⟨⟨fun _ => Nat.le_refl _,he.1.correlationSeq,he.1.correlationSymm,he.1.correlationTrans,
     he.1.correlationPast⟩,he.2⟩
-
 
 theorem cast_trigger (hb : Executions code r M) {C : Set V} {a : V}
     (hw : w ∈ M.history.val) (hE : Matches ((Action.trigger C a : Action V r).atom code) w) :
@@ -373,7 +376,8 @@ noncomputable def recoveryRules (hb : Executions code r M) :
   ready C v e := e ∈ M.history.val ∧ Matches ((Action.readyR C v : Action V r).atom code) e
   echoSame := by
     intro C v u e hv hu
-    have hh := FrozenRecovery.Pooled.Action.atom_injective code.toCode (qualified_of_matches (hb e hv.1) hv.2) (MaybeEvent.some.inj (hv.2.symm.trans hu.2))
+    have hh := FrozenRecovery.Pooled.Action.atom_injective code.toCode
+      (qualified_of_matches (hb e hv.1) hv.2) (MaybeEvent.some.inj (hv.2.symm.trans hu.2))
     exact (Action.echoR.inj hh).2
   echoNE := by
     intro C v u e f hef hp hv hu
@@ -390,7 +394,6 @@ noncomputable def recoveryRules (hb : Executions code r M) :
     · exact Or.inl ⟨k,hk,(raw_signed (M.time_le_of_mem he) _).mpr hq⟩
     · obtain ⟨f,hf,hE⟩ := seen_iff.mp hs
       exact Or.inr ⟨f,hf,M.history.time_subset he f hf,hE⟩
-
 
 theorem safe_depth (he : Env (budgetSymbols code r) M) (a : V) :
     maxDepth (safeModel r M) (Correlated (safeModel r M) (safeSymbols r M).correlationSymb) a ≤ code.rank a+1 := by

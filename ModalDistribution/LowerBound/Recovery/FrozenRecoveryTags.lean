@@ -37,7 +37,8 @@ theorem encode_injective (vs : List V) (all : ∀ v, v ∈ vs) {A B : Set V}
 
 def tags : List V → List (Set V)
   | [] => [∅]
-  | q :: qs => List.append (α := Set V) (tags qs) <| (tags qs).map (β := Set V) (fun C => (fun v => v = q ∨ C v : Set V))
+  | q :: qs => List.append (α := Set V) (tags qs) <|
+      (tags qs).map (β := Set V) (fun C => (fun v => v = q ∨ C v : Set V))
 
 theorem covers_subset (vs : List V) (C : Set V) (sub : ∀ v ∈ C, v ∈ vs) :
     C ∈ tags vs := by

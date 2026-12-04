@@ -113,15 +113,18 @@ theorem not_deliveryInvariant (B : Nat) (hB : 1 ≤ B) :
     exact no_goodCase (r+1) hB proto hide env 1 0
       (good (0 : Fin 2) (0 : Fin 2) Q hQ (0 : Fin 4) (1 : Fin 4) (Or.inl rfl) (Or.inr rfl) (by decide))
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.not_deliveryInvariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.not_deliveryInvariant'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms not_deliveryInvariant
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.tickInvariant' depends on axioms: [propext, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.tickInvariant'
+  depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms tickInvariant
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.genericEnvStable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.MatchingClock.genericEnvStable'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms genericEnvStable
 

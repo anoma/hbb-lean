@@ -115,7 +115,8 @@ theorem inertBudget {H : History P (signature V).EventType} (T : Topology (signa
 theorem pullBudget {T : Topology (signature V) P} {κ : Correlation (signature V) P}
     (relabel : MaybeEvent (signature V).EventType → MaybeEvent (signature V).EventType)
     (inj : Function.Injective relabel)
-    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : V → Nat) (Live : Set P) (H : History P (signature V).EventType)
+    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : V → Nat) (Live : Set P)
+    (H : History P (signature V).EventType)
     (he : Env { symbols 0 with depthBound := B } (Local.Hiding.model T κ Live (HistoryRelabel.map relabel H))) :
     Env { symbols 0 with depthBound := B } (PaddedEcho.run T κ Live H) := by
   let N := Local.Hiding.model T κ Live (HistoryRelabel.map relabel H)
@@ -161,7 +162,8 @@ theorem pullBudget {T : Topology (signature V) P} {κ : Correlation (signature V
 theorem pull {T : Topology (signature V) P} {κ : Correlation (signature V) P}
     (relabel : MaybeEvent (signature V).EventType → MaybeEvent (signature V).EventType)
     (inj : Function.Injective relabel)
-    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : Nat) (Live : Set P) (H : History P (signature V).EventType)
+    (inv : ∀ p h, κ p (HistoryRelabel.history relabel h) = κ p h) (B : Nat) (Live : Set P)
+    (H : History P (signature V).EventType)
     (he : Env (symbols B) (Local.Hiding.model T κ Live (HistoryRelabel.map relabel H))) :
     Env (symbols B) (PaddedEcho.run T κ Live H) :=
   pullBudget relabel inj inv (fun _ => B) Live H he
@@ -277,15 +279,18 @@ theorem exact (v : Learner) :
 
 end Crossed
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.EnvironmentTransfer.of_exposure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.EnvironmentTransfer.of_exposure'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms EnvironmentTransfer.of_exposure
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.goodCase' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.goodCase'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms goodCase
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.exact'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Crossed.exact
 

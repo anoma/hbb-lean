@@ -399,7 +399,8 @@ theorem hidingOfExecutionStable (code : Code V) (T : Topology (signature V) P)
     (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (values : List V) (hvalues : ∀ v, v ∈ values) :
-    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants values hvalues).HidingCompletion := by
+    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants values
+      hvalues).HidingCompletion := by
   intro M hb he Live Vis hlive hdown hown
   obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completionOfExecutionStable code T κ r hstable htick
     participants hparticipants values hvalues M hb he Live Vis hlive hdown hown
@@ -424,7 +425,8 @@ theorem completion (code : Code V) (T : Topology (signature V) P)
       ∀ w ∈ M.history.val, w ∉ M₀.history.val → w.place ∈ Live ∧
         (∀ v : V, w.event ≠ .some ⟨.propose, [v]⟩) ∧
         ∀ u, u ≪ w → u ∈ M₀.history.val → u ∈ Vis :=
-  completionOfExecutionStable code T κ r (hstable.onExecutions) htick participants hparticipants values hvalues M₀ hb he Live Vis hlive hdown hown
+  completionOfExecutionStable code T κ r (hstable.onExecutions) htick participants hparticipants values hvalues
+    M₀ hb he Live Vis hlive hdown hown
 
 def protocol (code : Code V) (T : Topology (signature V) P)
     (κ : Correlation (signature V) P) (r : Nat)

@@ -99,7 +99,8 @@ theorem compiled [DecidableEq P] {cfg : GuardedLearnerFast.Config P V}
     (GuardedLearnerFast.protocol_hiding assumptions) rfl (fun _ fair => fair.1)
     (fun x retained => GuardedLearnerFast.seed_target_attained assumptions nonempty (targets x retained))
 
-/-- info: 'ModalDistribution.LowerBound.ProtectedDeliverySanitizer.compiled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ProtectedDeliverySanitizer.compiled'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compiled
 

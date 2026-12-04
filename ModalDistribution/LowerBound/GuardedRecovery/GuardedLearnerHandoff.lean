@@ -236,7 +236,8 @@ theorem cast_decision (fresh : Fresh cfg) (rules : Rules cfg M.history)
     have eM := M.history.time_subset member e past.1
     exact ⟨e,eM,author,eM,label⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.echoR_agrees_decided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.echoR_agrees_decided'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms echoR_agrees_decided
 

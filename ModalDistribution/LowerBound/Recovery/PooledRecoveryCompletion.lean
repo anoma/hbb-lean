@@ -93,7 +93,8 @@ theorem hidingOfExecutionStable (code : Code V) (T : Topology (signature V) P)
     (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (learners : List V) (hlearners : ∀ a ∈ code.targets, a ∈ learners) :
-    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants learners hlearners).HidingCompletion :=
+    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants learners
+      hlearners).HidingCompletion :=
   HeterogeneousRecovery.Pooled.Run.hidingOfExecutionStable (code.uniform r) T κ r hstable htick
     participants hparticipants learners hlearners
 

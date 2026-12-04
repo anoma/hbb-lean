@@ -34,7 +34,8 @@ private theorem rawCert (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).qu
     intro h; cases h
 
 omit [Nonempty P] in
-private theorem ordinary (ha : a ∈ code.targets) (bound : code.rank a ≤ r) (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).quorums)
+private theorem ordinary (ha : a ∈ code.targets) (bound : code.rank a ≤ r) (hps : ∀ b, b ∈ ps ↔ b ∈ Q)
+    (hQ : Q ∈ (T a).quorums)
     {w : World P (signature V).EventType} (hw : w ∈ (rounds ps p a v (code.rank a)).val) :
     Allowed code T κ r w := by
   obtain ⟨k,hk,b,_,rfl⟩ := (Layers.mem_time _ _ _ _).mp hw
@@ -85,7 +86,6 @@ theorem allowed (ha : a ∈ code.targets) (bound : code.rank a ≤ r) (hps : ∀
       obtain ⟨e,hep,he,matchE⟩ := meet d hd
       exact ⟨e,hep,he.1,matchE⟩⟩
   · exact ordinary ps p a v r code ha bound hps hQ ho
-
 
 /-- A quorum-only visible cone deciding at the learner's own rank. Only
 the learner, and no proposed value, needs membership in the finite pool. -/

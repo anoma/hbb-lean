@@ -93,11 +93,13 @@ theorem select_all_targets
     participants allP values allV learners x hx
   exact SeedTargetEnumeration.target_eq matching (eligible k hk) ▸ serves k hk
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureWitnessExtraction.select_and_build' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureWitnessExtraction.select_and_build'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_and_build
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureWitnessExtraction.select_all_targets' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureWitnessExtraction.select_all_targets'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms select_all_targets
 
