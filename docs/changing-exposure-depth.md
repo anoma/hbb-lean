@@ -1,5 +1,11 @@
 # Computing the exact depth for finite exposure tables
 
+**Update 08 closes the separate fast-witness issue in this update-07 note.**
+The exact optimizer now has an honest all-live depth-three fast delivery
+with exactly one actual proposal, without changing its slow optimum or
+original guarantees. The two-value/infinite-value issue remains open.
+[New theorem and proof](optimal-fast-witness.md)
+
 Update 07. Archive:
 `hbb-lean-impossibility-2026-12-03-update-07-changing-exposure.zip`.
 

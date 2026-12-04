@@ -1,0 +1,9 @@
+Update 08: full root build
+Toolchain: leanprover/lean4:v4.24.0-rc1
+Command: lake build
+
+✔ [487/489] Built ModalDistribution.AxiomAudit (15s)
+✔ [488/489] Built ModalDistribution (359ms)
+Build completed successfully (489 jobs).
+
+Exit code: 0

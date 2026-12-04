@@ -2,6 +2,16 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 08: exact finite optimum with an actual depth-three fast path.**
+The synthesized protocol now has an honest all-live fast witness with exactly
+one proposal, in addition to the original optimal slow targets and all
+original contracts. Pruning and startup enrichment preserve the computed
+number and remain executable. Only the exposure-only two-value/infinite-value
+reduction remains open.
+[New construction, checked proof and remaining issue](docs/optimal-fast-witness.md)
+
+The following update sections retain their historical scopes.
+
 **Update 07: exact computation for every finite exposure table.** A
 terminating finite search now computes the original protected worst-target
 optimum with changing correlation rows, arbitrary finite quorum systems and

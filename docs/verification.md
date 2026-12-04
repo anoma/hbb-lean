@@ -1,5 +1,38 @@
 # Verification and proof map
 
+## Update 08: exact finite optimum with a one-proposal fast witness
+
+The actual returned protocol now has an honest all-live fast delivery at
+depth three, for every specified proposer, receiver, protected learner and
+payload. The slow optimum, original environment and budget function are
+unchanged. Only exposure-only binary/infinite-value sufficiency remains open.
+[Construction and remaining issue](optimal-fast-witness.md)
+
+All declaration names below start with `ModalDistribution.LowerBound.`.
+
+| Requirement | Checked declaration | Source |
+|---|---|---|
+| Exact original optimum, original contracts, executable rules and depth-three fast run in one protocol | `ChangingExposureStartupOptimum.synthesize_optimal_protocol` | [ChangingExposureStartupOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureStartupOptimum.lean) |
+| Exact unique-proposal, specified-author honest fast cone | `ChangingExposureStartupOptimum.fast_three`; `FastWithin` | [ChangingExposureStartupOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureStartupOptimum.lean) |
+| Actual returned protocol execution/action evaluator | `ChangingExposureStartupOptimum.rulesCheck_spec`; `perform_spec` | [ChangingExposureStartupOptimum.lean](../ModalDistribution/LowerBound/ChangingExposureStartupOptimum.lean) |
+| Enrichment preserves all continuation checks | `FiniteContinuationEnrichment.enrich` | [FiniteContinuationEnrichment.lean](../ModalDistribution/LowerBound/FiniteContinuationEnrichment.lean) |
+| Path projection between different anchor graphs | `FiniteContinuationProjection.Tracking.path`; `guard_of_projection` | [FiniteContinuationProjection.lean](../ModalDistribution/LowerBound/FiniteContinuationProjection.lean) |
+| Initial announcements satisfy the full continuation guard | `FiniteContinuationStartup.guard_of_initial_avoiders` | [FiniteContinuationStartup.lean](../ModalDistribution/LowerBound/FiniteContinuationStartup.lean) |
+| Every rejected guard has a bounded opposing-seed witness | `FiniteContinuationKernel.rejected_seed` | [FiniteContinuationCounterexample.lean](../ModalDistribution/LowerBound/FiniteContinuationCounterexample.lean) |
+| Pair checks suffice for one fixed family under changing rows | `FiniteContinuationPairChecks.checks_of_pairs` | [FiniteContinuationPairChecks.lean](../ModalDistribution/LowerBound/FiniteContinuationPairChecks.lean) |
+| Proposal knowledge meets every correlated protected quorum at an admitted profile | `ProposalKnowledgeFootprint.exposure_quorum_hits` | [ProposalKnowledgeFootprint.lean](../ModalDistribution/LowerBound/ProposalKnowledgeFootprint.lean) |
+
+```sh
+lake build
+python3 scripts/check-update-08.py
+```
+
+[Update-08 build record](verification-run-update-08.txt) ·
+[Update-08 source and documentation audit](verification-source-update-08.json)
+
+The earlier update sections below record their historical scopes.
+
+
 ## Update 07: exact synthesis for changing exposure rows
 
 All finite exposure tables are covered under original stability and a

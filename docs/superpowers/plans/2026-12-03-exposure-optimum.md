@@ -94,3 +94,16 @@ See [the new result](../../static-exposure-depth.md).
 - Checked finite optimizer, matching universal lower bound and original-score equality.
 - Checked actual output execution/action evaluators and representative raw-size bounds. Full root build succeeded: 472 jobs, no warnings; source/link/archive audits accompany the release.
 - Open: exposure-only binary/infinite-value sufficiency; general one-proposal fast depth three.
+
+
+## Update 08
+
+- [x] Project causal histories while fixing retained seed tuples and preserving sequential participants.
+- [x] Simulate arbitrary extensions and canonical normalizations between different anchor graphs.
+- [x] Preserve continuation checks when adding seed tuples without new slow deliveries.
+- [x] Prune unused target cones and prove unary provenance for relevant seed decisions.
+- [x] Add fresh initial announcements and prove the full continuation guard before public echoes.
+- [x] Retain the original exact slow optimum and original contracts in the same executable protocol with a one-proposal honest depth-three fast witness.
+- [x] Extend pairwise completion locality to changing rows for one fixed witness family.
+- [ ] Prove exposure-only binary sufficiency or construct an exposure counterexample.
+- [ ] Settle exact optimal compilation for infinitely many proposable values.
