@@ -28,7 +28,9 @@ theorem fast_upper_of_none (R : Nat → Prop) (none : ∀ n, ¬ R n) :
     HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant T (κ R) (fun _ => 1)
       (List.finRange 5) (allFin 5) (List.finRange 2)
       (invariant_of_none R none) (stable R) (tickInvariant R) (seed R)
-  rw [poolEq] at correct fast
+  rw [show FrozenRecovery.Pooled.pool (V := (BudgetDepth.Rounds.signature (Fin 2)).Value)
+    (List.finRange 2) = Set.univ from poolEq] at correct
+  rw [poolEq] at fast
   exact ⟨proto,correct,⟨fast.backward,fast.agreement,fast.cascade,fast.forward,fast.happy⟩,
     hide,env,net,fun a v Q hQ p q hp hq hne =>
     good a (allFin 2 a) v Q hQ p q hp hq hne⟩

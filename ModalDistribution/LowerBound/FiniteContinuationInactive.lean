@@ -117,7 +117,9 @@ theorem guard_of_inactive
           (FiniteContinuationTransitions.next_sound participants A R N step).1)
         have validN := (environmentCheck_spec T participants allP values allV bases basis table B stable
           (PaddedEcho.run T (fromTable table) ∅ N) rfl (PaddedEcho.run_corr ..)).mp checked
-        simpa only [learner] using ofHistory initialN validN (u := n.value)
+        have hs := ofHistory initialN validN (u := n.value)
+        simp only [learner] at hs ⊢
+        exact hs
       · obtain ⟨nonempty,live,_,kind⟩ :=
           (normalizationNext_spec participants learners bases table A R _ _ target).mp normalization
         have initialN := normalized_initial initialR nonempty live
@@ -127,7 +129,9 @@ theorem guard_of_inactive
             rfl (PaddedEcho.run_corr ..)
             (fun p seq => (SeedCausalProjection.normalized_sequential A R live p).mpr seq)
         rcases kind with rfl | ⟨b,_,checked,rfl⟩
-        · simpa only [learner] using ofHistory initialN validN (u := n.value)
+        · have hs := ofHistory initialN validN (u := n.value)
+          simp only [learner] at hs ⊢
+          exact hs
         · have correlated := (crossCheck_spec T participants allP bases basis table R live _ b).mp checked
           have self := self_at_empty_of_edge T table B participants allP stable validR
             (correlated.2.1 (Classical.ofNonempty : P))

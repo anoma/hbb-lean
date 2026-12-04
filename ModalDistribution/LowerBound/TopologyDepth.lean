@@ -40,7 +40,9 @@ theorem delivery_rule {hub : P} {H : History P (Event V)} (hr : Rules hub H)
   rcases hr w hw _ he with ⟨u,hu⟩ | ⟨a,u,hE,hc⟩
   · cases he.symm.trans hu
   · obtain ⟨rfl,rfl⟩ : l = a ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hE))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hE))
+      simp at hs
+      exact hs
     exact hc
 
 theorem token_atom {hub : P} {w : World P (Event V)} {v} (ht : Token hub w v) :
@@ -50,11 +52,15 @@ theorem token_atom {hub : P} {w : World P (Event V)} {v} (ht : Token hub w v) :
 theorem token_eq {hub : P} {w : World P (Event V)} {v u}
     (hv : Token hub w v) (hu : Token hub w u) : v = u := by
   rcases hv.2 with ⟨he,_⟩ | ⟨l,he⟩ <;> rcases hu.2 with ⟨hf,_⟩ | ⟨k,hf⟩
-  · simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hf))
+  · have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hf))
+    simp at hs
+    exact hs
   · cases he.symm.trans hf
   · cases he.symm.trans hf
   · have h : l = k ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hf))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hf))
+      simp at hs
+      exact hs
     exact h.2
 
 theorem tokens_agree {hub : P} {H : History P (Event V)} (hr : Rules hub H)

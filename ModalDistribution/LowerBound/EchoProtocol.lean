@@ -62,7 +62,9 @@ omit [Nonempty P] in
     (he : w.event = .some ⟨.echo,[v]⟩) : Proposed w.time v ∧ EchoNE w v := by
   rcases hr w hw _ he with ⟨u, hu⟩ | ⟨u, hu, hp, hn⟩ | ⟨l,u,hu,_⟩
   · cases he.symm.trans hu
-  · have hv : v = u := by simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hu))
+  · have hv : v = u := by
+      have ha := congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hu))
+      simp at ha; exact ha
     subst u
     exact ⟨hp,hn⟩
   · cases he.symm.trans hu
@@ -77,7 +79,8 @@ omit [Nonempty P] in
   · cases he.symm.trans hu
   · cases he.symm.trans hu
   · have hv : l = a ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hu))
+      have ha := congrArg Signature.Event.args (MaybeEvent.some.inj (he.symm.trans hu))
+      simp at ha; exact ha
     obtain ⟨rfl,rfl⟩ := hv
     exact ⟨hc,hd⟩
 
@@ -125,7 +128,8 @@ theorem certificates_agree {M : Model (signature V) P} {N : Nat}
   · exact (echo_rule hr htM htu).2 s hst (hsp.trans htp.symm) v hsv
   · exact ((echo_rule hr hsM hsv).2 t hts (htp.trans hsp.symm) u htu).symm
   · subst t
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (hsv.symm.trans htu))
+    have ha := congrArg Signature.Event.args (MaybeEvent.some.inj (hsv.symm.trans htu))
+    simp at ha; exact ha
 
  theorem live_echoes_unique {M : Model (signature V) P} {N : Nat}
     (hr : Rules M.learner N M.history) (hf : Fair M)

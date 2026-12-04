@@ -101,7 +101,7 @@ theorem padded_injective (xs : List A) (nodup : xs.Nodup) : Function.Injective (
     | none => simp [padded,left,right] at equal
     | some y =>
       have same : x = y := Sum.inl.inj (by simpa only [padded,left,right] using equal)
-      exact List.getElem?_inj (List.getElem?_eq_some_iff.mp left).1 nodup (by rw [left,right,same])
+      exact (List.getElem?_inj (List.getElem?_eq_some_iff.mp left).1 nodup).mp (by rw [left,right,same])
 
 abbrev W (P V : Type) := World P (signature V).EventType
 abbrev H (P V : Type) := History P (signature V).EventType
@@ -162,7 +162,9 @@ theorem auxiliary_length (history : H P V) : (auxiliary history).length ≤ (nod
 
 theorem predecessorLists_length (history : H P V) :
     (predecessorLists history).length ≤ (nodes history).length := by
-  simpa only [List.length_map] using distinct_length ((nodes history).map World.time)
+  have hs := distinct_length ((nodes history).map World.time)
+  simp only [List.length_map] at hs
+  exact hs
 
 theorem auxiliary_mem (history : H P V) {w : W P V} (member : w ∈ history.val)
     (aux : isAuxiliary w.event = true) : w.event ∈ auxiliary history := by

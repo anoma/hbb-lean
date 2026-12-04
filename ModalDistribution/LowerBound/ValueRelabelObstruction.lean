@@ -66,6 +66,7 @@ theorem original_nonsequential : ¬ isSequential () history := by
 theorem compressed_sequential : isSequential () (HistoryRelabel.history label history) := by
   have mapped : HistoryRelabel.history label history = (.mk [left,left] : H) := by
     simp [HistoryRelabel.history,history,label,left,right,value]
+    exact ⟨⟨0, rfl, rfl⟩, ⟨2, rfl, rfl⟩⟩
   rw [mapped]
   intro s t hs ht _ _
   have es : s = left := by change s ∈ [left,left] at hs; simpa using hs

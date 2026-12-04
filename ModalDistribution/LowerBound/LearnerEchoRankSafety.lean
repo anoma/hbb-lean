@@ -308,7 +308,7 @@ theorem frozen_class (h : VoteRules M σ Root) (env : HBB4.Env σ M)
 #guard_msgs (whitespace := lax) in
 #print axioms conflicting_rank_lt
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRankSafety.echoCertificate_agree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.LearnerEchoRankSafety.echoCertificate_agree' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms echoCertificate_agree
 

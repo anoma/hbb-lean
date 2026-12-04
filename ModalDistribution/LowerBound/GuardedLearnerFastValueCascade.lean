@@ -95,7 +95,7 @@ theorem Context.fast_cascade (ctx : Context cfg A G live participants M learners
       (cast_trigger ctx.fresh ctx.rulesH corr tH tagLabel)
   have value : v ∈ values := by
     obtain ⟨d,memberD,labelD⟩ := delivery
-    exact ctx.value_of_label memberD (ofEvent_iff.mp labelD).1 (by simp)
+    exact ctx.value_of_label memberD (ofEvent_iff.mp labelD).1 (List.mem_cons_of_mem _ List.mem_cons_self)
   apply Progress.ascend ctx.saturated ctx.names value (ctx.bound b memberB) memberB guard safe quorum qlive
   · intro p _
     refine ⟨?_,?_⟩

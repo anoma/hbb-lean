@@ -69,7 +69,7 @@ theorem good_two (T : Topology (signature V) P) (κ : Correlation (signature V) 
     · rcases mem_append.mp old with rfl | h
       · cases hu
       · obtain rfl : w = s := mem_singleHist.mp h
-        exact ⟨rfl,by simpa [s] using (congrArg Signature.Event.args (MaybeEvent.some.inj hu)).symm⟩
+        exact ⟨rfl,by have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hu)).symm; simp at hs; exact hs⟩
     · exact ((hnew w hw old).2 u hu).elim
   have inQ : ∀ t ∈ H.val, t.place ∈ Q := by
     intro t ht

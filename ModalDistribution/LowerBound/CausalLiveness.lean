@@ -109,7 +109,9 @@ theorem livenessOne_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       refine ⟨Q,hQ,fun r hr => ?_⟩
       exact hecho r (hall r hr)
     have hpresent := saturated_rounds C B Live H hstd hsat huoo hQraw hzero B (Nat.le_refl _) p hp
-    simpa [Action.atom,auxiliary] using present_occurs C B Live H hpresent
+    have ho := present_occurs C B Live H hpresent
+    simp [Action.atom,auxiliary] at ho
+    exact ho
   · have hcompatible : C.Compatible p H.val l v := by
       intro a u _ t ht het
       obtain ⟨s,hs,hes⟩ := vote_provenance C B (M := M) hb ht (n := B)
@@ -119,7 +121,9 @@ theorem livenessOne_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       refine ⟨hp,?_⟩
       simp only [if_neg hstd]
       exact ⟨trivial,hprop,hcompatible⟩
-    simpa [Action.atom,auxiliary] using present_occurs C B Live H (hsat _ _ hel)
+    have ho := present_occurs C B Live H (hsat _ _ hel)
+    simp [Action.atom,auxiliary] at ho
+    exact ho
 
 theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
     (H : History P (signature V).EventType)
@@ -158,7 +162,9 @@ theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
         rwa [hκ] at hc
       · simpa [auxiliary] using hsource
     have hpresent := saturated_rounds C B Live H hstd hsat huoo hQraw hzero B (Nat.le_refl _) p hp
-    simpa [Action.atom,auxiliary] using present_occurs C B Live H hpresent
+    have ho := present_occurs C B Live H hpresent
+    simp [Action.atom,auxiliary] at ho
+    exact ho
   · obtain ⟨s,hs,hes⟩ := vote_provenance C B (M := M) hb hd (n := B)
       (by simpa [auxiliary] using hsource)
     have hcompatible : C.Compatible p H.val b v := by
@@ -171,7 +177,9 @@ theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       refine ⟨hp,?_⟩
       simp only [if_neg hstd]
       exact ⟨trivial,⟨s,H.time_subset hd s hs,hes⟩,hcompatible⟩
-    simpa [Action.atom,auxiliary] using present_occurs C B Live H (hsat _ _ hel)
+    have ho := present_occurs C B Live H (hsat _ _ hel)
+    simp [Action.atom,auxiliary] at ho
+    exact ho
 
 /-- info: 'ModalDistribution.LowerBound.Causal.livenessOne_of_saturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

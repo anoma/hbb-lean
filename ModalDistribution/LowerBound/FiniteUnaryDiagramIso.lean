@@ -45,7 +45,7 @@ theorem mapWorld_position {source target : H P V}
   have old := position_lt (nodes source) ((nodes_mem source w).mpr member)
   rw [count] at old
   have new := position_get (nodes target) ((nodes_mem target _).mpr (mapWorld_mem count member))
-  exact (List.getElem?_inj old (nodes_nodup target) ((mapWorld_lookup count member).trans new.symm)).symm
+  exact ((List.getElem?_inj old (nodes_nodup target)).mp ((mapWorld_lookup count member).trans new.symm)).symm
 
 theorem mapWorld_injective {source target : H P V}
     (count : (nodes source).length = (nodes target).length)
@@ -69,7 +69,7 @@ theorem mapWorld_surjective {source target : H P V}
   | some w =>
     have sourceMember := List.mem_of_getElem? sourceLookup
     have key : position (nodes source) w = index :=
-      (List.getElem?_inj inside (nodes_nodup source)
+      ((List.getElem?_inj inside (nodes_nodup source)).mp
         (sourceLookup.trans (position_get (nodes source) sourceMember).symm)).symm
     exact ⟨w,(nodes_mem source w).mp sourceMember,by simp only [mapWorld,key,targetLookup,Option.getD_some]⟩
 

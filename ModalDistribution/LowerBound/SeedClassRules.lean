@@ -128,7 +128,9 @@ theorem echo_injective {tag c k : Nat} {v u : V}
   change BudgetDepth.Rounds.EventSymbol.vote (tag+2*c) = .vote (tag+2*k) at index
   have index := BudgetDepth.Rounds.EventSymbol.vote.inj index
   have value : v = u := by
-    simpa [echoAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj same)
+    simp [echoAtom] at hs
+    exact hs
   exact ⟨by omega,value⟩
 
 omit [Nonempty P] in
@@ -138,7 +140,9 @@ theorem ready_injective {tag c k : Nat} {v u : V}
   change BudgetDepth.Rounds.EventSymbol.vote (tag+2*c+1) = .vote (tag+2*k+1) at index
   have index := BudgetDepth.Rounds.EventSymbol.vote.inj index
   have value : v = u := by
-    simpa [readyAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj same)
+    simp [readyAtom] at hs
+    exact hs
   exact ⟨by omega,value⟩
 
 omit [Nonempty P] in
@@ -196,7 +200,9 @@ theorem slow_rule
   | ready k u ready _ _ => cases label.symm.trans ready
   | slow b u slow _ member premise =>
     have eq : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := eq
     exact Or.inr ⟨member,premise⟩
 
@@ -219,7 +225,7 @@ theorem safe_change_learner
   have old := edge p
   change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
     (unionHist H (coneHist F d hd)).val b c at old
-  simpa only [PaddedEcho.run_corr] using old
+  simp only [PaddedEcho.run_corr] at old; exact old
 
 theorem echo_certificates_agree
     {F : History P (signature V).EventType}

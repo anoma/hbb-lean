@@ -71,18 +71,18 @@ theorem stepCheck_spec (T : Topology (signature V) P) (B : V → Nat)
     | seed member => exact (mem_emptyHist w member).elim
     | proposal v label =>
       exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl
-        ⟨v,by rw [label]; simp [args],label⟩))))
+        ⟨v,by rw [label]; exact List.mem_cons_self,label⟩))))
     | echo v label proposed _ _ ne =>
       exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr
-        ⟨v,by rw [label]; simp [args,echoAtom],label,proposed,ne⟩))))
+        ⟨v,by rw [label]; exact List.mem_cons_self,label,proposed,ne⟩))))
     | ready v label _ cert =>
       exact Or.inl (Or.inl (Or.inl (Or.inr
-        ⟨v,by rw [label]; simp [args,readyAtom],label,cert⟩)))
+        ⟨v,by rw [label]; exact List.mem_cons_self,label,cert⟩)))
     | slow a v label _ member cert =>
       exact Or.inl (Or.inl (Or.inr
-        ⟨a,member,v,by rw [label]; simp [args],label,cert⟩))
+        ⟨a,member,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,cert⟩))
     | fast a v label member guard =>
-      exact Or.inl (Or.inr ⟨a,member,v,by rw [label]; simp [args],label,guard⟩)
+      exact Or.inl (Or.inr ⟨a,member,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,guard⟩)
     | startup label initial => exact Or.inr ⟨label,initial⟩
 
 def rulesCheck (participants : List P) (learners : List V)

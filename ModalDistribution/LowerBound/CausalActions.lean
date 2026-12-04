@@ -94,7 +94,7 @@ theorem enabled_allowed (C : Context V P) (B : Nat) (Live : Set P)
     refine ⟨Or.inr (Or.inl ⟨v,rfl⟩),Or.inl ⟨?_,?_⟩⟩
     · constructor
       · intro u he
-        have hu : v = u := by simpa [Action.atom,World.event,auxiliary,symbols] using he
+        have hu : v = u := by simp [Action.atom,World.event,auxiliary,symbols] at he; exact he
         subst u
         exact hprop
       · intro a u he; simp [Action.atom,World.event,auxiliary,symbols] at he

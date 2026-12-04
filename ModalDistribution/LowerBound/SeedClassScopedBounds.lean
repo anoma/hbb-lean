@@ -77,11 +77,11 @@ theorem environment_eq_reduced {T : Topology (signature V) P}
                 correlationTrans := valid.1.1.correlationTrans,
                 correlationPast := valid.1.1.correlationPast },valid.1.2⟩,valid.2⟩
     change maxDepth M (Correlated M (symbols 0).correlationSymb) a ≤ reducedBudget learners B a
-    by_cases member : a ∈ learners
-    · rw [reducedBudget,if_pos member]
+    rw [reducedBudget]
+    split
+    · rename_i member
       exact Nat.le_of_eq (realized_depth_zero exposure stable rows valid member)
-    · rw [reducedBudget,if_neg member]
-      exact valid.1.1.depthBound_dominates a
+    · exact valid.1.1.depthBound_dominates a
   · intro valid
     refine ⟨⟨{ depthBound_dominates := fun a => ?_,
                 correlationSeq := valid.1.1.correlationSeq,
@@ -90,11 +90,10 @@ theorem environment_eq_reduced {T : Topology (signature V) P}
                 correlationPast := valid.1.1.correlationPast },valid.1.2⟩,valid.2⟩
     apply Nat.le_trans (valid.1.1.depthBound_dominates a)
     change reducedBudget learners B a ≤ B a
-    by_cases member : a ∈ learners
-    · rw [reducedBudget,if_pos member]
-      exact Nat.zero_le _
-    · rw [reducedBudget,if_neg member]
-      exact Nat.le_refl _
+    rw [reducedBudget]
+    split
+    · exact Nat.zero_le _
+    · exact Nat.le_refl _
 
 theorem reduced_envStable {T : Topology (signature V) P}
     {κ : Correlation (signature V) P} {B : V → Nat} {code : Code V} {learners : List V}

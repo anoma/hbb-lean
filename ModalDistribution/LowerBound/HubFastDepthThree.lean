@@ -44,7 +44,9 @@ theorem fastPrefix_rules (hub : P) (participants : List P) (allP : ∀ p, p ∈ 
         obtain ⟨t,ht,_,token⟩ := seen
         obtain rfl : t = s := mem_singleHist.mp ht
         rcases token with ⟨h,_⟩ | h | ⟨_,h⟩
-        · simpa [s] using (congrArg Signature.Event.args (MaybeEvent.some.inj h)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj h)).symm
+          simp at hs
+          exact hs
         · cases h
         · cases h
     · obtain rfl : w = s := mem_singleHist.mp old

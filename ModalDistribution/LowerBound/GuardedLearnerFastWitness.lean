@@ -63,8 +63,9 @@ theorem prefix_rules (cfg : Config P V)
       · by_cases same : q = proposer
         · exact Step.proposal v (by simp [initialLabel,same])
         · apply Step.seed
-          simpa only [initialLabel,if_neg same,SeedReady.Fast.startupAtom,SeedReady.Startup.atom]
-            using startup q
+          have hs := startup q
+          simp only [initialLabel,if_neg same,SeedReady.Fast.startupAtom,SeedReady.Startup.atom] at hs ⊢
+          exact hs
       · exact (mem_emptyHist _ empty).elim
 
 variable [DecidableEq V]

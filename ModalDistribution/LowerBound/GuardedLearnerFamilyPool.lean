@@ -97,15 +97,15 @@ theorem action_arguments {cfg : Config P V} {learners values : List V}
     {act : Action V cfg.ceiling} (qualified : Qualified learners classes act)
     (value : HasValue values act) : ∀ v ∈ (act.atom cfg.classCode cfg.tag).args, v ∈ values := by
   cases act with
-  | echo a v => simpa [Action.atom,echoAtom] using And.intro (names a qualified) value
-  | publicEcho v => simpa [Action.atom] using value
-  | fast a v => simpa [Action.atom] using And.intro (names a qualified) value
-  | vote a v n => simpa [Action.atom] using And.intro (names a qualified) value
-  | deliver a v => simpa [Action.atom] using And.intro (names a qualified) value
-  | trigger C a => simpa [Action.atom] using names a qualified.2
+  | echo a v => have hs := And.intro (names a qualified) value; simp [Action.atom,echoAtom] at hs ⊢; exact hs
+  | publicEcho v => simp [Action.atom] at value ⊢; exact value
+  | fast a v => have hs := And.intro (names a qualified) value; simp [Action.atom] at hs ⊢; exact hs
+  | vote a v n => have hs := And.intro (names a qualified) value; simp [Action.atom] at hs ⊢; exact hs
+  | deliver a v => have hs := And.intro (names a qualified) value; simp [Action.atom] at hs ⊢; exact hs
+  | trigger C a => have hs := names a qualified.2; simp [Action.atom] at hs ⊢; exact hs
   | «seal» C => simp [Action.atom]
-  | echoR C v => simpa [Action.atom] using value
-  | readyR C v => simpa [Action.atom] using value
+  | echoR C v => simp [Action.atom] at value ⊢; exact value
+  | readyR C v => simp [Action.atom] at value ⊢; exact value
 
 def SaturatedOn (cfg : Config P V) (live : List P) (H : Hist P V)
     (learners values : List V) (classes : List (Set V)) : Prop :=

@@ -46,7 +46,8 @@ theorem decode_spec (own : V) (learners : List V) (history : H P V)
         (labelCode learners history (.some ⟨.deliverSlow,[a,v]⟩)) = some (.some ⟨.deliverSlow,[a,v]⟩) := by
     have value := unary.2 w member a v equal
     have present := slow w member a v equal
-    simp only [labelCode,decode,position_get learners present,Option.map_some,value]
+    simp only [labelCode,decode,position_get learners present,value]
+    rfl
   cases label : w.event with
   | none => rfl
   | some event =>
@@ -75,9 +76,10 @@ theorem decode_map (sourceValue targetValue : V) (learners : List V)
   | proposal => exact congrArg some proposal
   | slow index =>
     cases found : learners[index]? with
-    | none => simp only [decode,found,Option.map_none]
+    | none => simp only [decode,found]; rfl
     | some a =>
-      simp only [decode,found,Option.map_some,slow a (List.mem_of_getElem? found)]
+      simp only [decode,found]
+      exact congrArg some (slow a (List.mem_of_getElem? found))
   | auxiliary index =>
     simp only [decode,← aux,List.getElem?_map]
 

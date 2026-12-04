@@ -102,12 +102,15 @@ theorem value_mem {h : PreHistory P (Event V)} {w : World P (Event V)} (hw : w �
 theorem ownEcho_value {p : P} {h : PreHistory P (Event V)} {v : V}
     (hv : OwnEcho p h v) : v ∈ values h := by
   obtain ⟨w,hw,_,he⟩ := hv
-  exact value_mem hw he (by simp)
+  exact value_mem hw he List.mem_cons_self
 
 theorem token_value {hub : P} {h : PreHistory P (Event V)} {v : V}
     (hv : Seen hub h v) : v ∈ values h := by
   obtain ⟨w,hw,_,he⟩ := hv
-  rcases he with ⟨he,_⟩ | he | ⟨l,he⟩ <;> exact value_mem hw he (by simp)
+  rcases he with ⟨he,_⟩ | he | ⟨l,he⟩
+  · exact value_mem hw he List.mem_cons_self
+  · exact value_mem hw he List.mem_cons_self
+  · exact value_mem hw he (List.mem_cons_of_mem _ List.mem_cons_self)
 
 variable [DecidableEq P] [DecidableEq V]
 
@@ -139,7 +142,7 @@ theorem tokenCheck_spec (hub : P) (w : World P (Event V)) (v : V) :
   constructor
   · rintro ⟨l,_,h⟩; exact ⟨l,h⟩
   · rintro ⟨l,h⟩
-    exact ⟨l,by rw [h]; simp [args],h⟩
+    exact ⟨l,by rw [h]; exact List.mem_cons_self,h⟩
 
 def seenCheck (hub : P) (h : PreHistory P (Event V)) (v : V) : Bool :=
   h.toList.any fun w => tokenCheck hub w v

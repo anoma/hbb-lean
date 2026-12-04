@@ -105,7 +105,9 @@ theorem safe_of_initial_avoiders
       (fun p _ => seqS p) ⟨Q,quorum,fun p _ => allP p⟩
     intro w hw z proposal
     obtain rfl := mem_singleHist.mp hw
-    simpa using (congrArg Signature.Event.args (MaybeEvent.some.inj proposal)).symm
+    have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj proposal)).symm
+    simp at hs
+    exact hs
   have safeJ := guardJ.safe T allP allV basis stable within
   have relevant : ∃ c ∈ learners, HonestExposureProvenance.EmptyRelated (fromTable table) a c := by
     refine ⟨b,learner,?_⟩
@@ -113,7 +115,7 @@ theorem safe_of_initial_avoiders
       (p := r)
     have opposite := valid.1.1.correlationSymm (PreHistory.happensBeforeEq_refl _) (edge r)
     change corrOf (symbols 0).toBase _ r _ a b at opposite
-    simpa only [PaddedEcho.run_corr] using opposite
+    simp only [PaddedEcho.run_corr] at opposite; exact opposite
   have keep (p : P) : isSequential p (unionHist H C).val →
       isSequential p (unionHist J C).val := by
     intro seq
@@ -137,7 +139,7 @@ theorem safe_of_initial_avoiders
     participants allP valid keep p p
   have original := edge p
   change corrOf (symbols 0).toBase _ p _ _ _ at original
-  simpa only [PaddedEcho.run_corr] using original
+  simp only [PaddedEcho.run_corr] at original; exact original
 
 /-- Every represented history extending an exact anchor history survives the
 kernel if all such extensions are safe for all protected learners. -/

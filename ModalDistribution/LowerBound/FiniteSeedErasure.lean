@@ -416,12 +416,12 @@ private theorem idxOf_injective {xs : List (World P E)} {u v : World P E}
     · subst u
       by_cases vx : v = x
       · exact vx.symm
-      · simp [List.idxOf_cons, cond_eq_if, beq_iff_eq, Ne.symm vx] at same
+      · simp [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm vx] at same
     · by_cases vx : v = x
       · subst v
-        simp [List.idxOf_cons, cond_eq_if, beq_iff_eq, Ne.symm ux] at same
+        simp [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm ux] at same
       · apply ih ((List.mem_cons.mp hu).resolve_left ux) ((List.mem_cons.mp hv).resolve_left vx)
-        simpa [List.idxOf_cons, cond_eq_if, beq_iff_eq, Ne.symm ux, Ne.symm vx] using same
+        simpa [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm ux, Ne.symm vx] using same
 
 /-- Executable parameters for any finite ambient history. No enumeration of
 the participant or event types is needed; tuple equality is an explicit input. -/

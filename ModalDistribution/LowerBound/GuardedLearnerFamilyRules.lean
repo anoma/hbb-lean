@@ -191,7 +191,7 @@ theorem initial_nonproposal_seed {cfg : Config P V}
   | proposal v prop => exact (nonproposal v (MaybeEvent.some.inj (label.symm.trans prop))).elim
   | late _ _ _ nonempty _ _ => exact (empty nonempty).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFamily.vote_rule' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFamily.vote_rule' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms vote_rule
 

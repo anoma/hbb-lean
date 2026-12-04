@@ -261,8 +261,9 @@ theorem sat_rename (M : Model (signature V) P) (φ : Formula (signature V))
       exact ⟨world f s,mem_map f hs,hp,(ih s).mpr h⟩
   | atEnd φ ih =>
     have h := ih (finalWorld M w.place)
-    simpa only [frm,Sat,model,world,HistoryRelabel.world,World.place,World.event,
-      World.time,finalWorld,label_null] using h
+    simp only [frm,Sat,model,world,HistoryRelabel.world,World.place,World.event,
+      World.time,finalWorld,label_null] at h ⊢
+    exact h
   | diamond ls φ ih =>
     have aux (ls : List V) (acc : Set P) :
         Sat.check (model f M) (fun p => Sat (model f M) p † (forward f w.time) (frm f φ)) ls acc ↔

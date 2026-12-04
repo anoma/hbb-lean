@@ -78,7 +78,7 @@ theorem Context.fast_forward (ctx : Context cfg A G live participants M learners
   have value : v ∈ values := by
     obtain ⟨e,before,_,label⟩ :=
       (HBB4.seqEchoes_iff (M.time_le_of_mem member) v).mp echoes p (sequentialPast p (ctx.seqH p pLive))
-    exact ctx.value_of_label (M.history.time_subset member e before) label (by simp)
+    exact ctx.value_of_label (M.history.time_subset member e before) label List.mem_cons_self
   apply ctx.saturated p pLive (.fast a v) (ctx.names a target) value
   refine ⟨target,?_⟩
   intro q sequential

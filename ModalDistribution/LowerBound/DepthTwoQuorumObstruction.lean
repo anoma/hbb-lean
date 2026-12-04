@@ -123,7 +123,9 @@ theorem lower_of_profile
     · rcases mem_append.mp old with rfl | hw
       · cases hz
       · rcases mem_append.mp hw with rfl | hw
-        · simpa [prop] using (congrArg Signature.Event.args (MaybeEvent.some.inj hz)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hz)).symm
+          simp at hs
+          exact hs
         · exact ((mem_filterHist.mp hw).2.2 z hz).elim
     · exact ((newN w hw old).2 z hz).elim
   have quorumN : R ∈ (N.learner b).quorums := by rw [topN]; exact quorum

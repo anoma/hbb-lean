@@ -129,7 +129,7 @@ theorem rejected_seed (T : Topology (signature V) P)
     fun p => by
       have original := edge p
       change corrOf (symbols 0).toBase _ p _ _ _ at original
-      simpa only [PaddedEcho.run_corr] using original⟩
+      simp only [PaddedEcho.run_corr] at original; exact original⟩
 
 /-- info: 'ModalDistribution.LowerBound.FiniteContinuationKernel.rejected_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

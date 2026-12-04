@@ -83,7 +83,9 @@ theorem slow (participants : List P) (values learners : List V)
   obtain ⟨p,_,q,_,b,hb,u,_,equal | equal⟩ := (mem_seed participants values learners d).mp member
   · subst d
     obtain ⟨rfl,rfl⟩ : b = a ∧ u = v := by
-      simpa [delivery] using congrArg Signature.Event.args (MaybeEvent.some.inj label)
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj label)
+      simp at hs
+      exact hs
     exact ⟨hb,proposal p _,mem_singleHist.mpr rfl,rfl⟩
   · subst d
     cases label

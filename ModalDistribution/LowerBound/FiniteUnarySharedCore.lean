@@ -96,12 +96,12 @@ theorem labelCode_auxiliary_iff (learners : List V) (history : H P V) (label : L
   | some event =>
     rcases event with ⟨symbol,args⟩
     cases symbol <;> cases args with
-    | nil => simp [labelCode,isAuxiliary]
+    | nil => simp [labelCode,isAuxiliary] <;> exact Iff.rfl
     | cons a rest =>
       cases rest with
-      | nil => simp [labelCode,isAuxiliary]
+      | nil => simp [labelCode,isAuxiliary] <;> exact Iff.rfl
       | cons b tail =>
-        cases tail <;> simp [labelCode,isAuxiliary]
+        cases tail <;> simp [labelCode,isAuxiliary] <;> exact Iff.rfl
 
 omit [DecidableEq V] in
 theorem label_cases (label : Label V) :
@@ -248,7 +248,7 @@ theorem shared_list_predecessor
   · have pastEmpty : w.time = .mk [] := by
       cases time : w.time with
       | mk xs =>
-        have listEmpty : xs = [] := by simpa only [time] using empty
+        have listEmpty : xs = [] := by simp only [time] at empty; exact empty
         rw [listEmpty]
     have fixed := empty_time_fixed same member pastEmpty
     exact fixed ▸ predecessorLists_mem target (mapWorld_mem (same_count same) member)
@@ -259,7 +259,7 @@ theorem shared_list_predecessor
       | mk xs =>
         cases time : w.time with
         | mk ys =>
-          have listEqual : xs = ys := by simpa only [time] using equal
+          have listEqual : xs = ys := by simp only [time] at equal; exact equal
           exact congrArg PreHistory.mk listEqual
     exact samePast ▸ of_decide_eq_true right
 

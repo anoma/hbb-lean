@@ -119,7 +119,9 @@ theorem good_at_depth (T : Topology (signature V) P) (κ : Correlation (signatur
       · cases hu
       · have hS : w ∈ S.val := PaddedEcho.Witness.pad_atom h hu
         obtain rfl : w = s := mem_singleHist.mp hS
-        exact ⟨rfl,by simpa [s] using (congrArg Signature.Event.args (MaybeEvent.some.inj hu)).symm⟩
+        exact ⟨rfl,by
+          have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hu)).symm
+          simp at hs; exact hs⟩
     · exact ((hnew w hw old).2 u hu).elim
   have shape : ∀ i t, t ∈ (PaddedEcho.Completion.pad i S q).val →
       t = s ∨ (t.place = q ∧ s ≪ t) := by

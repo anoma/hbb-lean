@@ -185,7 +185,7 @@ theorem allowed_of_env {E : Past → Prop} {M : Mdl} (ht : M.learner = T)
     have hq : (fun p => p ∈ base a) ∈ (M.learner a).quorums := by
       rw [ht]; exact fun _ hp => hp
     obtain ⟨q,hq,hs⟩ := (sat_diamond_pair_iff M f a a Formula.seq).mp ec _ hq _ hq
-    have eq : q = p := by simpa [only] using hq.1
+    have eq : q = p := by have hs := hq.1; simp [only] at hs; exact hs
     exact eq ▸ hs
   exact ⟨single 3 0 (by decide),single 4 1 (by decide),single 5 2 (by decide)⟩
 

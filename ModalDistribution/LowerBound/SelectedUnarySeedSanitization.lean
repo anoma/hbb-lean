@@ -62,10 +62,13 @@ theorem active_seed
   let Next := ProtectedDeliverySanitizer.protocol keep tag Proto
   have absent : ProtectedDeliverySwap.NoVote Proto tag := ProtectedDeliverySwap.compiler_noVote h
   have originalCorrect : HBB4.Local.CorrectOn Proto (fun a => keep a = true) := by
-    simpa only [keep,decide_eq_true_eq] using GuardedLearnerFast.protocol_correct h parameters.2.1
+    have hs := GuardedLearnerFast.protocol_correct h parameters.2.1
+    simp only [keep,decide_eq_true_eq] at hs ⊢
+    exact hs
   have nextCorrect : HBB4.Local.CorrectOn Next (fun a => a ∈ kept) := by
-    simpa only [keep,decide_eq_true_eq] using
-      ProtectedDeliverySwap.correctOn keep tag Proto absent originalCorrect
+    have hs := ProtectedDeliverySwap.correctOn keep tag Proto absent originalCorrect
+    simp only [keep,decide_eq_true_eq] at hs
+    exact hs
   have hidden : Next.HidingCompletion :=
     SelectiveEventProtocolTransport.hiding_completion f Proto (GuardedLearnerFast.protocol_hiding h)
   have environment : Next.env = Environment B T (fromTable table) 0 :=

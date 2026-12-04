@@ -83,7 +83,9 @@ def proposal (v : Fin 2) : World (Fin 4) Sig.EventType :=
     · intro l u n hE; cases hE
     · intro l u hE
       have hu : (0 : Fin 2) = l ∧ v = u := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       obtain ⟨rfl,rfl⟩ := hu
       exact certificate B v
     · intro l u hE; cases hE
@@ -139,8 +141,9 @@ def proposal (v : Fin 2) : World (Fin 4) Sig.EventType :=
   · cases he
   · obtain ⟨k,_,p,_,rfl⟩ := (Layers.mem_time _ _ _ _).mp ht
     match k with
-    | 0 => simpa [QuorumRounds.event,QuorumRounds.label,Layers.event] using
-        congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+    | 0 =>
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+      simp at hs; exact hs
     | 1 | k+2 => simp [Layers.event,QuorumRounds.label] at he
 
 end Witness

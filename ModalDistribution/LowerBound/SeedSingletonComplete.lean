@@ -72,7 +72,9 @@ theorem cone_input (k : Key P V) (p : P) {w : W P V}
     (label : w.event = .some ⟨.deliverSlow,[a,v]⟩) : PaddedEcho.Proposed w.time v := by
   rcases (cone_delivery k p w).mp member with rfl | rfl
   · have eq : k.learner = a ∧ k.value = v := by
-      simpa [delivery,World.event] using congrArg Signature.Event.args (MaybeEvent.some.inj label)
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj label)
+      simp at hs
+      exact hs
     exact ⟨proposal p k.value,List.mem_cons_self ..,eq.2 ▸ rfl⟩
   · cases label
 

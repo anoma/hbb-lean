@@ -21,7 +21,7 @@ noncomputable def base (l : Fin 2) : Set (Fin 3) := if l = 1 then fun p => p = 2
 theorem principal (l : Fin 2) (U : Set (Fin 3)) : U ∈ (T l).quorums ↔ base l ⊆ U := by
   classical
   simp only [T,HidingClockExclusion.topology,base]
-  split <;> rfl
+  split <;> split <;> first | rfl | contradiction
 
  theorem not_shallow (N : Nat) {T' : Topology Sig (Fin 3)} {H : History (Fin 3) Sig.EventType}
     (hr : Rules T' N H) : ¬ EnvironmentFilter.Shallow symbols N H.val := by

@@ -70,7 +70,7 @@ theorem safe_of_initial_avoiders
     have old := edge observer
     change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist K (coneHist F d hd)))
       observer (unionHist K (coneHist F d hd)).val b a at old
-    simpa only [PaddedEcho.run_corr] using old
+    simp only [PaddedEcho.run_corr] at old; exact old
   let D := coneHist F d hd
   let r : P := Classical.ofNonempty
   let S : H P V := singleHist r (.some ⟨.propose,[v]⟩)
@@ -101,7 +101,9 @@ theorem safe_of_initial_avoiders
     intro s hs z proposal
     by_cases old : s ∈ S.val
     · obtain rfl := mem_singleHist.mp old
-      simpa using (congrArg Signature.Event.args (MaybeEvent.some.inj proposal)).symm
+      have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj proposal)).symm
+      simp at hs
+      exact hs
     · have null := (sealed_new F.val.toList S r participants (allP r) hs old).2
       cases null.symm.trans proposal
   have proposed : ∃ s ∈ J.val, s.event = .some ⟨.propose,[v]⟩ :=
@@ -123,7 +125,7 @@ theorem safe_of_initial_avoiders
   have old := edge p
   change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist K D)) p
     (unionHist K D).val b a at old
-  simpa only [PaddedEcho.run_corr] using old
+  simp only [PaddedEcho.run_corr] at old; exact old
 
 /-- The depth-one startup layer makes every following echo seed-safe. This
 also applies to changing exposure rows and heterogeneous learner budgets. -/

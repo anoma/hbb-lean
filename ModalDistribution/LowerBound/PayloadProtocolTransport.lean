@@ -187,7 +187,7 @@ def protocol (Proto : Protocol (signature V) P (symbols 0).toBase) : Protocol (s
       intro v proposal
       apply (control u hu oldFresh).2 (f.invFun v)
       apply (proposal_iff f u (f.invFun v)).mp
-      simpa only [PayloadEventAutomorphism.apply_inverse f] using proposal
+      simp only [PayloadEventAutomorphism.apply_inverse f] at proposal ⊢; exact proposal
 
 theorem hiding_completion (Proto : Protocol (signature V) P (symbols 0).toBase)
     (hide : Proto.HidingCompletion) : (protocol f Proto).HidingCompletion := by
@@ -319,7 +319,7 @@ theorem correctOn (Proto : Protocol (signature V) P (symbols 0).toBase) (learner
         (finalWorld M p)).mpr (edge p))
       ((inverse_delivery f M a v).mpr first) ((inverse_delivery f M b u).mpr second)
     have renamed := congrArg f.toFun equal
-    simpa only [PayloadEventAutomorphism.apply_inverse f] using renamed
+    simp only [PayloadEventAutomorphism.apply_inverse f] at renamed; exact renamed
   · intro M exec env fair l v targeted quorum unique seen p live
     have oldQ : ∃ Q ∈ ((inverseModel (iso f) M).learner l).quorums,
         ∀ q ∈ Q, (⟪finalWorld (inverseModel (iso f) M) q⟫ ⊨[inverseModel (iso f) M]
@@ -335,7 +335,7 @@ theorem correctOn (Proto : Protocol (signature V) P (symbols 0).toBase) (learner
         simpa only [PayloadEventAutomorphism.frm_propose] using
           (inverse_occurs_rename f M ((symbols 0).toBase.propose u)).mp occurred
       have equal := congrArg f.invFun (unique (f.toFun u) renamed)
-      simpa only [PayloadEventAutomorphism.inverse_apply f] using equal
+      simp only [PayloadEventAutomorphism.inverse_apply f] at equal; exact equal
     have oldSeen : ∃ e ∈ (inverseModel (iso f) M).history.val,
         (⟪e⟫ ⊨[inverseModel (iso f) M] (symbols 0).toBase.live) ∧
         ObservedAt (inverseModel (iso f) M) e ((symbols 0).toBase.propose (f.invFun v)) := by

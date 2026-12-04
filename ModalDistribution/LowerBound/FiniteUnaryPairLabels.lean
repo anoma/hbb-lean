@@ -41,7 +41,7 @@ theorem slotMap_position [DecidableEq A] {source target : List A}
     position target (slotMap source target a) = position source a := by
   have old := position_lt source member
   rw [count] at old
-  exact (List.getElem?_inj old distinct ((slotMap_lookup count member).trans
+  exact ((List.getElem?_inj old distinct).mp ((slotMap_lookup count member).trans
     (position_get target (slotMap_mem count member)).symm)).symm
 
 theorem slotMap_inverse [DecidableEq A] {source target : List A}
@@ -142,7 +142,7 @@ theorem world_slow
     (mapWorld_mem (same_count same) member)
   rw [← labelCodes same member,label] at decoded
   simp only [labelCode,FiniteUnaryLabelTransport.decode,
-    position_get learners (sourceSlow w member a v label),Option.map_some] at decoded
+    position_get learners (sourceSlow w member a v label)] at decoded
   exact (Option.some.inj decoded).symm
 
 omit [DecidableEq V] in

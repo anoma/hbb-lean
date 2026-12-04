@@ -28,7 +28,7 @@ theorem label_echo {k : Nat} {u : V}
     (h : label l v k = .some ⟨.echo, [u]⟩) : k = 1 ∧ u = v := by
   match k with
   | 0 => simp [label] at h
-  | 1 => exact ⟨rfl, (by simpa [label] using h.symm)⟩
+  | 1 => exact ⟨rfl, (by simp [label] at h; exact h.symm)⟩
   | k + 2 => simp [label] at h
 
 omit [Nonempty P] in

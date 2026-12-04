@@ -142,7 +142,9 @@ theorem echoes_agree {hub p : P} {ls : List V} {H : History P (Event V)} (hr : R
   · exact (rule hr ht (a := .echo u) htE).2.2.1 v ⟨s,h,hsp.trans htp.symm,hsE⟩
   · exact ((rule hr hs' (a := .echo v) hsE).2.2.1 u ⟨t,h,htp.trans hsp.symm,htE⟩).symm
   · subst t
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (hsE.symm.trans htE))
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (hsE.symm.trans htE))
+    simp at hs
+    exact hs
 
 variable [Nonempty P]
 

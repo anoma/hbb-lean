@@ -197,7 +197,9 @@ theorem backward (hQ : side τ a ∈ τ.sys.quorums) :
     · intro l u n hE; cases hE
     · intro l u hE
       have hu : L = l ∧ v = u := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       obtain ⟨rfl, rfl⟩ := hu
       exact certificate τ a L v hQ
     · intro l u hE; cases hE
@@ -274,8 +276,9 @@ theorem proposals {t : World P (signature V).EventType}
   · cases he
   · obtain ⟨k, _, p, _, rfl⟩ := (Layers.mem_time _ _ _ _).mp ht
     match k with
-    | 0 => simpa [QuorumRounds.event, QuorumRounds.label, Layers.event] using
-        congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+    | 0 =>
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+      simp at hs; exact hs
     | 1 | k + 2 => simp [Layers.event, QuorumRounds.label] at he
 
 variable (Λ : Set V) (participants : List P) (hparticipants : ∀ p, p ∈ participants)

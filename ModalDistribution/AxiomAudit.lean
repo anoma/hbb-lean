@@ -579,7 +579,7 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.HBB4.Local.livenessTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.livenessTwo
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_stable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_stable' depends on axioms: [propext] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.ForwardRules.of_stable
 /-- info: 'ModalDistribution.LowerBound.HBB4.Local.Construction.seesAll_twice' depends on axioms: [propext, Classical.choice, Quot.sound] -/
@@ -615,7 +615,7 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.HBB4.Local.rules_of_modal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.rules_of_modal
-/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.local_enabled' depends on axioms: [propext] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.local_enabled' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.HBB4.Local.Hiding.local_enabled
 /-- info: 'ModalDistribution.LowerBound.HBB4.Local.Hiding.forward_of_saturated' depends on axioms: [propext, Classical.choice, Quot.sound] -/

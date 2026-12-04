@@ -294,6 +294,7 @@ omit [DecidableEq P] [Nonempty P] [DecidableEq V] in
 theorem testValues_length (H : Hist P V) (query fresh : V) :
     (testValues H query fresh).length = (historyValues H).length + 2 := by
   simp only [testValues,List.length_cons]
+  rfl
 
 namespace NatPayload
 

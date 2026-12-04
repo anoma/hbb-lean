@@ -94,12 +94,16 @@ def Rules (F : History P (signature V).EventType)
 omit [Nonempty P] in
 private theorem echo_value {tag : Nat} {v u : V}
     (same : (MaybeEvent.some (echoAtom tag v)) = .some (echoAtom tag u)) : v = u := by
-  simpa [echoAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  have hs := congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  simp [echoAtom] at hs
+  exact hs
 
 omit [Nonempty P] in
 private theorem ready_value {tag : Nat} {v u : V}
     (same : (MaybeEvent.some (readyAtom tag v)) = .some (readyAtom tag u)) : v = u := by
-  simpa [readyAtom] using congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  have hs := congrArg Signature.Event.args (MaybeEvent.some.inj same)
+  simp [readyAtom] at hs
+  exact hs
 
 omit [Nonempty P] in
 private theorem echo_ne_ready (tag : Nat) (v u : V) :
@@ -159,7 +163,9 @@ theorem slow_rule
   | ready u ready _ _ => cases label.symm.trans ready
   | slow b u slow _ member cert =>
     have eq : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := eq
     exact Or.inr ⟨member,cert⟩
   | fast b u fast _ _ => cases label.symm.trans fast
@@ -179,7 +185,9 @@ theorem fast_rule
   | slow b u slow _ _ _ => cases label.symm.trans slow
   | fast b u fast member guard =>
     have eq : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := eq
     exact ⟨member,guard⟩
   | startup startup _ => cases label.symm.trans startup

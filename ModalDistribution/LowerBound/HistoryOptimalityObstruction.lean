@@ -359,8 +359,8 @@ theorem envOK_of_no_z (R : Nat → Prop) (σ : ProtocolSignature S) (N : Nat)
     have hs := Params.isSequential_mono hsub (hseq p hp)
     change Sat.check M (fun q => isSequential (Event := S.EventType) q w.time) [L,L] Set.univ
     intro U hU V hV
-    have hU' : ∀ p ∈ Q, p ∈ U := by simpa [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] using hU
-    have hV' : ∀ p ∈ Q, p ∈ V := by simpa [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] using hV
+    have hU' : ∀ p ∈ Q, p ∈ U := by simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hU; exact hU
+    have hV' : ∀ p ∈ Q, p ∈ V := by simp [hT, HidingClockExclusion.topology, hLO, HidingClockExclusion.principal] at hV; exact hV
     exact ⟨p, ⟨⟨trivial, hU' p hp⟩, hV' p hp⟩, hs⟩
   · subst a
     subst b
@@ -418,7 +418,7 @@ noncomputable def base (a : Fin 2) : Set P := if a = 1 then fun p => p = 2 else 
 theorem principal (a : Fin 2) (U : Set P) : U ∈ (T a).quorums ↔ base a ⊆ U := by
   classical
   simp only [T,HidingClockExclusion.topology,base]
-  split <;> rfl
+  split <;> split <;> first | rfl | contradiction
 
 theorem coherent (R : Nat → Prop) {M : Model Sig P} (hκ : corrOf σ M = κ R) :
     Coherent σ M := HistoryOptimalityObstruction.coherent R σ 5 (0 : Fin 2) (1 : Fin 2) (2 : P) (3 : P) hκ

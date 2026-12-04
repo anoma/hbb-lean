@@ -72,7 +72,7 @@ theorem Action.atom_injective {r : Nat} (code : Code V) (tag : Nat)
 
 theorem indexed_atom_injective {r : Nat} (code : Code V) (tag : Nat)
     {a b : IndexedAction code r} (same : a.val.atom code tag = b.val.atom code tag) : a = b :=
-  Subtype.eq (Action.atom_injective code tag a.property same)
+  Subtype.ext (Action.atom_injective code tag a.property same)
 
 def Action.toFast {r : Nat} : Action V r → GuardedLearnerFast.Action V r
   | .echo a v => .echo a v

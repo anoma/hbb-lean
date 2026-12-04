@@ -72,9 +72,10 @@ theorem exact_witness (π : Context V P) (B : Nat)
       · exact False.elim ((hnew t ht hold).2 u (ofEvent_iff.mp hE).1)
     obtain ⟨k, _, p, _, rfl⟩ := (Layers.mem_time acts lab t (B + 3)).mp ht₀
     have hk : lab k = .some ⟨.propose, [u]⟩ := (ofEvent_iff.mp hE).1
-    match k with
-    | 0 => simpa [lab, QuorumRounds.label] using hk.symm
-    | 1 | k + 2 => simp [lab, QuorumRounds.label] at hk
+    rcases k with _ | _ | k
+    · simpa [lab, QuorumRounds.label] using hk.symm
+    · simp [lab, QuorumRounds.label] at hk
+    · simp [lab, QuorumRounds.label] at hk
   let echo := Layers.event acts lab 1 q₁
   have hecho : echo ∈ M.history.val := evmem 1 (by omega) q₁ (positive 1 (by omega) q₁ hq₁)
   have hobs : ObservedAt M echo ((symbols B).propose v) :=

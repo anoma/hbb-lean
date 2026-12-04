@@ -108,11 +108,11 @@ def runHistory (participants : List P) (proposer receiver : P) (a v : V) (tag : 
 theorem initial_present (participants : List P) (allP : ∀ p, p ∈ participants)
     (proposer : P) (v : V) (tag : Nat) : Startup.Present (initial participants proposer v tag) proposer v tag := by
   constructor
-  · simpa only [initialLabel,if_pos rfl] using
-      parallel_mem emptyHist participants (initialLabel proposer v tag) (allP proposer)
+  · have hs := parallel_mem emptyHist participants (initialLabel proposer v tag) (allP proposer)
+    rw [initialLabel,if_pos rfl] at hs; exact hs
   · intro p different
-    simpa only [initialLabel,if_neg different,Startup.atom,startupAtom] using
-      parallel_mem emptyHist participants (initialLabel proposer v tag) (allP p)
+    have hs := parallel_mem emptyHist participants (initialLabel proposer v tag) (allP p)
+    simp only [initialLabel,if_neg different,startupAtom] at hs; exact hs
 
 theorem initial_proposal (participants : List P) (proposer : P) (v : V) (tag : Nat)
     {w : W P V} (member : w ∈ (initial participants proposer v tag).val) {u : V}

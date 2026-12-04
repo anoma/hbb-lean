@@ -98,7 +98,6 @@ theorem anchorNext_length_le (A H : Hist P V) :
       [FiniteFrontierExtension.add H ⟨entry.val.time,A.time_hered (mem_toList.mp entry.property)⟩
         entry.val.place entry.val.event] else []) 1 (by
       intro entry _
-      dsimp only
       split <;> simp)
   simpa only [anchorNext,List.length_attach,Nat.mul_one] using bound
 
@@ -106,7 +105,7 @@ theorem nonseedNext_length_le (participants : List P) (A H : Hist P V) :
     (nonseedNext participants A H).length ≤ 2 ^ H.val.toList.length * participants.length := by
   have bound := flatMap_length_le (cuts H)
     (fun K => if K.val.toList = [] then [] else participants.map (freshNull A H K))
-    participants.length (by intro K _; dsimp only; split <;> simp)
+    participants.length (by intro K _; split <;> simp)
   simpa only [nonseedNext,cuts_length] using bound
 
 theorem next_length_le (participants : List P) (A H : Hist P V) :
@@ -138,7 +137,7 @@ theorem normalizationNext_length_le (participants : List P) (learners : List V)
     have branch := flatMap_length_le learners
       (fun b => if crossCheck participants bases table H live a b then
         [atHistory participants A (FiniteFrontierExtension.normalized A H live) b v] else []) 1
-      (by intro b _; dsimp only; split <;> simp)
+      (by intro b _; split <;> simp)
     simp only [List.length_cons,Nat.mul_one] at branch ⊢
     omega
 
@@ -153,7 +152,7 @@ theorem anchors_length (participants : List P) (values : List V) (F : Hist P V) 
   apply flatMap_length_const
   intro _ _
   simp only [List.length_cons,List.length_map]
-  omega
+  exact Nat.add_comm _ _
 
 omit [DecidableEq P] [DecidableEq V] in
 theorem listsUpTo_length_le (alphabet : List α) (bound : Nat) {xs : List α}

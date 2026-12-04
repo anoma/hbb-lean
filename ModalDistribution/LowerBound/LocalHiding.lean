@@ -167,7 +167,7 @@ theorem local_enabled (Λ : Set V) (Live : Set P) (H : History P (signature V).E
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = n + 1 := EventSymbol.vote.inj hE.1
       obtain ⟨_, rfl, rfl⟩ := hE
-      simpa only [if_neg (by omega : n₀.val ≠ 0), hn, Nat.add_sub_cancel] using hpre
+      rw [if_neg (by omega : n₀.val ≠ 0), hn, Nat.add_sub_cancel] at hpre; exact hpre
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro v u he; simp [World.event, Action.atom, symbols] at he
@@ -396,12 +396,12 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
     by_cases hex : ∃ u, Present H t.place (.echo u : Action V B)
     · obtain ⟨u, hu⟩ := hex
       refine ⟨u, (Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo u) hu
+      exact htp ▸ perform t.place (.echo u) hu
     · have hel : Enabled T κ B Λ Live H t.place (.echo v) :=
         ⟨(model_live T κ B _ _ t).mp hl, obs (visible t ht hl) (observedAt_iff.mpr ho),
           fun u hu => hex ⟨u, hu⟩⟩
       refine ⟨v, (Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo v) (hsat _ _ hel)
+      exact htp ▸ perform t.place (.echo v) (hsat _ _ hel)
   · intro t ht l v hΛ hl hu hc
     obtain ⟨p, hp, rfl⟩ := last t ht hl
     have h0 : ((0 : Fin (B + 1)) : Nat) = 0 := rfl
@@ -431,7 +431,7 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
     obtain ⟨t, ht, htp, hs⟩ := (Sat.sometime M w _).mp htrig
     obtain ⟨hl, hc⟩ := (Sat.and ..).mp hs
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.slow l v)
+    exact htp ▸ perform t.place (.slow l v)
       (hsat _ _ ⟨(model_live T κ B _ _ t).mp hl, hΛ, cert (visible t ht hl) hc⟩)
   · intro w _ l v hΛ htrig
     obtain ⟨t, ht, htp, hs⟩ := (Sat.sometime M w _).mp htrig
@@ -444,7 +444,7 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
         (Params.isSequential_mono (H.time_subset htH) hq)
       exact ⟨u, H.time_subset htH u hu, hup, (ofEvent_iff.mp he).1⟩
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.fast l v)
+    exact htp ▸ perform t.place (.fast l v)
       (hsat _ _ ⟨(model_live T κ B _ _ t).mp hl, hΛ, hseq⟩)
 
 /-! ### Finitely many actions

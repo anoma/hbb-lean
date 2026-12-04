@@ -342,12 +342,12 @@ theorem forward_of_saturated (M₀ : Model (signature V) P) (Live : Set P)
     by_cases hex : ∃ u, Present H t.place (.echo u : Action V 0)
     · obtain ⟨u,hu⟩ := hex
       refine ⟨u,(Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo u) hu
+      exact htp ▸ perform t.place (.echo u) hu
     · have hel : Enabled M₀.learner Live H t.place (.echo v) :=
         ⟨(model_live _ _ _ t).mp hl,obs (visible t ht hl) (observedAt_iff.mpr ho),
           fun u hu => hex ⟨u,hu⟩⟩
       refine ⟨v,(Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo v) (hsat _ _ hel)
+      exact htp ▸ perform t.place (.echo v) (hsat _ _ hel)
   · intro t ht l v hl _ hc
     apply (Sat.sometime ..).mpr
     exact perform t.place (.vote l v 0)
@@ -364,7 +364,7 @@ theorem forward_of_saturated (M₀ : Model (signature V) P) (Live : Set P)
     obtain ⟨t,ht,htp,hs⟩ := (Sat.sometime M w _).mp htrig
     obtain ⟨hl,hc⟩ := (Sat.and ..).mp hs
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.slow l v)
+    exact htp ▸ perform t.place (.slow l v)
       (hsat _ _ ⟨(model_live _ _ _ t).mp hl,cert (visible t ht hl) hc⟩)
   · intro w _ l v htrig
     obtain ⟨t,ht,htp,hs⟩ := (Sat.sometime M w _).mp htrig
@@ -377,7 +377,7 @@ theorem forward_of_saturated (M₀ : Model (signature V) P) (Live : Set P)
         (Params.isSequential_mono (H.time_subset htH) hq)
       exact ⟨u,H.time_subset htH u hu,hup,(ofEvent_iff.mp he).1⟩
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.fast l v)
+    exact htp ▸ perform t.place (.fast l v)
       (hsat _ _ ⟨(model_live _ _ _ t).mp hl,hseq⟩)
 
 /-- Every finite prefix with constant total correlation has an original-rule

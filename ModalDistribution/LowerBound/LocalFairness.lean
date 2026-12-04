@@ -368,7 +368,7 @@ theorem livenessTwo (hdist : DistinctSymbols σ) (h : ProtocolRules M σ Λ) {a 
     have hl := ((Sat.and M t _ _).mp hs).1
     have hEnd := Sat.iff_mp M t (thyLive_liveAlways h.thyLive (M.time_le_of_mem ht)) hl
     have hfinal := (Sat.atEnd M t _).mp hEnd
-    rw [htp]; exact hfinal
+    rw [htp] at hfinal; exact hfinal
   -- so each member has observed it at its last tuple, where `UoO` therefore holds
   let good : World P S.EventType → Prop :=
     fun t => ObservedAt M t (σ.vote a v (σ.depthBound a))

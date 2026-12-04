@@ -29,7 +29,11 @@ theorem roundtrip (f g : V → V) (inv : ∀ v, g (f v) = v) (E : Event V) :
     raw g (raw f E) = E := by
   rcases E with ⟨s,xs⟩
   have hg : g ∘ f = id := funext inv
-  cases s <;> cases xs <;> simp [raw,List.map_map,hg,inv]
+  have back (ys : List V) : (ys.map f).map g = ys := by rw [List.map_map, hg, List.map_id]
+  cases s <;> cases xs <;> simp only [raw]
+  · exact congrArg (Signature.Event.mk _) (back [])
+  · exact congrArg (Signature.Event.mk _) (back (_ :: _))
+  · exact congrArg (fun a => Signature.Event.mk _ (_ :: a)) (back _)
 
 theorem inj (ρ : V ≃ V) : Function.Injective (lab ρ.toFun) := by
   have h (e : MaybeEvent (Event V)) : lab ρ.invFun (lab ρ.toFun e) = e := by
@@ -96,10 +100,10 @@ theorem rules_iff (ρ : V ≃ V) (hub : P) (H : History P (Event V)) :
     have h := hr (wrld ρ w) (HistoryRelabel.mem_map _ hw) _ ((atom_iff ρ w.event E).mpr hE)
     rcases h with ⟨u,hu⟩ | ⟨l,u,hu,hc⟩
     · apply Or.inl
-      exact ⟨ρ.invFun u,(atom_iff ρ w.event ⟨.propose,[ρ.invFun u]⟩).mp (by simpa only [raw,List.map_cons,List.map_nil,ρ.right_inv u,wrld,HistoryRelabel.world] using hu)⟩
+      exact ⟨ρ.invFun u,(atom_iff ρ w.event ⟨.propose,[ρ.invFun u]⟩).mp (by rw [← ρ.right_inv u] at hu; exact hu)⟩
     · apply Or.inr
-      exact ⟨l,ρ.invFun u,(atom_iff ρ w.event ⟨.deliverSlow,[l,ρ.invFun u]⟩).mp (by simpa only [raw,List.map_cons,List.map_nil,ρ.right_inv u,wrld,HistoryRelabel.world] using hu),
-        (can_iff ρ hub w.place w.time _).mp (by simpa only [ρ.right_inv u] using hc)⟩
+      exact ⟨l,ρ.invFun u,(atom_iff ρ w.event ⟨.deliverSlow,[l,ρ.invFun u]⟩).mp (by rw [← ρ.right_inv u] at hu; exact hu),
+        (can_iff ρ hub w.place w.time _).mp (by simp only [ρ.right_inv u] at hc ⊢; exact hc)⟩
   · intro hr w hw E hE
     obtain ⟨t,ht,rfl⟩ := (HistoryRelabel.mem_iff _ H.val _).mp hw
     cases he : t.event with
@@ -224,13 +228,15 @@ theorem fair (ρ : V ≃ V) {M : Model (signature V) P} {hub : P} (hf : Fair hub
   · intro t ht hl hp u hprop l
     obtain ⟨s,hs,rfl⟩ := (HistoryRelabel.mem_iff _ M.history.val _).mp ht
     obtain ⟨v,hv⟩ := hf.2.1 s hs ((sat ρ M _ s).mp hl) hp (ρ.invFun u)
-      ((proposed_iff ρ s.time _).mp (by simpa only [ρ.right_inv u] using hprop)) l
+      ((proposed_iff ρ s.time _).mp (by simp only [ρ.right_inv u] at hprop ⊢; exact hprop)) l
     exact ⟨_,occ hv⟩
   · intro t ht hl u hseen l
     obtain ⟨s,hs,rfl⟩ := (HistoryRelabel.mem_iff _ M.history.val _).mp ht
     have h := hf.2.2 s hs ((sat ρ M _ s).mp hl) (ρ.invFun u)
-      ((seen_iff ρ hub s.time _).mp (by simpa only [ρ.right_inv u] using hseen)) l
-    simpa only [ρ.right_inv u] using occ h
+      ((seen_iff ρ hub s.time _).mp (by simp only [ρ.right_inv u] at hseen ⊢; exact hseen)) l
+    have hs := occ h
+    simp only [ρ.right_inv u] at hs
+    exact hs
 
 /-- One protocol with both application values treated identically at the
 level of executions, environments and full fairness. Learner identities are fixed. -/

@@ -204,7 +204,9 @@ theorem fast_rule
   | slow b u slow _ _ _ => cases label.symm.trans slow
   | fast b u fast learner guard =>
     have equal : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := equal
     exact ⟨learner,guard⟩
   | startup startup _ => cases label.symm.trans startup

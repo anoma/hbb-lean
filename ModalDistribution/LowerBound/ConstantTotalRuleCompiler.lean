@@ -57,14 +57,14 @@ theorem stepCheck_spec (participants : List P) (allP : ∀ p, p ∈ participants
     · exact Or.inr ⟨.slow a v,label,member,guard⟩
     · exact Or.inr ⟨.fast a v,label,member,guard⟩
   · rintro (⟨v,label⟩ | ⟨action,label,qualified,guard⟩)
-    · exact Or.inl (Or.inl (Or.inl ⟨v,by rw [label]; simp [args],label⟩))
+    · exact Or.inl (Or.inl (Or.inl ⟨v,by rw [label]; exact List.mem_cons_self,label⟩))
     · cases action with
       | echo v =>
-        exact Or.inl (Or.inl (Or.inr ⟨v,by rw [label]; simp [args,HubFast.Action.atom],label,guard⟩))
+        exact Or.inl (Or.inl (Or.inr ⟨v,by rw [label]; exact List.mem_cons_self,label,guard⟩))
       | slow a v =>
-        exact Or.inl (Or.inr ⟨a,qualified,v,by rw [label]; simp [args,HubFast.Action.atom],label,guard⟩)
+        exact Or.inl (Or.inr ⟨a,qualified,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,guard⟩)
       | fast a v =>
-        exact Or.inr ⟨a,qualified,v,by rw [label]; simp [args,HubFast.Action.atom],label,guard⟩
+        exact Or.inr ⟨a,qualified,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,guard⟩
 
 def rulesCheck (participants : List P) (hub : P) (learners : List V) (H : Hist P V) : Bool :=
   H.val.toList.all fun w => match w.event with

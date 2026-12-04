@@ -59,7 +59,7 @@ abbrev Row (code : Code V) := {C : Set V // C ∈ code.rows}
 
 theorem row_index_injective (code : Code V) {C D : code.Row}
     (same : code.index C.val = code.index D.val) : C = D :=
-  Subtype.eq (code.injective C.property same)
+  Subtype.ext (code.injective C.property same)
 
 private theorem idxOf_injective_mem {α : Type} [DecidableEq α]
     (items : List α) {a b : α} (member : a ∈ items)
@@ -71,13 +71,13 @@ private theorem idxOf_injective_mem {α : Type} [DecidableEq α]
     · subst a
       by_cases right : b = x
       · exact right.symm
-      · simp [List.idxOf_cons,cond_eq_if,beq_iff_eq,Ne.symm right] at same
+      · simp [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm right] at same
     · have tail : a ∈ xs := (List.mem_cons.mp member).resolve_left left
       by_cases right : b = x
       · subst b
-        simp [List.idxOf_cons,cond_eq_if,beq_iff_eq,Ne.symm left] at same
+        simp [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm left] at same
       · apply ih tail
-        simpa [List.idxOf_cons,cond_eq_if,beq_iff_eq,Ne.symm left,Ne.symm right] using same
+        simpa [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm left,Ne.symm right] using same
 
 /-- Supported rows receive positive codes; every unsupported row receives zero. -/
 noncomputable def ofList (items : List (Set V)) : Code V := by

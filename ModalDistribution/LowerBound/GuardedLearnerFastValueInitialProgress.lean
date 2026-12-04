@@ -188,7 +188,7 @@ theorem Context.seed_cascade (ctx : Context cfg A G live participants M learners
   have matchSeed {u : V} (guard : cfg.guarded (normalized A G live) b u) : u = v :=
     safe_agrees_with_seed ctx.exposure ctx.stable participants ctx.allP ctx.subH validRun
       (ctx.laws.safe _ b u guard) reverse seed present label
-  apply ctx.uncontested_finish member guarded input (ctx.value_of_label present label (by simp)) quorum qlive
+  apply ctx.uncontested_finish member guarded input (ctx.value_of_label present label (List.mem_cons_of_mem _ List.mem_cons_self)) quorum qlive
   · intro e inside c u echo related
     exact matchSeed (ctx.guard_from_echo inside echo member
       (fun p => ctx.rowSymmH (related p)) ⟨Q,quorum,qlive⟩)

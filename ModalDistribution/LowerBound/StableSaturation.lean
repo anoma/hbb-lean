@@ -61,14 +61,14 @@ theorem forward_of_saturated (π : Params (signature V) P) (B : Nat) (Live : Set
     by_cases hex : ∃ u, OccursAt M t.place ((symbols B).echo u)
     · obtain ⟨u, hu⟩ := hex
       refine ⟨u, (Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using hu
+      rw [htp] at hu; exact hu
     · have he : Eligible π B Live H t.place (.echo v) := by
         refine ⟨(run_live π B Live H t).mp hl, liftObs ht (observedAt_iff.mpr ho), ?_⟩
         intro u hu
         exact hex ⟨u, hu⟩
       have hu := hpresent t.place (.echo v) he
       refine ⟨v, (Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using hu
+      rw [htp] at hu; exact hu
   · intro t ht l v hl hu hc
     apply (Sat.sometime ..).mpr
     exact hpresent t.place (.vote l v ⟨0, by omega⟩)
@@ -90,7 +90,7 @@ theorem forward_of_saturated (π : Params (signature V) P) (B : Nat) (Live : Set
     have hu := hpresent t.place (.slow l v)
       ⟨(run_live π B Live H t).mp hl, liftCert ht hc⟩
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using hu
+    rw [htp] at hu; exact hu
   · intro w _ l v htrig
     obtain ⟨t, ht, htp, htSat⟩ := (Sat.sometime M w _).mp htrig
     obtain ⟨hl, hc⟩ := (Sat.and ..).mp htSat
@@ -100,7 +100,7 @@ theorem forward_of_saturated (π : Params (signature V) P) (B : Nat) (Live : Set
         (PreHistory.happensBeforeEq_refl _) ht (sequentialEchoes_iff.mp hc))
     have hu := hpresent t.place (.fast l v) ⟨(run_live π B Live H t).mp hl, hfinal⟩
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using hu
+    rw [htp] at hu; exact hu
 
 def actions (vs : List V) (B : Nat) : List (Action V B) :=
   vs.map Action.echo ++ vs.flatMap (fun l => vs.flatMap (fun v =>

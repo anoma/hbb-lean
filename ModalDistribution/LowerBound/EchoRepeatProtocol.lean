@@ -41,7 +41,8 @@ theorem same_echo_of_sequential {T : Topology (signature V) P} {N : Nat}
   · exact (echo_rule hr ht htE).2 s st (hsp.trans htp.symm) v hsE
   · exact ((echo_rule hr hs hsE).2 t ts (htp.trans hsp.symm) u htE).symm
   · subst t
-    simpa [Action.atom] using congrArg Signature.Event.args (MaybeEvent.some.inj (hsE.symm.trans htE))
+    have ha := congrArg Signature.Event.args (MaybeEvent.some.inj (hsE.symm.trans htE))
+    simp [Action.atom] at ha; exact ha
 
 omit [Nonempty P] in
 theorem repeat_extension {T : Topology (signature V) P} {N : Nat}

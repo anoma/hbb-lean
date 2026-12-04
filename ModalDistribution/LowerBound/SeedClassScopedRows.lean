@@ -90,7 +90,7 @@ theorem FixedRowsOn.safe_change_learner
   have old := edge p
   change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist H (coneHist F d hd))) p
     (unionHist H (coneHist F d hd)).val b c at old
-  simpa only [PaddedEcho.run_corr] using old
+  simp only [PaddedEcho.run_corr] at old; exact old
 
 theorem fixedRowsOn_of_protected_zero [DecidableEq P] [DecidableEq V]
     (T : Topology (signature V) P) (table : ExposureProfileEnvironment.Table P V)

@@ -91,9 +91,9 @@ theorem permittedCheck_spec (cfg : Config P V)
   | vote a v n =>
     have vote := voteCheck_spec cfg.topology values allV bases basis table cfg.budget
       cfg.classCode matching cfg.tag _ _ echoes history.val p a v n.val
-    simpa only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
-      guardSpec,learnerSpec,correlation,VotePermission,VoteSem,Config.rank,Action.atom,sealLabel]
-      using and_congr_right (fun _ => and_congr_right (fun _ => vote))
+    simp only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
+      guardSpec,learnerSpec,correlation,VotePermission,Config.rank,Action.atom]
+    exact and_congr_right (fun _ => and_congr_right (fun _ => vote))
   | trigger mask a =>
     simpa only [permittedCheck,MaskAction.slow,Permitted,correlation,TriggerSem,Config.rank]
       using triggerCheck_spec values allV table cfg.budget history.val p mask a
@@ -120,9 +120,9 @@ theorem permittedCheck_spec (cfg : Config P V)
     have delivery := deliveryCheck_spec cfg.topology values allV bases basis cfg.budget
       (EchoRoot cfg) (rootCheck bases) roots cfg.classCode matching cfg.tag
       (fromTable table) p history.val a v
-    simpa only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
-      learnerSpec,correlation,DeliverySem,Support,SupportSem,Config.rank,Action.atom,
-      triggerLabel,readyRLabel] using and_congr_right (fun _ => and_congr safe delivery)
+    simp only [permittedCheck,MaskAction.slow,Permitted,Bool.and_eq_true,decide_eq_true_eq,
+      learnerSpec,correlation,Support,Config.rank,Action.atom]
+    exact and_congr_right (fun _ => and_congr safe delivery)
 
 def kernelGuardCheck (F : H P V) (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)

@@ -102,7 +102,7 @@ theorem active_seed
       (fun a yes => (show a ∈ kept from of_decide_eq_true yes))
       (fun x yes => targets x (of_decide_eq_true yes))
   have nextCorrect : HBB4.Local.CorrectOn Next (fun a => a ∈ kept) := by
-    simpa only [keep,decide_eq_true_eq] using correct
+    simp only [keep,decide_eq_true_eq] at correct; exact correct
   have sourceTargets : ∀ x : Target T, x.learner ∈ kept →
       ∃ M ∈ Next.executions, Next.env M ∧ Next.fair M ∧ Within cap x M :=
     fun x member => nextTargets x (decide_eq_true member)
@@ -233,7 +233,9 @@ theorem slow_payload_of_unique {F : Hist P V} (input : SeedReady.SeedInput F)
   obtain ⟨s,_,source,one⟩ := unique
   have equal := one p pCone u proposal
   subst p
-  simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (proposal.symm.trans source))
+  have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (proposal.symm.trans source))
+  simp at hs
+  exact hs
 
 /-- info: 'ModalDistribution.LowerBound.UnarySeedSanitization.full_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

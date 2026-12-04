@@ -118,10 +118,10 @@ theorem critical_covered (values : List V) (allV : ∀ v, v ∈ values)
     | nil => cases critical
     | cons a rest =>
       cases rest with
-      | nil => simp_all [Critical,criticalLabels]
+      | nil => simp_all [Critical,criticalLabels] <;> exact ⟨a, rfl⟩
       | cons b tail =>
         cases tail with
-        | nil => simp_all [Critical,criticalLabels]
+        | nil => simp_all [Critical,criticalLabels] <;> exact ⟨⟨a, rfl⟩, ⟨b, rfl⟩⟩
         | cons c tail => cases critical
 
 def reserved (n : Nat) : MaybeEvent (signature V).EventType := .some ⟨.vote n,[]⟩

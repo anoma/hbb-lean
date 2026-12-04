@@ -167,7 +167,7 @@ theorem sequential_public_agreement
 #guard_msgs (whitespace := lax) in
 #print axioms vote_value_at
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoFastSafety.row_root_value_of_public' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.LearnerEchoFastSafety.row_root_value_of_public' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms row_root_value_of_public
 

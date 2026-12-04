@@ -195,7 +195,7 @@ theorem Context.value_of_label (ctx : Context cfg A G live participants M learne
 theorem Context.value_of_proposed (ctx : Context cfg A G live participants M learners values classes)
     {v : V} (proposed : PaddedEcho.Proposed (normalized A G live).val v) : v ∈ values := by
   obtain ⟨w,member,label⟩ := proposed
-  exact ctx.value_of_label (ctx.subH w member) label (by simp)
+  exact ctx.value_of_label (ctx.subH w member) label List.mem_cons_self
 
 theorem Context.class_member (ctx : Context cfg A G live participants M learners values classes)
     {C : Set V} {b : V} (memberB : b ∈ cfg.learners) (linked : b ∈ C)

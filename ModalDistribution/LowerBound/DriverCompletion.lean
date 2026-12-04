@@ -98,7 +98,7 @@ theorem no_protocol
   obtain ⟨hc, huoo, hnone⟩ := htrigger N hT hsub
   have htLive : ⟪t⟫ ⊨[N] symbols.live := by
     have hl : IsLive symbols.toBase N (2 : Fin 3) t.time := (hlive 2 t.time).mpr rfl
-    simpa only [ht2] using hl
+    rw [ht2]; exact hl
   have hvoter : t.place ∈ params.base (0 : Fin 4) := by
     rw [ht2]
     exact params.mem_Q.mpr ⟨2, by simp [Params.isFuse, CompletionCounterexample.params], rfl⟩
@@ -114,6 +114,6 @@ theorem no_protocol
     ((hlive 2 N.history.val).mpr rfl)
   apply CompletionCounterexample.driver_no_rank_zero_extension hNrules.backward
     (hκ.trans prefix_environment.2.2) hsub hseq hNrules.cap
-  simpa only [ht2] using hforced
+  rw [ht2] at hforced; exact hforced
 
 end ModalDistribution.LowerBound.HBB4.DriverCandidate

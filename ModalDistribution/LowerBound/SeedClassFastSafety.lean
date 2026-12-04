@@ -52,7 +52,9 @@ theorem public_rule
   | slow a u slow _ _ _ => cases label.symm.trans slow
   | publicEcho u pub proposed _ safe ne =>
     have same : v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans pub))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans pub))
+      simp at hs
+      exact hs
     subst u
     exact ⟨proposed,safe,ne⟩
   | fast a u fast _ _ => cases label.symm.trans fast
@@ -73,7 +75,9 @@ theorem fast_rule
   | publicEcho u pub _ _ _ _ => cases label.symm.trans pub
   | fast b u fast member guard =>
     have same : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans fast))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := same
     exact ⟨member,guard⟩
   | startup startup _ => cases label.symm.trans startup
@@ -90,7 +94,9 @@ theorem public_echoes_agree
   · exact (public_rule clean rules ht tl).2.2 s before (sp.trans tp.symm) v (Or.inl sl)
   · exact ((public_rule clean rules hs sl).2.2 t after (tp.trans sp.symm) u (Or.inl tl)).symm
   · subst t
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (sl.symm.trans tl))
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (sl.symm.trans tl))
+    simp at hs
+    exact hs
 
 theorem public_private_agree
     {F H : History P (signature V).EventType} {T : Topology (signature V) P}

@@ -43,7 +43,9 @@ theorem fastPrefix_rules (learners : List V) (proposer receiver : P) (a v : V)
       obtain ⟨t,ht,_,token⟩ := seen
       obtain rfl : t = s := mem_singleHist.mp ht
       rcases token with ⟨h,_⟩ | h | ⟨_,h⟩
-      · simpa [s] using (congrArg Signature.Event.args (MaybeEvent.some.inj h)).symm
+      · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj h)).symm
+        simp at hs
+        exact hs
       · cases h
       · cases h
     · obtain rfl : w = s := mem_singleHist.mp old
@@ -176,10 +178,10 @@ theorem stepCheck_spec (learners : List V) (w : W P V) :
     · exact Or.inr (Or.inr (Or.inl ⟨a,v,label,member,guard⟩))
     · exact Or.inr (Or.inr (Or.inr ⟨a,v,label,member,guard⟩))
   · rintro (⟨v,label⟩ | ⟨v,label,guard⟩ | ⟨a,v,label,member,guard⟩ | ⟨a,v,label,member,guard⟩)
-    · exact Or.inl (Or.inl (Or.inl ⟨v,by rw [label]; simp [args],label⟩))
-    · exact Or.inl (Or.inl (Or.inr ⟨v,by rw [label]; simp [args],label,guard⟩))
-    · exact Or.inl (Or.inr ⟨a,member,v,by rw [label]; simp [args],label,guard⟩)
-    · exact Or.inr ⟨a,member,v,by rw [label]; simp [args],label,guard⟩
+    · exact Or.inl (Or.inl (Or.inl ⟨v,by rw [label]; exact List.mem_cons_self,label⟩))
+    · exact Or.inl (Or.inl (Or.inr ⟨v,by rw [label]; exact List.mem_cons_self,label,guard⟩))
+    · exact Or.inl (Or.inr ⟨a,member,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,guard⟩)
+    · exact Or.inr ⟨a,member,v,by rw [label]; exact List.mem_cons_of_mem _ List.mem_cons_self,label,guard⟩
 
 /-- This terminating check accepts exactly the protocol's finite histories.
 Natural-number payloads and finite participants therefore give a computable

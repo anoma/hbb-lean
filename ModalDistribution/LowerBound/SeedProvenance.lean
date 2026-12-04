@@ -91,7 +91,9 @@ theorem proposal_in_honest_delivery_past
     · rcases mem_append.mp old with rfl | old
       · cases label
       · rcases mem_append.mp old with rfl | old
-        · simpa [prop] using (congrArg Signature.Event.args (MaybeEvent.some.inj label)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj label)).symm
+          simp at hs
+          exact hs
         · exact (noProposal w old z label).elim
     · exact ((fresh w hw old).2 z label).elim
   obtain ⟨Q,hQ⟩ := (T b).nonempty

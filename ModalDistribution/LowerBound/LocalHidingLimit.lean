@@ -46,7 +46,9 @@ theorem backward (N B : Nat) (v : Fin 2) :
     · intro l u n hE; cases hE
     · intro l u hE
       have hu : (0 : Fin 2) = l ∧ v = u := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       obtain ⟨rfl, rfl⟩ := hu
       exact Witness.certificate B v
     · intro l u hE; cases hE

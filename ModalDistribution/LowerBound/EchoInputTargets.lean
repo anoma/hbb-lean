@@ -88,8 +88,9 @@ theorem attains_with_input (T : Topology (signature V) P) (κ : Correlation (sig
         rcases shape with rfl | rfl
         · have same : z = p := by simpa [QuorumRounds.actors] using hz
           subst z
-          exact ⟨rfl,by simpa [Layers.event,QuorumRounds.label] using
-            (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm⟩
+          exact ⟨rfl,by
+            have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+            simp at hs; exact hs⟩
         · cases hE
     · exact ((new w hw old).2 u hE).elim
   refine ⟨M,exec,env,fair,live,?_,⟨prop,propM,rfl,fun w hw u hE => (unique hw hE).1⟩,

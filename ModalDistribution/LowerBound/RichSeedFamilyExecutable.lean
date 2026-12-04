@@ -53,7 +53,7 @@ theorem label_arguments {w : W P V} {A : (signature V).EventType}
   rw [label]
 
 def echoNECheck (w : W P V) (past : isHereditarilyTransitive w.time) (v : V) : Bool :=
-  SeedReady.Fast.Executable.echoNECheck (historyValues ⟨w.time,past⟩) 2 w v
+  SeedReady.Fast.Executable.echoNECheck (V := V) (historyValues ⟨w.time,past⟩) 2 w v
 
 omit [Nonempty P] in
 theorem echoNECheck_spec (w : W P V) (past : isHereditarilyTransitive w.time) (v : V) :

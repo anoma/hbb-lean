@@ -259,7 +259,7 @@ private theorem backward (v : Learner) : run (history v) ∈ protocol.executions
     · intro _ _ hh; cases hh
     · intro _ _ _ hh; cases hh
     · intro l u he
-      have hh : c = l ∧ v = u := by simpa using congrArg Signature.Event.args (MaybeEvent.some.inj he)
+      have hh : c = l ∧ v = u := by have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he); simp at hs; exact hs
       obtain ⟨rfl,rfl⟩ := hh
       exact certificate v
     · intro _ _ hh; cases hh
@@ -305,8 +305,9 @@ private theorem proposals (v : Learner) {w : W} (hw : w ∈ (history v).val) {u 
   · cases he
   · obtain ⟨k,_,p,_,rfl⟩ := (Layers.mem_time _ _ _ _).mp hw
     match k with
-    | 0 => simpa [Layers.event,QuorumRounds.label] using
-        congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+    | 0 =>
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+      simp at hs; exact hs
     | 1 | k+2 => simp [Layers.event,QuorumRounds.label] at he
 
 /-- The silent first fuse creates incomparable null observations, one at

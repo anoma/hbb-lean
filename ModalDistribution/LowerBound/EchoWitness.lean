@@ -213,7 +213,7 @@ theorem prefix_proposal {p q : P} {v l : V} {N : Nat}
     · cases he
     · cases he
     · have h := congrArg Signature.Event.args (MaybeEvent.some.inj he)
-      simpa using h.symm
+      simp at h; exact h.symm
 
 /-- A fair, honest, quorum-only exact-depth execution for either proposed value. -/
 theorem fair_exact (T : Topology (signature V) P) (κ : Correlation (signature V) P)

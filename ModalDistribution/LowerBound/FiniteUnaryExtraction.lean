@@ -70,7 +70,7 @@ theorem select_complete (participants : List P) (allP : ∀ p, p ∈ participant
       (count i member) (fun d hd => SeedHistoryFinite.seed_mem (covered i member) hd) (slow i member)
   · intro i _ x _ y _ equal
     exact token_injective bound (histories i) equal
-  · simpa only [slots_length] using large
+  · simp only [slots_length] at large ⊢; exact large
 
 /-- info: 'ModalDistribution.LowerBound.FiniteUnaryExtraction.select_complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

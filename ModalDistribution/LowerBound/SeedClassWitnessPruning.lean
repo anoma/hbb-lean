@@ -52,7 +52,9 @@ theorem unary (participants : List P) (allP : ∀ p, p ∈ participants)
   have same : s = t := (one s (within s sd) v sl).trans
     (one t (within t (mem_cone.mpr (Or.inr td))) u tl).symm
   subst s
-  simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (sl.symm.trans tl))
+  have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (sl.symm.trans tl))
+  simp at hs
+  exact hs
 
 /-- All compiler conditions survive executable pruning. This uses the
 already proved explicit seed-ready protocol, not an unknown optimizer. -/

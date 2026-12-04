@@ -35,16 +35,22 @@ theorem small_inputs : Inputs (Pair 0 1) small.val := by
     · cases hE
     · obtain rfl := mem_singleHist.mp h
       have eq : (0 : V) = v := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       exact Or.inl eq.symm
   · rcases mem_unionHist.mp h with h | h
     · obtain rfl := mem_singleHist.mp h
       have eq : (0 : V) = v := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       exact Or.inl eq.symm
     · obtain rfl := mem_singleHist.mp h
       have eq : (1 : V) = v := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj hE)
+        simp at hs
+        exact hs
       exact Or.inr eq.symm
 
 theorem small_trigger : Trigger small.val := by

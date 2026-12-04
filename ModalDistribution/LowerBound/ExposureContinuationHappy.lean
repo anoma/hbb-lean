@@ -140,8 +140,8 @@ theorem happy_supported_optional
   have uniqueK : ∀ s ∈ K.val, ∀ u : V, s.event = .some ⟨.propose,[u]⟩ → u = v := by
     intro w hw u label
     rcases mem_append.mp hw with rfl | old
-    · simpa [proposal] using
-        (congrArg Signature.Event.args (MaybeEvent.some.inj label)).symm
+    · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj label)).symm
+      simp at hs; exact hs
     · rcases ObservationClosure.mem_layer.mp old with ⟨q,_,rfl⟩ | earlier
       · cases label
       · exact unique w ((rebase_members A H w).mp earlier) u label

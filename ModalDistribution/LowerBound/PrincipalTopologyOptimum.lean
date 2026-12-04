@@ -192,7 +192,9 @@ theorem outside_lower (Proto : Protocol (signature V) P (σ V))
     · rcases mem_append.mp old with rfl | hw
       · cases hE
       · rcases mem_append.mp hw with rfl | hw
-        · simpa [prop] using (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+          simp at hs
+          exact hs
         · exact ((mem_filterHist.mp hw).2.2 z hE).elim
     · exact ((newN w hw old).2 z hE).elim
   have quorumN : base ∈ (N.learner a).quorums := by rw [topN]; exact fun _ h => h
@@ -277,8 +279,9 @@ theorem attains (target : Synthesis.Target T) :
       · rcases PaddedEcho.Witness.mem_echoes.mp hw with rfl | rfl | rfl
         · cases hE
         · cases hE
-        · exact ⟨rfl,by simpa [PaddedEcho.Witness.proposal] using
-            (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm⟩
+        · exact ⟨rfl,by
+            have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+            simp at hs; exact hs⟩
     · exact ((new w hw old).2 u hE).elim
   have baseQ : base ⊆ target.quorum := target.quorum_ok
   refine ⟨M,exec,henv,fair,live,?_,⟨prop,propM,rfl,fun w hw u hE => (unique hw hE).1⟩,

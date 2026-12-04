@@ -174,9 +174,9 @@ theorem grow {ls : List V} {A W H : H P V} {Live : Set P}
       | echo v => exact Or.inr (Or.inl ⟨v,by simp [e,hx,Action.atom],
           by simpa [Permitted,hx] using allowed⟩)
       | slow l v => exact Or.inr (Or.inr (Or.inl ⟨l,v,by simp [e,hx,Action.atom],
-          by simpa [Qualified,hx] using qualified,by simpa [Permitted,hx] using allowed⟩))
+          by simp [Qualified,hx] at qualified; exact qualified,by simpa [Permitted,hx] using allowed⟩))
       | fast l v => exact Or.inr (Or.inr (Or.inr ⟨l,v,by simp [e,hx,Action.atom],
-          by simpa [Qualified,hx] using qualified,by simpa [Permitted,hx] using allowed⟩))
+          by simp [Qualified,hx] at qualified; exact qualified,by simpa [Permitted,hx] using allowed⟩))
     · exact good.rules t ht E hE
   · intro t ht htA
     rcases mem_append.mp ht with rfl | ht

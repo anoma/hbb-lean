@@ -34,15 +34,15 @@ theorem row_eq_of_depth_zero
     · intro i
       by_cases hi : i.val = 0
       · simpa only [hi, if_pos] using hu
-      · simpa only [hi, if_neg] using hw
+      · simpa only [if_neg hi] using hw
     · intro i j hij
       have hi : i.val = 0 := by have := i.isLt; have := j.isLt; omega
       have hj : j.val ≠ 0 := by have := i.isLt; have := j.isLt; omega
-      simpa only [hi, hj, if_pos, if_neg] using huw
+      simpa only [hi, if_pos, if_neg hj] using huw
     · intro i j hij
       have hi : i.val = 0 := by have := i.isLt; have := j.isLt; omega
       have hj : j.val ≠ 0 := by have := i.isLt; have := j.isLt; omega
-      simpa only [hi, hj, if_pos, if_neg] using hne
+      simpa only [hi, if_pos, if_neg hj] using hne
   have hle := le_maxDepth chain
   omega
 

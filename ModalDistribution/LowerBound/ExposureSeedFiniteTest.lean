@@ -351,7 +351,7 @@ theorem safe_of_graft_mono
     have old := edge p
     change corrOf (symbols 0).toBase (PaddedEcho.run T κ ∅ (unionHist K D)) p
       (unionHist K D).val b c at old
-    simpa only [PaddedEcho.run_corr] using old
+    simp only [PaddedEcho.run_corr] at old; exact old
   exact safe d hd c u label jValid jEdge
 
 variable [DecidableEq P] [DecidableEq (W P V)]
@@ -515,7 +515,9 @@ theorem happy_of_checks
       rcases mem_unionHist.mp hw with old | extra
       · exact unique w ((intersection w).mp old).2 u lab
       · rcases mem_append.mp extra with rfl | prior
-        · simpa using (congrArg Signature.Event.args (MaybeEvent.some.inj lab)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj lab)).symm
+          simp at hs
+          exact hs
         · exact unique w (K.time_subset sk w ((past w).mp prior).2) u lab
     · exact ⟨_,mem_unionHist.mpr (Or.inr (append_mem A s.place (.some ⟨.propose,[v]⟩))),rfl⟩
     · exact fun D within p =>
@@ -644,14 +646,16 @@ theorem safeCheck_spec (T : Topology (signature V) P)
     · intro p _
       have old := edge p
       change corrOf (symbols 0).toBase (PaddedEcho.run T (fromTable table) ∅ _) p _ b c at old
-      simpa only [PaddedEcho.run_corr] using old
+      simp only [PaddedEcho.run_corr] at old; exact old
   · intro safe entry _ c _ u _ label valid edge
     have env := (environmentCheck_spec T participants allP values allV bases basis table B stable
       (PaddedEcho.run T (fromTable table) ∅ _) rfl (PaddedEcho.run_corr ..)).mp valid
     apply safe entry.val (mem_toList.mp entry.property) c u label env
     intro p
     change corrOf (symbols 0).toBase (PaddedEcho.run T (fromTable table) ∅ _) p _ b c
-    simpa only [PaddedEcho.run_corr] using edge p (allP p)
+    have hs := edge p (allP p)
+    simp only [PaddedEcho.run_corr] at hs ⊢
+    exact hs
 
 def cascadeCheck (F : H P V) (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat) : Bool :=

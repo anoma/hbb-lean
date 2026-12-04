@@ -118,8 +118,9 @@ theorem realized (nodes : List (World P E))
           | mk xs =>
             change (HistoryRelabel.history e.toFun (forward f (PreHistory.mk xs))).toList = _
             rw [forward,HistoryRelabel.history]
-            simpa only [PreHistory.toList,List.map_map,Function.comp_def,
-              normalize,HistoryListAutomorphism.world,HistoryRelabel.world,time] using mapped
+            simp only [PreHistory.toList,time] at mapped
+            simp only [PreHistory.toList,List.map_map,Function.comp_def]
+            exact mapped
   exact ⟨f,fun w hw => go _ w hw rfl⟩
 
 /-- info: 'ModalDistribution.LowerBound.FiniteSeedDiagram.realized' depends on axioms: [propext, Classical.choice, Quot.sound] -/

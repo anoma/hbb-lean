@@ -135,7 +135,7 @@ theorem exact_change (a v : Value) :
     by_cases hold : t ∈ K.val
     · rcases (mem t).mp hold with rfl | rfl | rfl | rfl
       · cases hE
-      · exact ⟨rfl,by simpa [s] using (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm⟩
+      · exact ⟨rfl,by have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm; simp at hs; exact hs⟩
       · cases hE
       · cases hE
     · exact ((new t ht hold).2 u hE).elim

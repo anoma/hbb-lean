@@ -84,8 +84,9 @@ theorem attains (T : Topology (signature V) P) (κ : Correlation (signature V) P
         rcases shape with rfl | rfl
         · have same : z = p := by simpa [QuorumRounds.actors] using hz
           subst z
-          exact ⟨rfl,by simpa [Layers.event,QuorumRounds.label] using
-            (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm⟩
+          exact ⟨rfl,by
+            have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+            simp at hs; exact hs⟩
         · cases hE
     · exact ((new w hw old).2 u hE).elim
   refine ⟨M,exec,env,fair,live,?_,⟨prop,propM,rfl,fun w hw u hE => (unique hw hE).1⟩,
@@ -345,7 +346,9 @@ theorem outside_lower (R : Nat → Prop) (Proto : Protocol Sig P σ)
     · rcases mem_append.mp old with rfl | hw
       · cases hE
       · rcases mem_append.mp hw with rfl | hw
-        · simpa [prop] using (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj hE)).symm
+          simp at hs
+          exact hs
         · exact ((mem_filterHist.mp hw).2.2 z hE).elim
     · exact ((newN w hw old).2 z hE).elim
   have quorumN : Q ∈ (N.learner (0 : Fin 2)).quorums := by

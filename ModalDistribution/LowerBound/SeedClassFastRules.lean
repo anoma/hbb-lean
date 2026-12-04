@@ -129,7 +129,9 @@ theorem slow_rule
   | ready k u ready _ _ => cases label.symm.trans ready
   | slow b u slow _ member premise =>
     have eq : a = b ∧ v = u := by
-      simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans slow))
+      simp at hs
+      exact hs
     obtain ⟨rfl,rfl⟩ := eq
     exact Or.inr ⟨member,premise⟩
   | publicEcho u pub _ _ _ _ => cases label.symm.trans pub

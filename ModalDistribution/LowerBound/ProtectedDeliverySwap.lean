@@ -70,7 +70,7 @@ def iso (keep : V → Bool) (tag : Nat) : Iso V (fun a => keep a = true) where
         | nil => simp_all [Critical,swapLabel]
         | cons v tail =>
           cases tail with
-          | nil => simp_all [Critical,swapLabel,swapSymbol] <;> exact critical
+          | nil => simp_all [Critical,swapLabel,swapSymbol] <;> exact if_pos critical
           | cons b tail => cases critical
 
 theorem slow_to_vote (keep : V → Bool) (tag : Nat) {a : V} (unprotected : keep a = false) (v : V) :

@@ -288,8 +288,8 @@ theorem shallow_pair (E : Past → Prop)
   exact crossing E mono Proto correct hide env exec0 exec1 top0 top1 corr0 corr1 C0 C1
     (sub M0 d0 mem0) (sub M1 d1 mem1)
     (mem_cone.mpr (Or.inl rfl)) (mem_cone.mpr (Or.inl rfl)) del0 del1 honest0 honest1
-    (fun w hw => by simpa [base,InvariantHistoryOptimality.base] using only _ _ only0 w hw)
-    (fun w hw => by simpa [base,InvariantHistoryOptimality.base] using only _ _ only1 w hw)
+    (fun w hw => by have hs := only _ _ only0 w hw; simp [base,InvariantHistoryOptimality.base] at hs; exact hs)
+    (fun w hw => by have hs := only _ _ only1 w hw; simp [base,InvariantHistoryOptimality.base] at hs; exact hs)
     (before M0 d0 mem0 0 (by decide) place0 after0 depth0)
     (before M1 d1 mem1 1 (by decide) place1 after1 depth1)
     (fun w hw => k_of_no_trigger E (C0.hered.desc (History.happensBefore_of_mem hw))

@@ -61,10 +61,14 @@ omit [Nonempty P] in
 theorem initial_value {s : W P V} {v u : V}
     (left : Initial v s) (right : Initial u s) : v = u := by
   rcases left.2 with left | left <;> rcases right.2 with right | right
-  · simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (left.symm.trans right))
+  · have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (left.symm.trans right))
+    simp at hs
+    exact hs
   · cases left.symm.trans right
   · cases left.symm.trans right
-  · simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (left.symm.trans right))
+  · have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (left.symm.trans right))
+    simp at hs
+    exact hs
 
 omit [Nonempty P] in
 theorem attest_not_initial {s : W P V} {v u : V}
@@ -94,7 +98,9 @@ theorem sequential_attests {K : H P V} {p : P} {s t : W P V} {u v : V}
   · exact (attest_not_initial left (right.2 s before)).elim
   · exact (attest_not_initial right (left.2 t after)).elim
   · subst t
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (left.1.symm.trans right.1))
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (left.1.symm.trans right.1))
+    simp at hs
+    exact hs
 
 /-- The original constant-total environment supplies a sequential author in
 any two quorum sets. No live-mark or fairness premise is used. -/

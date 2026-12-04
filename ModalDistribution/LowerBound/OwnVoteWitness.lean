@@ -47,7 +47,7 @@ theorem rounds_environment (π : Params (Rounds.signature V) P) (r : Nat)
   intro l
   have hd := π.depthLE_of_envOK (Rounds.model_topology π r)
     (Rounds.model_correlation π r) (Rounds.envOK π r) l
-  simpa only [hD, Nat.add_sub_cancel] using hd
+  simp only [hD] at hd; exact hd
 
 theorem rounds_unique_proposal (π : Params (Rounds.signature V) P) (r : Nat) :
     UniqueOccurrence (Rounds.model π r) (Rounds.symbols r).propose := by
@@ -128,7 +128,7 @@ theorem delivery_lower_bound (π : Params (Rounds.signature V) P) (r : Nat)
     (protocol π r hD participants hparticipants values hvalues)
     (protocol_correct π r hD participants hparticipants values hvalues) π (by omega)
     (fun N hT hκ hE hC hdepth => protocol_covers π r hD participants hparticipants values
-      hvalues N hT hκ hE hC (by simpa only [hD, Nat.add_sub_cancel] using hdepth))
+      hvalues N hT hκ hE hC (by simp only [hD] at hdepth; exact hdepth))
     (fun _ he => he.1.1.correlationSeq) M hM d hd v hDel hQ hHon hAfter
   omega
 
@@ -162,9 +162,11 @@ theorem finite_depth_tight (B : Nat) (hB : 1 ≤ B) :
         UsesOnly (Rounds.finiteParams B).Q d ∧ HonestCone d ∧
         AfterProposal (Rounds.symbols (B - 1)).toBase d ∧ worldDepth d = B + 3 := by
   have hdepth : B - 1 + 4 = B + 3 := by omega
-  simpa only [hdepth] using exact_witness (Rounds.finiteParams B) (B - 1)
+  have hw := exact_witness (Rounds.finiteParams B) (B - 1)
     (by change B + 1 = B - 1 + 2; omega)
     (List.finRange (B + 2)) (fun p => List.mem_ofFn.mpr ⟨p, rfl⟩)
     (List.finRange (B + 3)) (fun v => List.mem_ofFn.mpr ⟨v, rfl⟩)
+  simp only [hdepth] at hw
+  exact hw
 
 end ModalDistribution.LowerBound.HBB4.OwnVoteRecovery

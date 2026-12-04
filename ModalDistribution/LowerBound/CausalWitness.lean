@@ -33,7 +33,7 @@ theorem label_echo {k : Nat} {u : V}
     (he : label l v B k = .some ⟨.echo,[u]⟩) : k = 1 ∧ u = v := by
   match k with
   | 0 => cases he
-  | 1 => exact ⟨rfl,by simpa [label] using he.symm⟩
+  | 1 => exact ⟨rfl,by simp [label] at he; exact he.symm⟩
   | k+2 =>
     by_cases hk : k = B <;> simp [label,auxiliary,symbols,hk] at he
 
@@ -57,7 +57,7 @@ omit [Nonempty P] in
 theorem label_proposal {k : Nat} {u : V}
     (he : label l v B k = .some ⟨.propose,[u]⟩) : k = 0 ∧ u = v := by
   match k with
-  | 0 => exact ⟨rfl,by simpa [label] using he.symm⟩
+  | 0 => exact ⟨rfl,by simp [label] at he; exact he.symm⟩
   | 1 => cases he
   | k+2 =>
     by_cases hk : k = B <;> simp [label,auxiliary,symbols,hk] at he

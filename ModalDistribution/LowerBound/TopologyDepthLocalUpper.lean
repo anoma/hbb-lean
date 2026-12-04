@@ -40,7 +40,9 @@ theorem prefix_backward (T : Topology (signature V) P) (κ : Correlation (signat
     · intro l u n h; cases h
     · intro l u h
       obtain ⟨rfl,rfl⟩ : a = l ∧ v = u := by
-        simpa using congrArg Signature.Event.args (MaybeEvent.some.inj h)
+        have hs := congrArg Signature.Event.args (MaybeEvent.some.inj h)
+        simp at hs
+        exact hs
       refine ⟨Q,hQ,fun b hq =>
         ⟨QuorumRounds.event ps p a v (B+2) b,Layers.event_mem _ _ (by omega) ?_,rfl,rfl⟩⟩
       change b ∈ QuorumRounds.actors ps p (B+2)

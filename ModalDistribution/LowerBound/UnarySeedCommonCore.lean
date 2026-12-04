@@ -113,8 +113,8 @@ theorem payload_world_fixed (payload : V ≃ V) {H K : Hist P V} {v u : V}
               · rw [← height]
                 apply PreHistory.height_lt_of_happensBefore
                 apply History.happensBefore_of_mem
-                simpa only [time] using listed
-              · exact C.time_subset member t (by simpa only [time] using listed)
+                simp only [time] at listed ⊢; exact listed
+              · exact C.time_subset member t (by simp only [time] at listed ⊢; exact listed)
               · rfl
             _ = xs := List.map_id _
   exact fun w member => go _ w member rfl

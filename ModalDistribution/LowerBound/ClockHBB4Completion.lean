@@ -135,12 +135,14 @@ theorem local_enabled (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = 0 := EventSymbol.vote.inj hE.1
       obtain ⟨_,rfl,rfl⟩ := hE
-      exact Or.inl (by simpa only [if_pos hn] using hpre)
+      exact Or.inl (by simp only [if_pos hn] at hpre; exact hpre)
     · intro l v n hE
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = n+1 := EventSymbol.vote.inj hE.1
       obtain ⟨_,rfl,rfl⟩ := hE
-      simpa only [if_neg (by omega : n₀.val ≠ 0),hn,Nat.add_sub_cancel] using hpre
+      simp only [if_neg (by omega : n₀.val ≠ 0)] at hpre
+      simp only [hn,Nat.add_sub_cancel] at hpre
+      exact hpre
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro v u he; simp [World.event, Action.atom, symbols] at he
@@ -325,16 +327,16 @@ theorem forward_of_saturated (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
     by_cases hex : ∃ u, Present H t.place (.echo u : Action (Fin 2) B)
     · obtain ⟨u,hu⟩ := hex
       refine ⟨u,(Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo u) hu
+      exact htp ▸ perform t.place (.echo u) hu
     · have hel : Enabled B T Live H t.place (.echo v) :=
         ⟨(model_live B _ _ t).mp hl,obs (visible t ht hl) (observedAt_iff.mpr ho),
           fun u hu => hex ⟨u,hu⟩⟩
       refine ⟨v,(Sat.sometime ..).mpr ?_⟩
-      simpa only [htp] using perform t.place (.echo v) (hsat _ _ hel)
+      exact htp ▸ perform t.place (.echo v) (hsat _ _ hel)
   · intro t ht l v hl _ hc
     apply (Sat.sometime ..).mpr
     exact perform t.place (.vote l v 0)
-      (hsat _ _ ⟨(model_live B _ _ t).mp hl,by simpa using cert (visible t ht hl) hc⟩)
+      (hsat _ _ ⟨(model_live B _ _ t).mp hl,cert (visible t ht hl) hc⟩)
   · intro t ht l s v hl _ hcorr ho
     have hls : l = s := Clock.diagonal (model_correlation B _ _) t (everytime_now_of_mem _ ht hcorr)
     subst s
@@ -356,7 +358,7 @@ theorem forward_of_saturated (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
     obtain ⟨t,ht,htp,hs⟩ := (Sat.sometime M w _).mp htrig
     obtain ⟨hl,hc⟩ := (Sat.and ..).mp hs
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.slow l v)
+    exact htp ▸ perform t.place (.slow l v)
       (hsat _ _ ⟨(model_live B _ _ t).mp hl,cert (visible t ht hl) hc⟩)
   · intro w _ l v htrig
     obtain ⟨t,ht,htp,hs⟩ := (Sat.sometime M w _).mp htrig
@@ -369,7 +371,7 @@ theorem forward_of_saturated (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
         (Params.isSequential_mono (H.time_subset htH) hq)
       exact ⟨u,H.time_subset htH u hu,hup,(ofEvent_iff.mp he).1⟩
     apply (Sat.sometime ..).mpr
-    simpa only [htp] using perform t.place (.fast l v)
+    exact htp ▸ perform t.place (.fast l v)
       (hsat _ _ ⟨(model_live B _ _ t).mp hl,hseq⟩)
 
 include hB in

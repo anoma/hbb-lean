@@ -51,7 +51,9 @@ theorem source_of_within
   · intro w hw u label
     have equal := one w hw u label
     subst w
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans proposal))
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (label.symm.trans proposal))
+    simp at hs
+    exact hs
 
 theorem source_wellformed
     {Proto : Protocol (signature V) P (symbols 0).toBase} {cap : Nat} {key : Key P V} {d : W P V}

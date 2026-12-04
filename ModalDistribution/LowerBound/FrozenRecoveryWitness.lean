@@ -107,8 +107,8 @@ theorem proposal_only {w : World P (signature V).EventType}
     | 0 =>
       have hdp : d = p := by simpa [QuorumRounds.actors] using hd
       refine ⟨hdp ▸ rfl, ?_⟩
-      simpa [Layers.event,QuorumRounds.label] using
-        congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+      have hs := congrArg Signature.Event.args (MaybeEvent.some.inj he) |>.symm
+      simp at hs; exact hs
     | 1 | k+2 => simp [Layers.event,QuorumRounds.label] at he
 
 omit [Nonempty P] in

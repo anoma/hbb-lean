@@ -907,7 +907,7 @@ theorem hub_vote_certifies (hb : Executions π r M) (he : Environment π r M)
     · exact (hnonmain hl).elim
     · obtain ⟨t, ht, htp, htV⟩ := hr.follows i hi n v hn hep (by simpa only [hl] using hlabel)
       exact ⟨t, accessible_trans (M.time_le_of_mem hτ) ht heτ, htp.trans hq.symm,
-        by simpa only [hl] using htV⟩
+        by rw [hl]; exact htV⟩
 
 theorem admissible_above (hb : Executions π r M) (he : Environment π r M)
     {w : World P (signature V).EventType} (hw : w ∈ M.history.val)

@@ -57,8 +57,8 @@ theorem initial_member (qs : List P) (proposer deliverer : P) (v : V)
 theorem proposal_initial (qs : List P) (proposer deliverer : P) (v : V)
     (member : proposer ∈ qs) (different : proposer ≠ deliverer) :
     proposal proposer v ∈ (initial qs proposer deliverer v).val := by
-  simpa only [initialLabel,if_pos rfl,proposal] using
-    initial_member qs proposer deliverer v member different
+  have hs := initial_member qs proposer deliverer v member different
+  rw [initialLabel,if_pos rfl] at hs; exact hs
 
 theorem ack_mem (qs : List P) (proposer deliverer : P) (v : V)
     {p : P} (member : p ∈ qs) : ack qs proposer deliverer v p ∈ (attestations qs proposer deliverer v).val :=
@@ -97,7 +97,9 @@ theorem only_delivery (qs : List P) (proposer deliverer : P) (a v : V)
     w = delivery qs proposer deliverer a v ∧ a = b ∧ v = u := by
   rcases mem_append.mp member with rfl | old
   · refine ⟨rfl,?_⟩
-    simpa using congrArg Signature.Event.args (MaybeEvent.some.inj label)
+    have hs := congrArg Signature.Event.args (MaybeEvent.some.inj label)
+    simp at hs
+    exact hs
   · rcases mem_parallel.mp old with ⟨p,_,rfl⟩ | old
     · cases label
     · rcases (initial_ok qs proposer deliverer v old).2 with prop | vote
@@ -207,7 +209,9 @@ theorem unary (qs : List P) (proposer deliverer : P) (a v : V) :
     (cone_subset qs proposer deliverer a v s hs) sl
   subst s
   symm
-  simpa [proposal] using congrArg Signature.Event.args (MaybeEvent.some.inj sl)
+  have hs := congrArg Signature.Event.args (MaybeEvent.some.inj sl)
+  simp at hs
+  exact hs
 
 /-- info: 'ModalDistribution.LowerBound.DoubleTripleSeedConstruction.certificate' depends on axioms: [propext, Quot.sound] -/
 #guard_msgs (whitespace := lax) in

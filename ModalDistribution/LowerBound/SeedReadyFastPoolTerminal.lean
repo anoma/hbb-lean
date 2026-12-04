@@ -98,7 +98,9 @@ theorem happy_of_checks_mem
       rcases mem_unionHist.mp hw with old | extra
       · exact unique w ((intersection w).mp old).2 u lab
       · rcases mem_append.mp extra with rfl | prior
-        · simpa using (congrArg Signature.Event.args (MaybeEvent.some.inj lab)).symm
+        · have hs := (congrArg Signature.Event.args (MaybeEvent.some.inj lab)).symm
+          simp at hs
+          exact hs
         · exact unique w (K.time_subset sk w ((past w).mp prior).2) u lab
     · exact ⟨_,mem_unionHist.mpr (Or.inr (append_mem A s.place (.some ⟨.propose,[v]⟩))),rfl⟩
     · exact fun D within p =>

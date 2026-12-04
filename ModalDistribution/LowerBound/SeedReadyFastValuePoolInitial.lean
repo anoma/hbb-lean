@@ -166,7 +166,9 @@ theorem hidden_initial
         · exact inputsOld w (ksub w inK) v label
         · obtain ⟨_,u,member,proposal⟩ := addInputs_new K r values inInputs inK
           have same : u = v := by
-            simpa using congrArg Signature.Event.args (MaybeEvent.some.inj (proposal.symm.trans label))
+            have hs := congrArg Signature.Event.args (MaybeEvent.some.inj (proposal.symm.trans label))
+            simp at hs
+            exact hs
           exact same ▸ member
       · have null := (sealed_new _ _ _ _ rmem hw inInputs).2
         cases null.symm.trans label

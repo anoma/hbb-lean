@@ -102,32 +102,20 @@ def Chosen (H : History) (n : Nat) (v : Value) : Prop :=
 
 theorem promise_rule {H : History} (hex : Execution H) {t : World} (ht : t ∈ H.val)
     {n : Nat} (he : IsEvent t (.promise n) []) : PromiseRule t n := by
-  have hev : t.event = .some ⟨.promise n,[]⟩ := he
-  simp only [World.event] at hev
-  have h := hex t ht
-  simp [Local,IsEvent,hev] at h
-  obtain ⟨m,hm,hr⟩ := h
-  cases EventSymbol.promise.inj hm
+  rcases hex t ht with h | ⟨_, h⟩ | ⟨_, h, _⟩ | ⟨_, h, hr⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, _⟩
+  all_goals cases he.symm.trans h
   exact hr
 
 theorem request_rule {H : History} (hex : Execution H) {t : World} (ht : t ∈ H.val)
     {n : Nat} {v : Value} (he : IsEvent t (.request n) [v]) : RequestRule t n v := by
-  have hev : t.event = .some ⟨.request n,[v]⟩ := he
-  simp only [World.event] at hev
-  have h := hex t ht
-  simp [Local,IsEvent,hev] at h
-  obtain ⟨m,u,⟨hm,rfl⟩,hr⟩ := h
-  cases EventSymbol.request.inj hm
+  rcases hex t ht with h | ⟨_, h⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, _, h, hr⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, _⟩
+  all_goals cases he.symm.trans h
   exact hr
 
 theorem accept_rule {H : History} (hex : Execution H) {t : World} (ht : t ∈ H.val)
     {n : Nat} {v : Value} (he : IsEvent t (.accept n) [v]) : AcceptRule t n v := by
-  have hev : t.event = .some ⟨.accept n,[v]⟩ := he
-  simp only [World.event] at hev
-  have h := hex t ht
-  simp [Local,IsEvent,hev] at h
-  obtain ⟨m,u,⟨hm,rfl⟩,hr⟩ := h
-  cases EventSymbol.accept.inj hm
+  rcases hex t ht with h | ⟨_, h⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, hr⟩ | ⟨_, _, h, _⟩
+  all_goals cases he.symm.trans h
   exact hr
 
 theorem value_eq {t : World} {e : EventSymbol} {u v : Value}
@@ -273,11 +261,8 @@ theorem accept_proposal (H : History) (hex : Execution H) :
 
 theorem deliver_rule {H : History} (hex : Execution H) {t : World} (ht : t ∈ H.val)
     {l v : Value} (he : IsEvent t .deliver [l,v]) : DeliverRule t v := by
-  have hev : t.event = .some ⟨.deliver,[l,v]⟩ := he
-  simp only [World.event] at hev
-  have h := hex t ht
-  simp [Local,IsEvent,hev] at h
-  obtain ⟨a,u,⟨rfl,rfl⟩,hr⟩ := h
+  rcases hex t ht with h | ⟨_, h⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, _⟩ | ⟨_, _, h, hr⟩
+  all_goals cases he.symm.trans h
   exact hr
 
 theorem delivery_chosen {H : History} (hex : Execution H) {t : World} (ht : t ∈ H.val)
