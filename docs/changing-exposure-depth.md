@@ -1,5 +1,9 @@
 # Computing the exact depth for finite exposure tables
 
+**Update 09:** the finite optimizer now has a checked cutoff on scored payloads.
+[Bound, reduced search and exact scope](payload-target-cutoff.md).
+The original exact finite-exposure result below is retained.
+
 **Update 08 closes the separate fast-witness issue in this update-07 note.**
 The exact optimizer now has an honest all-live depth-three fast delivery
 with exactly one actual proposal, without changing its slow optimum or

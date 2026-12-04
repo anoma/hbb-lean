@@ -2,6 +2,14 @@
 
 A Lean 4 formalization of the paper "Heterogeneous trust in reliable broadcast via modal logic and history structures". This repository contains mechanically verified proofs of four broadcast algorithms using history structures and modal logic.
 
+**Update 09: finite payload-target cutoff.** A checked computable threshold
+bounds how many distinct payloads must be scored at each candidate depth.
+The executable reduced search computes the same original optimum and
+returns the same optimal slow/fast protocol. It retains the full ambient
+learner/value type and all allowed proposals. Two-payload sufficiency and
+exact infinite-payload compilation remain open.
+[New bound, search and proof](docs/payload-target-cutoff.md)
+
 **Update 08: exact finite optimum with an actual depth-three fast path.**
 The synthesized protocol now has an honest all-live fast witness with exactly
 one proposal, in addition to the original optimal slow targets and all

@@ -107,3 +107,16 @@ See [the new result](../../static-exposure-depth.md).
 - [x] Extend pairwise completion locality to changing rows for one fixed witness family.
 - [ ] Prove exposure-only binary sufficiency or construct an exposure counterexample.
 - [ ] Settle exact optimal compilation for infinitely many proposable values.
+
+
+## Update 09
+
+- [x] Normalize selected witnesses to protected unary payload histories, without assuming unselected targets.
+- [x] Encode actual authors, labels, causal membership, raw-list equality and ordered roots by a finite diagram.
+- [x] Extract a same-diagram coherent triple with an explicit arithmetic bound.
+- [x] Construct actual finite unary copies and transfer pair acceptance to their own continuation graphs.
+- [x] Prove a cutoff on scored payload targets while preserving full ambient correctness and proposal freedom.
+- [x] Implement exact reduced depth search and recover the original executable optimal slow/fast protocol.
+- [x] Generalize completion scheduling to per-history finite value pools and local safety to arbitrary hereditary seed families with finite actual-row codes.
+- [ ] Prove two-payload sufficiency or an exposure-only separation.
+- [ ] Assemble effective countable clone generation, a finite infinite-family guard evaluator, and exact infinite-payload completion/compiler.

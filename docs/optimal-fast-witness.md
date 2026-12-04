@@ -1,5 +1,9 @@
 # Update 08: exact finite optimum with a depth-three fast witness
 
+**Update 09:** a payload-target cutoff reduces the depth tests and returns
+the same final protocol described here.
+[New cutoff and remaining payload questions](payload-target-cutoff.md)
+
 The questions are stated in
 [`exposure-depth-questions.md`](exposure-depth-questions.md).
 

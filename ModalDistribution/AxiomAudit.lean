@@ -3,6 +3,13 @@ import ModalDistribution.LowerBound.ChangingExposureStartupOptimum
 import ModalDistribution.LowerBound.FiniteSafetyFactorization
 import ModalDistribution.LowerBound.ProposalKnowledgeFootprint
 import ModalDistribution.LowerBound.FiniteContinuationPairChecks
+import ModalDistribution.LowerBound.PayloadCutoffSearch
+import ModalDistribution.LowerBound.FiniteUnaryExtractionSize
+import ModalDistribution.LowerBound.GuardedLearnerFastValueProtocol
+import ModalDistribution.LowerBound.GuardedLearnerFamilyTransport
+import ModalDistribution.LowerBound.GuardedLearnerFamilyPublicSafety
+import ModalDistribution.LowerBound.GuardedLearnerFamilyProgress
+import ModalDistribution.LowerBound.SeedFamilySeals
 import ModalDistribution.Examples.ThyHBB2
 import ModalDistribution.Examples.ThyHBB3
 import ModalDistribution.Examples.ThyHBB4
@@ -1451,3 +1458,55 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_of_pairs
+
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_iff_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteContinuationPairChecks.checks_iff_pairs
+
+/-- info: 'ModalDistribution.LowerBound.UnarySeedSanitization.full_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.UnarySeedSanitization.full_seed
+
+/-- info: 'ModalDistribution.LowerBound.SelectedUnaryProtocolExtraction.from_realizable' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SelectedUnaryProtocolExtraction.from_realizable
+
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCopies.finite_family' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteUnaryCopies.finite_family
+
+/-- info: 'ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.parameters' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteUnaryCloneAcceptance.parameters
+
+/-- info: 'ModalDistribution.LowerBound.FiniteSeedAcceptanceAssembly.parameters_iff_pairs' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteSeedAcceptanceAssembly.parameters_iff_pairs
+
+/-- info: 'ModalDistribution.LowerBound.SelectedPayloadCutoff.iff_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SelectedPayloadCutoff.iff_full
+
+/-- info: 'ModalDistribution.LowerBound.SelectedPayloadCutoff.testPayloads_iff_full' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SelectedPayloadCutoff.testPayloads_iff_full
+
+/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.check_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.PayloadCutoffSearch.check_spec
+
+/-- info: 'ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.PayloadCutoffSearch.synthesize_optimal_protocol
+
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.ValuePool.protocol_correct
+
+/-- info: 'ModalDistribution.LowerBound.SeedFamilySafety.safe_agrees_with_seed' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedFamilySafety.safe_agrees_with_seed
+
+/-- info: 'ModalDistribution.LowerBound.SeedFamilySeals.graft_environment_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedFamilySeals.graft_environment_iff

@@ -1,5 +1,18 @@
 # Verification and proof map
 
+## Update 09: finite payload-target cutoff
+
+For each candidate depth, a computable number of distinct scored payloads
+suffices for full-target feasibility in the same finite exposure instance.
+The reduced depth search computes the original optimum and returns exactly
+the preceding optimal fast protocol. Correctness, allowed proposals,
+learner identifiers and the original environment still range over the full
+ambient value type. Two-payload sufficiency and the exact infinite-payload
+compiler remain open.
+[Formula, runnable search, checked proofs and remaining questions](payload-target-cutoff.md)
+
+The following update sections retain their historical scopes.
+
 ## Update 08: exact finite optimum with a one-proposal fast witness
 
 The actual returned protocol now has an honest all-live fast delivery at
