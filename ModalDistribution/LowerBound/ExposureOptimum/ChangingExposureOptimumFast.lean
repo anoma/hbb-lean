@@ -33,7 +33,8 @@ noncomputable def protocol (T : Topology (signature V) P)
     (bound : Nat) {output : Output P V}
     (result : synthesize participants values learners bases table B bound = some output) :
     Protocol (signature V) P (symbols 0).toBase :=
-  let conditions := synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
+  let conditions :=
+    synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
   GuardedLearnerFast.Compiler.protocol output.history T participants allP values allV learners
     bases basis table B stable conditions.1 conditions.2.1
 
@@ -52,7 +53,8 @@ theorem compiled (T : Topology (signature V) P)
       (∀ M, Proto.fair M → M ⊨ᵀ ThyLive (symbols 0).liveSymb) ∧
       ∀ x : Target T, x.learner ∈ learners →
         ∃ M ∈ Proto.executions, Proto.env M ∧ Proto.fair M ∧ Within output.depth x M := by
-  have conditions := synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
+  have conditions :=
+    synthesized_conditions T participants allP values allV learners bases basis table B stable bound result
   exact GuardedLearnerFast.Compiler.compiled output.history T participants allP values allV learners
     bases basis table B stable conditions.1 conditions.2.1 nonempty conditions.2.2
 
@@ -87,7 +89,8 @@ theorem synthesize_optimal_protocol (T : Topology (signature V) P)
       (searchBound B learners) result
   exact ⟨output,result,bounded,correct,hide,fast,env,network,targets,minimal,lower,vacuous⟩
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.synthesize_optimal_protocol'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms synthesize_optimal_protocol
 

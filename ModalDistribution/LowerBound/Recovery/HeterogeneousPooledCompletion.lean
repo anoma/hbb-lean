@@ -294,7 +294,8 @@ theorem fair_of_saturated (htick : Local.Hiding.TickInvariant κ)
     rw [show corrOf (symbols r).toBase M = κ from PaddedEcho.run_corr ..] at ha
     have eligible : Eligible code T κ r Live (ObservationClosure.twice J ps) p a := by
       refine ⟨hpL, hqual, ?_⟩
-      change Enabled code T p (view (restrictCorr code.targets κ) p (ObservationClosure.layer (ObservationClosure.layer J ps) ps).val) a
+      change Enabled code T p
+        (view (restrictCorr code.targets κ) p (ObservationClosure.layer (ObservationClosure.layer J ps) ps).val) a
       have tick : Local.Hiding.TickInvariant (restrictCorr code.targets κ) := by
         intro z K qs
         unfold restrictCorr
@@ -429,7 +430,8 @@ theorem hidingOfExecutionStable (code : Code V) (T : Topology (signature V) P)
     (hstable : ExecutionStable code T κ r) (htick : Local.Hiding.TickInvariant κ)
     (participants : List P) (hparticipants : ∀ p, p ∈ participants)
     (learners : List V) (hlearners : ∀ a ∈ code.targets, a ∈ learners) :
-    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants learners hlearners).HidingCompletion := by
+    (protocolOfExecutionStable code T κ r hstable htick participants hparticipants learners
+      hlearners).HidingCompletion := by
   intro M hb he Live Vis hlive hdown hown
   obtain ⟨N, hN, hf, heN, hT, hκ, hl, hsub, hn⟩ := completionOfExecutionStable code T κ r hstable htick
     participants hparticipants learners hlearners M hb he Live Vis hlive hdown hown

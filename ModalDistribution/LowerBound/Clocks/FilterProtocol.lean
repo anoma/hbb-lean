@@ -105,19 +105,22 @@ noncomputable def protocol (N : Nat) : Protocol Sig (Fin 3) symbols :=
   (delivery_rule hr hd (ofEvent_iff.mp hdel).1).2
 
  theorem not_globally_causal (N : Nat) (hN : 2 ≤ N) : ¬ CausallyMonotone symbols (κ N) :=
-  EnvironmentFilter.not_causallyMonotone symbols N hN T (a := (0 : Fin 2)) (b := (1 : Fin 2)) (by change (0 : Fin 2) ≠ 1; decide)
+  EnvironmentFilter.not_causallyMonotone symbols N hN T (a := (0 : Fin 2)) (b := (1 : Fin 2))
+    (by change (0 : Fin 2) ≠ 1; decide)
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.correct'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correct
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.hiding_completion' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.hiding_completion'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms hiding_completion
 
-/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.fair_exact' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.PaddedEcho.Filter.fair_exact'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms fair_exact
-
 
 end ModalDistribution.LowerBound.PaddedEcho.Filter

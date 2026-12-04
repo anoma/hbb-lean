@@ -194,7 +194,8 @@ theorem normalized_of_assignment
     (((SeedHistoryFinite.boundedAssignments_spec participants values count cap seeds).mp member).2 d listed)
     w before
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Compiler.compiled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Compiler.compiled'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compiled
 

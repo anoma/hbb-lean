@@ -94,15 +94,18 @@ theorem paired_gap (v : Learner) :
 
 end Crossed
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.exists_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.exists_protocol'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exists_protocol
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.exists_protocol_of_exposure' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.exists_protocol_of_exposure'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exists_protocol_of_exposure
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.paired_gap' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.FrozenRecovery.Concrete.Crossed.paired_gap'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Crossed.paired_gap
 

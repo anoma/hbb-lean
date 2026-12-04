@@ -70,7 +70,8 @@ theorem Context.fast_cascade (ctx : Context cfg A G live participants M learners
   have safe : Safe cfg.seed H cfg.topology cfg.correlation cfg.budget b v := ctx.laws.safe H b v guard
   have roots (p : P) :
       LearnerEchoFastSafety.RowRootValue N cfg.symbols (Root cfg N) (finalWorld N p) b v := by
-    apply row_roots_of_public_quorum (N := N) (w := finalWorld N p) ctx.fresh fast ctx.rulesH env (PreHistory.happensBeforeEq_refl _)
+    apply row_roots_of_public_quorum (N := N) (w := finalWorld N p) ctx.fresh fast ctx.rulesH env
+      (PreHistory.happensBeforeEq_refl _)
       quorum (fun q hq => ctx.seqH q (qlive q hq))
     intro q hq
     obtain ⟨f,fH,author,echo⟩ := echoQ q hq
@@ -116,7 +117,8 @@ theorem Context.fast_cascade (ctx : Context cfg A G live participants M learners
     obtain ⟨f,fH,author,label⟩ := echoQ q hq
     exact ⟨f,fH,author,Or.inr ⟨fast,label⟩⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_cascade' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_cascade'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Context.fast_cascade
 

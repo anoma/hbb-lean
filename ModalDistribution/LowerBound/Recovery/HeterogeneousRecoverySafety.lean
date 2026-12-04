@@ -289,7 +289,8 @@ theorem ready_agrees_with_normal (h : ProtocolVM M σ) (rules : RecoveryRules M 
     u = v := by
   obtain ⟨_,_,hq⟩ := ready_origin rules hw hu
   obtain ⟨e,he,hecho⟩ := signed_witness hq
-  obtain ⟨R,hh,hn⟩ := rules.echoReport (PreHistory.subset_of_happensBeforeEq (fun _ hh => History.subset_of_happensBefore hh) hw e he) hecho
+  obtain ⟨R,hh,hn⟩ := rules.echoReport
+    (PreHistory.subset_of_happensBeforeEq (fun _ hh => History.subset_of_happensBefore hh) hw e he) hecho
   exact (handoff_iff_decided h hw hdepth hc (hh.lift hw he) ha hv).mp hn
 
 private theorem normal_cert (h : ProtocolVM M σ) (hw : w.time ⪯ M.history.val)

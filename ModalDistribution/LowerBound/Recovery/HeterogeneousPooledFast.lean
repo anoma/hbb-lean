@@ -246,5 +246,4 @@ theorem livenessFast (hb : Executions code r M) (hf : Fair code r M)
   intro q _
   exact (Sat.past M _ _).mp ((Sat.boxEmpty M t _).mp hAllEcho q)
 
-
 end ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled

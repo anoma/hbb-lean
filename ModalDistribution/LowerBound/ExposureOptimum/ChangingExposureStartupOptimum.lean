@@ -60,7 +60,8 @@ theorem prepared_depth (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (basis : QuorumBasis T bases)
     (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
     (bound : Nat) {original : SeedOptimumSearch.Output P V}
-    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound = some original) :
+    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound =
+      some original) :
     let F := trimmed participants values learners bases original
     NormalizedSeed F ∧ Parameters T table B participants values learners bases F ∧
       ChangingExposureWitnessPruning.UnaryRelevant (fromTable table) F learners ∧
@@ -76,7 +77,8 @@ theorem prepared_depth (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (basis : QuorumBasis T bases)
     (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
     (bound : Nat) {original : SeedOptimumSearch.Output P V}
-    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound = some original) :
+    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound =
+      some original) :
     let output := prepare participants values learners bases original
     NormalizedSeed output.history ∧ Parameters T table B participants values learners bases output.history ∧
       ∀ x : Target T, x.learner ∈ learners → SeedReady.SeedTarget output.history output.depth x := by
@@ -92,7 +94,8 @@ noncomputable def protocol (T : Topology (signature V) P)
     (bases : V → List (List P)) (basis : QuorumBasis T bases)
     (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
     (bound : Nat) {original : SeedOptimumSearch.Output P V}
-    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound = some original) :
+    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound =
+      some original) :
     Protocol (signature V) P (symbols 0).toBase :=
   let supplied := conditions T participants allP values allV learners bases basis table B stable bound result
   GuardedLearnerFast.Compiler.protocol (prepare participants values learners bases original).history
@@ -105,7 +108,8 @@ noncomputable def protocol (T : Topology (signature V) P)
     (table : Table P V) (B : V → Nat) (stable : LocalEnvStable T (fromTable table) B)
     (nonempty : ∃ M, Environment B T (fromTable table) 0 M)
     (bound : Nat) {original : SeedOptimumSearch.Output P V}
-    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound = some original) :
+    (result : ChangingExposureOptimumSearch.synthesize participants values learners bases table B bound =
+      some original) :
     let Proto := protocol T participants allP values allV learners bases basis table B stable bound result
     HBB4.Local.CorrectOn Proto (fun a => a ∈ learners) ∧ Proto.HidingCompletion ∧
       HBB4.HeterogeneousRecovery.Pooled.FastGuarantees Proto (fun a => a ∈ learners) ∧
@@ -172,7 +176,8 @@ def perform (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)
     (output : Output P V) (history : Hist P V) (p : P) (event : (signature V).EventType) :
     Option (Hist P V) :=
-  GuardedLearnerFast.Executable.compilerPerform output.history participants values learners bases table B history p event
+  GuardedLearnerFast.Executable.compilerPerform output.history participants values learners bases table B
+    history p event
 
  theorem perform_spec (T : Topology (signature V) P)
     (participants : List P) (allP : ∀ p, p ∈ participants)
@@ -231,11 +236,13 @@ theorem synthesize_optimal_protocol (T : Topology (signature V) P)
   · exact rulesCheck_spec T participants allP values allV learners bases basis table B stable
       (searchBound B learners) result
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.synthesize_optimal_protocol'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms synthesize_optimal_protocol
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureStartupOptimum.perform_spec'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms perform_spec
 

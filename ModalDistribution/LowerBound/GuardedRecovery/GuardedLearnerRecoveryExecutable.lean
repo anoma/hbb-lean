@@ -87,22 +87,26 @@ theorem permittedCheck_spec (cfg : Config P V)
     certCheck_spec cfg.topology bases basis (fromTable table) p history.val a (GuardedLearner.echoAtom a v)
   cases action with
   | echo a v =>
-    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      Bool.and_eq_true,decide_eq_true_eq,
       inputCheck_spec values allV,guardSpec,privateNECheck_spec values allV,learnerSpec,correlation,
       GuardedLearner.Input,Bool.false_eq_true,false_implies,and_true]
     rfl
   | vote a v n =>
     have vote := voteCheck_spec cfg.topology values allV bases basis table cfg.budget
       cfg.classCode matching cfg.tag _ _ echoes history.val p a v n.val
-    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      Bool.and_eq_true,decide_eq_true_eq,
       guardSpec,learnerSpec,correlation,GuardedLearner.VotePermission,GuardedLearner.Config.rank,
       GuardedLearner.Action.atom,echoCert_slow (cfg := cfg.core) rfl]
     exact and_congr_right (fun _ => and_congr_right (fun _ => vote))
   | trigger mask a =>
-    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,correlation,TriggerSem,GuardedLearner.Config.rank]
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      correlation,TriggerSem,GuardedLearner.Config.rank]
       using triggerCheck_spec values allV table cfg.budget history.val p mask a
   | «seal» mask =>
-    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,correlation,GuardedLearner.Action.atom,triggerLabel]
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      correlation,GuardedLearner.Action.atom,triggerLabel]
       using sealCheck_spec values allV cfg.classCode matching cfg.tag
         (fromTable table) p history.val mask
   | echoR mask v =>
@@ -111,7 +115,8 @@ theorem permittedCheck_spec (cfg : Config P V)
       (fromTable table) p history.val mask v
     have ne := recoveryNECheck_spec values allV cfg.classCode matching cfg.tag
       (fromTable table) p p history.val mask v
-    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,correlation,
+    simpa only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      Bool.and_eq_true,correlation,
       GuardedLearner.Handoff,HandoffSem,GuardedLearner.Reported,ReportedSem,GuardedLearner.Support,
       SupportSem,GuardedLearner.Config.rank,GuardedLearner.Action.atom,
       sealLabel,echoRLabel] using and_congr handoff ne
@@ -126,7 +131,8 @@ theorem permittedCheck_spec (cfg : Config P V)
     have delivery := deliveryCheck_spec cfg.topology values allV bases basis cfg.budget
       (GuardedLearner.EchoRoot cfg.core) (rootCheck bases) roots cfg.classCode matching cfg.tag
       (fromTable table) p history.val a v
-    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,Bool.and_eq_true,decide_eq_true_eq,
+    simp only [permittedCheck,MaskAction.slow,Permitted,GuardedLearner.Permitted,Action.core,
+      Bool.and_eq_true,decide_eq_true_eq,
       learnerSpec,correlation,GuardedLearner.Support,GuardedLearner.Config.rank,GuardedLearner.Action.atom]
     exact and_congr_right (fun _ => and_congr safe delivery)
 
@@ -195,7 +201,8 @@ theorem compilerPerform_spec (F : H P V) (T : Topology (signature V) P)
     (compilerPermission_spec F T participants allP values allV learners bases basis table B stable)
     history p event
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable.compilerPerform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable.compilerPerform_spec'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compilerPerform_spec
 

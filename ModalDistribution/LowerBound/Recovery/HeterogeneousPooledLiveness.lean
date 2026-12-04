@@ -102,7 +102,8 @@ def Unblocked (hf : Fair code r M) (p : P) (hp : Live r M p) (b v : V) : Prop :=
 
 /-- Once all live quorum members have the rank-zero premise and their votes
 are unblocked, the original `ThyLive` quorum schemes give every rank and delivery. -/
-theorem ascend (hf : Fair code r M) (bound : ∀ b ∈ code.targets, code.rank b ≤ r) {b v : V} (good : b ∈ code.targets) {Q : Set P}
+theorem ascend (hf : Fair code r M) (bound : ∀ b ∈ code.targets, code.rank b ≤ r) {b v : V}
+    (good : b ∈ code.targets) {Q : Set P}
     (hQ : Q ∈ (M.learner b).quorums) (hl : ∀ q ∈ Q, Live r M q)
     (free : ∀ q (hq : q ∈ Q), Unblocked hf q (hl q hq) b v)
     (base : ∀ q (hq : q ∈ Q), Cert M.learner (here hf q (hl q hq)) b ⟨.echo,[v]⟩ ∨
@@ -125,7 +126,8 @@ theorem ascend (hf : Fair code r M) (bound : ∀ b ∈ code.targets, code.rank b
   have cert := live_quorum_cert hf hp hQ hl (votes (code.rank b+1) (Nat.le_refl _))
   exact present_iff.mp (saturate hf hp (.deliver b v) good ⟨Or.inl ⟨.high,cert⟩,trivial⟩)
 
-theorem livenessOne (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M) (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
+theorem livenessOne (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M)
+    (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
     {b v : V} (good : b ∈ code.targets) (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Live r M q)
     (hunique : UniqueOccurrence M (symbols r).propose)
     (hseen : ∃ e ∈ M.history.val, (⟪e⟫ ⊨[M] (symbols r).live) ∧ ObservedAt M e ((symbols r).propose v))
@@ -222,7 +224,8 @@ theorem sealed_recovery (hf : Fair code r M) {b v : V} {C : Set V}
   exact present_iff.mp (saturate hf (hl q hq) (.readyR C v) valid
     ⟨Or.inl ⟨b,hC,live_quorum_cert hf (hl q hq) hQ hl echoes⟩,trivial⟩)
 
-theorem normal_no_tag (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M) (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
+theorem normal_no_tag (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M)
+    (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
     (rows : ∀ p h a b, corrOf (symbols r).toBase M p h a b → b ∈ code.targets)
     {a b v : V} (good : b ∈ code.targets) {n : Nat} (hn : code.rank a ≤ n)
     (corr : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
@@ -262,11 +265,13 @@ theorem normal_no_tag (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : 
       · exact ⟨a,n,low,ba z (hl z hz),disseminate hf (hl z hz) hq hsrc⟩
       · let C := (here hf z (hl z hz)).row a
         have action : Enabled code M.learner z (here hf z (hl z hz)) (.trigger C a : Action V r) := by
-          refine ⟨⟨rfl,a,k,v,u,n,m,(Eq.mp (congrFun (roweq z (hl z hz)) a) (ba z (hl z hz))),(Eq.mp (congrFun (roweq z (hl z hz)) k) bk),Ne.symm hne,hn,by omega,
+          refine ⟨⟨rfl,a,k,v,u,n,m,(Eq.mp (congrFun (roweq z (hl z hz)) a) (ba z (hl z hz))),
+            (Eq.mp (congrFun (roweq z (hl z hz)) k) bk),Ne.symm hne,hn,by omega,
             disseminate hf (hl z hz) hq hsrc,?_⟩,trivial⟩
           obtain ⟨s,hs,_,he'⟩ := own
           exact ⟨s,hs,he'⟩
-        have performed := present_iff.mp (saturate hf (hl z hz) (.trigger C a) ⟨rows _ _ _,rows _ _ _ _ (ba z (hl z hz))⟩ action)
+        have performed := present_iff.mp (saturate hf (hl z hz) (.trigger C a)
+          ⟨rows _ _ _,rows _ _ _ _ (ba z (hl z hz))⟩ action)
         exact (none C (ab z (hl z hz)) ⟨z,hl z hz,a,disseminate hf (hl z hz) (hl z hz) performed⟩).elim
     · intro C hC own
       obtain ⟨s,hs,_,hE⟩ := own_iff.mp own
@@ -282,7 +287,8 @@ theorem here_eq_ctx (hf : Fair code r M) {p} (hp : Live r M p) :
   congrArg (fun q => view (corrOf (symbols r).toBase M) q (terminal hf p hp).time)
     (terminal_spec hf hp).2.1.symm
 
-theorem livenessTwo (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M) (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
+theorem livenessTwo (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Executions code r M)
+    (he : Env (budgetSymbols code r) M) (hf : Fair code r M)
     (rows : ∀ p h a b, corrOf (symbols r).toBase M p h a b → b ∈ code.targets)
     {a b v : V} (good : b ∈ code.targets) (corr : ∀ p, Correlated M (symbols r).correlationSymb (finalWorld M p) a b)
     (hQ : ∃ Q ∈ (M.learner b).quorums, ∀ q ∈ Q, Live r M q)
@@ -347,10 +353,12 @@ theorem livenessTwo (bound : ∀ b ∈ code.targets, code.rank b ≤ r) (hb : Ex
     exact present_iff.mp (saturate hf (hl z hz) (.readyR C v) valid
       ⟨Or.inr (disseminate hf (hl z hz) hq hready),trivial⟩)
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Progress.livenessOne' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Progress.livenessOne'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms livenessOne
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Progress.livenessTwo' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Progress.livenessTwo'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms livenessTwo
 

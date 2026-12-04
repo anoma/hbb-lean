@@ -232,7 +232,8 @@ theorem assignment_anchors_length_le (participants : List P) (values learners : 
     (fun d hd => candidates_past_length_le _ _ _ _ (bounded d hd)) built
   rwa [count] at bound
 
-/-- info: 'ModalDistribution.LowerBound.ChangingExposureSearchSize.assignment_anchors_length_le' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureSearchSize.assignment_anchors_length_le'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms assignment_anchors_length_le
 

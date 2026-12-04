@@ -123,7 +123,8 @@ theorem rules_restrict_iff (cfg : Config P V) (rows : List (Set V))
       · exact .late act.core ((act.core_atom cfg.classCode cfg.tag).symm ▸ event) past nonempty
           (labels w member seed act event) ((restrict_permitted cfg rows _ _ act.core).mpr permission)
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.rules_restrict_iff' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.rules_restrict_iff'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms rules_restrict_iff
 

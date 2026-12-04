@@ -85,7 +85,8 @@ theorem exists_protocol (T : Topology (signature V) P)
   exists_protocol_of_executionStable T κ B participants allP values allV
     (fun M hm Live H _ keep => stable M hm Live H keep) tick seed
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Concrete.exists_protocol'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms exists_protocol
 

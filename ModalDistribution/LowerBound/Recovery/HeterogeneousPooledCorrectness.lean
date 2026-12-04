@@ -34,7 +34,8 @@ private theorem delivered_target {code : Code V} {r : Nat} {M : Model (signature
 /-- Agreement remains global. Only target learners can deliver, and therefore
 any two actual deliveries see the same correlation edge as in the raw model. -/
 theorem correctOn (code : Code V) (T : Topology (signature V) P) (κ : Correlation (signature V) P)
-    (r : Nat) (bound : ∀ a ∈ code.targets, code.rank a ≤ r) (stable : ExecutionStable code T κ r) (tick : Local.Hiding.TickInvariant κ)
+    (r : Nat) (bound : ∀ a ∈ code.targets, code.rank a ≤ r) (stable : ExecutionStable code T κ r)
+    (tick : Local.Hiding.TickInvariant κ)
     (participants : List P) (allP : ∀ p, p ∈ participants)
     (ls : List V) (cover : ∀ a ∈ code.targets, a ∈ ls) :
     Local.CorrectOn (protocolOfExecutionStable code T κ r stable tick participants allP ls cover) code.targets := by
@@ -97,11 +98,13 @@ theorem executionStable_of_deliveryInvariant (code : Code V) {T : Topology (sign
       own_iff.mp ((permitted_of_matches (he u hu) (a := .fast a v) hv) q hq)))
     (fun p hp => HistoryRelabel.sequential_forward _ (keep p hp))
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.correctOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.correctOn'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms correctOn
 
-/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.executionStable_of_deliveryInvariant' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.HBB4.HeterogeneousRecovery.Pooled.Run.executionStable_of_deliveryInvariant'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms executionStable_of_deliveryInvariant
 

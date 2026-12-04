@@ -109,7 +109,8 @@ theorem seed_target_attained (h : Assumptions cfg A participants learners)
   SeedTargetAttainment.attained (protocol h) cfg.seed cfg.topology cfg.correlation cfg.budget
     h.exposure h.stable rfl (protocol_preserves_seed h) nonempty witness
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.protocol_correct' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.protocol_correct'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms protocol_correct
 

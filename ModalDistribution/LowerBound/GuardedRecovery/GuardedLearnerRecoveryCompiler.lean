@@ -64,7 +64,8 @@ theorem assumptions (F : Hist P V) (T : Topology (signature V) P)
       InitialContinuationAnchors.null_initial participants allP values F,
       InitialContinuationAnchors.proposal_initial participants allP values allV F⟩
   · intro live listed
-    exact GuardedLearner.guardLaws_of_checks cfg.toFast false (anchors participants values F) participants allP values allV
+    exact GuardedLearner.guardLaws_of_checks cfg.toFast false (anchors participants values F)
+      participants allP values allV
       learners bases basis table rfl (fun _ => Iff.rfl) (fun _ _ _ => Iff.rfl) stable
       (InitialContinuationAnchors.seed_subset participants values F) parameters.2.2 live listed
 
@@ -105,7 +106,8 @@ theorem normalized_of_assignment
     (built : SeedHistoryFinite.build seeds = some F) : NormalizedSeed F :=
   GuardedLearnerFast.Compiler.normalized_of_assignment member built
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler.compiled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Compiler.compiled'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms compiled
 

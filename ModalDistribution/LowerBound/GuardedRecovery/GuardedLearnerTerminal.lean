@@ -174,7 +174,8 @@ theorem terminal
         obtain ⟨s,hs,ls⟩ := propStart
         exact ⟨s,good.subset s hs,ls⟩
       exact finish (ctx.seed_cascade seed hd label targetMember edge (Or.inl propH) hQ qLive)
-    · exact finish (ctx.late_cascade hd permission.2 (ctx.value_of_label hd label (List.mem_cons_of_mem _ List.mem_cons_self)) targetMember edge hQ qLive)
+    · exact finish (ctx.late_cascade hd permission.2
+        (ctx.value_of_label hd label (List.mem_cons_of_mem _ List.mem_cons_self)) targetMember edge hQ qLive)
   have fastCascade (clean : NoFastSeed cfg) : ∀ a b v, b ∈ learners →
       (∃ Q ∈ (N.learner b).quorums, ∀ p ∈ Q, IsLive (symbols 0).toBase N p N.history.val) →
       Occurs N ((symbols 0).deliverFast a v) →
@@ -244,7 +245,8 @@ theorem terminal
       · exact Or.inr start
       · exact ((good.newOnly w prior start).2 v label).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.terminal'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms terminal
 

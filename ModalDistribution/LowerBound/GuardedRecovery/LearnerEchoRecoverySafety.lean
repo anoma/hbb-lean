@@ -245,7 +245,8 @@ theorem ready_agrees_with_normal (h : VoteRules M σ Root) (env : HBB4.Env σ M)
     u = v := by
   obtain ⟨_,_,hq⟩ := ready_origin rules hw hu
   obtain ⟨e,he,hecho⟩ := signed_witness hq
-  obtain ⟨R,hh,hn⟩ := rules.echoReport (PreHistory.subset_of_happensBeforeEq (fun _ hh => History.subset_of_happensBefore hh) hw e he) hecho
+  obtain ⟨R,hh,hn⟩ := rules.echoReport
+    (PreHistory.subset_of_happensBeforeEq (fun _ hh => History.subset_of_happensBefore hh) hw e he) hecho
   exact (handoff_iff_decided h env hw hdepth hc (hh.lift hw he) ha hv).mp hn
 
 private theorem normal_cert (h : VoteRules M σ Root) (hw : w.time ⪯ M.history.val)
@@ -324,11 +325,13 @@ theorem outcomes_agree (h : VoteRules M σ Root) (env : HBB4.Env σ M)
     subst D
     exact ready_agrees env rules hw (pair hA) (signed_witness hv) (signed_witness hu)
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.handoff_iff_decided' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.handoff_iff_decided'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms handoff_iff_decided
 
-/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.outcomes_agree' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.LearnerEchoRecoverySafety.outcomes_agree'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms outcomes_agree
 

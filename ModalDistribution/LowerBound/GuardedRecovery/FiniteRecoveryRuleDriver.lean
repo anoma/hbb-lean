@@ -126,7 +126,8 @@ theorem perform_spec (cfg : Config P V) (values : List V) (allV : ∀ v, v ∈ v
       exact (rejected ((stepCheck_spec cfg values allV matching permission permissionSpec
         (p,.some event,history.val) history.hered).mpr step)).elim
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerRecovery.Executable.rulesCheck_spec'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms rulesCheck_spec
 

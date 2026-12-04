@@ -79,11 +79,13 @@ theorem Context.fast_forward (ctx : Context cfg A G live participants M learners
     (HBB4.seqEchoes_iff (M.time_le_of_mem member) v).mp echoes q (sequentialPast q sequential)
   exact ⟨e,echoVisible e before v label,place,label⟩
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_happy' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_happy'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Context.fast_happy
 
-/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_forward' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+/-- info: 'ModalDistribution.LowerBound.GuardedLearner.Completion.Context.fast_forward'
+  depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms Context.fast_forward
 
