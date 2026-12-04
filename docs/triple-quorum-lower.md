@@ -7,9 +7,9 @@ Let participants have a finite covering list, let all learners use one quorum sy
 1. a participant belongs to every quorum and is the sole intersection of two quorums; or
 2. every three quorums have at least two distinct common participants.
 
-The theorem uses `SeedProtectedOptimum.RealizableOn`, so the protocol has `Local.CorrectOn` for the supplied protected learner list, hiding completion, the original environment, the original `ThyLive`, and the original existential target objective. The proof requires neither a finite payload type nor any restriction on auxiliary events before the proposal. The environment in the statement is the original zero-budget constant-total environment. Other budgets have the same environment under constant total correlation, as established by the existing constant-total environment equality result.
+The theorem uses `SeedProtectedOptimum.RealizableOn`, so the protocol has `Local.CorrectOn` for the supplied protected learner list, hiding completion, the original environment, the original `ThyLive`, and the original existential target objective. The proof requires neither a finite payload type nor any restriction on auxiliary events before the proposal. The environment in the statement is the original zero-budget constant-total environment. Other budgets have the same environment under constant total correlation (`ConstantTotalOptimum.environment_eq_zero`).
 
-This is a lower bound. An upper construction establishing sufficiency is a separate theorem.
+This is the lower-bound half of the exact constant-total classification. The matching depth-three construction and the full 2/3/4 formula are in [constant-total-classification.md](constant-total-classification.md).
 
 ## Formal endpoints
 
@@ -20,8 +20,6 @@ The file is `ModalDistribution/LowerBound/TripleQuorumLower.lean`.
 - `exchange` proves a two-profile hiding contradiction, allowing the two target cones to have different designated deliverers.
 - `triple_of_cap_three` proves that every triple quorum intersection is nonempty.
 - `cap_three_boundary` proves the stronger compulsory-hub-or-two-points condition above.
-
-The endpoint's checked axioms are exactly `propext`, `Classical.choice`, and `Quot.sound`.
 
 ## Proof
 
@@ -47,10 +45,11 @@ To obtain the stated boundary, suppose some triple quorum intersection has at mo
 
 ## Verification
 
-From the repository root with the pinned toolchain:
+From the repository root:
 
 ```sh
-lake build ModalDistribution.LowerBound.TripleQuorumLower
+lake build
+lake exe axiom-audit
 ```
 
-The module was checked successfully, including its endpoint axiom guard.
+`lake exe axiom-audit` checks that every declaration in the library depends only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry` and custom axioms.

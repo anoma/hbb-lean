@@ -1,5 +1,12 @@
 # An optimal compiler for effective countable payloads under constant total correlation
 
+When every learner shares one quorum system and correlation is constant and
+total, one executable procedure computes the optimal depth (2, 3 or 4) and
+returns a single protocol attaining it for every payload, including unbounded
+`Nat` payloads, with an exact Boolean test for its permitted histories. The
+optimum equals the optimum for any finite payload type with at least two
+values.
+
 ## Scope and exact optimum
 
 Fix a finite participant type, one quorum system `L` used by **every** learner,
@@ -121,7 +128,7 @@ Every part of this endpoint refers to the same selected protocol.
 [Executable selector](../ModalDistribution/LowerBound/ConstantTotalRuleCompiler.lean)
 · [Complete deterministic compiler specification](../ModalDistribution/LowerBound/ConstantTotalSelectedProtocol.lean)
 
-The hub protocol already works for arbitrary payload types. Its exact original
+The hub protocol works for arbitrary payload types. Its exact original
 environment is identified by `HubFast.standard_environment_eq_budget`, and its
 target witnesses cover every designated deliverer, including the hub itself.
 `HubFast.fast_three` gives an all-live fast delivery of depth three on that same
@@ -308,17 +315,8 @@ claim explicitly requires the effective countable payload presentation above.
 ## Verification and remaining scope
 
 ```sh
-lake build ModalDistribution.LowerBound.InfinitePayloadDepthClassification
-lake build ModalDistribution.LowerBound.ConstantTotalOptimalProtocol
-lake build ModalDistribution.LowerBound.ConstantTotalSelectedProtocol
-lake build ModalDistribution.LowerBound.ConstantTotalEnvironmentCertificate
-lake build ModalDistribution.LowerBound.RichSeedFamilyCompiler
-lake build ModalDistribution.LowerBound.RichSeedFamilyExecutable
-lake build ModalDistribution.LowerBound.RichSeedCompiledExecutable
-lake build ModalDistribution.LowerBound.RichSeedFamilyFastWitness
-lake build ModalDistribution.LowerBound.PairTokenFastCountable
-lake build ModalDistribution.LowerBound.EmptySeedFastProtocol
-lake build ModalDistribution.LowerBound.EmptySeedFastExecutable
+lake build
+lake exe axiom-audit
 lake env lean --run scripts/rich-seed-nat-demo.lean 123456789012345678901234567890
 lake env lean --run scripts/constant-total-compiler-demo.lean 123456789012345678901234567890
 ```
@@ -329,7 +327,8 @@ sequential profiles, then accepts the supplied proposal, a slow prefix at
 depth three and a fast prefix at depth three. The payload is a command-line
 natural number; the topology tables and template list do not depend on its
 size or on a finite payload alphabet.
-[Executable example](../scripts/rich-seed-nat-demo.lean)
+[Executable example](../scripts/rich-seed-nat-demo.lean) ·
+[expected output](verification-rich-seed-demo.txt)
 
 The all-branches example invokes the actual executable selector for a star,
 the two-participant quorum, the three-participant principal quorum `{0,1}`,
@@ -338,13 +337,16 @@ and checks a free proposal, an optimal slow prefix and a depth-three fast
 prefix in each selected protocol.
 [Executable compiler example](../scripts/constant-total-compiler-demo.lean)
 
-The exact original optimum and finite-payload equality above are kernel
-checked. The rich-family compiler and its executable permission equivalence
-are kernel checked; their axiom audits use only `propext`, `Classical.choice`
-and `Quot.sound`.
+Expected output of the all-branches example:
+[verification-compiler-demo.txt](verification-compiler-demo.txt).
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms.
 
 These theorems cover a single common quorum system and constant **total**
-correlation. They do not establish a general optimal compiler for changing
-exposure rows, or for an arbitrary constant relation with different learner
-classes and quorum systems. The general learner-preserving infinite-payload
-cutoff remains open in this update.
+correlation. For finite values, changing exposure rows have their own exact
+optimizer ([changing-exposure-depth.md](changing-exposure-depth.md)). Open:
+an optimal compiler for infinite payloads with changing exposure rows, or with
+an arbitrary constant relation and different learner classes and quorum
+systems, and a learner-preserving infinite-payload cutoff for general changing
+exposure.

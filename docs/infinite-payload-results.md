@@ -1,8 +1,14 @@
 # Infinite payloads: exact obstructions, coherent seeds and executable guards
 
+Under constant total correlation with one shared quorum system, `Nat` payloads
+have the same optimum as any finite payload type with at least two values, and
+one runnable protocol attains it. In general, shrinking the joint
+learner/payload type can change the optimum, and no protocol can have
+enumerable permitted histories for every infinite payload type.
+
 ## Scope of the result
 
-The following statements are proved in this update:
+The following statements are proved:
 
 1. Replacing the joint learner/payload sort by an arbitrarily large finite
    subset can change the optimum. The counterexample has three participants,
@@ -31,10 +37,9 @@ The following statements are proved in this update:
 [Constant-total compiler, exact finite comparison and runnable example](countable-constant-total-compiler.md)
 
 These statements do **not** establish a payload-only finite-alphabet theorem
-that retains the original learner universe and environment. They also do
-**not** establish the general optimal compiler for effectively encoded
-countable payloads. The executable continuation guard and full compiler
-assembly remain outstanding for general changing exposure rows.
+that retains the original learner universe and environment, nor an optimal
+compiler for effectively encoded countable payloads with general changing
+exposure rows; both are open (section 5).
 
 ## 1. A checked counterexample to restricting the joint sort
 
@@ -63,7 +68,7 @@ The correlation is constant, so all row depths are zero and its coherence
 conditions hold. Thus the exact standard environment is the set of models
 on the specified topology and correlation in which `0` is sequential.
 
-The existing hub protocol therefore works without any finite-payload
+The hub protocol therefore works without any finite-payload
 hypothesis. For deliverer `q ≠ 0`, participant `0` proposes `v` and `q`
 observes that proposal before delivering. For deliverer `q = 0`, a distinct
 participant in the target quorum proposes and `0` observes it before
@@ -83,7 +88,7 @@ Restrict the **joint** sort along `Fin(h).val : Fin(h) → Nat`. The exceptional
 learner `h` is absent. Every retained learner has minimal quorum `{0,1}`.
 The protected learner `0` and at least two payloads remain.
 
-The standard environment now permits any history with either participant
+The standard environment then permits any history with either participant
 `0` or participant `1` sequential. Consider protected learner `0`, payload
 `v`, quorum `{0,1,2}` and deliverer `2`. In a proposed depth-two witness,
 let `p` be the unique proposal's author. Choose
@@ -101,7 +106,7 @@ restricted topology with the principal-quorum topology. Finally,
 [Checked restriction gap](../ModalDistribution/LowerBound/PayloadDomainRestriction.lean)
 
 Every three retained quorums intersect at participants `0` and `1`. The
-new constant-total classification therefore supplies the matching depth-three
+constant-total classification therefore supplies the matching depth-three
 protocol. `restricted_three` proves this upper bound, and `restriction_exact`
 states both exact endpoints together: the infinite original instance has
 optimum two and its finite joint-sort restriction has optimum three, for
@@ -123,7 +128,7 @@ payloads without that requirement does not.
 
 With `n` finite participants, the original stability assumption makes
 standard-environment validity depend only on the final sequential profile.
-The existing theorem `ExposureProfileEnvironment.finite_environment_spec`
+The theorem `ExposureProfileEnvironment.finite_environment_spec`
 computes this table when the joint value/learner sort is finite.
 For an infinite sort, a finite input interface can supply:
 
@@ -146,7 +151,7 @@ by **all** learners, including unprotected learners. Item 3 must use the
 actual full row sets; intersecting rows with the protected learner list can
 identify two distinct rows and change recovery labels.
 
-The row-range bound and supported-row code are already proved in
+The row-range bound and supported-row code are proved in
 `FiniteExposureRows.rows_complete` and `exposureCode_supported`. Their
 logical constructor `Code.ofList` uses equality of full sets and is
 noncomputable. Merely listing finitely many set-valued rows does not supply
@@ -154,7 +159,7 @@ a decision procedure for equality of those sets.
 [Full-row code](../ModalDistribution/LowerBound/FiniteExposureRowCode.lean)
 · [Environment reduction](../ModalDistribution/LowerBound/ExposureProfileEnvironment.lean)
 
-The new `FiniteEnvironmentCertificate.Data.check` is executable from item 2.
+`FiniteEnvironmentCertificate.Data.check` is executable from item 2.
 `check_spec` proves that it decides the original `Environment` on arbitrary
 payload types with decidable equality, under the supplied full-profile
 specification and original stability assumption. `ofInstance_spec` and
@@ -167,7 +172,7 @@ This is a sufficient description of the information needed by the proposed
 family compiler architecture, not a theorem that its remaining compiler
 obligations have been discharged. In particular, if the original rule is
 provided only as a terminating program over infinitely many learner names,
-this update does not claim a procedure that derives the full admitted-profile
+no procedure is claimed that derives the full admitted-profile
 table or decides equality of its infinite row sets.
 
 ## 3. An enumeration obstruction for arbitrary infinite types
@@ -207,13 +212,13 @@ types. For those types the substantive optimal-compiler question remains.
 
 ## 4. One coherent family for countably many payloads
 
-The previous `FiniteUnaryCopies.fresh_clone` theorem adds a clone for any
-new payload to a previously chosen finite list of clones. It preserves the
+`FiniteUnaryCopies.fresh_clone` adds a clone for any
+new payload to a given finite list of clones. It preserves the
 literal common tuples, common raw predecessor lists and common auxiliary
 labels, and makes each required private identity distinct from those of the
-previous clones.
+listed clones.
 
-The new `CountableUnaryCopies.countable_family` theorem turns this finite
+`CountableUnaryCopies.countable_family` turns this finite
 extension property into one countable family. Its recursion constructs
 prefixes `A_0 ⊆ A_1 ⊆ ...`. Prefix `A_k` has one clone for every payload
 index below `k`; extending a prefix prepends one new clone and retains all
@@ -242,14 +247,14 @@ It does not by itself give an executable seed-membership test, an executable
 continuation guard, completion, or a runnable optimal protocol.
 [Checked countable family](../ModalDistribution/LowerBound/CountableUnaryCopies.lean)
 
-## 5. Exact remaining compiler obligations
+## 5. Open: an infinite-payload compiler for changing exposure rows
 
-For general changing exposure rows, the following work remains after these
-results:
+For general changing exposure rows, an optimal infinite-payload compiler would
+need all of the following, none of which is proved:
 
 - Construct an effectively indexed infinite family with a decidable test
   for membership of an actual finite tuple.
-- Replace the existing continuation kernel's finite ambient-value and
+- Replace the finite continuation kernel's finite ambient-value and
   initial-proposal lists by a finite evaluator that is exact for the family.
 - Prove the guard's ordinary-extension, normalized-cascade and happy-start
   laws against the original full environment.
@@ -265,11 +270,11 @@ by retaining its exact tuples and replacing other labels by null. The
 projection has a finite anchor list even when the complete seed family is
 infinite. Pairwise acceptance suggests taking the conjunction of these
 single-opponent kernels. Turning that infinite conjunction into a proved
-finite computation is still required; the route is not asserted as a theorem.
+finite computation is unproved; the route is not asserted as a theorem.
 
 ## 6. Executable guards for the infinite canonical rich family
 
-The exact finite-evaluation equivalence is now proved for constant total
+The exact finite-evaluation equivalence is proved for constant total
 correlation. This result keeps the ambient learner and payload sort unchanged.
 It does not require that sort to be finite.
 
@@ -319,8 +324,8 @@ that this finite test is exact. The payload-marking property ensures that a
 tuple permitted by the family supplies its own payload among those arguments.
 
 These results remove the infinite-membership and infinite-safety-quantifier
-obstacles for this particular canonical family. The completed protocol
-assembly is described below; the results do not prove a general
+obstacles for this particular canonical family. The assembled protocol is
+described in section 7; the results do not prove a general
 changing-exposure payload cutoff.
 [Checked infinite-family guard evaluator](../ModalDistribution/LowerBound/RichSeedFamilySafety.lean)
 
@@ -339,7 +344,7 @@ theorems do not delete or rename any learner.
 
 ## 7. The assembled constant-total compiler
 
-The finite-slice transfer is now used by `RichSeedFamilyFast.protocol` for
+The finite-slice transfer is used by `RichSeedFamilyFast.protocol` for
 ordinary and hiding completion. Its finite completion pool is the protected
 learner list together with all actual old event arguments. A dummy value is
 added only to the finite seed family. Deep null seals exclude new seed tuples
@@ -385,28 +390,17 @@ the stated guarantees and the matching lower bound.
 
 For effective countable payload encodings, finite recursive history syntax
 can be enumerated and filtered with the exact Boolean permission test. For
-uncountable actual payload types, the obstruction in section 3 still applies:
+uncountable actual payload types, the obstruction in section 3 applies:
 a fresh-value operation is insufficient to make all values enumerable.
 
 ## Verification
 
 ```sh
-lake build ModalDistribution.LowerBound.PayloadEnumerationObstruction
-lake build ModalDistribution.LowerBound.CountableUnaryCopies
-lake build ModalDistribution.LowerBound.PayloadDomainRestriction
-lake build ModalDistribution.LowerBound.PayloadDomainRestrictionExact
-lake build ModalDistribution.LowerBound.FiniteEnvironmentCertificate
-lake build ModalDistribution.LowerBound.RichSeedFamilySafety
-lake build ModalDistribution.LowerBound.RichSeedFiniteSlices
-lake build ModalDistribution.LowerBound.RichSeedTemplateEnumeration
-lake build ModalDistribution.LowerBound.RichSeedFamilyCompiler
-lake build ModalDistribution.LowerBound.RichSeedFamilyExecutable
-lake build ModalDistribution.LowerBound.RichSeedCompiledExecutable
-lake build ModalDistribution.LowerBound.InfinitePayloadDepthClassification
-lake build ModalDistribution.LowerBound.ConstantTotalOptimalProtocol
-lake build ModalDistribution.LowerBound.ConstantTotalSelectedProtocol
+lake build
+lake exe axiom-audit
 ```
 
-These modules have `#print axioms` guards. Their principal theorems
-use only `propext`, `Classical.choice` and `Quot.sound`; the diagonal
-non-listability theorem uses only `propext`.
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms. The diagonal theorem `bool_functions_not_listable` uses
+only `propext`.

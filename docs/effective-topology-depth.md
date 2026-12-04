@@ -1,32 +1,15 @@
 # Effective instance-optimal delivery depth
 
-**Current result: update 07.** The exact optimizer now covers every finite
-exposure table and finite value type, with changing rows, individual budgets,
-original correctness/hiding/network guarantees and all fast contracts.
-Exposure-only binary/infinite-value sufficiency remains open. The earlier
-status statements below are historical.
-[Current formula, compiler and scope](changing-exposure-depth.md)
+For correlation rules given as arbitrary terminating programs, the optimal
+delivery depth is not computable: a halting reduction gives optimum three when
+the machine runs forever and five when it halts, so there is no computable
+formula, no effective optimal compiler and no decidable test for beating
+HBB4CLocal. For finite exposure tables the optimum is computable; see
+[changing-exposure-depth.md](changing-exposure-depth.md).
 
-## Update 03: computation within the delivery-invariant class
-
-The new follow-up result stays within `DeliveryInvariant.Invariant` on **both**
-branches of a halting reduction. Four participants, six fixed learner/value
-names, fixed principal quorums and budget one give exact original slow optimum
-**three for nonhalting and four for halting**. A separate two-prefix argument
-excludes a uniform optimal compiler with computably enumerable finite
-permissions, including one additionally required to preserve the fast contracts.
-
-A second computable delivery-invariant instance has unrestricted optimum four,
-while every binary payload restriction admits all its targets within three.
-The comparison retains all learner names and quorums; it explicitly restricts
-admissible proposal payloads. This counterexample is proved not exposure-based.
-
-The finite exposure-table questions remain open here: neither a general exact
-optimum algorithm nor an optimal executable compiler is proved, and binary
-sufficiency in that narrower class is unresolved. The new executable finite
-profile test decides the original environment under its stability premise;
-it does not decide protocol feasibility.
-[Question-by-question results, proofs and remaining gap](delivery-invariant-depth.md)
+The obstruction persists inside the narrower class of correlation programs
+that ignore delivery labels, with values three and four; see
+[delivery-invariant-depth.md](delivery-invariant-depth.md).
 
 ## Answer and computational scope
 
@@ -57,10 +40,9 @@ protocol must serve all targets. [Exact three/five classification](../ModalDistr
 
 “Finite input” here means finite participants, finite values and a finite program
 for the correlation rule. A finite truth table for an **exposure-only** rule is
-a narrower input class. This reduction does not prove that the narrower class
-is undecidable, nor does it supply its general computable optimum. The new
-exact exposure examples below strengthen the known cases without asserting
-that missing classification.
+a narrower input class, and this reduction says nothing about it. On finite
+exposure tables the optimum is computable by a terminating search; see
+[changing-exposure-depth.md](changing-exposure-depth.md).
 
 ## 1. The fixed quorum system and the executable correlation
 
@@ -173,7 +155,7 @@ when the computation halts. [Minimax reduction](../ModalDistribution/LowerBound/
 If the bounded test never succeeds, the activation clause disappears. On every
 hereditary history, `K(h)` is equivalent to participant two being sequential.
 The standard environment then imposes the remaining condition that some
-participant in `{0,1}` is sequential. The existing explicit principal-quorum
+participant in `{0,1}` is sequential. The explicit principal-quorum
 echo protocol has correctness, hiding completion and depth-three witnesses for
 every target in this environment.
 
@@ -257,7 +239,7 @@ The exclusion theorem applies to that canonical finite execution.
 
 The result excludes effective compilers of executable local rules. It does not
 exclude a noneffective semantic choice of an abstract `Protocol`, which the
-earlier existence theorem already supplies. Requiring arbitrary values,
+existence theorem supplies. Requiring arbitrary values,
 individual budgets and fast guarantees cannot restore an effective universal
 compiler: the obstruction already occurs in a finite subcase of its required
 domain.
@@ -266,7 +248,7 @@ domain.
 
 A uniformly computable formula with matching upper and lower bounds would
 compute the optimum, so it is excluded. Matching bounds for particular
-instances remain possible. The new three/five family and the exact three- and
+instances remain possible. The three/five family and the exact three- and
 four-depth topologies below are such results. This does not assert that every
 particular true lower bound is unprovable.
 
@@ -332,16 +314,16 @@ out a pointwise greatest computable lower bound. The formal patch lemmas are
 for sharp class-wide bounds and for best bounds within a specified restricted
 formula language. [Finite-patch theorem](../ModalDistribution/LowerBound/DepthBoundSelection.lean)
 
-## 7. New exact finite-topology results
+## 7. Exact finite-topology results
 
 | Instance | Exact original slow minimax | Matching upper and lower proofs |
 |---|---:|---|
-| Compulsory-hub star, constant correlation | 2 | `HubFast.Star.optimum_two`, with a new executable fast-enabled protocol |
-| Exposure star with one actual row change | 2 | Existing instance lower bound; new `HubFast.Exposure.combined` and `exact_change` |
+| Compulsory-hub star, constant correlation | 2 | `HubFast.Star.optimum_two`, with an executable fast-enabled protocol |
+| Exposure star with one actual row change | 2 | Instance lower bound; `HubFast.Exposure.combined` and `exact_change` |
 | Three participants; every learner has principal quorum `{0,1}`; total correlation; budget zero | 3 | `TopologyDepth.Principal.optimum_three` |
 | Three acceptors, any two form a quorum; total correlation; budget zero | 4 | `TopologyDepth.Synthesis.Zero.tri_optimum_four` |
 | Repaired seven-learner crossed-fuse topology; budget one | 4 | `TopologyDepth.Crossed.optimum_four` |
-| Fuse topology with `B+1` fuses, `B≥1` | `B+3` | Existing fuse lower bound and recovery upper bound |
+| Fuse topology with `B+1` fuses, `B≥1` | `B+3` | Fuse lower bound and recovery upper bound |
 | Fixed five-participant computation-clock family; budget one | 3 or 5, according to nonhalting or halting | `Finite.Three.realizable_iff`, `Machines.optimum_five_iff_halts` |
 
 The principal example's worst target has a designated deliverer outside the
@@ -354,14 +336,13 @@ The crossed-fuse lower bound uses the always-correlated learners with principal
 quorums `{f1,x,t}`, `{f2,y,t}` and `{x,y}`. Two conflicting targets, both delivered
 by `t`, cannot both have depth below four. A hiding-and-grafting argument keeps
 the necessary participants sequential in both histories and invokes cascade
-through `{x,y}`. The upper bound is one existing frozen recovery protocol
-chosen before every target. This closes the previously missing instance lower
-bound; it is independent of the static voting-order audits.
+through `{x,y}`. The upper bound is one frozen recovery protocol
+chosen before every target. This instance lower bound is independent of the static voting-order audits.
 [Crossed instance](../ModalDistribution/LowerBound/CrossedTopologyOptimum.lean)
 
 ## 8. An explicit optimum protocol on the star, with the requested contracts
 
-The new hub protocol uses the compulsory sequential participant's initial
+The hub protocol uses the compulsory sequential participant's initial
 proposal, echoes and slow deliveries as endorsements. A later free proposal is
 not an initial endorsement. Every later hub endorsement agrees with its earlier
 endorsements; a different participant can slow-deliver a value endorsed by the
@@ -408,27 +389,24 @@ network scheduler. [Executable rules and replay](../ModalDistribution/LowerBound
 
 ## 9. Reproduction and scope boundary
 
-From the project root, using the pinned Lean toolchain:
+From the project root:
 
 ```sh
 lake build
-lake build ModalDistribution.LowerBound.HistoryOptimalityMachines
-lake build ModalDistribution.LowerBound.HistoryOptimalityFast
-lake build ModalDistribution.LowerBound.HubFastExecutable
-lake build ModalDistribution.LowerBound.HubFastExposure
-lake build ModalDistribution.LowerBound.CrossedTopologyOptimum
-lake build ModalDistribution.LowerBound.PrincipalTopologyOptimum
+lake exe axiom-audit
 ```
 
-The full build includes the axiom audit and guarded executable examples. The
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms. The build also runs the guarded executable examples. The
 mathematical reductions and all stated protocol results are kernel checked;
 the final undecidability consequence uses the separately identified classical
 halting theorem.
 
-The full-domain obstruction described in this document is strengthened by
-[update 03](delivery-invariant-depth.md): the exact optimum is not computable, and no uniform effective optimal
-compiler exists, even for delivery-invariant correlation programs. The new exact values are three and four; its undecidable
-threshold is strict improvement below four, not improvement below the original
-budget-one HBB4CLocal bound of five. The exact optimum, optimal executable
-compiler, and binary-payload sufficiency for finite exposure truth tables
-remain unresolved here.
+The obstruction also holds for delivery-invariant correlation programs
+([delivery-invariant-depth.md](delivery-invariant-depth.md)): there the exact
+values are three and four, and the undecidable threshold is improvement below
+four rather than below the HBB4CLocal budget-one bound of five. For finite
+exposure tables the exact optimum and an optimal runnable protocol are
+computable ([changing-exposure-depth.md](changing-exposure-depth.md)); whether
+two payload values suffice for them is open.

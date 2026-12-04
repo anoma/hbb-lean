@@ -1,10 +1,11 @@
 # Frozen-row recovery for a good-case delivery one rank early
 
-This note describes the original uniform-budget construction and its proof.
-The [combined construction](combined-recovery.md) now removes the finite-value
-and uniform-budget restrictions and retains the original fast path. The six
-follow-up questions, including per-topology optimality and zero budget, are
-answered in [depth-gap.md](depth-gap.md#resolution-of-the-six-follow-up-questions).
+For every uniform budget `B ≥ 1`, frozen-row recovery delivers at depth `B + 3`, one rank
+earlier than HBB4's `B + 4`, on every quorum with two distinct members, and matches the fuse
+lower bound in the worst topology. This note gives the uniform-budget construction and its proof
+for finitely many values. The [combined construction](combined-recovery.md) extends it to
+per-learner budgets, arbitrary value types and the original fast path. The questions this
+construction raised are listed in [follow-up-questions.md](follow-up-questions.md).
 
 For every uniform budget `B ≥ 1`, put `r = B − 1`. Frozen-row recovery delivers from a quorum of
 rank-`r` votes when each signer has seen an echo quorum of the same learner and value. If that
@@ -217,7 +218,7 @@ are sequential in `H`, the model with history `H` and fixed `T,κ` satisfies
 `EnvOK,Coherent,DepthLE B`; and `κ` is invariant under appending a layer of null ticks. This is a
 label-independent version of `Local.Hiding.EnvStable`. It is a premise about the permitted
 topology/correlation interpretation, not extra communication. It can be weakened to histories
-permitted by this new protocol whenever that stability can be verified directly. In particular,
+permitted by this protocol whenever that stability can be verified directly. In particular,
 for an exposure-based correlation, the old HBB stability premise implies the
 action-independent one. `EnvironmentTransfer.ExposureBased` permits dependence on the observer
 and the set of participants sequential in a history. Retain every non-null event’s symbol and replace its argument list
@@ -232,8 +233,8 @@ particular recoding. Exposure dependence also gives tick invariance.
 [FrozenRecoveryEnvironment.lean](../ModalDistribution/LowerBound/FrozenRecoveryEnvironment.lean).
 
 The literal domain of all correlations where HBB4CLocal has hiding completion is larger.
-At threshold `N=B+4` the clock correlation inspects external delivery depth. The original local
-protocol has hiding completion and a witness of depth `B+4` for both values there. Every
+At threshold `N=B+4` the clock correlation inspects external delivery depth. HBB4CLocal has
+hiding completion and a witness of depth `B+4` for both values there. Every
 competitor satisfying hiding completion, standard coverage and `env → EnvOK` needs at least
 `B+4` in a quorum-only honest cone after a proposal. The checked theorems are
 `Local.MatchingClock.hiding_completion`, `fair_exact` and `lower_bound` in
@@ -262,7 +263,7 @@ sequentiality and live-observation conditions by `ThyLive` itself.
 
 ### Checked extension to a finite target set and arbitrary proposable values
 
-The extension is now kernel-checked. `FrozenRecovery.Pooled.Run.goodCaseProtocol`
+The extension is kernel-checked. `FrozenRecovery.Pooled.Run.goodCaseProtocol`
 in [PooledRecovery.lean](../ModalDistribution/LowerBound/PooledRecovery.lean)
 quantifies over arbitrary `V` and a finite learner list. The further combined
 `HeterogeneousRecovery.Pooled.Run.exists_protocol_of_deliveryInvariant` in

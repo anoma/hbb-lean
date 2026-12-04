@@ -1,5 +1,7 @@
 # Scope of early delivery: finite exposure-based correlation
 
+When correlation depends only on which participants are sequential, a protocol satisfying the literal abstract interface delivers at depth `B + 3` on every quorum with two distinct members, and its completions stay within the budget. Its fairness requires live participants to observe every event, including events of silent participants.
+
 The general exposure-based construction is kernel-checked in
 [`ExposureProtocol.lean`](../ModalDistribution/LowerBound/ExposureProtocol.lean)
 and [`ExposureWitness.lean`](../ModalDistribution/LowerBound/ExposureWitness.lean).

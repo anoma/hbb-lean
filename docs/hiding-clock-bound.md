@@ -8,8 +8,9 @@ is nonempty: a finite protocol with the original `ThyLive` communication
 guarantee and local progress rules has hiding completion and attains exact
 depth `N`.
 
-Taking `N=B+4` answers the stronger-topology question positively after adding
-the hiding closure proposed in the original Section 11.3. Taking larger `N`
+Taking `N=B+4` answers the stronger-topology question (whether some topology
+forces every correct protocol to deliver at depth at least `B+4`) positively
+once `HidingCompletion` is required. Taking larger `N`
 shows that this answer alone does not establish optimality of HBB4. The
 correlation function explicitly refers to delivery depth and the designated
 delivery atom. Its behavior under hidden extensions imposes the chosen

@@ -1,28 +1,30 @@
 # Results: infinite payloads and an exact quorum criterion
 
+When every learner uses one quorum system and correlation is constant and
+total, the exact optimum depth is 2, 3 or 4 by a simple quorum test, and
+finite and infinite payload types (such as `Nat`) give the same optimum. One
+runnable protocol attains it for every payload. Two checked obstructions show
+that restricting the joint learner/payload type, or demanding runnable rules
+for literally every infinite type, is not valid.
+
 ## What is settled
 
-Both requested gaps are closed for **constant total correlation and one quorum
-system used by every learner**. The result retains the original protected
-correctness objective, the original environment, hiding completion, `ThyLive`,
-all five fast guarantees, and the original slow-target `AfterProposal`
-condition. It includes finite payload types and effectively encoded infinite
-payload types such as `Nat`.
+All results retain the original protected correctness objective, the original
+environment, hiding completion, `ThyLive`, all five fast guarantees, and the
+original slow-target `AfterProposal` condition.
 
-The exact general changing-exposure compiler and a complexity classification
-for arbitrary finite exposure tables remain unresolved. The new result is
-the constant-total/shared-quorum subcase explicitly permitted in the question.
-Two additional negative results explain why neither arbitrary joint-sort
-restriction nor literally every infinite type is a valid deployment model.
-
-| Question | Result established here |
+| Question | Result |
 |---|---|
 | Finite/infinite optimum equality, constant total correlation and shared quorums | Proved. Every finite payload alphabet with at least two values gives the same optimum as `Nat`, subject to the stated protected-target premises. |
 | Optimal runnable protocol on that subclass | Constructed, with exact Boolean permission evaluators and an actual depth-three fast run in the same protocol. |
 | A usable depth criterion on that subclass | Complete classification into 2, 3 and 4, decidable in `O(b³ n)` bit operations for a normalized quorum basis of size `b ≤ 2^n`. |
 | Arbitrary joint learner/payload restriction | False: a checked family has optimum 2 before restriction and 3 afterwards. This changes learner constraints. |
 | Computably enumerable permitted histories for every infinite type | Impossible under free proposal: enumerating permitted histories enumerates all payloads. |
-| General stable changing exposure with effective countable payloads | Not settled by this update. No general hardness claim is made. |
+| General changing exposure with effective countable payloads | Open. No general hardness claim is made. |
+
+For finite exposure tables with finite values the optimum is computable and
+an optimal runnable protocol is constructed; see
+[changing-exposure-depth.md](changing-exposure-depth.md).
 
 ## 1. Exact depth
 
@@ -87,7 +89,7 @@ python3 tools/quorum_depth.py --self-test
 
 | Topology | Depth | Applicability |
 |---|---:|---|
-| Star | 2 | Hub branch of the new classification. |
+| Star | 2 | Hub branch of the classification. |
 | Principal quorum `{0,1}` on three participants | 3 | Every triple includes both 0 and 1; the extra participant excludes Pair. |
 | Any two of three | 4 | Some triple intersection is empty. |
 | Any three of four | 4 | Some triple intersection has exactly one member. |
@@ -187,8 +189,7 @@ For arbitrary stable exposure rules, an analogous finite admitted-profile
 table exists and gives an exact environment evaluator. Computing it from
 arbitrary infinite learner data is a separate requirement; the construction
 `FiniteEnvironmentCertificate.ofInstance` is explicitly noncomputable.
-This update does not claim that protected rows alone determine the full
-environment.
+No claim is made that protected rows alone determine the full environment.
 [General finite environment certificate](../ModalDistribution/LowerBound/FiniteEnvironmentCertificate.lean)
 
 ### Equality with finite payloads
@@ -298,14 +299,14 @@ exact optimum two.
 Restrict the joint type to `Fin(m+2)`. The exceptional learner disappears.
 The original environment of the restricted instance permits histories with
 participant 1 sequential and participant 0 nonsequential. Every retained
-learner now has principal quorum `{0,1}` on three participants, so its exact
+learner then has principal quorum `{0,1}` on three participants, so its exact
 optimum is three. Both instances satisfy the original stability premise and
 have a nonempty environment. The retained finite type can be arbitrarily
 large.
 
 This refutes a universal joint-sort restriction argument. It does not
 refute a payload-only cutoff preserving the learner universe and the exact
-environment, which is the distinct general question still open here.
+environment, which remains open for general changing exposure.
 [Checked exact 2-versus-3 family](../ModalDistribution/LowerBound/PayloadDomainRestrictionExact.lean)
 
 ### Literally arbitrary infinite types cannot be runnable
@@ -328,28 +329,24 @@ Run:
 
 ```sh
 lake build
-python3 scripts/check-update-10.py
+lake exe axiom-audit
 python3 tools/quorum_depth.py --self-test
 lake env lean --run scripts/rich-seed-nat-demo.lean 123456789012345678901234567890
 lake env lean --run scripts/constant-total-compiler-demo.lean 123456789012345678901234567890
 ```
 
-The full build passed with Lean 4.24.0-rc1: 599 build jobs. The source audit
-scanned 602 Lean files, found no proof holes or declared axioms, and checked
-all relative file links without finding a broken link. The axiom audit checks the
-main endpoints against `propext`, `Classical.choice` and `Quot.sound`.
-The Python classifier checks every nonempty pairwise-intersecting antichain
-basis on one through four participants: 95 systems. These finite checks
-supplement the general Lean proofs.
+`lake exe axiom-audit` checks that every declaration in the library depends
+only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry`
+and custom axioms. The Python classifier checks every nonempty
+pairwise-intersecting antichain basis on one through four participants: 95
+systems. These finite checks supplement the general Lean proofs.
 
-The remaining mathematical scope is explicit: general changing exposure,
-constant non-total correlation, and distinct learner quorum systems are not
-covered by the new exact classifier or infinite optimal compiler. The
-general finite cutoff is not promoted to an infinite theorem, and no
-NP-hardness, PSPACE-hardness or non-elementary lower bound is asserted.
+The following remain open: an exact classifier and infinite-payload optimal
+compiler for general changing exposure, constant non-total correlation, and
+distinct learner quorum systems; a learner-preserving payload-only cutoff for
+infinite payloads; and whether two payload values suffice for exposure tables.
+No NP-hardness, PSPACE-hardness or non-elementary lower bound is asserted.
 
-[Source and link audit](verification-source-update-10.json)
-· [Full build log](verification-run-update-10.txt)
-· [Classifier checks](verification-quorum-classifier.json)
+[Classifier checks](verification-quorum-classifier.json)
 · [Compiler demo output](verification-compiler-demo.txt)
 · [Independent review](constant-depth-review.md)

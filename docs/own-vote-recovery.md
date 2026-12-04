@@ -1,5 +1,10 @@
 # A fuse protocol with local voting permission and one recovery rank
 
+On every finite fuse topology with `D ≥ 2` and budget `B = D-1`, a protocol
+using only the original `ThyLive` communication delivers on its main quorum at
+depth `B+3`, one less than HBB4's `B+4`. It satisfies Agreement, both
+termination properties, and ordinary and hiding completion.
+
 The full protocol, ordinary and hiding completion, Agreement, both termination
 properties, and exact-depth witnesses are kernel-checked in
 [`OwnVoteRecovery.lean`](../ModalDistribution/LowerBound/OwnVoteRecovery.lean)
@@ -482,7 +487,7 @@ and its old predecessors all belong to `Vis`. The topology and correlation
 function remain fixed. This proves `HidingCompletion`; taking every old
 world visible proves ordinary `fair_completion`.
 
-The other abstract protocol fields now follow directly. `fair_sequential`
+The other abstract protocol fields follow directly. `fair_sequential`
 is `LiveSeq`. `fair_observes` is the event-body instance of `ThyLive`.
 Every execution rule is local to an exact world and its strict past, giving
 `local_closure`. Proposals are unrestricted and have a distinct constructor,
@@ -521,6 +526,7 @@ This answers the finite-fuse faster-protocol question affirmatively for the
 explicit local fairness definition in Section 1.2. It also establishes
 hiding completion for that definition. The existing original HBB4C rules
 are unchanged; their false positive-budget completion assertion is not
-used. The construction is separate from the earlier full-observation
-protocol and from the hub-follows candidate whose all-observed-`UoO`
-guards were refuted by a finite certificate.
+used. The construction differs from the full-observation protocol of
+[early-delivery-scope.md](early-delivery-scope.md), and from the hub-follows
+candidate, whose all-observed-`UoO` guards are refuted by a finite
+certificate checked by `scripts/check-hub-follows.py`.

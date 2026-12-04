@@ -1,6 +1,6 @@
 # Questions on the best delivery depth of each topology
 
-These questions are answered in [`effective-topology-depth.md`](effective-topology-depth.md). For correlation rules that may depend on the history, no computable formula, effective optimal protocol or decidable speed-up test exists. Correlation rules that depend only on exposure remain open.
+These questions are answered in [`effective-topology-depth.md`](effective-topology-depth.md). For correlation rules that may depend on the history, no computable formula, effective optimal protocol or decidable speed-up test exists. For correlation given by a finite exposure table the optimum is computable; see [`changing-exposure-depth.md`](changing-exposure-depth.md) and [`depth-gap.md`, Section 1.4](depth-gap.md#14-finite-exposure-tables-exact-computation).
 
 The current results give a protocol that reaches `B + 3` on every topology whose correlation ignores deliveries. That is the worst case within that group, since the fuse topologies need `B + 3`, but it is not the best depth on each topology. They also prove that a best protocol exists for each single topology, but only by a test over all finite runs, so it cannot be run and its depth cannot be read off. The next step is a formula for the best depth of a given topology, and one explicit protocol that reaches that depth on every topology. With both, the answer reads "this protocol is optimal on every topology, and its latency is this formula."
 

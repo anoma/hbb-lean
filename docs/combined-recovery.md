@@ -1,5 +1,7 @@
 # One protocol for individual budgets, unrestricted proposal values and genuine fast delivery
 
+One protocol, fixed in advance, gives every protected learner `a` a quorum-only slow delivery at depth `max(1,B(a))+3` for every proposal value and every quorum with two distinct members, while keeping the original fast-delivery path and its guarantees.
+
 Fix a finite nonempty participant type `P`, a value type `V`, a finite list of protected learners with membership set `Λ ⊆ V`, a quorum system `T`, a correlation function `κ`, and a budget `B : V → Nat`. The theorem chooses **one protocol** before choosing a learner, proposal value, quorum or delivery author. The budget function may be unbounded outside `Λ`. [Main theorem](../ModalDistribution/LowerBound/HeterogeneousPooledRecovery.lean)
 
 For every `a ∈ Λ`, `v ∈ V`, quorum `Q` of `a`, and distinct `p,q ∈ Q`, a fair execution has precisely `Q` live, exactly one proposal tuple carrying `v`, and an external `DeliverSlow(a,v)` tuple authored by `q`. Its honest causal cone uses only `Q` and satisfies `AfterProposal`. Its depth is **`max(1,B(a))+3`**.
@@ -20,11 +22,13 @@ Slow agreement applies to every actual pair of slow deliveries whose learners ar
 
 With at least two distinct participants, the full participant set is a quorum by upward closure. Choose it in the slow witness. Every participant is live, so fast happy termination produces genuine fast deliveries in that execution, alongside the measured slow event. [Checked corollary](../ModalDistribution/LowerBound/HeterogeneousPooledAllLive.lean)
 
-Run the main theorem and this corollary through Lean from the repository root.
+Check the main theorem and this corollary from the repository root:
 
 ```sh
 lake build ModalDistribution.LowerBound.HeterogeneousPooledAllLive
 ```
+
+To check the whole library, run `lake build`, then `lake exe axiom-audit`; the audit checks that every declaration depends only on `propext`, `Classical.choice` and `Quot.sound`, which catches `sorry` and custom axioms.
 
 ## Two learners with different budgets and natural-number inputs
 
