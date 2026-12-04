@@ -82,6 +82,11 @@ import ModalDistribution.LowerBound.ProtectedZeroBudgetOptimum
 import ModalDistribution.LowerBound.OrdinaryCompletionProfiles
 import ModalDistribution.LowerBound.FiniteFrontierExecutable
 import ModalDistribution.LowerBound.SeedPairLocality
+import ModalDistribution.LowerBound.ChangingExposureOriginalScore
+import ModalDistribution.LowerBound.ChangingExposureSearchSize
+import ModalDistribution.LowerBound.ChangingExposureOptimumExecutable
+import ModalDistribution.LowerBound.GuardedLearnerRecoveryExecutable
+import ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize
 
 /-!
 # Axiom audit
@@ -1366,3 +1371,47 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.SeedPairLocality.pairs_of_extension' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.SeedPairLocality.pairs_of_extension
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimumComplete.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimumComplete.complete
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.select_iff_realizableOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.select_iff_realizableOn
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.synthesize_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.synthesize_optimum
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.synthesize_optimal_protocol' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.synthesize_optimal_protocol
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.known_depth' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.known_depth
+
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.protocol_hiding' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.protocol_hiding
+
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.protocol_fastGuarantees' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.protocol_fastGuarantees
+
+/-- info: 'ModalDistribution.LowerBound.GuardedLearnerFast.Completion.terminal' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.GuardedLearnerFast.Completion.terminal
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.rulesCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.rulesCheck_spec
+
+/-- info: 'ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.ChangingExposureOptimum.Fast.perform_spec
+
+/-- info: 'ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize.reps_outer_length' depends on axioms: [propext, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.FiniteContinuationRepresentativeSize.reps_outer_length

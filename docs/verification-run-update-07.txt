@@ -1,0 +1,5 @@
+Command: lake build ModalDistribution
+
+✔ [470/472] Built ModalDistribution.AxiomAudit (15s)
+✔ [471/472] Built ModalDistribution (490ms)
+Build completed successfully (472 jobs).

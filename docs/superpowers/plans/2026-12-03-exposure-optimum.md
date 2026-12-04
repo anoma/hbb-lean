@@ -82,3 +82,15 @@ See [the new result](../../static-exposure-depth.md).
 - Checked a two-participant example satisfying the original stability/environment assumptions that passes the scoped check and fails the all-row check.
 - Added cut-transfer finite summaries and pair-locality of seed completion tests as supporting results.
 - Still open: exact general changing-protected-row synthesis and exposure-only binary/infinite-payload sufficiency.
+
+
+## Update 07: changing exposure rows
+
+- Checked exact finite continuation records and arbitrary finite extension simulation.
+- Checked representative exploration and finite greatest-fixed-point guard.
+- Checked original-protocol necessity and full finite normalization completeness.
+- Checked guarded ranked recovery, ordinary and hiding completion, all target attainment.
+- Checked combined public fast rules and all five original fast contracts.
+- Checked finite optimizer, matching universal lower bound and original-score equality.
+- Checked actual output execution/action evaluators and representative raw-size bounds. Full root build succeeded: 472 jobs, no warnings; source/link/archive audits accompany the release.
+- Open: exposure-only binary/infinite-value sufficiency; general one-proposal fast depth three.

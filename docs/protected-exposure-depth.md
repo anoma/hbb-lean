@@ -1,5 +1,12 @@
 # Exact synthesis when protected exposure rows are fixed
 
+**Current result: update 07.** The exact optimizer now covers every finite
+exposure table and finite value type, with changing rows, individual budgets,
+original correctness/hiding/network guarantees and all fast contracts.
+Exposure-only binary/infinite-value sufficiency remains open. The earlier
+status statements below are historical.
+[Current formula, compiler and scope](changing-exposure-depth.md)
+
 Update 06. Archive:
 `hbb-lean-impossibility-2026-12-03-update-06-protected-exposure.zip`.
 
