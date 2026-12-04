@@ -76,6 +76,7 @@ import ModalDistribution.LowerBound.InvariantHistoryMachines
 import ModalDistribution.LowerBound.PayloadPairUpper
 import ModalDistribution.LowerBound.PayloadValueComputable
 import ModalDistribution.LowerBound.ValueRelabelObstruction
+import ModalDistribution.LowerBound.StaticExposureExecution
 
 /-!
 # Axiom audit
@@ -1260,3 +1261,47 @@ depends on axioms: [propext, Classical.choice, Quot.sound] -/
 /-- info: 'ModalDistribution.LowerBound.SeedOptimumSearch.Fast.compiled_fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
 #guard_msgs (whitespace := lax) in
 #print axioms ModalDistribution.LowerBound.SeedOptimumSearch.Fast.compiled_fast_three
+
+/-- info: 'ModalDistribution.LowerBound.StaticExposureSynthesis.checked_rows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.StaticExposureSynthesis.checked_rows
+
+/-- info: 'ModalDistribution.LowerBound.StaticExposureSynthesis.zero_budget' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.StaticExposureSynthesis.zero_budget
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassFixedRowsCheck.check_iff_fixedRows' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassFixedRowsCheck.check_iff_fixedRows
+
+/-- info: 'ModalDistribution.LowerBound.SeedClass.environment_eq_zero' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClass.environment_eq_zero
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassOptimum.complete' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassOptimum.complete
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassOptimum.select_iff_realizableOn' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassOptimum.select_iff_realizableOn
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassOptimum.synthesize_optimum' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassOptimum.synthesize_optimum
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassOptimumSearch.Fast.compiled' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassOptimumSearch.Fast.compiled
+
+/-- info: 'ModalDistribution.LowerBound.SeedClassOptimumSearch.Fast.compiled_fast_three' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClassOptimumSearch.Fast.compiled_fast_three
+
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Executable.parametersCheck_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClass.Executable.parametersCheck_spec
+
+/-- info: 'ModalDistribution.LowerBound.SeedClass.Fast.Executable.perform_spec' depends on axioms: [propext, Classical.choice, Quot.sound] -/
+#guard_msgs (whitespace := lax) in
+#print axioms ModalDistribution.LowerBound.SeedClass.Fast.Executable.perform_spec

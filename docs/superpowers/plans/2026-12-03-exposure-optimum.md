@@ -62,3 +62,14 @@ exposure-only binary sufficiency and extension of the optimum compiler to
 infinitely many values remain open. The new zero-budget row theorem reduces
 admitted correlations to a fixed partial equivalence relation; the
 class-specific compiler and its completeness proof are the next work.
+
+
+## Update 05 checkpoint
+
+The fixed-admitted-row optimizer is complete and integrated. The finite
+scope check, exact cap decision, successful bound-four search, actual compiled
+fast protocol, and specified-author fast-depth-three witness are kernel checked.
+The entire original correlation program and budget environment are retained.
+All-zero budgets pass the check. Remaining research: changing admitted rows,
+exposure-only binary sufficiency, and an exact infinite-payload optimizer.
+See [the new result](../../static-exposure-depth.md).

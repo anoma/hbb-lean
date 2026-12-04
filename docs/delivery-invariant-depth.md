@@ -1,5 +1,10 @@
 # Computing depth when correlation ignores delivery labels
 
+**Update 05:** finite exposure tables with fixed admitted rows now have an
+exact executable optimizer and fast compiler; every zero-budget instance is
+included. This does not change the negative program-class results below.
+[Static exposure synthesis](static-exposure-depth.md)
+
 Update 03, 2026-12-03. The questions are stated in
 [`exposure-depth-questions.md`](exposure-depth-questions.md).
 

@@ -1,5 +1,11 @@
 # Computing optimum depth for finite exposure instances
 
+**Update 05 extends this result to every exposure table with fixed admitted
+rows, including all zero-budget instances, non-total correlations and empty
+rows.** The remainder of this page records the constant-total construction
+and finite syntax machinery established in update 04.
+[Current extension and exact scope](static-exposure-depth.md)
+
 Update 04. The questions are stated in
 [`exposure-depth-questions.md`](exposure-depth-questions.md).
 
@@ -315,7 +321,8 @@ history. When every budget is zero, this gives one fixed symmetric, transitive
 relation on all admitted histories and their hereditary subhistories. It may
 have empty rows. The theorem does not identify the original environment with
 the potentially larger environment obtained by globally replacing the rule
-with that relation, and it does not yet supply the class-specific optimizer.
+with that relation. Update 05 supplies the class-specific optimizer while
+retaining the original rule and environment.
 [Zero-budget row theorem](../ModalDistribution/LowerBound/ZeroBudgetExposureRows.lean)
 
 ## Reproduction
