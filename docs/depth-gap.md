@@ -50,7 +50,9 @@ alone (Section 11.1). With budget `B ≥ MaxDepth(L)` it delivers at depth
 |---|---|---|---|
 | No correlation row changes (`MaxDepth(L) = 0`): three acceptors, any two a quorum, all learners always correlated | `4`, for two values | `4` | **Optimal.** Outcome 1 holds here. `Local.ThreeAcceptors.lower_bound`, `exact`, `tight` |
 | Fuse topologies, budget `B ≥ 1` | `B + 3` | `B + 4` | **Not optimal.** The own-vote recovery protocol delivers at `B + 3` with the same guarantees and network. `Local.fuse_gap` |
-| Every other setting in which rows can change | unknown | `B + 4` | **Open.** The generalisation of own-vote recovery by voting orders fails on `T_X` (Section 11.6, SAT checker, not kernel-checked) |
+| One quorum per learner, one common row that changes at most `B ≥ 1` times, any number of exposures that change no row (the assumptions `BRK.EnvK`) | `B + 3` on the fuse topologies; not known to be forced elsewhere | `B + 4` | **A faster protocol for the whole class, kernel-checked.** The rules name no hub and no fuse: `B` direct rounds, `B + 1` recovery rounds. They are a `Protocol`, correct, with hiding completion (`BRK.brkProtocol_correctOn`, `brkProtocol_hidingCompletion`). On the fuse topology with `B + 1` fuses they deliver at depth `B + 3`, which no correct protocol beats (`BRK.Fuse.finite_optimal`). Section 11.17. One row change is the case `B = 1` (`BRF`, Section 11.15; `BRK.EnvK.of_envF`); the simpler BR rules do the same when at most one participant is ever exposed (`BR.EnvC`, Section 11.14) |
+| Several quorums per learner, for learners that stay in the common row; a least quorum for a learner that can leave it; the common row changes at most once (the assumptions `BRM.EnvM`) | `4` on the threshold topology `TH1`; not known to be forced | `5` | **A faster protocol for the class, kernel-checked.** The same idea, with recovery votes that are in order for a quorum. A `Protocol`, correct, with hiding completion (`BRM.brmProtocol_correctOn`, `brmProtocol_hidingCompletion`). On `TH1` (a learner with any three of four acceptors, and a row change) the assumptions are exactly the standard ones and a delivery has depth `4` (`BRM.Threshold.summary`). Section 11.18 |
+| Every other setting in which rows can change | unknown | `B + 4` | **Open.** A learner with several quorums that leaves the common row: the rules above violate Cascade Termination there (bounded check, 14 events; Section 11.18), and no replacement is known. More than one common row. Several quorums together with more than one row change. Voting orders fail on `T_X`; no lower bound on `T_X` (Sections 11.6, 11.7) |
 
 Three qualifications. The bound at `MaxDepth(L) = 0` is about two values: a
 protocol may favour one value and deliver it at depth `3`. The own-vote recovery
@@ -70,22 +72,152 @@ not combine: each exposure buys the adversary one round, and hiding buys one
 more round only against one-round deliveries (Section 11.1, "Optimality of the
 depth", with two failed attempts at an adversarial topology).
 
-*Where the work stands* (Section 11.6). The own-vote recovery protocol was
-generalised in the obvious way: early delivery, the own-vote side condition, and
-a voting order inside each quorum in place of "the hub follows the fuse". That
-generalisation works, in bounded checks, on a topology that is not a fuse
-topology (`T_A`). It fails on another (`T_X`, "crossed fuses", five learners and
-six participants, one exposure): for every voting order there is an explicit
-violating execution of Liveness 2, while HBB4CLocal has none in the same checks.
-This is a statement about one family of protocols in the model of a SAT checker,
-not a lower bound and not kernel-checked. It leaves both outcomes open and makes
-them concrete:
+*Where the work stands* (Sections 11.6 to 11.9). Four things have been tried
+since the question was put this way. The fourth is, at budget one, a
+kernel-checked protocol (item 7).
 
-* outcome 1 would now be a proof that no protocol at all delivers at depth `4`
-  on `T_X`, which is the first candidate we have for the adversarial topology;
-* outcome 2 would now be a protocol that reaches depth `B + 3` on `T_X` by some
-  means other than a voting order. Section 11.6 records one idea and why its
-  first form is unsafe.
+1. *Generalising own-vote recovery by voting orders* (Section 11.6). Early
+   delivery, the own-vote side condition, and a voting order inside each quorum
+   in place of "the hub follows the fuse". It works, in bounded checks, on a
+   topology that is not a fuse topology (`T_A`). It fails on another (`T_X`,
+   "crossed fuses", five learners, six participants, one exposure): for every
+   voting order the checker has an explicit execution that violates Liveness 2.
+2. *A lower bound on `T_X`* (Section 11.7). Not obtained. The splice of
+   `OneRound.lean` cannot be applied to two depth-`4` deliveries on `T_X` (hand
+   argument): with two rounds, a live quorum that could confuse two fast
+   deliveries sees the exposure that separates them.
+3. *A fast path that needs no voting order, with firm promises* (Section 11.8,
+   the EA rules). Safe and fast in the checker, but not live: a 25-event
+   execution on `T_X` violates Liveness 2, by a race between two participants
+   that commit to different values after the row has changed.
+4. *The same fast path with a ballot-style recovery* (Section 11.9, the BR
+   rules). Each participant has one current promise, and the causal order of its
+   promises serves as the ballot. A decisive vote is tied to the promises it was
+   cast on and dies when a member of its quorum promises again. A participant
+   promises the one value that still has a decisive vote that is not dead.
+   Nobody is told in what order to act. There are hand arguments for Agreement
+   and for both liveness properties, for budget one with at most one exposed
+   participant and one quorum per learner. The checker finds no violation on
+   `T_X`, `T_A` or the two-fuse topology within its bounds (14, 18 and 19
+   events), nor in any continuation up to 20 to 26 events of nine prefixes
+   chosen to be dangerous, among them the race that defeats EA. In every fair
+   run with one proposal the delivery has depth `4`.
+
+5. *Two tests of whether that idea reaches further* (Section 11.10). Budget two
+   on the three-fuse topology, where the kernel-checked bound is depth `5`: the
+   rules as stated fail, as they must, and so does every variant with one direct
+   round; with two direct rounds on the fast path (depth `5 = B + 3`) the checker
+   finds no violation. And a participant that can be exposed without changing
+   any row: the rules as stated fail; with two changes that leave the fast path
+   at depth `4` the checker finds no violation. In both cases the failure and
+   the repair have the same shape: a participant that has not yet been exposed
+   says one thing in view and does another on a hidden branch, and a round in
+   which every member's commitment enters the past of the votes that count
+   makes that impossible without the branch showing.
+
+6. *Learners with several quorums* (Section 11.11). The checker and the rules
+   were extended to them, and two threshold systems were run: any three of four
+   acceptors, one of which may be exposed, alone and together with a
+   row-changing fuse. No violation, up to 27 events in the first and up to 15
+   events, or 26 to 30 from prefixes, in the second, for the rules as stated and
+   for the modified ones. With the fuse the fast path has depth `4` where
+   HBB4CLocal needs `5`.
+
+7. *Lean proofs for budget one* (Sections 11.12 to 11.14). The rules of BR for
+   budget one, one quorum per learner, are stated in Lean on a history, and the
+   following are **kernel-checked**: Agreement (`BR.agreement`); both liveness
+   properties for histories that are fair and meet the obligations, the
+   obligations being asked at a participant's last tuple (`BR.livenessOne`,
+   `BR.livenessTwo`); the existence of such histories above every history that
+   follows the rules, with a prescribed set of live participants and a
+   prescribed visible part of the past (`BR.completion`); and, built on these,
+   **a `Protocol` of the framework** (`BR.brProtocol`) that is correct and has
+   hiding completion, for any quorums, common row and topology that meet the
+   assumptions. On the fuse topology with two fuses its environment assumptions
+   follow from the standard ones, so the lower bound applies to it, and it has a
+   fair execution with a delivery of depth `4`: **the bound is attained**
+   (`BR.Fuse.finite_optimal`). HBB4CLocal needs `5` there.
+
+8. *Lean proofs for exposures that change no row* (Section 11.15). The modified
+   rules that passed the second test of item 5 (two recovery rounds, and a
+   direct vote that dies on a certificate) are in Lean, with **everything of
+   item 7 kernel-checked for them**: Agreement, both liveness properties, fair
+   completion with a hidden part, the `Protocol`, its correctness and hiding
+   completion (`BRF.agreement`, `BRF.livenessOne`, `BRF.livenessTwo`,
+   `BRF.completion`, `BRF.brfProtocol_correct`). The assumption "at most one
+   participant is ever exposed" is gone. What remains of budget one is that the
+   common row changes at most once: every view has the row of the end or the
+   largest row. Any number of participants may be exposed without changing it,
+   inside quorums or outside. The fast path is unchanged, and on two fuses the
+   bound `4` is attained again, now with a participant outside the quorums that
+   may equivocate (`BRF.Fuse.finite_optimal`).
+   What is not in Lean: several quorums per learner, and more than one row
+   change.
+
+9. *Two row changes again* (Section 11.16). Budget two was run together with a
+   free exposure, and the argument of item 8 was redone by hand for `B` row
+   changes. It goes through with `B` direct rounds and `B + 1` recovery rounds,
+   so with a fast path of depth `B + 3`; for `B = 1` these are the rules of
+   item 8. The checker agrees as far as it reaches: on three fuses with a free
+   participant, one direct round breaks at 16 events and two do not up to 17.
+   It cannot tell how many recovery rounds are needed. None of this is
+   kernel-checked.
+
+10. *Lean proofs for `B` row changes* (Section 11.17). The argument of item 9
+   is kernel-checked, and with it **everything of items 7 and 8 for every
+   `B ≥ 1`**: Agreement, both liveness properties, fair completion with a
+   hidden part, the `Protocol`, its correctness and hiding completion
+   (`BRK.agreement`, `BRK.livenessOne`, `BRK.livenessTwo`, `BRK.completion`,
+   `BRK.brkProtocol_correct`). On the fuse topology with `B + 1` fuses the
+   environment assumptions follow from the standard ones, the lower bound
+   applies, and a delivery of depth `B + 3` exists: **the bound is attained for
+   every `B`** (`BRK.Fuse.finite_optimal`), by rules that name no hub and no
+   fuse.
+   What is not in Lean: several quorums per learner, and more than one common
+   row.
+
+11. *Several quorums per learner* (Section 11.18). For one row change the
+   argument was redone by hand for learners with any number of quorums, checked
+   again with the bounded checker, and then **kernel-checked**: Agreement, both
+   liveness properties, fair completion, the `Protocol`, its correctness and
+   hiding completion (`BRM.agreement`, `BRM.livenessTwo`, `BRM.completion`,
+   `BRM.brmProtocol_correct`). The instance is the threshold topology `TH1`:
+   the assumptions of the rules are exactly the standard ones there, and a fair
+   execution delivers at depth `4` (`BRM.Threshold.summary`).
+   **There is one restriction, and the checker shows it is needed**: a learner
+   that can leave the common row must have a least quorum. On a topology where
+   a learner with three of four acceptors leaves the row, the rules violate
+   Cascade Termination within 14 events, and HBB4CLocal shows no violation up
+   to 15. Outside the row a learner has no recovery path of its own; this is
+   the first appearance of the problem of more than one row.
+12. *The rank and `MaxDepth`* (Section 11.19). Kernel-checked. The rank of item
+   10 is not a parameter: its conditions hold for some rank exactly when the
+   common row changes at most `B` times along chains of views that expose no
+   more than the history (`BRK.EnvK.steps_bound`, `BRK.EnvK.of_steps`). The
+   assumptions of the rules imply the depth assumption of HBB4 with budget `B`
+   (`BRK.depthLE_of_envK`, `BRM.depthLE_of_envM`). The converse does not hold
+   execution by execution: the rules bound the changes along all such views,
+   HBB4 along those that occur. On `TH1` the depth of the framework is exactly
+   one (`BRM.Threshold.depthLE_one`, `not_depthLE_zero`).
+
+Apart from items 7, 8, 10, 11 and 12 none of this is kernel-checked, and the tests are bounded
+checks on small topologies with hand analysis behind them, not proofs. The
+reading they support: outcome 2, with optimal depth `B + 3` whenever rows can change, where
+`B` counts row changes only, reached by a fast path of `B` direct rounds after
+the echo and a ballot-style recovery. Item 10 proves that reading for every
+`B ≥ 1` with one quorum per learner and one common row, and item 11 for
+`B = 1` with several quorums for the learners that stay. What is missing:
+
+* a learner with several quorums that leaves the row, and with it correlation
+  relations with more than one common row. Here the rules as they stand fail
+  (item 11), so this is a question about the protocol, not only about proofs;
+* several quorums together with more than one row change (the two
+  developments, items 10 and 11, are separate);
+* environments in which the row changes more often along views that do not
+  occur than along those that do (item 12);
+* a lower bound off the fuse family (on `T_X` and on `TH1` depth `4` is attained
+  but not known to be forced);
+* whether `B + 1` recovery rounds are needed, which does not affect the latency.
 
 ## 0. About this document
 
@@ -2183,36 +2315,1496 @@ follows only one of the fuses. And a topology on which exposing one participant
 makes the exposure of another legal needs `--budget k --strict`, or the checker
 is more generous to the adversary than the Lean environment rule.
 
-**Two ways on from here.**
+**Two ways on from here,** both since followed up.
 
 *Towards outcome 1: a lower bound on `T_X`.* The executions the checker finds
 use steps that only this family of rules allows (the copied votes of step 3), so
-they are not yet an argument about every protocol. A proof would have to show
-that any protocol which delivers at depth `4` in runs with one proposal can be
-driven to a state in which a live quorum cannot tell which of two learners
-correlated with it has delivered. The shape to aim for (hand analysis): a live
-quorum `Q_b`, two learners `a` and `a'` correlated with `b`, one live member of
-`Q_b` committed to each, and `Q_a ∩ Q_a'` outside `Q_b`, so that the participant
-who decides between them is hidden. On `T_X` such triples are `(c, a1; cc1)`
-with `x` hidden and `(c, a2; cc2)` with `y` hidden. Fuse topologies have such
-triples too, so the proof must also use that a fuse outside the live quorum is
-still available to the adversary. Nothing of this is proved.
+they are not an argument about every protocol. A proof would have to show that
+any protocol which delivers at depth `4` in runs with one proposal can be driven
+to a state in which a live quorum cannot tell which of two learners correlated
+with it has delivered: a live quorum `Q_b`, learners `a` and `a'` correlated
+with `b`, one live member of `Q_b` committed to each, and `Q_a ∩ Q_a'` outside
+`Q_b`, so that the participant who decides between them is hidden. Section 11.7
+looks for such a state and does not find one.
 
-*Towards outcome 2: a fast path that needs no order.* One idea, hand analysis
-only and not run through the checker: keep HBB4CLocal with budget `B` as the
-slow path, and add delivery from a rank-`0` certificate (for `B = 1`) only when
-every vote in it rests on an echo quorum of the same learner, not on a copied
-vote. In a run with one proposal every certificate is of that kind, so the depth
-is `4`. Two such certificates for learners correlated at the end cannot carry
-different values, since the quorums share a participant that echoed once. And
-live participants holding such votes for different values together see the
-exposure that separates the two learners. So a live quorum is never left unable
-to tell which of two hidden fast deliveries happened. What remains is exactly
-step 3: copied votes that outlive the learner they started in. The obvious repair,
-to let a participant disregard its own copied vote once its source has left the
-row, is unsafe as it stands: combined with outranking it admits two deliveries
-of different values with one exposure. Whether a restricted form is safe, and
-what the analogue is for `B ≥ 2`, is open.
+*Towards outcome 2: a fast path that needs no order.* Keep a slow path, and add
+delivery at depth `4` only from votes that rest on an echo quorum of the same
+learner, not on a copied vote. Two such certificates for learners correlated at
+the end cannot carry different values, and live participants holding such votes
+for different values together see the exposure that separates the two learners.
+What remains is exactly step 3: copied votes that outlive the learner they
+started in. Section 11.8 works this out as a concrete rule set and tests it.
+
+### 11.7 A lower bound on `T_X`: the attempt
+
+*Status: no lower bound was obtained. Everything here is hand analysis.*
+
+**The tool.** The only technique in this development for a bound that does not
+come from an exposure is the splice of `OneRound.lean` (Section 11.3): put the
+cone of a delivery of `v₀` together with part of the cone of a delivery of
+`v₁`; complete with a chosen live set while hiding the rest (hiding
+completion); Liveness 2 makes the live participants deliver `v₀` without having
+seen the hidden events; forget the hidden events, which local closure allows
+because no remaining tuple has them in its past; add the rest of the second
+cone. If both learners are still correlated, Agreement fails. On three
+acceptors this works against one-round deliveries because the acknowledgement of
+the deciding acceptor can be hidden and then replaced.
+
+**Why it cannot be applied to two depth-`4` deliveries on `T_X`.** Take the
+natural depth-`4` cone for `(l, u)`: every member of `Q_l` acknowledges `u`
+having seen only the proposal, every member then acts having seen all those
+acknowledgements, and the delivery sees those actions.
+
+1. A participant that is never exposed acknowledges once. So cones for
+   different values at learners `a` and `a'` need every member of `Q_a ∩ Q_a'`
+   exposed. On `T_X` that leaves `{a, a'} = {a1, cc1}` or `{a2, cc2}`, the fuse
+   as the common member, and one of the two learners leaves the row.
+2. The second-round tuple of a member of `Q_a` has the fuse's acknowledgement
+   of `u` in its past, and likewise for `a'` and `u'`. A live quorum that
+   contains a second-round voter of each cone therefore sees the exposure. So a
+   live quorum is never unable to tell which of two fast deliveries happened:
+   only one of them is in its row.
+3. The splice would add, at the end, the second-round tuple of the live
+   participant common to the second cone and the live quorum. That tuple is not
+   comparable with the tuples the participant produced in the completion, so
+   the participant would be exposed; where the environment of `T_X` allows that
+   at all, it removes one of the two learners from the row.
+
+Point 2 does not depend on `T_X`: two echo quorums for different values, for
+learners correlated in a view that contains both, cannot exist.
+
+**What is left, and what was tried.** A proof would have to use deliveries that
+are not depth-`4` cones: those that Liveness 2 forces on the slow path in other
+worlds. For example, with `f2` showing only `v`: `cc2` delivers `v` fast and
+hidden, `a1 = {f1, x, t}` is live with `t` having acknowledged `w`, and
+Liveness 2 forces `f1`, `x`, `t` to deliver `(a1, v)` among themselves. Forget
+the hidden part. One would now like to add a fast delivery of `(a2, w)`, which
+needs `t`'s second-round tuple for `a2`. That tuple can only come before `t`'s
+part in the forced delivery, and then the live quorum of the forcing world saw
+`f2`'s other acknowledgement, and nothing was forced. The other chains tried
+end the same way.
+
+The general obstacle: a protocol can make its decisive steps exclusive (no
+participant takes decisive steps for two values for learners correlated in its
+view). Agreement is then immune to splicing, and the adversary can only attack
+Liveness 2, for which it needs a live quorum that must deliver and cannot know
+what. In every case examined, the quorum's joint view does determine the value:
+if a value was really delivered, the member the quorum shares with that learner
+holds a decisive vote for it, and for each rival vote that was never completed
+the evidence that it never will be (a member of its learner that has promised
+the other value) is in the past of one of the two votes.
+
+**Reading.** This is evidence against a lower bound on `T_X`, not a proof that
+there is none. What Section 11.6 found is a limit of voting orders. What
+Section 11.8 finds is that the remaining difficulty is not an ambiguity in what
+a live quorum can eventually know, but the timing of its commitments.
+
+### 11.8 A fast path that needs no voting order: the EA rules
+
+*Status: a candidate that is safe and fast in the checker and not live. Checker
+results are from `tools/fuse_check/ea.py`; the 25-event execution is checked by
+`ea_exec.py`. Budget one, two values. Nothing here is kernel-checked.*
+
+**The rules** ("echo-anchored"). Votes for a learner `l` are cast by members of
+`Q_l` only.
+
+* `D(l, x)`, direct: the voter sees an echo quorum of `l` for `x`.
+* `S(l, x)`, a promise: the voter sees a decisive vote (`D` or `T`) for `x` for
+  a learner correlated with `l`, cast by a participant that is not exposed in
+  its view, and not void.
+* `T(l, x)`, decisive: the voter sees current promises or direct votes for
+  `(l, x)` from all of `Q_l`.
+* `l` delivers `x` from a quorum of `D(l, x)` (depth `4`), or from a quorum of
+  `T(l, x)` cast in the same epoch.
+
+A view is in *epoch 1* when it shows an exposure. A promise cast in epoch 0 is
+void in epoch 1, and so is a `T` vote cast in epoch 0 once some other member of
+its learner has acted in epoch 1 without having cast it. A `T` vote cast in
+epoch 1 is void once another member of its learner has promised the other value
+in epoch 1. In epoch 1 a participant promises for `l` only after every other
+member of `Q_l` has acted in epoch 1, so that it sees what they did before, and
+nobody promises or casts `T` for a learner whose quorum contains the exposed
+participant. The side conditions: `D(l, x)`
+needs no own vote of any kind for the other value in the row of `l`; `S` and
+`T` need no own decisive vote for the other value that is not void, and no own
+promise for it that is not void. A `D` vote for `(l', x')` is void, in epoch 1,
+once another member of `l'` has any vote for `x` in the row of `l'`: that member
+can never cast `D(l', x')`. The header of `ea.py` has the exact statement.
+
+A simpler repair was considered first and rejected by hand: keep HBB4-style
+ranks with outranking, and let a participant disregard a copied rank-`0` vote
+once its source has left the row. With one exposure that admits a fast delivery
+of one value and a slow delivery of the other, because a vote of the top rank
+built on copies that have since been disregarded still outranks. In EA nothing
+outranks: a decisive vote yields only to evidence that its learner cannot
+deliver.
+
+**Why Agreement and the depth are not the issue.** In a run with one proposal
+every live quorum casts `D` votes, so the delivery has depth `4`. Agreement
+rests on exclusivity alone: learners correlated at the end share a participant
+that is not exposed, and it does not hold decisive votes for both values unless
+one is void, and a vote is void only on evidence that its learner cannot
+deliver. The checker agrees:
+
+| Check | `T_X` | `T_A` | two fuses |
+|---|---|---|---|
+| Agreement | none up to 17 events | none up to 20 | (in the full check) |
+| Liveness 1 | none up to 16 | none up to 20 | (in the full check) |
+| every run with one proposal delivers from `D` votes | none up to 13 | none up to 13 | none up to 13 |
+| all three guarantees | none up to 15 | none up to 23 | none up to 18 |
+
+"None up to `N`" means no violating execution with at most `N` events. The
+search on `T_X` does not finish for 16 events within ten minutes.
+
+**What each rule is for.** Without the voiding rules, `T_X` has a Liveness 2
+violation with at most 16 events (the copied-vote problem of Section 11.6).
+Without the rule that a promise in epoch 1 waits for the other members, `T_A`
+has one with at most 17. With `T` votes of different epochs allowed to add up,
+or with promises allowed for a learner whose quorum contains the exposed
+participant, `T_A` has one with at most 19 (`--opts novoidS,novoidD,novoidT`,
+`nowait`, `mixT`, `deadok`).
+
+**The failure.** `ea_exec.py race` checks this execution on `T_X`: it satisfies
+every rule, it is fair with `x` and `y` live, it is within the environment, and
+it violates Liveness 2.
+
+1. `f2` echoes `v` towards `x` and `s`, and `w` towards `y` and `t`.
+2. `x` casts `D(cc2, v)`. `f1`, `x` and `t` promise `v` for `a1`, and `x` casts
+   `T(a1, v)`. Nobody else does: `x` holds a *lone* decisive vote for `v`.
+3. `y` casts `D(a2, w)`. This vote is lone too, and it can never be completed,
+   because `t` has promised `v`. `y` cannot see that.
+4. The row changes: `cc2` leaves. `y`, `f1` and `s` see `y`'s vote for `w`, and
+   nothing against it. They promise `w` for `cc1`, vote, and deliver `w`.
+5. Meanwhile `x` sees its own lone vote for `v`, and nothing against it, since
+   `f1` has not yet been heard from in epoch 1. It promises `v` for `c`.
+6. `c = {x, y}` must now deliver `w`, and `x` has promised `v`.
+
+Each of `x` and `y` acted correctly on what it saw: had `f1` and `t` completed
+`x`'s vote, `c` would have had to deliver `v`; had `t` and `f2` completed `y`'s,
+`cc1` would have had to deliver `w`. Together they see that neither happened and
+that `w` is now delivered. The damage is `x`'s promise, made alone and too
+early.
+
+**What the failure says.** It is not the ambiguity that defeats one-round
+protocols. Once `x` and `y` have told each other everything, the value is
+determined. The problem is that a participant has to commit before it knows
+that it has heard everything, and that it belongs to two learners which may
+settle in different orders. The obvious repair is to make promises revocable and
+only `T` votes firm. Then a `T` vote can be left stranded when a member of its
+learner moves on, and needs evidence to be withdrawn; that evidence is a later
+promise of that member, which is permanent only if promises are ordered (a
+counter that increases with each change, as ballots do). Whether such a recovery
+path terminates whenever Liveness 2 requires a delivery, and how it extends to
+`B ≥ 2`, where the kernel-checked bound on fuse topologies says the fast path
+must have `B + 1` rounds, was open when this was written. Section 11.9 does it
+for budget one. The bounded checker is of limited use for it: the race above
+needs 25 events and the search on `T_X` reaches 15.
+
+### 11.9 Ballot-style recovery: the BR rules
+
+*Status: a candidate for a protocol at depth `4` with budget one that uses no
+topology-specific ingredient. Hand arguments for the three guarantees, bounded
+checks in `tools/fuse_check/br.py`. Agreement has since been proved in Lean
+(Section 11.12); the liveness arguments have not. Fair completion and hiding
+completion have not been examined beyond a sketch.*
+
+**Assumptions.** (A1) At most one participant is ever exposed. (A2) Every
+learner has one minimal quorum. (A3) The learners of the common row meet
+pairwise, and two learners correlated at the end share a participant that is not
+exposed. (A4) A learner outside the common row is correlated with itself only.
+`T_X`, `T_A` and the two-fuse topology satisfy them.
+
+**The rules.** Echo is as in HBB4. Beyond it a participant `p` has three kinds
+of event.
+
+* `D(l, x)`, a direct vote, for `p ∈ Q_l`: `p` sees an echo quorum of `l` for
+  `x`, and has never promised another value.
+* `R(x)`, a promise. A participant has one *current* promise, its latest. It
+  stands for every learner of `p` in the common row. The causal order of `p`'s
+  promises is the ballot: no numbers are needed, because every event carries its
+  past.
+* `T(l, x)`, a decisive vote, for `p ∈ Q_l` and `l` in the common row: in `p`'s
+  view no member of `Q_l` is exposed and each has current promise `x`. Those
+  promises are the *basis* of the vote.
+
+`l` delivers `x` from a quorum of `D(l, x)`, which has depth `4`, or from
+`T(l, x)` votes of all of `Q_l` cast on the same basis.
+
+In a view, a `D(l, x)` vote is *dead* when a member of `Q_l` that is not exposed
+has promised another value: that member will never cast `D(l, x)`. A `T(l, x)`
+vote is dead when a member of `Q_l` that is not exposed has a promise later than
+the one in the basis: that basis can no longer be completed. A value is
+*supported* in a view when some participant that is not exposed has a decisive
+vote for it (`D` or `T`), for a learner in the common row, that is not dead.
+
+`p` promises `x` when `x` is the only supported value in its view and its
+current promise is not `x`. A live participant casts every `D`, `R` and `T` the
+rules allow at its final view, and for `T` that means a vote on the promises
+then current. That is all. (Two details of `br.py`: it counts a vote as dead
+only in views that show an exposure, which by the first observation below
+changes nothing, and `--opts evid0` drops it; and it does not oblige a `D` vote
+for a learner whose quorum contains the exposed participant.)
+
+**How it handles the race of Section 11.8.** `x`'s lone `T(a1, v)` rests on the
+promises of `f1`, `x` and `t`. `y`'s lone `D(a2, w)` is dead in any view that
+contains `t`'s promise of `v`, and `y`, `f1` and `s` do not have that view. They
+see `w` supported and nothing else, so each promises `w`, and `cc1` delivers
+`w`. `f1`'s new promise is later than the one in the basis of `x`'s vote, which
+kills it. `x` has made no new commitment in the meantime: its promise of `v` is
+the one it already had. When `x` sees `f1`'s promise, `v` has no support left
+and `w` has `cc1`'s votes, so `x` promises `w`, and `c` delivers `w`.
+
+**Two observations** (hand arguments, as is everything up to the table).
+
+*(O1) A view with decisive votes for two values, for learners in the common
+row, shows the exposure.* Every promise and every `T` vote for `x` has a
+`D(d, x)` in its past, hence an echo quorum of some row learner `d` for `x`. Two
+such learners meet (A3), and the common member has echoed both values.
+Consequently, in a view that shows no exposure nothing is dead and nobody
+changes a promise; and in a view that shows one, every other participant is
+honest (A1), so evidence taken from a participant that is not exposed in the
+view is reliable.
+
+*(O2) At most one value is supported in a view.* Take alive votes for `x` at
+`l₁` and for `y` at `l₂`, and the honest `k ∈ Q_{l₁} ∩ Q_{l₂}`. Two `T` votes:
+both bases contain a promise of `k`, the two promises are ordered, and the later
+one kills the earlier vote. A `D` and a `T`: the basis of the `T` contains a
+promise of `k` for the other value, which kills the `D`. Two `D`s: `k` would
+have echoed twice. So the promise rule never has to choose.
+
+**Agreement.** Let `(a, u)` and `(b, u')` be delivered, `a` and `b` correlated
+at the end, `u ≠ u'`, and `n` a member of both quorums that is not exposed. Two
+`D` quorums are impossible: `n` echoed once. Otherwise one of `n`'s two parts
+came first; call that delivery `(a, u)`. The other is then from `T` votes, since
+`n` casts no `D` vote after promising another value. Call an honest member of
+`Q_a` a *mover* if, after its part in the delivery of `(a, u)` (its `D(a, u)`,
+or its promise in the basis), it promises a value other than `u`. `n` is a
+mover: its `T(b, u')` is cast on a later promise of `u'`. A mover promises only
+when `u` is not supported in its view. So at that moment either `a` has left the
+row, or the mover's own decisive vote for `(a, u)` is dead. If `a` has left the
+row then `b = a`, and `n` could not cast `T(a, u')` afterwards. If the vote is
+dead, the evidence is a promise by another honest member of `Q_a` that lies in
+the mover's past, and that member is a mover too: for a `D` quorum because the
+promise is for another value, for a `T` quorum because all the votes have the
+same basis, so a promise outside the past of one of them is later than the
+basis, and the first such promise is for another value. Every mover thus has a
+mover that moved causally before it, which is impossible. So nobody moves, and
+no second value is delivered.
+
+**Liveness 1.** With one proposal nobody promises another value, and a live
+quorum casts its `D` votes: depth `4`.
+
+**Liveness 2.** Let `(a, u)` be delivered, `b` correlated with `a` at the end,
+`Q_b` live, `V` the final view its members share, and `m` the member of both
+quorums that is not exposed, which is live. If `a = b` has left the row, all of
+`Q_a` is live and its votes are in `V`. Otherwise:
+
+1. `m`'s decisive vote for `(a, u)` is alive in `V`, by the argument for
+   Agreement: no honest member of `Q_a` moves. So `u` is supported.
+2. No other value `y` is supported. If `V` shows no exposure this is (O1).
+   Otherwise take a decisive vote for `(l, y)`, `l` in the row, and the honest
+   `k ∈ Q_l ∩ Q_a`. If `(a, u)` was delivered from `D` votes, `k` echoed `u`, so
+   there is no echo quorum of `l` for `y`; and `k` never promised `y` (before
+   `D(a, u)` that would have barred the vote, after it `k` would be a mover), so
+   there is no `T(l, y)`. If it was delivered from `T` votes, `k`'s promise in that
+   basis is in the past of `m`'s vote, hence in `V`; it kills every `D(l, y)`,
+   and every `T(l, y)`, whose basis can only contain an earlier promise of `k`.
+3. So every member of `Q_b` ends with current promise `u`, and
+4. each casts `T(b, u)` on those final promises: the same basis.
+
+**Termination** (sketch). Once the live participants share a view, those whose
+promise differs from the one supported value change it, which kills nothing that
+is alive and may create new votes for the same value. One more round and nothing
+is owed.
+
+**Checker results** (`br.py`, two values, at most one exposure, common final
+view).
+
+| Check | `T_X` | `T_A` | two fuses |
+|---|---|---|---|
+| all three guarantees, full search | none up to 14 events | none up to 18 | none up to 19 |
+| Agreement alone | none up to 17 | none up to 21 | |
+| every run with one proposal delivers from `D` votes | none up to 13 | none up to 13 | none up to 13 |
+
+The full search does not reach the length of the interesting executions. So the
+search was also started from nine prefixes written out by hand, with the
+continuation, the live set and the violation left free:
+
+| Prefix | Topology | Events fixed | No violation up to |
+|---|---|---|---|
+| `race`: the start of the execution that defeats EA | `T_X` | 14 | 26 |
+| `split`: the same, and `y` promises `w` on its dead vote | `T_X` | 15 | 24 |
+| `slowv`: `a1` delivered `v` on promises copied from `cc2`, before the exposure is seen | `T_X` | 16 | 26 |
+| `fastw`: `a2` delivered `w` fast, `x`, `f1`, `s` have promised `v` | `T_X` | 16 | 26 |
+| `fastv`: no exposure yet, `cc2` delivered `v` fast, three participants echoed `w` | `T_X` | 11 | 22 |
+| `ta-lone`: a lone `T(b, v)` against a dead `D(a, w)` | `T_A` | 14 | 24 |
+| `ta-slowv`: `b` delivered `v` on copied promises, then `D(a, w)` | `T_A` | 15 | 24 |
+| `ta-fastw`: `a` delivered `w` fast, `pbc` has promised `v` | `T_A` | 12 | 22 |
+| `f2-fastv`: `L2` delivered `v` fast, the other fuse voted for `w` | two fuses | 9 | 20 |
+
+Each prefix is accepted by the rules and extends to a fair execution
+(`--viol none`). The checker does find violations when a rule is removed: with
+`T` votes that never die (`race`, 24 events), with `D` votes that never die
+(`T_A`, 16 events), and with `D` allowed after a promise of another value (two
+fuses, 13 events: Agreement fails).
+
+**What is not established.**
+
+* Of the arguments above only Agreement is a Lean theorem (Section 11.12). The
+  liveness arguments are the proof plan for the rest.
+* Fair completion and hiding completion for these rules. The rules refer to
+  views only, which is what hiding completion needs, but this has not been
+  worked through.
+* Learners with several quorums (A2), and participants that can be exposed
+  without changing any row, which (A1) excludes. With such participants a single
+  member's promise is no longer reliable evidence.
+* More than two values. The arguments do not use the number of values; the
+  checker has two.
+* Budgets above one. (O1) is what makes evidence reliable: one visible exposure
+  means everybody else is honest. With a second exposure still to come that
+  fails, and the fuse bound (`fuse_depth_lower_bound_proposal`) says a depth-`4`
+  fast path cannot exist for `B ≥ 2`. The natural conjecture is a fast path of
+  `B + 1` rounds, each resting on the learner's own certificate of the round
+  before, with the same recovery. Not attempted.
+
+**What it would mean.** For budget one, on topologies satisfying (A1) to (A4),
+a protocol with the three guarantees would deliver at depth `4 = B + 3` in runs
+with one proposal, where HBB4CLocal needs `5`. `T_X` would not be an adversarial
+topology, and the voting orders of own-vote recovery would turn out to be a
+convenience of the fuse topologies, not a necessity.
+
+### 11.10 Two tests of the BR idea: budget two, and an exposure that changes no row
+
+*Status: bounded checks with `tools/fuse_check/brk.py`, and hand analysis where
+marked. Test 2, the exposure that changes no row, has since been proved in Lean
+for one quorum per learner (Section 11.15). Test 1, budget two, is still a
+bounded check only.*
+
+Section 11.9 argues the BR rules under four assumptions. Two of them are the
+ones most likely to hide a lower bound: budget one, and no participant that can
+be exposed without changing a row. Each was tested on the smallest topology that
+violates it.
+
+**The generalised rules.** `brk.py` has three parameters beyond `br.py`.
+
+* *Direct rounds on the fast path*, `kf`. `F₁(l, x)` needs an echo quorum of
+  `l` for `x`. `Fᵢ(l, x)` needs `Fᵢ₋₁(l, x)` from all of `Q_l`. A quorum of
+  `F_kf` delivers, at depth `kf + 3`. Only `F_kf` is decisive. With `kf = 1`
+  this is the `D` vote of BR.
+* *Rounds on the recovery path*, `ks`. `S₁(l, x)` needs current promise `x` from
+  all of `Q_l`. `Sⱼ(l, x)` needs `Sⱼ₋₁(l, x)`, cast on the promises still
+  current, from all of `Q_l`. `S_ks` votes of the quorum on the same promises
+  deliver. Only `S_ks` is decisive. With `ks = 1` this is the `T` vote of BR.
+* *When a decisive direct vote is dead.* `member`, the rule of BR: a member of
+  the quorum that is not exposed has promised another value. `cert`: somebody
+  not exposed has cast a recovery vote `Sⱼ` for another value, for a learner in
+  the common row. Such a vote carries, in its past, a promise of the other value
+  by every member of that learner's quorum, one of whom is an honest member of
+  `Q_l`. One member's word is replaced by a certificate.
+
+With `kf = ks = 1` and `member`, `brk.py` gives the same answers as `br.py` on
+the runs compared.
+
+**Test 1: budget two, three fuses.** Two fuses may be exposed. The kernel-checked
+bound is depth `5` (`fuse_depth_lower_bound_proposal`), and own-vote recovery
+attains it using "the hub follows the fuse".
+
+| Rules | Result |
+|---|---|
+| BR as stated (`kf = 1`, `ks = 1`) | Liveness 2 violated, 14 events |
+| one direct round, two recovery rounds | violated, at most 16 events |
+| one direct round, `cert` | violated, at most 16 events |
+| one direct round, two recovery rounds, `cert` | violated, at most 17 events |
+| two direct rounds, one recovery round | none up to 17 events; Agreement alone, none up to 20 |
+| two direct rounds, two recovery rounds | none up to 17 events (16 with `cert`) |
+| two direct rounds: runs with one proposal deliver from `F₂` votes, depth `5` | none up to 14 events |
+| two direct rounds, from four hand-written prefixes (`f3-fast`, `f3-lone`, `f3-slow1`, `f3-slow2`) | none up to 24 to 26 events |
+
+So the checker reproduces the lower bound from the protocol's side: no variant
+with a depth-`4` fast path survives. And the idea survives at the bound: two
+direct rounds, depth `5 = B + 3`, no voting order.
+
+How the rules as stated fail (the 14-event execution): `q1` echoes both values.
+`q2` promises `w` in view of everybody, and on another branch casts its direct
+vote for `(L, v)`. `L` is delivered `v` by `q1`, `q2` and `q3`. `q3` and the hub
+are live. They see `q2`'s promise and not its vote, so `q3`'s vote for `(L, v)`
+looks dead, nothing is supported, and `L3` never delivers `v`. With two direct
+rounds, `q3`'s second-round vote has `q2`'s first-round vote in its past. `q2`'s
+promise of `w` cannot have that vote in its past (the rules forbid a promise
+there, because nothing supports `w` in such a view), so the two lie on different
+branches, and anyone who sees `q3`'s vote and the promise sees `q2` exposed.
+
+**Test 2: an exposure that changes no row.** `T_A` with one more participant
+`g`, which may be exposed in addition to the fuse `f`. Exposing `g` changes no
+row, because every pair of quorums that contains `g` has another common member:
+
+```
+TGA:  a = {f, pab, pac, g}   b = {pab, pbc}      c = {pac, pbc}      cc = {f, pbc}
+TGB:  a = {f, pab, pac}      b = {pab, pbc, g}   c = {pac, pbc}      cc = {f, pbc}
+TGC:  a = {f, pab, pac}      b = {pab, pbc, g}   c = {pac, pbc, g}   cc = {f, pbc}
+TGD:  a = {f, pab, pac, g}   b = {pab, pbc, g}   c = {pac, pbc}      cc = {f, pbc}
+```
+
+| Rules | Result |
+|---|---|
+| BR as stated | Liveness 2 violated on `TGA` (15 events) and `TGD` (14 events): `g` promises one value in view and casts its direct vote for the other on a hidden branch |
+| BR as stated | Liveness 2 violated on `TGB` by a 16-event execution written out by hand (`tgb-slow`): the same lie on the recovery path. The search itself finds nothing up to 15 events on `TGB` and 14 on `TGC` |
+| `cert` alone | repairs the first failure (`tga-fast`: none up to 24 events), not the second (`tgb-slow` is still accepted) |
+| two recovery rounds alone | repairs the second (`tgb-pre`: none up to 24), not the first (`tga-fast`: violated) |
+| `cert` and two recovery rounds, **one direct round** | none: `TGA`, `TGB` up to 15 events, `TGC`, `TGD` up to 14; `tga-fast`, `tgb-pre` up to 24; Agreement alone up to 17; runs with one proposal deliver from direct votes, depth `4` |
+| the same rules on the topologies of Section 11.9 | none: `T_X` up to 13, `T_A` and two fuses up to 16, the nine prefixes up to 20 to 26 |
+| HBB4CLocal (`gen.py`) on `TGA`, `TGB` | none up to 14 events |
+
+So with a free exposure the idea survives, modified, and the fast path stays at
+depth `4`: the extra round is on the recovery path, which does not count towards
+the latency. The same modified rules with one direct round still fail on three
+fuses with budget two (table of Test 1), as the bound requires. An exposure that
+changes a row costs a round on the fast path. One that does not, in these
+checks, costs nothing there.
+
+**The mechanism** (hand analysis). In every failure a participant that is not
+yet exposed says one thing in view and does another on a hidden branch, and
+somebody honest treats what it says as evidence. Two things stop that. A round
+in which every member's commitment enters the past of the votes that count: a
+later contradiction then has to lie on another branch, and whoever sees both
+sees the exposure. And evidence that is a certificate, carrying the promises of
+a whole quorum, of which one member is honest. On the fast path a row-changing
+exposure defeats the certificate, because the learner the certificate speaks for
+may be the one that leaves; a free exposure does not, because every learner that
+stays keeps an honest member in common with every other. That is, from the
+protocol's side, why the bound counts row changes.
+
+**What these tests do not show.**
+
+* The bounds are short and the topologies tiny. Each violation found is a real
+  violation in the model. Each "none" is a bounded search plus a few prefixes.
+* The classic free-exposure systems, thresholds such as `2f + 1` of `3f + 1`,
+  need learners with several quorums. Section 11.11 adds them.
+* Not run: budget two together with a free exposure; budgets above two; more
+  than one free participant beyond a 13-event search that is too short to mean
+  anything; how many recovery rounds are needed in general.
+* The Agreement and Liveness arguments of Section 11.9 use "one visible exposure
+  means everybody else is honest". For the generalised rules that has to be
+  replaced by the mechanism above, and this has been done only as the informal
+  analysis that predicted the failures and the repairs before the checker
+  confirmed them.
+
+**What they mean for the goal.** Both places where a `B + 4` lower bound could
+most plausibly have been hiding gave way to the same idea, at depth `B + 3`. That
+is evidence for outcome 2 and for a definite conjecture: for `B ≥ 1` the optimal
+depth is `B + 3`, where `B` counts row changes only, attained by `B` direct
+rounds after the echo and a ballot-style recovery, with no topology-specific
+ingredient. It is still only evidence. The next step that would change its
+status is a Lean proof for budget one.
+
+### 11.11 Several quorums per learner: threshold systems
+
+*Status: bounded checks with `brk.py`, extended to learners with several
+quorums. Hand analysis where marked. Nothing is kernel-checked.*
+
+**How the rules extend.** A learner now has a set of quorums. Nothing changes
+on the fast path: `F₁(l, x)` needs an echo quorum, `Fᵢ` needs `Fᵢ₋₁` from a
+quorum, and `F_kf` votes of any quorum deliver. A member may cast `F₁(l, x)`
+on an echo quorum it does not belong to, as in Bracha's protocol. On the
+recovery path a vote is cast *for a quorum*: `Sⱼ(l, x)` is in order for a quorum
+`Q` containing the voter when every member of `Q` has current promise `x` and,
+for `j > 1`, has cast `Sⱼ₋₁(l, x)` for `Q` on those promises. One event may
+serve several quorums. A decisive vote is dead when no quorum it was cast for
+can still complete: each has a member, not exposed, with a later promise. `l`
+delivers `x` from `S_ks` votes of all of a quorum `Q`, each cast for `Q`, on the
+same promises. For learners with one quorum this is the rule set of Section
+11.10, and the extended checker gives the same answers on the eight runs
+compared.
+
+**The systems.** In a topology `3@c1,c2,c3,c4` stands for every three of the
+four.
+
+```
+TH0:  M = any three of {c1, c2, c3, c4}
+TH1:  M as above,   du = {z, c1, c2},   dy = {z, c3, c4}
+```
+
+In `TH0` any one acceptor may be exposed and no row ever changes, so
+`MaxDepth = 0`: this is the classic system with `n = 3f + 1`, `f = 1`. In `TH1`
+exposing `z` removes `dy`, so `MaxDepth = 1`, and once that has happened `c3` or
+`c4` may be exposed as well without changing a row. The checker enforces the
+order: `c3` and `c4` may be exposed only in a history that already shows `z`
+exposed (`--after`), which is what the environment rule at every time requires.
+
+**Results.**
+
+| System | Rules | Result |
+|---|---|---|
+| `TH0` | BR as stated | none up to 27 events |
+| `TH0` | modified (`cert`, two recovery rounds) | none up to 27 events; Agreement alone up to 26; from the prefix `th0-fast` up to 28; runs with one proposal deliver from direct votes, depth `4` |
+| `TH0` | HBB4CLocal, budget `0` | none up to 15 events (depth `4` as well) |
+| `TH1` | BR as stated | none up to 14 events; from three prefixes up to 26 to 28 |
+| `TH1` | modified | none up to 15 events; Agreement alone up to 18; from three prefixes (`th1-anchors`, `th1-fastM`, `th1-slowM`) up to 28 to 30; runs with one proposal deliver at depth `4` |
+| `TH1` | HBB4CLocal, budget `1` | none up to 13 events (depth `5`) |
+
+A warning about the bounds. Under these rules a live participant goes on to
+promise and to cast recovery votes whenever a value is supported, also after a
+fast delivery. With quorums of three and two recovery rounds a fair run in which
+anything is delivered needs about 18 to 22 events, so searches much shorter than
+that say little; that is why the runs on `TH0` go to 27 and the runs on `TH1`
+rely on prefixes. For each prefix a fair continuation with the exposures and a
+delivery exists within the bound (`--viol none`), so those searches are not
+empty.
+
+**Reading.** On a threshold system with a row-changing fuse the idea gives depth
+`4` where HBB4CLocal needs `5`, and on the plain threshold system it gives the
+`4` that is known to be optimal there. Neither system separates the rules as
+stated from the modified ones. The reason (hand analysis) is that the failure of
+Section 11.10 needs a participant that lies without echoing twice, inside a
+learner that stays and can be delivered on the fast path. A threshold learner
+leaves no room for that. `z` can give `du` and `dy` echo quorums for different
+values, but any echo quorum of `M` shares an acceptor with each of them, so `M`
+gets an echo quorum of its own in that situation only if the free acceptor
+echoes twice, and then everyone who sees both quorums sees it exposed. The
+topologies that need the modified rules are those of Section 11.10, where a free
+participant sits in a quorum that meets the departing learner in the fuse
+alone.
+
+**Not covered.** Thresholds that tolerate two or more free exposures (the
+smallest has seven acceptors, beyond what the search reaches). Learners with
+different thresholds over the same acceptors. A threshold system with budget
+two. The hand arguments of Section 11.9 for several quorums: these are now done,
+and kernel-checked, for one row change (Section 11.18).
+
+### 11.12 Lean: Agreement for the BR rules with budget one
+
+*Status: kernel-checked. `lake build` succeeds (195 jobs) and the axiom audit
+allows only `propext`, `Classical.choice` and `Quot.sound`. This section covers
+Agreement; liveness and completion are in Section 11.13.*
+
+**What is proved.**
+[`BallotRecovery.lean`](../ModalDistribution/LowerBound/BallotRecovery.lean)
+states the backward rules of Section 11.9 and proves:
+
+> `BR.agreement`. Let a history satisfy `BR.Rules` and `BR.Env`. If two learners
+> are equal, or both in the common row at the end, and each has a delivery
+> certificate, the two certificates are for the same value.
+
+`BR.agreement_events` is the same for delivery events.
+[`BallotRecoveryModel.lean`](../ModalDistribution/LowerBound/BallotRecoveryModel.lean)
+restates it for a model in the shape of `Protocol.Agreement`
+(`BR.agreement_model`): learners correlated at every final world do not both
+have delivery events for different values.
+[`BallotRecoveryWitness.lean`](../ModalDistribution/LowerBound/BallotRecoveryWitness.lean)
+gives a history that satisfies the rules and the assumptions and in which a
+learner has a certificate of direct votes, a certificate of decisive votes, and
+a delivery event (`BR.Witness.nonvacuous`), so the theorem is not about an empty
+class. (The witness now has seven layers and also serves Section 11.13.)
+
+**How the statement is set up.** Everything is said about a history, not about
+formulas: a quorum `Q l` for each learner, a predicate `row V l` (the learner is
+in the common row at the view `V`), and five event symbols. The definitions
+follow Section 11.9 and `br.py`:
+
+| Section 11.9 | Lean (`BR.`) |
+|---|---|
+| current promise | `Cur` |
+| the view shows an exposure | `Shows` |
+| a direct, a decisive vote is dead | `DeadD`, `DeadT` |
+| supported | `AliveD`, `AliveT`, `Sup` |
+| decisive votes of the quorum on one basis | `TData`, `TQuorum` |
+| delivery certificate | `DQuorum`, `TQuorum`, `Delivered` |
+| the rules for `D`, `R`, `T`, delivery, and one echo per participant | `Rules.direct?`, `promise?`, `decisive?`, `deliver?`, `echoNE` |
+| (A1) at most one exposure; (A3) correlated learners share a participant that is never exposed; the row only shrinks | `Env.one`, `Env.meet`, `Env.rowAnti` |
+
+(A2), one quorum per learner, is built in: the rules speak of `Q l`. (A4) is the
+form of the hypothesis: "equal, or both in the common row". As in `br.py`, a
+vote is dead only in a view that shows an exposure. `BallotRecoveryModel.lean`
+derives `Env` from properties of a model (`ModelEnv`): `Q l` is a quorum of `l`,
+correlation at the end is "equal or both in the row", and the framework's
+`⋈seq` holds at the end.
+
+**The proof** is the argument of Section 11.9. `MoverD` and `MoverT` say what a
+mover is after a delivery from direct, respectively decisive, votes. `stepD` and
+`stepT` show that a mover has a mover in its past: its own vote must be dead in
+its view, and the evidence is a promise by another member, which is honest
+because the view shows the one exposure. `no_moverD` and `no_moverT` follow by
+induction on the height of the mover's past. `agreement` then takes the
+participant common to the two quorums and shows that it would be a mover. The
+case where the first learner has left the row is `row_of_corr`.
+
+Liveness and completion are the subject of Section 11.13.
+
+### 11.13 Lean: liveness and fair completion for the BR rules with budget one
+
+*Status: kernel-checked. `lake build` succeeds (195 jobs) and the axiom audit
+allows only `propext`, `Classical.choice` and `Quot.sound`. The statements are
+about histories, with the quorums `Q` and the common row `row` as parameters.
+Section 11.14 packages them as a `Protocol`.*
+
+The route is the one taken for `HBB4.Local`: obligations asked at a
+participant's last tuple, liveness for a fairness notion strong enough for the
+argument, and then completions that provide it.
+
+**Obligations and fairness.**
+[`BallotRecoveryLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryLiveness.lean)
+defines, for a history, a set `Live` of participants and a set `Λ` of learners:
+
+* `BR.Fair`: live participants are sequential; each has a last tuple; and the
+  last tuple of a live participant has in its past every tuple of a live
+  participant that carries an event. So a live participant ends with an
+  observation, and what it sees then includes whatever the live participants
+  did, each event with its own past. This is stronger than
+  `Protocol.fair_observes`, which speaks of event types; the argument needs the
+  promises of the others together with their pasts.
+* `BR.Forward`: at its last tuple, about what it sees there, a live participant
+  has echoed if a proposal is in view; has cast `D(l, x)` for `l ∈ Λ` if it is
+  in the quorum, an echo quorum is in view and it has promised no other value;
+  has as current promise the supported value, if there is exactly one; has cast
+  `T(l, x)` for `l ∈ Λ`, with all promises of the quorum in view in the past of
+  the vote, if `l` is in the common row and the whole quorum has current promise
+  `x`; and has delivered for `l ∈ Λ` on a certificate.
+* `BR.EnvL`, two more assumptions on the environment: learners in the common row
+  of a view share a participant sequential in that view (the framework's `⋈seq`
+  at every time), and the common row does not change while no exposure shows.
+
+**Liveness.**
+
+> `BR.livenessTwo`. Let a history satisfy `Rules`, `Env` and `EnvL`, be fair for
+> `Live`, and meet the obligations for `Live` and `Λ`. If `a` has a delivery
+> certificate for `u`, `b ∈ Λ` is equal to `a` or both are in the common row at
+> the end, and the quorum of `b` is live, then every live participant has a
+> delivery event for `(b, u)`.
+
+> `BR.livenessOne`. Let a history satisfy `Rules` and `Env`, be fair and meet the
+> obligations. Suppose every echo has its proposal in its past, every proposal
+> is for `x`, and some tuple of a live participant has a proposal of `x` in its
+> past. If `l ∈ Λ` and the quorum of `l` is live, every live participant has a
+> delivery event for `(l, x)`.
+
+The proof follows Section 11.9. `direct_of_sup`: behind every supported value
+there is a direct vote, hence an echo quorum of a learner that was in the common
+row. `sup_unique`: at most one value is supported in the view of a tuple; if the
+view shows no exposure, two supported values give two echo quorums sharing a
+participant that echoed once; if it shows one, everybody else is honest, and of
+two votes that are not dead the promises of the common member kill one.
+`sup_of_delivered`: a delivered value is supported in the last view of every
+live participant, because nobody moved (`no_moverD`, `no_moverT` of Section
+11.12). So every live participant comes to promise the delivered value, the
+quorum casts decisive votes on those promises, and everybody delivers.
+
+**Completion.**
+[`BallotRecoveryCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryCompletion.lean):
+
+> `BR.completion`. Let the six event symbols be distinct and let `H₀` satisfy
+> `Rules` and `EnvC`. For every list `ps` of participants that are sequential in
+> `H₀`, every list `ls` of learners, and every set `Vis` of tuples that is closed
+> under "in the past of" and contains the tuples of `ps`, there is a history
+> `H' ⊇ H₀` that satisfies `Rules` and `EnvC`, is fair for `ps`, and meets the
+> obligations for `ps` and `ls`. The same participants are exposed in `H'` as in
+> `H₀`. Every new tuple is by a member of `ps`, is not a proposal, has its
+> proposal in its past if it is an echo, and has in its past no tuple of `H₀`
+> outside `Vis`.
+
+With `Vis` everything this is fair completion. With a smaller `Vis` it is the
+content of hiding completion: the live participants finish without seeing the
+rest, which may contain the second branch of an exposed participant.
+
+`EnvC` is the form of the assumptions that survives the extension. It implies
+`Env` and `EnvL` (`EnvC.toEnv`, `EnvC.toEnvL`) and passes to any history with
+the same exposed participants (`EnvC.transfer`):
+
+| `EnvC` | says |
+|---|---|
+| `one` | at most one participant is ever exposed (A1) |
+| `self` | every quorum has a member that is never exposed |
+| `meetS` | in any view that exposes nobody beyond those exposed in the history, learners in the common row share a participant sequential in the view (A3) |
+| `rowExp` | if a view exposes no more than another, its common row is at least as large: the row depends only on who is exposed |
+
+On `T_A` and `T_X`, with only fuses exposed, these hold by inspection of the
+quorums; that is a hand check, not a Lean statement.
+
+*The construction.* Above the visible part of `H₀`, live participants take one
+owed action at a time (`Enabled`), each new tuple seeing everything visible so
+far (`Good.step`). When nothing is owed, every live participant makes one
+observation. The obligations at the end hold because whatever would be owed in
+the last view was owed in the visible history.
+
+*Why it stops.* Echoes, direct votes and deliveries are made once. Promises and
+decisive votes could repeat, and the checker cannot rule that out, since it
+looks at runs of bounded length. In the completion they do not:
+
+> `BR.sup_step`. A value supported in the visible history is still supported
+> after a step.
+
+A step is by a live participant. The only way to kill a vote is a promise, and a
+promise is for the one supported value. So it kills no direct vote for that
+value. It kills no decisive vote for it either: if the vote is not dead, every
+honest member of its quorum has all its promises in the past of the vote, so its
+current promise is still the value the vote was cast on, and the rule forbids
+promising the current promise again. Hence the supported value never changes,
+every live participant makes at most one new promise (`Good.prom`), and a
+decisive vote is repeated only after a new promise. The measure `rank` counts
+the new promises, weighted, then the decisive votes that have every promise of
+their quorum in their past, then the actions made once; every step increases it
+(`rank_lt`) and it is bounded (`rank_le`).
+
+**End to end.**
+
+> `BR.completion_delivers`. Let `H₀` satisfy `Rules` and `EnvC`, and let `ps` be
+> sequential in `H₀`. If `a` has a delivery certificate for `u` in `H₀`, `b` is
+> equal to `a` or both are in the common row, and the quorum of `b` is within
+> `ps`, then `H₀` extends, by members of `ps` only and without a new proposal or
+> a new exposure, to a history that satisfies `Rules` and `EnvC` and in which
+> every member of `ps` has a delivery event for `(b, u)`.
+
+`BR.completion_delivers_proposal` is the same for Liveness 1.
+[`BallotRecoveryWitness.lean`](../ModalDistribution/LowerBound/BallotRecoveryWitness.lean)
+has a history that satisfies `Rules`, `Env`, `EnvL`, `EnvC`, `Fair` and `Forward`
+together (`Witness.nonvacuous`, `Witness.envC`), and an instance of the
+completion at work: from proposals and echoes alone, the history extends to one
+in which everybody has delivered (`Witness.delivers_from_echoes`).
+
+**What this does and does not say.**
+
+* Liveness here has the meaning it has everywhere in the framework: histories
+  are finite, a fair history is a finished one, and fair histories exist above
+  every history. Nothing is said about schedules that never come to rest.
+* The supported value is unique only in views of tuples and of visible
+  histories; `sup_unique` is not a statement about arbitrary sets of tuples.
+
+**What is not in Lean.**
+
+* A witness with an exposure in which a participant changes its promise and a
+  learner is delivered afterwards. The witness is the run in which nothing goes
+  wrong; `completion` covers the other runs, but none is exhibited.
+* Budget two and several quorums per learner (Sections 11.10 and 11.11).
+  Exposures that change no row are treated in Section 11.15.
+
+### 11.14 Lean: the BR rules as a `Protocol`; depth four on two fuses
+
+*Status: kernel-checked. `lake build` succeeds (195 jobs) and the axiom audit
+allows only `propext`, `Classical.choice` and `Quot.sound`.*
+
+**The protocol.**
+[`BallotRecoveryProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryProtocol.lean)
+defines `BR.brProtocol`, a `Protocol` in the sense of `Statement.lean`
+(Section 3), from quorums `Q`, a common row `row`, a topology `T`, a list of
+all participants and a list `ls` of learners:
+
+| Field | For the BR rules |
+|---|---|
+| `executions` | the models whose history satisfies `Rules` and `EchoRule` (an echo has its proposal in its past) |
+| `env` | `EnvC Q row` for the history (Section 11.13); the topology is `T`; the correlation relation is `rowCorr row`: two learners are correlated when they are equal or both in the common row |
+| `fair` | `FairModel`: who is marked live at some time is marked live at the end; the history is `Fair` for those participants; they meet the obligations `Forward` for the learners in `ls` |
+| `local_closure` | the rules ask something of each tuple and its own past only (`Ok`, `rules_of_ok`) |
+| `propose_free` | the rules ask nothing of a proposal (`ok_propose`) |
+| `fair_sequential`, `fair_observes` | from `Fair`: the last tuple of a live participant has every event of a live participant in its past |
+| `fair_completion` | from `BR.completion` (`fair_extension`) |
+
+`brProtocol_hidingCompletion`: the protocol has the scheduling property of
+`OneRound.lean`, by the same extension with a prescribed visible part.
+
+The vocabulary of the framework is read off the BR symbols (`Symbols.toBase`);
+its `voteSymb`, which `Protocol` does not use, lists the direct vote, the
+promise and the decisive vote. The participants are given as a list, as in the
+other protocol constructions here: a fair history has an observation by every
+live participant.
+
+**Correctness.**
+
+> `BR.brProtocol_correctOn`. If every quorum of `l` in `T` contains `Q l`, the
+> protocol has Agreement, and Liveness 1 and 2 for the learners in `ls`
+> (`Local.CorrectOn`). `BR.brProtocol_correct`: if `ls` has every value, it is
+> `Protocol.Correct`.
+
+This is for every `Q`, `row` and `T`. Nothing in the rules or in the proof names
+a hub or a fuse. What restricts the protocol is its environment: `EnvC`, one
+quorum per learner, and a correlation relation with one common row.
+
+**Two fuses.**
+[`BallotRecoveryFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryFuse.lean)
+takes the fuse topology of Section 8 with `D = 2`: the hub `f 0`, the fuses
+`f 1`, `f 2`, `L = g 0` with quorum `{f 1, f 2}`, `g i` with quorum
+`{f i, f 0}`, and learners with quorum `{f 0}`. The standard assumptions allow
+one fuse to be exposed: budget one. The quorums are `π.base`, the common row is
+`π.fuseOk`, and `rowCorr π.fuseOk` is `π.κ` by definition.
+
+* `Fuse.protocol_covers`. If every participant is the hub or a fuse, the
+  environment assumptions of the protocol follow from `EnvOK` alone. This is the
+  hypothesis of the lower bound. Conversely they imply `EnvOK`
+  (`Fuse.envOK_of_envC`).
+* `Fuse.depth_bound`. So `fuse_depth_lower_bound_proposal` applies: in every
+  execution of the protocol on this topology, a delivery for `L` by its quorum
+  alone, with an honest cone and after a proposal, has depth at least `4`.
+* `Fuse.exact_witness`. There is a fair execution, within the environment
+  assumptions, with exactly the quorum of `L` live, in which such a delivery has
+  depth exactly `4`: `f 1` proposes, both fuses echo, both cast the direct vote,
+  `f 2` delivers; the rest is `fair_completion`.
+
+Over three participants and four values, every value a learner
+(`Fuse.finiteProtocol`):
+
+> `BR.Fuse.finite_optimal`. (1) The protocol is `Correct`, has
+> `HidingCompletion`, its environment assumptions hold in every model on the
+> topology that satisfies `EnvOK`, and they imply `EnvOK`. (2) It has a fair
+> execution with exactly the quorum of `L` live in which a delivery for `L` by
+> its quorum alone, with an honest cone and after a proposal, has depth `4`.
+> (3) For every correct protocol over this vocabulary whose environment
+> assumptions cover the topology and imply `EnvOK`, every such delivery has
+> depth at least `4`.
+
+For comparison, on the topology of the same shape: every delivery of the HBB4C
+rules by the quorum alone has depth at least `5`
+(`BudgetDepth.delivery_depth_of_usesOnly` with budget one), and HBB4CLocal
+attains `5` (`Local.finite_live_exact_witness`). The own-vote recovery protocol
+also reaches `4` there (`Local.fuse_gap`), with rules written for fuse
+topologies.
+
+**What this does and does not say.**
+
+* Optimality is in the measure of the lower bound, on the topology with two
+  fuses: deliveries for `L` by its quorum alone, in an honest cone, after a
+  proposal.
+* On other topologies of the class, `T_A` and `T_X` among them, the protocol is
+  correct as soon as `EnvC` holds, which there is a hand check (Section 11.13).
+  That its fast path has depth `4` there too is plain from the rules (the same
+  four layers) but is not stated in Lean, and no lower bound of `4` is known
+  there.
+* Liveness is for the learners of a finite list, and the participants are
+  finitely many.
+
+**What is not in Lean.**
+
+* A witness with an exposure in which a participant changes its promise and a
+  learner is delivered afterwards. The theorems cover such runs; none is
+  exhibited.
+* Budget two and several quorums per learner (Sections 11.10 and 11.11).
+  Exposures that change no row are treated in Section 11.15, with modified
+  rules.
+
+### 11.15 Lean: exposures that change no row
+
+*Status: kernel-checked. `lake build` succeeds (195 jobs) and the axiom audit
+allows only `propext`, `Classical.choice` and `Quot.sound`.*
+
+Sections 11.12 to 11.14 assume that at most one participant is ever exposed.
+The rules fail without that (Section 11.10, Test 2), and the proofs use it in
+one place: a view that shows an exposure shows the only one, so everybody else
+in it is honest. This section removes the assumption. The namespace is `BRF`.
+
+**The rules** are those the checker passed in Test 2
+(`brk.py --slow 2 --ddeath cert`), for one quorum per learner
+([`BallotRecoveryFree.lean`](../ModalDistribution/LowerBound/BallotRecoveryFree.lean)).
+Echo, direct vote, promise and delivery are as in BR. Two things differ.
+
+* *Two recovery rounds.* The **preliminary vote** `S₁(l, x)` is cast when `l` is
+  in the common row and every member of the quorum is sequential in the view
+  with current promise `x` (this was the decisive vote of BR). The **decisive
+  vote** `S₂(l, x)` needs in addition, from every member, a preliminary vote
+  that has every promise of the quorum in view in its past (`Fresh`).
+* *A direct vote dies on a certificate.* A direct vote for `x` is dead in a view
+  when a participant sequential in it has a recovery vote, of either round, for
+  another value and for a learner in the common row (`DeadD`). There is no
+  condition that the view show an exposure.
+
+The fast path is untouched: echo, direct vote, delivery, depth `4`.
+
+**The assumptions** (`BRF.EnvF`):
+
+| `EnvF` | says |
+|---|---|
+| `self` | every quorum has a member that is never exposed |
+| `meetS` | in any view that exposes nobody beyond those exposed in the history, learners in the common row share a participant sequential in the view |
+| `rowExp` | the common row depends only on who is exposed, and shrinks with exposures |
+| `two` | **the row changes at most once**: such a view has the row of the end, or the largest row there is |
+
+Nothing bounds the number of exposed participants. `two` is what is left of
+budget one. The assumptions of the earlier sections are a special case
+(`EnvF.of_envC`).
+
+**What is proved**, in the same shape as before:
+
+| | Theorems | File |
+|---|---|---|
+| Agreement | `BRF.agreement`, `agreement_events`; `sup_unique` | `BallotRecoveryFree.lean` |
+| Liveness | `BRF.Forward` (obligations at the last tuple, now with both recovery votes), `livenessOne`, `livenessTwo` | [`BallotRecoveryFreeLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeLiveness.lean) |
+| Completion | `BRF.completion` (with a hidden part), `completion_delivers`, `completion_delivers_proposal` | [`BallotRecoveryFreeCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeCompletion.lean) |
+| Protocol | `BRF.brfProtocol`, `brfProtocol_hidingCompletion`, `brfProtocol_correctOn`, `brfProtocol_correct` | [`BallotRecoveryFreeProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeProtocol.lean) |
+| Non-vacuity | `BRF.Witness.nonvacuous`: a history with both recovery votes that satisfies everything; `delivers_from_echoes` | [`BallotRecoveryFreeWitness.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeWitness.lean) |
+| Instances | below | [`BallotRecoveryFreeFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeFuse.lean) |
+
+**The argument.** A participant can now be sequential in a view and exposed
+later: it says one thing in view and does another on a branch the view does not
+show. Two facts replace "everybody else is honest".
+
+* *A view with the largest row has one value* (`full_unique`). Any two learners
+  that were in a row meet in a participant sequential in the view, and it echoed
+  once. So all direct votes in the view, and with them all promises and recovery
+  votes, are for one value.
+* *A view with the row of the end has honest witnesses.* Two learners in its row
+  are in the row at the end, so their quorums share a participant that is never
+  exposed.
+
+By `two` every view is of one kind or the other. The mover lemmas become:
+
+> `BRF.stepD`. If a direct vote for `(a, u)` is dead in a view where `a` is in
+> the row, some member of the quorum of `a` that is never exposed promised
+> another value in that view.
+
+The certificate that kills the vote carries a promise of the other value by
+every member of the quorum of some learner `c` in the row. With the largest row
+that contradicts the first fact. With the row of the end, `c` stays, and the
+honest member common to the quorums of `a` and `c` is the one that promised.
+This is where the certificate is needed: one member's promise, as in BR, could
+be a liar's.
+
+> `BRF.stepS`. If a decisive vote of the certificate for `(a, u)` is dead in a
+> view where `a` is in the row, some member of the quorum of `a` that is never
+> exposed promised after its own decisive vote, in that view.
+
+The member `r'` whose promise kills the vote is only known to be sequential in
+the view. Its preliminary vote is in the past of the dead vote, so its promise,
+which is not, comes after that preliminary vote on the branch the view shows.
+This is where the second round is needed. Take the first such promise. It needs
+another value `y` to be supported. Direct votes for `y` are dead, by the
+preliminary vote of `r'`. So the support is a decisive vote for a learner `c`
+in the row. With the largest row that contradicts the first fact. With the row
+of the end, the honest member `k` common to the quorums of `a` and `c` has its
+promise of `u` in the past of the vote for `c` (which is not dead) and has
+promised `y` after it: `k` moved.
+
+`no_moverD` and `no_moverT` follow by induction on height, and Agreement and
+"a delivered value stays supported" (`sup_of_delivered`) follow as before.
+`sup_unique` does not need `two`: a decisive vote for a learner in the row kills
+every direct vote for another value.
+
+*The completion.* A recovery vote for another value now kills direct votes, so
+in the extension a participant casts a recovery vote for `x` only while no other
+value is supported (`Enabled`). The rules do not ask for this. At the end it
+costs nothing: a participant whose current promise is `x` while another value is
+supported still owes a promise. With that, `sup_step` holds as before, and the
+measure counts both recovery votes.
+
+**Instances.**
+
+* *Two fuses, any participants.* `BRF.Fuse.protocol_covers` no longer asks that
+  every participant be the hub or a fuse: the others are in no quorum and may
+  equivocate, as a proposer would. `BRF.Fuse.finite_optimal` is the statement
+  of Section 11.14 over four participants, one outside every quorum, and four
+  values: correct, hiding completion, covers every environment the standard
+  assumptions allow, a delivery of depth `4`, and no correct protocol does
+  better.
+* *A free member inside a quorum.* `baseX` adds a participant `x` to the quorum
+  of `L`; `TX` is the topology. `envF_X`: the assumptions hold in every history
+  in which the hub and one fuse are sequential, whatever `x` does.
+  `protocolX_correct`, `protocolX_hidingCompletion`. `two_exposed`: a history in
+  which `x` and a fuse are both exposed satisfies the rules and `EnvF`, and does
+  not satisfy `BR.EnvC`.
+
+**Relation to the checker.** The Lean rules are the checker's rules for one
+quorum per learner, with any number of values. `TGA` to `TGD` with the budget of
+Test 2 satisfy `EnvF` (a hand check). Three fuses with two of them exposed do
+not: a view that shows one of the two exposures has a third row. That is the
+configuration on which the checker breaks these rules (Test 1), so the theorem
+and the counterexample do not meet.
+
+**What this does and does not say.**
+
+* "Budget one" is now: the row changes at most once. That is the reading of `B`
+  as the number of row changes, proved for `B = 1`.
+* An exposure is free when every quorum keeps an honest member and learners in
+  the row keep a common participant that is sequential (`self`, `meetS`). The
+  theorem does not say that every exposure is harmless.
+* One quorum per learner, one common row, finitely many participants and
+  learners, as before. The threshold systems of Section 11.11 are not covered.
+* A delivery of depth `4` is exhibited on the fuse topology only, and the lower
+  bound is known there only.
+
+**What is not in Lean.**
+
+* A run in which a participant actually lies, such as the 15-event execution on
+  `TGA` that breaks BR. The theorems cover such runs; none is exhibited.
+* Several quorums per learner; two or more row changes; more than one common
+  row.
+
+### 11.16 Two row changes: further checks, and the argument for `B` row changes
+
+*Status: bounded checks with `tools/fuse_check/brk.py`, and a hand argument.
+The argument has since been kernel-checked (Section 11.17). The checks are
+bounded checks.*
+
+Section 11.15 proves the case of one row change. For two there was only Test 1
+of Section 11.10: three fuses, nobody else exposed. Two things were done here.
+Budget two was run together with a free exposure. And the argument of Section
+11.15 was redone for `B` row changes, to see what rules it needs.
+
+**The rules for `B` row changes** are those the argument below asks for:
+
+* `B` direct rounds, as in Section 11.10: `F₁(l, x)` on an echo quorum,
+  `Fᵢ(l, x)` on `Fᵢ₋₁(l, x)` from the whole quorum, never after a promise of
+  another value. `F_B` is decisive and a quorum of it delivers, at depth
+  `B + 3`.
+* `B + 1` recovery rounds: `S₁(l, x)` on current promises `x` of the whole
+  quorum, `Sⱼ(l, x)` on `Sⱼ₋₁(l, x)` from the whole quorum, each with every
+  promise of the quorum in view in its past. `S_{B+1}` is decisive.
+* A direct vote dies on a recovery vote of any round for another value, for a
+  learner in the row, by somebody sequential in the view.
+
+For `B = 1` these are the rules of Section 11.15. In `brk.py`:
+`--fast B --slow B+1 --ddeath cert`.
+
+**The checks.** Topologies: three fuses (`fuse3`), and three fuses with a
+participant `g` that can be exposed without changing a row, in the quorum of
+the first fuse learner, of the learner that stays, or of `L`:
+
+```
+F3G1:  L = {q1, q2, q3}      L1 = {q1, c, g}   L2 = {q2, c}   L3 = {q3, c}
+F3G3:  L = {q1, q2, q3}      L1 = {q1, c}      L2 = {q2, c}   L3 = {q3, c, g}
+F3GA:  L = {q1, q2, q3, g}   L1 = {q1, c}      L2 = {q2, c}   L3 = {q3, c}
+```
+
+Two fuses and `g` may be exposed. `T_X` was also run with both of its fuses
+exposable.
+
+| Rules | Topology | Result |
+|---|---|---|
+| one direct round, two recovery rounds, `cert` (the rules of Section 11.15) | `F3G1`, `F3G3` | Liveness 2 violated, 16 events, two fuses exposed. As the bound requires |
+| the same | `F3GA` | none up to 14: the bound is too short for a quorum of four |
+| two direct rounds, two recovery rounds, `cert` | `F3G1`, `F3G3` | none up to 17 |
+| the same | `F3GA` | none up to 16 |
+| two direct rounds, three recovery rounds, `cert` | `fuse3` | none up to 17; Agreement alone up to 19; from the prefixes `f3-fast` (26), `f3-lone`, `f3-slow1`, `f3-slow2` (24) |
+| the same | `F3G1`, `F3G3`, `F3GA` | none up to 17; Agreement alone up to 18 (`F3G1`) and 20 (`F3G3`); on `F3G1` and `F3G3`, runs with one proposal deliver from `F₂` votes, depth `5` (up to 15) |
+| two direct rounds, with the `member` rule, or with one recovery round | `F3G1`, `F3G3` | none up to 16 |
+| one direct round, two recovery rounds, `cert` | `T_X`, both fuses exposable | none up to 14 |
+| two direct rounds, three recovery rounds, `cert` | `T_X`, both fuses exposable | none up to 15 |
+
+What this shows, and what it does not. The number of direct rounds is
+calibrated: with a free exposure present, one round breaks within the bound and
+two do not. The recovery path is not calibrated. Within reach the checker does
+not separate one, two or three recovery rounds, nor the `member` rule from
+`cert`, when there are two direct rounds: every vote costs more events, and the
+runs that would matter are longer than the search. The `T_X` rows say nothing
+about whether two row changes on `T_X` need two direct rounds.
+
+**The argument** (by hand). Assume, in place of `EnvF.two`: along nested views
+the row changes at most `B` times. Say that a view *shows `j` changes* if `j` is
+the largest number of changes along a chain of views inside it. Then a view that
+shows no change has the largest row; a view with the row of the end is *final*;
+a view that is not final shows at most `B − 1` changes; and a sub-view with a
+different row shows fewer changes. The facts of Section 11.15 remain: a view
+with the largest row has one value; in a final view, learners in the row share
+an honest member; in any view, learners in the row share a member sequential in
+it (`meetS`). One more is used:
+
+> *Echo fact.* In a view that contains an echo quorum of `a` for `u`, with `a`
+> in the row, no direct vote for another value, for a learner in the row, exists.
+
+(The two echo quorums would meet in a member sequential in the view.)
+
+*Pinning.* A vote of round `i` has the votes of round `i − 1` of the whole
+quorum in its past. If a member is sequential in a view that contains its vote
+of round `i − 1` for `u` and a promise of its own for another value, the promise
+came after the vote: for a direct vote the rules forbid the other order, and for
+a recovery vote the promise would be part of the basis. So the promise was made
+in a view that contains the votes of round `i − 2` of the whole quorum. This is
+the only way the argument learns anything about a participant that is
+sequential in a view and exposed later. Each use costs one round.
+
+*Direct votes* (generalising `stepD`). Let a view `W` contain `F_r(a, u)` from
+every member of the quorum of `a` (`F₀` is the echo), with `a` in its row, and a
+recovery vote for `(c, y)`, `c` in its row, `y ≠ u`. Suppose `W` is final, or
+`r` is at least the number of changes `W` shows. Then an honest member of the
+quorum of `a` promised `y` in `W`.
+
+* `W` shows no change: impossible, one value.
+* `W` is final: the honest member common to the quorums of `a` and `c`.
+* Otherwise `r ≥ 1`. Take `k` common to the two quorums and sequential in `W`.
+  It promised `y`, after its `F_r(a, u)` by pinning. If `k` is honest we are
+  done. Its promise was made in a view `W'` with `F_{r−1}(a, u)` from everybody,
+  in which `y` was supported. By the echo fact the support is not a direct
+  vote. So it is a decisive recovery vote for some `(c', y)` with `c'` in the
+  row of `W'`. If `W'` has the row of `W`, then `c'` is in the row of `W`:
+  repeat in `W` with `c'`; the promise found is earlier than the last. If not,
+  `W'` shows fewer changes and has one round fewer: repeat in `W'` with `r − 1`.
+
+An honest member that promises another value after an `F_B` quorum has its own
+`F_B` vote dead in its view. That vote brings `F_{B−1}` from everybody, and the
+view is final or shows at most `B − 1` changes. So there is an earlier honest
+mover, and by induction none. **`B` direct rounds suffice**, and by the lower
+bound fewer do not.
+
+*Recovery votes* (generalising `stepS`). Let a decisive vote `S_K(a, u)` of the
+certificate be dead in a view `W` with `a` in its row: a member `r'`, sequential
+in `W`, has a promise outside the past of the vote. Its `S_{K−1}` vote is in
+that past, so the promise came after it. The first such promise is for another
+value `y`, made in a view `W₁` that contains `S_{K−2}(a, u)` from everybody.
+Direct votes for `y` are dead there, by the vote of `r'`. So `y` is supported by
+a decisive vote for `(c, y)`, `c` in the row of `W₁`.
+
+* `W₁` shows no change: impossible.
+* `W₁` is final: the honest member `k` common to the quorums of `a` and `c`
+  promised `y` after its promise of `u`, because the vote for `c` is not dead.
+  It moved.
+* Otherwise a common member `k` sequential in `W₁` did the same, and, by
+  pinning on its `S_{K−2}` vote, after its own recovery vote for `(a, u)`.
+  Repeat from `k` as from `r'`: in the same view while the row stays the same,
+  in the smaller view, with one round fewer, when it does not.
+
+`W₁` shows at most `B − 1` changes when it is not final, so `K − 2 ≥ B − 1`:
+**`B + 1` recovery rounds suffice**. For `B = 1` the last case does not occur,
+which is why Section 11.15 needs no pinning below `W₁`.
+
+The rest of Section 11.15 does not depend on the number of rounds: uniqueness of
+the supported value, the obligations, the two liveness proofs from the mover
+lemmas, and the completion with its measure (direct votes of each round are made
+once; recovery votes of each round are counted when up to date).
+
+**What is open.**
+
+* Whether `B + 1` recovery rounds are needed. The argument uses them; the
+  checker cannot tell; no execution that breaks two recovery rounds at `B = 2`
+  has been constructed. It does not matter for the latency, which is that of
+  the fast path.
+* Budgets above two in the checker. Four fuses with three direct rounds is
+  beyond the search.
+
+### 11.17 Lean: `B` row changes
+
+*Status: kernel-checked. `lake build` succeeds (195 jobs) and the axiom audit
+allows only `propext`, `Classical.choice` and `Quot.sound`.*
+
+The argument of Section 11.16 is in Lean, in the namespace `BRK`, and with it
+everything that Sections 11.12 to 11.15 prove for one row change.
+
+**The rules**
+([`BallotRecoveryRounds.lean`](../ModalDistribution/LowerBound/BallotRecoveryRounds.lean)).
+The parameter is `b = B − 1`. There is a symbol for each round.
+
+| Event | Rule (`BRK.Rules`) |
+|---|---|
+| `dir 0 l x` | an echo quorum of `l` for `x` (`dir0?`) |
+| `dir (i + 1) l x` | `dir i l x` from the whole quorum (`dirS?`) |
+| any `dir i l x` | by a member of the quorum, never after a promise of another value (`dirNP`) |
+| promise of `x` | `x` is the one supported value and not the current promise (`promise?`) |
+| any `rcv j l x` | by a member, `l` in the row, every member sequential in the view with current promise `x` (`rcvAll`) |
+| `rcv (j + 1) l x` | from every member, `rcv j l x` with every promise of the quorum in view in its past (`rcvS?`) |
+| delivery | `dir b` from the whole quorum, or `rcv (b + 1)` from the whole quorum on one basis (`deliver?`) |
+
+`dir b` and `rcv (b + 1)` are decisive. A direct vote is dead when somebody
+sequential in the view has a recovery vote of any round for another value, for a
+learner in the row. A delivery from direct votes has depth `b + 4 = B + 3`. For
+`b = 0` these are the rules of Section 11.15.
+
+**The assumptions** (`BRK.EnvK`). `self`, `meetS` and `rowExp` are as in `EnvF`.
+In place of `two` there is a **rank** `rk` of views, which counts the row
+changes a view shows:
+
+| `EnvK` | says |
+|---|---|
+| `rkMono` | a view that exposes more has at least the rank |
+| `rkRow` | views with nested exposures and the same rank have the same row |
+| `rkZero` | a view of rank `0` has the largest row |
+| `rkBound` | the history has rank at most `b + 1` |
+
+One row change is the case `b = 0`: `EnvK.of_envF` derives `EnvK 0` from `EnvF`,
+with the rank that is `0` on the views with the largest row and `1` elsewhere.
+
+**What is proved.**
+
+| | Theorems | File |
+|---|---|---|
+| Agreement | `BRK.agreement`, `agreement_events`; `sup_unique` | `BallotRecoveryRounds.lean` |
+| Liveness | `BRK.Forward` (obligations round by round), `livenessOne`, `livenessTwo` | [`BallotRecoveryRoundsLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsLiveness.lean) |
+| Completion | `BRK.completion` (with a hidden part), `completion_delivers`, `completion_delivers_proposal` | [`BallotRecoveryRoundsCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsCompletion.lean) |
+| Protocol | `BRK.brkProtocol`, `brkProtocol_hidingCompletion`, `brkProtocol_correctOn`, `brkProtocol_correct` | [`BallotRecoveryRoundsProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsProtocol.lean) |
+| The fuse topology, every `B` | below | [`BallotRecoveryRoundsFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsFuse.lean) |
+
+**The two descents, as formalised.** `Pin V a u r` says that the view has, from
+the whole quorum of `a`, the direct vote for `(a, u)` of the round below `r`
+(the echo, if `r = 0`).
+
+> `BRK.stepD`. Let a view `W` satisfy `Pin W a u r`, have `a` and `c` in its
+> row, and contain a recovery vote of round `0` for `(c, y)` with `y ≠ u`. If
+> `W` has the rank of the end, or rank at most `r`, then some member of the
+> quorum of `a` that is never exposed promised another value in `W`.
+
+The proof is the one of Section 11.16, by induction on the height of the
+recovery vote: rank `0`, the echo fact; the rank of the end, an honest common
+member; otherwise pinning (`dir_before_promise`), then the same view with an
+earlier recovery vote if the rank is unchanged, or the view of the promise, with
+`r − 1`, if it is smaller.
+
+`PinS e₀ V a u j` says that the view has, from the whole quorum, recovery votes
+of round `j` for `(a, u)` that lie in the past of the decisive vote `e₀` and
+have its promises in their past.
+
+> `BRK.descS`. Fix the decisive vote `e r₀` of a certificate for `(a, u)`. Let a
+> view `T` of rank at most `j + 1` satisfy `PinS (e r₀) T a u j`, with `a` in
+> its row. If a member of the quorum, sequential in `T`, has in `T` a promise
+> that is not in the past of `e r₀`, then some member that is never exposed
+> promised after its own decisive vote, in `T`.
+
+By induction on the height of the promise. `stepS` applies it to a view in
+which a decisive vote of the certificate is dead, with `j = b`: this is where
+`b + 2 = B + 1` recovery rounds are used.
+
+**The fuse topology, for every `B`.** With `D = b + 2` fuses, `B = b + 1` of
+which may be exposed, the rank of a view is the number of fuses it shows exposed
+(`Params.exposed`).
+
+* `BRK.Fuse.envK_of`: `EnvK` holds in every history in which the hub and one
+  fuse are sequential, for any quorums that contain the hub for every learner
+  but `L` and each fuse for `L` and for its own learner.
+* `BRK.Fuse.protocol_covers`: so the environment assumptions follow from
+  `EnvOK`, over any participants.
+* `BRK.Fuse.depth_bound`: the lower bound applies: depth at least `b + 4`.
+* `BRK.Fuse.exact_witness`: a fair execution with a delivery of depth exactly
+  `b + 4`: the first fuse proposes, then all fuses echo, cast the direct votes
+  of rounds `0` to `b`, and deliver.
+
+> `BRK.Fuse.finite_optimal b`. Over `b + 4` participants, one of them outside
+> every quorum, and `b + 4` values: (1) the protocol is `Correct`, has
+> `HidingCompletion`, its environment assumptions hold in every model on the
+> topology that satisfies `EnvOK`, and they imply `EnvOK`; (2) it has a fair
+> execution with exactly the quorum of `L` live in which a delivery for `L` by
+> its quorum alone, with an honest cone and after a proposal, has depth `b + 4`;
+> (3) for every correct protocol over this vocabulary whose environment
+> assumptions cover the topology and imply `EnvOK`, every such delivery has
+> depth at least `b + 4`.
+
+So for every `B ≥ 1` the bound `B + 3` is attained on the fuse topology by rules
+that name no hub and no fuse. HBB4CLocal needs `B + 4` there (`Local.fuse_gap`).
+The own-vote recovery protocol also reaches `B + 3`, with rules written for fuse
+topologies.
+
+**What this does and does not say.**
+
+* There is one family of rules, with the parameter `B`, that is a correct
+  protocol on every topology with one quorum per learner whose common row
+  changes at most `B` times in the sense of `EnvK`, and whose fast path has
+  depth `B + 3`. It is optimal on the fuse family. Elsewhere no lower bound is
+  known.
+* The rank is a function given with the topology. On fuse topologies it is the
+  number of exposed fuses. Section 11.19 shows that it need not be given, and
+  how the bound relates to `MaxDepth` of the framework.
+* `B + 1` recovery rounds are used. Whether fewer suffice is open (Section
+  11.16) and does not affect the latency.
+* A delivery of depth `B + 3` is exhibited on the fuse topologies only. A run
+  that takes the recovery path is exhibited only for `B = 1`
+  (`BRF.Witness.nonvacuous`).
+* `Fuse.envK_of` covers quorums with free members, as in Section 11.15, but the
+  instance with a free member is not spelled out for `B > 1`.
+
+**What is not in Lean.** Several quorums per learner together with more than one
+row change (Section 11.18 has several quorums with one row change); more than
+one common row.
+
+### 11.18 Several quorums per learner: the argument, a limit, and the Lean proof
+
+*Status: the rules and theorems of this section are kernel-checked (`lake build`,
+195 jobs; the axiom audit allows only `propext`, `Classical.choice` and
+`Quot.sound`). The failure reported under "The limit" is a bounded check with
+`brk.py`.*
+
+The setting is that of Section 11.15, one row change and any number of
+exposures, with a family of quorums `Qs l` for each learner in place of one
+quorum. The namespace is `BRM`.
+
+**The rules**
+([`BallotRecoveryQuorums.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorums.lean)).
+They are the rules of Section 11.11, with two things made precise.
+
+| Event | Rule (`BRM.Rules`) |
+|---|---|
+| `D(l, x)` | some quorum of `l` has echoed `x`; the voter has not promised another value (`direct?`). Any participant may cast it |
+| `R(x)` | `x` is the one supported value and not the current promise (`promise?`) |
+| `S₁(l, x)` | in order for some quorum `O` of `l`: the voter is in `O`, `l` is in the row, every member of `O` is sequential in the view with current promise `x` (`RecOK`) |
+| `S₂(l, x)` | in order for some quorum `O`: as `S₁`, and every member of `O` has an `S₁(l, x)` with every promise of `O` in view in its past (`DecOK`) |
+| delivery | `D(l, x)` from all of some quorum; or `S₂(l, x)` from all of some quorum `O`, each in order for `O`, on the same promises of `O` (`Delivered`) |
+
+*The event does not name the quorum.* What a recovery vote is in order for can be
+read off its past, so one vote serves every quorum for which the conditions
+hold. A decisive vote that is in order for a quorum is in order for every
+smaller quorum containing the voter (`DecOK.restrict`).
+
+*Death.* A direct vote dies as in Section 11.15, on a recovery vote for another
+value. A decisive vote is dead, in a view that shows an exposure, when **every**
+quorum it is in order for has a member, sequential in the view, with a promise
+outside the past of the vote (`DeadT`). So a vote that is not dead is in order
+for a quorum without newer promises (`alive_quorum`), and that quorum is what
+the argument compares.
+
+**The assumptions** (`BRM.EnvM`).
+
+| `EnvM` | says |
+|---|---|
+| `ne` | quorums are not empty |
+| `meetS` | in a view that exposes no more than the history, **any two quorums** of learners in the row share a participant sequential in the view |
+| `rowExp`, `two` | as in `EnvF`: the row depends only on who is exposed and shrinks; every such view has the row of the end or the largest row |
+| `least` | a learner outside the row at the end has a least quorum, with a member that is never exposed |
+
+The correlation relation is the one used throughout: two learners are correlated
+when they are equal or both in the row. One quorum per learner is a special
+case: `EnvM.of_envF` derives `EnvM` for the families of supersets from `EnvF`.
+
+**The argument** is that of Section 11.15, with the quorum of the certificate in
+the place of "the quorum of the learner". A *mover* is a member of that quorum.
+Where the old argument takes the participant common to the quorums of two
+learners, the two quorums are now the quorum of the certificate and a quorum
+that the other vote is in order for.
+
+* `stepD`: if a direct vote for `(a, u)` is dead in a view with `a` in the row,
+  then for **any** quorum `O` of `a` some honest member of `O` promised another
+  value there. The recovery vote that kills it is in order for a quorum `O'` of
+  a learner that stays, and `O` and `O'` share an honest member.
+* `stepS`: if a decisive vote of the certificate on `O` is dead, it is so for
+  `O` in particular, since it is in order for `O`. The first later promise of
+  the member concerned is supported by a decisive vote that is not dead, hence
+  in order for a quorum `O'` without newer promises; an honest member of `O`
+  and `O'` is the mover.
+* `agreement`, `sup_unique`: as before. Two certificates from direct votes
+  agree because their echo quorums share an honest member.
+
+**Liveness and completion**
+([`BallotRecoveryQuorumsLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsLiveness.lean),
+[`BallotRecoveryQuorumsCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsCompletion.lean)).
+Liveness is for a learner with *some* live quorum, as `Protocol.Correct` states
+it. A certificate on a quorum that is not live is carried to the live quorum by
+the recovery path, also when the two learners are the same (`livenessTwo`). For
+a learner outside the row the certificate restricts to the least quorum, which
+is inside every live quorum.
+
+The obligations (`BRM.Forward`) ask, for every quorum a recovery vote is in
+order for, for such a vote with every promise of that quorum in its past. For
+the decisive vote the vote must itself be in order for that quorum: **a
+participant casts the vote again when a further quorum becomes ready**. In the
+completion it does so only after a new promise or a new preliminary vote, and
+the measure has three levels accordingly (`rank`, `rank_lt`).
+
+**The protocol and the instance**
+([`BallotRecoveryQuorumsProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsProtocol.lean),
+[`BallotRecoveryQuorumsThreshold.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsThreshold.lean)).
+`brmProtocol` takes the quorums of the topology itself; `brmProtocol_correctOn`,
+`brmProtocol_correct` and `brmProtocol_hidingCompletion` are as before, and
+`envOK_of_envM` shows that the assumptions imply the standard `EnvOK`.
+
+The instance is `TH1` of Section 11.11: participants `z, c1, c2, c3, c4`;
+`M` has every set with three of the `c`'s, `du = {z, c1, c2}`, `dy = {z, c3, c4}`.
+`dy` is in the row while `z`, `c3` and `c4` are sequential.
+
+> `BRM.Threshold.summary`. (1) The protocol is `Correct`, has `HidingCompletion`,
+> its environment assumptions hold in every model on `TH1` that satisfies
+> `EnvOK`, and they imply `EnvOK`. (2) It has a fair execution, with exactly the
+> quorum `{c1, c2, c3}` of `M` live, in which a delivery for `M` by that quorum,
+> with an honest cone and after a proposal, has depth `4`. (3) Its assumptions
+> admit a history in which `z` and `c3` are both exposed and `dy` has left the
+> row.
+
+For (1), `safe_of_envOK` shows that `EnvOK` forces `c1` and `c2` to be
+sequential and one of `c3`, `c4`: each is the only participant common to two
+quorums of correlated learners. No lower bound for `TH1` is proved. HBB4CLocal
+needs budget one there (`not_depthLE_zero`, Section 11.19), and with budget one
+its slow deliveries have depth at least `5` on every topology
+(`BudgetDepth.slow_delivery_depth`); the two statements are not combined in
+Lean.
+
+**The limit.** Without `least` the rules are not correct. The topology
+
+```
+TL:  A = any three of {c1, c2, c3, c4}   (leaves the row when c1 or c2 is exposed)
+     C = {c1, c2, d}
+```
+
+has the two learners in one row until `c1` is exposed; afterwards `A` is
+correlated only with itself, and any two of its quorums still share an honest
+acceptor. `brk.py` finds, with 14 events, a fair execution in which `A`
+delivers `v` from `{c1, c3, c4}`, `c2` has promised `w`, which `C` supports, and
+the live quorum `{c2, c3, c4}` of `A` never delivers: `c2` may not cast a direct
+vote after its promise, and outside the row `A` has no recovery votes. Cascade
+Termination fails for `A` with itself. HBB4CLocal with budget one shows no
+violation on `TL` up to 15 events.
+
+A learner outside the common row is a row of its own. With one quorum its
+certificate is seen by everybody who must deliver; with several it needs a
+recovery path, and promises that are shared by the whole common row do not give
+it one. This is the problem of more than one common row.
+
+**Bounded checks.** `--opts anyF` lets every participant cast direct votes, as
+the Lean rules do.
+
+| Command | Result |
+|---|---|
+| `brk.py --topo "$TL" -N 14 --budget 1 --mayexpose c1 $C --viol cascade` | SAT: the execution above |
+| `gen.py --topo "$TL" -R 2 --dr 1 -N n --guard uoo --trig dec --all-vote --budget 1 --common-view`, `n = 13, 14, 15` | UNSAT: `HBB4.Local` |
+| `brk.py --topo "$TH1" -N 13 $X1 $C`, and with `--opts anyF` at `13`, `14` | UNSAT |
+| `brk.py --topo "$TH1" -N 13 $X1 $C --opts anyF --viol fast` | UNSAT: delivery from direct votes |
+| `brk.py --topo "$TH1" -N 17 $X1 $C --opts anyF --viol agree` | UNSAT |
+| `brk.py --prefix P $X1 $C --opts anyF -N 28` for `th1-anchors`, `th1-fastM`, `th1-slowM` | UNSAT |
+
+Here `TL='A=3@c1,c2,c3,c4!c1.c2; C=c1.c2.d'`, and `TH1`, `X1`, `C` are as in
+`tools/fuse_check/README.md`.
+
+**What is not covered.** A learner with several quorums that leaves the row
+(the rules fail). More than one row change with several quorums: the
+development of Section 11.17 has one quorum per learner. Lower bounds.
+
+### 11.19 The rank and `MaxDepth`
+
+*Status: kernel-checked
+([`BallotRecoveryDepth.lean`](../ModalDistribution/LowerBound/BallotRecoveryDepth.lean)).
+The example in "The converse" is a hand argument.*
+
+Section 11.17 bounds the row changes by a rank of views given with the
+environment. HBB4 bounds them by `MaxDepth`, counted along causal chains of the
+execution (`DepthLE`). Three facts relate them.
+
+**The rank is not a parameter.** Say that a view `V` is *reached by `n` steps*
+when there are views `U₀, …, Uₙ = V`, each exposing no more than the next, along
+which the common row gets strictly smaller `n` times (`BRK.Steps`).
+
+> `BRK.EnvK.steps_bound`. Under `EnvK` with parameter `b`, for any rank, no view
+> that exposes no more than the history is reached by more than `b + 1` steps.
+>
+> `BRK.EnvK.of_steps`. Conversely, if `self`, `meetS` and `rowExp` hold and the
+> history is reached by at most `b + 1` steps, then `EnvK` holds with the
+> canonical rank `rkC`: the largest number of steps by which a view is reached.
+
+So the assumption of Section 11.17 is: *the common row changes at most `B` times
+along any chain of views that expose no more than the history does*.
+
+**The assumptions of the rules imply the depth assumption of HBB4.** In a model
+with the correlation relation of one common row, the times of a depth chain of
+the framework form a chain of steps (`steps_of_depthChain`).
+
+> `BRK.depthLE_of_envK`, `brkProtocol_depthLE`. Every environment of the protocol
+> for `B = b + 1` row changes satisfies `DepthLE` with budget `B`.
+>
+> `BRM.depthLE_of_envM`, `brmProtocol_depthLE`. Every environment of the protocol
+> for several quorums satisfies `DepthLE` with budget `1`.
+
+So these protocols assume at least what HBB4CLocal with budget `B` assumes about
+depth.
+
+**The converse** is not a statement about one execution. `Steps` ranges over all
+views that expose no more than the history, `MaxDepth` over the views that occur
+in it. On three fuses, an execution in which two fuses are exposed and every
+world sees neither exposure or both has depth one, and the history is reached
+by two steps. The depth assumption of HBB4 with budget one holds in that
+execution; the assumptions of Section 11.17 hold only with `B = 2`. Whether the
+rules for `B = 1` are in fact correct there is not known: the proofs use the
+assumptions at views of tuples of the history, and at the views of the tuples a
+completion adds.
+
+The two bounds agree when the bound is a property of the topology. On the fuse
+topology with `B + 1` fuses the standard assumption gives `EnvK`
+(`BRK.Fuse.envK_of`). On `TH1` it gives `EnvM` (`BRM.Threshold.envM_of_safe`),
+and there the depth is exactly one:
+
+> `BRM.Threshold.depthLE_one`. On `TH1`, `EnvOK` gives `DepthLE` with budget `1`.
+>
+> `BRM.Threshold.not_depthLE_zero`. Some model on `TH1` within `EnvOK` does not
+> satisfy `DepthLE` with budget `0`.
+
+**Not done.** A statement for classes of executions: that on a topology where
+every execution within the standard assumption has depth at most `B`, every
+history is reached by at most `B` steps. It needs, for a chain of views, an
+execution in which they occur in that order.
 
 ## 12. Working in the repository
 
@@ -2292,6 +3884,13 @@ names to the paper; `docs/hbb4c.tex` presents `ThyHBB4C` in the paper's style.
 | `LowerBound/Vacuity.lean` | With infinitely many distinct learners no correct protocol exists; imported and audited |
 | `LowerBound/HBB4Protocol.lean` | Original conditional protocol instance; its completion premise is separately refuted |
 | `LowerBound/OneRound.lean` | Section 10.1: the extra closure property and the three-acceptor result |
+| `LowerBound/BallotRecovery.lean`, `BallotRecoveryModel.lean` | Section 11.12: the BR rules for budget one, Agreement, and the statement for a model |
+| `LowerBound/BallotRecoveryLiveness.lean`, `BallotRecoveryCompletion.lean`, `BallotRecoveryWitness.lean` | Section 11.13: obligations at the last tuple, fairness, both liveness properties; fair completion with a hidden part; a history satisfying everything |
+| `LowerBound/BallotRecoveryProtocol.lean`, `BallotRecoveryFuse.lean` | Section 11.14: the BR rules as a `Protocol`, correct, with hiding completion; on two fuses the lower bound applies and depth `4` is attained |
+| `LowerBound/BallotRecoveryFree.lean`, `BallotRecoveryFreeLiveness.lean`, `BallotRecoveryFreeCompletion.lean`, `BallotRecoveryFreeWitness.lean`, `BallotRecoveryFreeProtocol.lean`, `BallotRecoveryFreeFuse.lean` | Section 11.15: the same for exposures that change no row, with two recovery rounds and death on a certificate |
+| `LowerBound/BallotRecoveryRounds.lean`, `BallotRecoveryRoundsLiveness.lean`, `BallotRecoveryRoundsCompletion.lean`, `BallotRecoveryRoundsProtocol.lean`, `BallotRecoveryRoundsFuse.lean` | Section 11.17: the same for `B` row changes, with `B` direct and `B + 1` recovery rounds; depth `B + 3` attained on the fuse topology for every `B` |
+| `LowerBound/BallotRecoveryQuorums.lean`, `BallotRecoveryQuorumsLiveness.lean`, `BallotRecoveryQuorumsCompletion.lean`, `BallotRecoveryQuorumsProtocol.lean`, `BallotRecoveryQuorumsThreshold.lean` | Section 11.18: several quorums per learner, one row change; the threshold topology `TH1` |
+| `LowerBound/BallotRecoveryDepth.lean` | Section 11.19: the rank of Section 11.17 is not a parameter; the assumptions imply `DepthLE`; the depth of `TH1` is one |
 | `LowerBound/BudgetDepth.lean` | Budgeted depth bounds, exact finite `B + 4` witness, singleton impossibility |
 | `LowerBound/CompletionAnalysis.lean` | Ten-world finite counterexample to original completion |
 | `LowerBound/ObservationClosure.lean` | Two null layers establish the exact restricted Knowledge schemes |

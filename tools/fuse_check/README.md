@@ -98,3 +98,147 @@ E='--budget 1 --strict --common-view'
 
 A `FOUND` at a small `N` is weak evidence: on `fuse2` with `-N 16` the search returns an order in
 which the hub follows only one fuse.
+
+## An order-free fast path: `ea.py` and `ea_exec.py`
+
+`ea.py` checks the "echo-anchored" rules of `docs/depth-gap.md` Section 11.8 (budget one, at most
+one exposed participant, common final view). Its header states the rules; `--opts` switches parts
+off. `ea_exec.py NAME` checks one execution written out in the file, for executions too long for the
+search. `TA` and `TX` as above.
+
+| Command | Result |
+|---|---|
+| `ea.py --topo "$TX" -N 15` | UNSAT (7 min): no violation of the three guarantees; `-N 16` does not finish in 10 min |
+| `ea.py --topo "$TA" -N 23` | UNSAT (3 min) |
+| `ea.py --topo fuse2 -N 18` | UNSAT (35 s) |
+| `ea.py --topo "$TX" -N 17 --viol agree`, `--topo "$TA" -N 20 --viol agree` | UNSAT (1 min, 30 s): Agreement |
+| `ea.py --topo T -N 13 --viol fast` for `"$TX"`, `"$TA"`, `fuse2` | UNSAT: every fair run with one proposal and a live quorum delivers from `D` votes, at depth 4 |
+| `ea.py --topo "$TX" -N 16 --opts novoidS,novoidD,novoidT` | SAT: without the voiding rules the copied vote of Section 11.6 blocks |
+| `ea.py --topo "$TA" -N 17 --opts nowait`, `-N 17 --opts anytrig`, `-N 19 --opts mixT`, `-N 19 --opts deadok` | SAT: each of these rules is needed on `T_A` |
+| `ea_exec.py race` | accepted: a fair 25-event execution on `T_X` that violates Cascade Termination. The rules are not correct |
+
+## Ballot-style recovery: `br.py`
+
+`br.py` checks the BR rules of `docs/depth-gap.md` Section 11.9 (budget one, at most one exposed
+participant, common final view). Its header states the rules. `--prefix NAME` fixes the first events
+to an execution written out in the file and leaves the continuation, the live set and the violation
+to the search; `--viol none` asks only for a fair execution. `--opts` removes rules: `nodeadT`,
+`nodeadD`, `Dafter`, and `evid0` (deaths counted in every view, which should make no difference).
+
+| Command | Result |
+|---|---|
+| `br.py --topo "$TX" -N 14` | UNSAT (6 min): no violation of the three guarantees |
+| `br.py --topo "$TA" -N 18` | UNSAT (9 min) |
+| `br.py --topo fuse2 -N 19` | UNSAT (4 min) |
+| `br.py --topo "$TX" -N 17 --viol agree`, `--topo "$TA" -N 21 --viol agree` | UNSAT (1 min, 2 min) |
+| `br.py --topo T -N 13 --viol fast` for `"$TX"`, `"$TA"`, `fuse2` | UNSAT: every fair run with one proposal and a live quorum delivers from `D` votes, at depth 4 |
+| `br.py --prefix race -N 26`, `--prefix slowv -N 26`, `--prefix fastw -N 26` | UNSAT (3 min, 5 s, 11 s) |
+| `br.py --prefix split -N 24`, `--prefix fastv -N 22` | UNSAT (13 s, 2 min) |
+| `br.py --prefix ta-lone -N 24`, `--prefix ta-slowv -N 24`, `--prefix ta-fastw -N 22`, `--prefix f2-fastv -N 20` | UNSAT (seconds) |
+| `br.py --prefix P -N 22 --viol none` for each prefix | SAT: the prefix is accepted and extends to a fair execution |
+| `br.py --prefix race -N 24 --opts nodeadT` | SAT: `T` votes must be able to die |
+| `br.py --topo "$TA" -N 16 --opts nodeadD`, `--prefix ta-lone -N 22 --opts nodeadD` | SAT: so must `D` votes |
+| `br.py --topo fuse2 -N 13 --opts Dafter` | SAT: Agreement fails if `D` is allowed after a promise of another value |
+| `br.py --prefix race -N 24 --opts evid0`, `--topo "$TA" -N 15 --opts evid0` | UNSAT |
+
+## Further budgets and free exposures: `brk.py`
+
+`brk.py` is `br.py` with `--fast kf` direct rounds, `--slow ks` recovery rounds, `--budget b`
+(with `--fusebudget` and `--mayexpose`), and `--ddeath member|cert`; its header states the rules,
+and `docs/depth-gap.md` Section 11.10 the results. `--prefix NAME` and `--exact NAME` take
+executions from `brk_execs.py`, which also re-reads the prefixes of `br.py`.
+
+```
+B2='--topo fuse3 --budget 2'
+X='--budget 2 --fusebudget 1 --mayexpose f,g'
+TGA='a=f.pab.pac.g; b=pab.pbc; c=pac.pbc; cc=f.pbc!f'     TGB='a=f.pab.pac; b=pab.pbc.g; c=pac.pbc; cc=f.pbc!f'
+TGC='a=f.pab.pac; b=pab.pbc.g; c=pac.pbc.g; cc=f.pbc!f'   TGD='a=f.pab.pac.g; b=pab.pbc.g; c=pac.pbc; cc=f.pbc!f'
+C='--slow 2 --ddeath cert'
+```
+
+| Command | Result |
+|---|---|
+| `brk.py --topo fuse2 -N 15`, `--topo "$TA" -N 14` | UNSAT, as `br.py` |
+| `brk.py $B2 -N 14` | SAT: BR as stated fails with budget two |
+| `brk.py $B2 -N 16 --slow 2`, `$B2 -N 16 --ddeath cert`, `$B2 -N 17 $C` | SAT: so does every variant with one direct round, as the kernel-checked bound requires |
+| `brk.py $B2 -N 17 --fast 2`, `$B2 -N 17 --fast 2 --slow 2` | UNSAT (3.5 min, 2.5 min) |
+| `brk.py $B2 -N 16 --fast 2 $C` | UNSAT (1 min) |
+| `brk.py $B2 -N 20 --fast 2 --viol agree`, `$B2 -N 14 --fast 2 --viol fast` | UNSAT (4 min, 2 s): Agreement; delivery from `F2` votes at depth 5 |
+| `brk.py --prefix f3-fast --budget 2 --fast 2 [--slow 2] -N 26`, `--prefix f3-lone ... -N 24`, `--prefix f3-slow1 --budget 2 --fast 2 -N 24`, `--prefix f3-slow2 --budget 2 --fast 2 --slow 2 -N 24` | UNSAT (seconds) |
+| `brk.py --topo "$TGA" -N 15 $X`, `--topo "$TGD" -N 14 $X` | SAT: BR as stated fails with a free exposure |
+| `brk.py --exact tgb-slow $X --viol cascade` (also with `--ddeath cert`) | accepted: a fair 16-event execution on `TGB` that violates Cascade Termination |
+| `brk.py --prefix tga-fast $X -N 22`, `--prefix tga-fast $X --slow 2 -N 22` | SAT: the `member` rule fails, with one or two recovery rounds |
+| `brk.py --prefix tgb-pre $X --ddeath cert -N 22` | SAT: one recovery round fails |
+| `brk.py --topo T -N n $X $C` for `TGA`, `TGB` (15), `TGC`, `TGD` (14) | UNSAT (about 1 min each) |
+| `brk.py --prefix tga-fast $X $C -N 24`, `--prefix tgb-pre $X $C -N 24` | UNSAT |
+| `brk.py --topo "$TGA" -N 17 $X $C --viol agree`, `--topo "$TGA" -N 13 $X $C --viol fast` | UNSAT |
+| `brk.py --topo fuse2 -N 16 $C`, `--topo "$TA" -N 16 $C`, `--topo "$TX" -N 13 $C`, and `--prefix P $C` for the nine prefixes of `br.py` | UNSAT |
+| `gen.py --topo "$TGA" -R 2 --dr 1 -N 14 --guard uoo --trig dec --all-vote --budget 1 --common-view` (and `"$TGB"`) | UNSAT: `HBB4.Local` |
+
+### Two row changes with a free exposure
+
+Section 11.16 of `docs/depth-gap.md`. Two fuses and `g` may be exposed.
+
+```
+F3G1='L=q1.q2.q3; L1=q1.c.g!q1; L2=q2.c!q2; L3=q3.c!q3; O=c~'
+F3G3='L=q1.q2.q3; L1=q1.c!q1; L2=q2.c!q2; L3=q3.c.g; O=c~'
+F3GA='L=q1.q2.q3.g; L1=q1.c!q1; L2=q2.c!q2; L3=q3.c!q3; O=c~'
+X3='--budget 3 --fusebudget 2 --mayexpose q1,q2,g'      (for F3GA: q1,q2,q3,g)
+K='--fast 2 --slow 3 --ddeath cert'
+TX='c=x.y; a1=f1.x.t; a2=f2.y.t; cc1=f1.y.s!f1; cc2=f2.x.s!f2'
+XX='--budget 2 --fusebudget 2 --mayexpose f1,f2'
+```
+
+| Command | Result |
+|---|---|
+| `brk.py --topo "$F3G1" -N 16 $X3 --fast 1 $C`, the same for `"$F3G3"` | SAT: one direct round fails with two fuses exposed (UNSAT at 15) |
+| `brk.py --topo "$F3GA" -N 14 $X3 --fast 1 $C` | UNSAT: too short for a quorum of four |
+| `brk.py --topo T -N 17 $X3 --fast 2 $C` for `F3G1`, `F3G3`; `-N 16` for `F3GA` | UNSAT (about 2 min each) |
+| `brk.py --topo fuse3 --budget 2 -N 17 $K`, `-N 19 $K --viol agree` | UNSAT (2 min, 12 s) |
+| `brk.py --prefix P --budget 2 $K -N n` for `f3-fast` (26), `f3-lone`, `f3-slow1`, `f3-slow2` (24) | UNSAT; with `--viol none`, SAT |
+| `brk.py --topo T -N 17 $X3 $K` for `F3G1`, `F3G3`, `F3GA` | UNSAT (about 1.5 min each) |
+| `brk.py --topo "$F3G1" -N 18 $X3 $K --viol agree`, `--topo "$F3G3" -N 20 $X3 $K --viol agree` | UNSAT |
+| `brk.py --topo T -N 15 $X3 $K --viol fast` for `F3G1`, `F3G3` | UNSAT: delivery from `F2` votes |
+| `brk.py --topo T -N 16 $X3 --fast 2 --slow 2 --ddeath member`, `--fast 2 --slow 1 --ddeath cert` for `F3G1`, `F3G3` | UNSAT: the bound does not separate these from `$K` |
+| `brk.py --topo "$TX" -N 14 $XX --fast 1 $C`, `--topo "$TX" -N 15 $XX $K` | UNSAT |
+
+### Several quorums per learner
+
+`brk.py` accepts learners with several quorums (`3@c1,c2,c3,c4` is every three of the four;
+`--expand` prints the expanded topology, which `gen.py` also accepts) and `--after "p:z,..."`:
+`p` may be exposed only in a history that already shows `z` exposed. Section 11.11 has the rules.
+
+```
+TH0='M=3@c1,c2,c3,c4'
+TH1='M=3@c1,c2,c3,c4; du=z.c1.c2; dy=z.c3.c4!z'
+X1='--budget 2 --fusebudget 1 --mayexpose z,c3,c4 --after c3:z,c4:z'
+```
+
+| Command | Result |
+|---|---|
+| `brk.py --topo "$TH0" -N 27`, `--topo "$TH0" -N 27 $C` | UNSAT (about 1.5 min each) |
+| `brk.py --topo "$TH0" -N 26 $C --viol agree`, `-N 14 $C --viol fast`, `--prefix th0-fast $C -N 28` | UNSAT |
+| `brk.py --topo "$TH1" -N 14 $X1`, `--topo "$TH1" -N 15 $X1 $C` | UNSAT (2 min, 3 min) |
+| `brk.py --topo "$TH1" -N 18 $X1 $C --viol agree`, `-N 13 $X1 $C --viol fast` | UNSAT |
+| `brk.py --prefix P $X1 [$C] -N n` for `th1-anchors` (28, 30), `th1-fastM` (26, 28), `th1-slowM` (28, 30) | UNSAT |
+| the same with `--viol none --force "live:c1 live:c2 live:c4 expose:c3 del:M:v"` and the like | SAT: fair continuations with both exposures and a delivery exist |
+| `gen.py --topo "$(brk.py --topo "$TH0" --expand)" -R 1 --dr 0 -N 15 --guard uoo --trig dec --all-vote --budget 1 --strict --common-view` | UNSAT: `HBB4.Local`, budget 0 |
+| `gen.py --topo "$(brk.py --topo "$TH1" --expand)" -R 2 --dr 1 -N 13 --guard uoo --trig dec --all-vote --budget 2 --strict --common-view` | UNSAT: `HBB4.Local`, budget 1 |
+
+#### A learner with several quorums that leaves the row
+
+Section 11.18 of `docs/depth-gap.md`. `--opts anyF` lets every participant cast direct votes for
+every learner (and obliges the live ones to), as the Lean rules of
+`BallotRecoveryQuorums.lean` do; without it only members of some quorum of the learner vote.
+
+```
+TL='A=3@c1,c2,c3,c4!c1.c2; C=c1.c2.d'
+```
+
+| Command | Result |
+|---|---|
+| `brk.py --topo "$TL" -N 14 --budget 1 --mayexpose c1 $C --viol cascade` | SAT (1 s): `A` delivers from `{c1, c3, c4}`, its live quorum `{c2, c3, c4}` never does |
+| `gen.py --topo "$(brk.py --topo "$TL" --expand)" -R 2 --dr 1 -N n --guard uoo --trig dec --all-vote --budget 1 --common-view`, `n = 13, 14, 15` | UNSAT: `HBB4.Local` |
+| `brk.py --topo "$TH1" -N 13 $X1 $C`, and with `--opts anyF` at `-N 13`, `-N 14` | UNSAT (about 30 s, 30 s, 65 s) |
+| `brk.py --topo "$TH1" -N 13 $X1 $C --opts anyF --viol fast`, `-N 17 $X1 $C --opts anyF --viol agree` | UNSAT |
+| `brk.py --prefix P $X1 $C --opts anyF -N 28` for `th1-anchors`, `th1-fastM`, `th1-slowM` | UNSAT |

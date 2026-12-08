@@ -170,6 +170,161 @@ assumes only Agreement and `Protocol.SelfCascade`.
 [`hbb4-local.tex`](hbb4-local.tex) presents this theory in the paper's style,
 next to [`hbb4c.tex`](hbb4c.tex) and [`hbb4-stable.tex`](hbb4-stable.tex).
 
+## Ballot recovery with budget one
+
+[`BallotRecovery.lean`](../ModalDistribution/LowerBound/BallotRecovery.lean)
+states the backward rules of the BR protocol (`docs/depth-gap.md`, Sections 11.9,
+11.12 and 11.13) on a history: `BR.Rules`, with the assumptions on the
+environment `BR.Env` (at most one exposure, a never-exposed participant common
+to the quorums of learners correlated at the end, a common row that only
+shrinks). It exports `no_moverD`, `no_moverT`, `agreement` and
+`agreement_events`.
+[`BallotRecoveryModel.lean`](../ModalDistribution/LowerBound/BallotRecoveryModel.lean)
+exports `ModelEnv`, `ModelEnv.toEnv` and `agreement_model`, the statement in the
+shape of `Protocol.Agreement`.
+
+[`BallotRecoveryLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryLiveness.lean)
+exports the fairness notion `Fair` (the last tuple of a live participant sees
+every event-carrying tuple of a live participant), the obligations `Forward`
+(asked at the last tuple, for a set of learners), the further assumptions
+`EnvL`, and `sup_unique`, `sup_of_delivered`, `livenessTwo` and `livenessOne`.
+
+[`BallotRecoveryCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryCompletion.lean)
+exports `EnvC` (assumptions that depend on the history only through the exposed
+participants; `EnvC.toEnv`, `EnvC.toEnvL`, `EnvC.transfer`), `Distinct`,
+`sup_step`, `Good.step`, `rank_lt`, and `completion`: every history satisfying
+`Rules` and `EnvC` extends to a fair one meeting the obligations, for given live
+participants, learners and visible part. `completion_delivers` and
+`completion_delivers_proposal` combine it with the two liveness theorems.
+
+[`BallotRecoveryWitness.lean`](../ModalDistribution/LowerBound/BallotRecoveryWitness.lean)
+exports `Witness.rules`, `Witness.env`, `Witness.envL`, `Witness.envC`,
+`Witness.fair`, `Witness.forward`, `Witness.fast`, `Witness.slow`,
+`Witness.nonvacuous` and `Witness.delivers_from_echoes`: a seven-layer history
+satisfying the rules, all assumptions, fairness and the obligations, with both
+kinds of delivery certificate; and the completion applied to its first two
+layers.
+
+[`BallotRecoveryProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryProtocol.lean)
+exports `Symbols.toBase`, `rowCorr`, `mkModel`, `EchoRule`, `FairModel`,
+`fair_extension`, and the protocol `brProtocol` with `brProtocol_hidingCompletion`,
+`brProtocol_correctOn` and `brProtocol_correct`: the rules as a `Protocol` of
+`Statement.lean`, for any quorums, common row and topology, with Agreement and
+both liveness properties whenever every quorum of a learner in the topology
+contains the quorum the rules use.
+
+[`BallotRecoveryFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryFuse.lean)
+instantiates it on the fuse topology with two fuses. It exports
+`Fuse.envC_of_envOK`, `Fuse.envOK_of_envC`, `Fuse.protocol`,
+`Fuse.protocol_correct`, `Fuse.protocol_hidingCompletion`,
+`Fuse.protocol_covers`, `Fuse.depth_bound` (the lower bound applies: depth at
+least `4`), `Fuse.exact_witness` (depth exactly `4` in a fair execution), and
+over three participants and four values `Fuse.finiteProtocol` and
+`Fuse.finite_optimal`, which states the three facts together with the lower
+bound for every correct protocol on that topology.
+
+## Ballot recovery with exposures that change no row
+
+The namespace `BRF` (`docs/depth-gap.md`, Section 11.15) repeats the development
+for modified rules, two recovery rounds and a direct vote that dies on a
+certificate, under assumptions `EnvF` that bound the number of row changes (at
+most one) and not the number of exposed participants.
+
+[`BallotRecoveryFree.lean`](../ModalDistribution/LowerBound/BallotRecoveryFree.lean)
+exports `prelim`, `DeadD`, `AliveD`, `Sup`, `Fresh`, `Rules`, `EnvF`,
+`full_unique`, `stepD`, `stepS`, `no_moverD`, `no_moverT`, `agreement`,
+`agreement_events` and `sup_unique`.
+[`BallotRecoveryFreeLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeLiveness.lean)
+exports `Forward`, `sup_of_delivered`, `livenessTwo` and `livenessOne`; fairness
+is `BR.Fair`.
+[`BallotRecoveryFreeCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeCompletion.lean)
+exports `EnvF.transfer`, `EnvF.of_envC` (the earlier assumptions are a special
+case), `Distinct`, `sup_step`, `Good.step`, `rank_lt`, `completion`,
+`completion_delivers` and `completion_delivers_proposal`.
+[`BallotRecoveryFreeWitness.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeWitness.lean)
+exports `Witness.nonvacuous`, an eight-layer history with both recovery votes
+that satisfies the rules, the assumptions, fairness and the obligations, and
+`Witness.delivers_from_echoes`.
+[`BallotRecoveryFreeProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeProtocol.lean)
+exports `brfProtocol`, `brfProtocol_hidingCompletion`, `brfProtocol_correctOn`
+and `brfProtocol_correct`.
+[`BallotRecoveryFreeFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryFreeFuse.lean)
+exports `Fuse.envF_of`, `Fuse.protocol`, `Fuse.protocol_covers` (over any
+participants), `Fuse.depth_bound`, `Fuse.exact_witness`, `Fuse.finite_optimal`
+(four participants, one outside every quorum), and for a free member inside the
+quorum of `L`: `Fuse.baseX`, `Fuse.TX`, `Fuse.envF_X`, `Fuse.protocolX_correct`,
+`Fuse.protocolX_hidingCompletion` and `Fuse.two_exposed`.
+
+## Ballot recovery for `B` row changes
+
+The namespace `BRK` (`docs/depth-gap.md`, Sections 11.16 and 11.17) repeats the
+development with `b + 1` direct rounds and `b + 2` recovery rounds, under
+assumptions `EnvK` in which a rank of views bounds the number of row changes by
+`b + 1`.
+
+[`BallotRecoveryRounds.lean`](../ModalDistribution/LowerBound/BallotRecoveryRounds.lean)
+exports `Syms`, `DeadD`, `AliveD`, `Sup`, `Fresh`, `Pin`, `PinS`, `Rules`, `EnvK`,
+`echo_clash`, `full_unique`, `dir_before_promise`, `stepD`, `descS`, `stepS`,
+`no_moverD`, `no_moverT`, `agreement`, `agreement_events` and `sup_unique`.
+[`BallotRecoveryRoundsLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsLiveness.lean)
+exports `Forward`, `sup_of_delivered`, `livenessTwo` and `livenessOne`.
+[`BallotRecoveryRoundsCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsCompletion.lean)
+exports `EnvK.transfer`, `EnvK.of_envF` (one row change is the case `b = 0`),
+`Distinct`, `sup_step`, `Good.step`, `rank_lt`, `completion`,
+`completion_delivers` and `completion_delivers_proposal`.
+[`BallotRecoveryRoundsProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsProtocol.lean)
+exports `brkProtocol`, `brkProtocol_hidingCompletion`, `brkProtocol_correctOn`
+and `brkProtocol_correct`.
+[`BallotRecoveryRoundsFuse.lean`](../ModalDistribution/LowerBound/BallotRecoveryRoundsFuse.lean)
+exports, for the fuse topology with `b + 2` fuses, `Fuse.envK_of` (the rank is
+`Params.exposed`), `Fuse.protocol`, `Fuse.protocol_correct`,
+`Fuse.protocol_hidingCompletion`, `Fuse.protocol_covers`, `Fuse.depth_bound`
+(depth at least `b + 4`), `Fuse.exact_witness` (depth exactly `b + 4`), and
+`Fuse.finite_optimal b` over `b + 4` participants and values.
+
+## Ballot recovery for learners with several quorums
+
+The namespace `BRM` (`docs/depth-gap.md`, Section 11.18) has a family of quorums
+`Qs l` for each learner, one row change, and any number of exposures. A learner
+outside the common row at the end must have a least quorum (`EnvM.least`).
+
+[`BallotRecoveryQuorums.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorums.lean)
+exports `EchoQ`, `Fresh`, `RecOK`, `DecOK`, `DeadT`, `AliveD`, `AliveT`, `Sup`,
+`DQuorum`, `TData`, `Delivered`, `Rules`, `EnvM`, `EnvM.meet`, `alive_quorum`,
+`direct_of_sup`, `full_unique`, `stepD`, `no_moverD`, `stepS`, `stepT`,
+`no_moverT`, `agreement`, `agreement_events` and `sup_unique`.
+[`BallotRecoveryQuorumsLiveness.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsLiveness.lean)
+exports `Forward`, `DecOK.restrict`, `sup_of_delivered`, `livenessTwo` and
+`livenessOne`; liveness is for a learner with some live quorum.
+[`BallotRecoveryQuorumsCompletion.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsCompletion.lean)
+exports `EnvM.transfer`, `EnvM.of_envF` (the assumptions for one quorum per
+learner give those for the families of supersets), `Enabled`, `sup_step`,
+`Good.step`, `decOK_of_sat`, `rank_lt`, `completion`, `completion_delivers` and
+`completion_delivers_proposal`.
+[`BallotRecoveryQuorumsProtocol.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsProtocol.lean)
+exports `quo`, `brmProtocol`, `brmProtocol_hidingCompletion`,
+`brmProtocol_correctOn`, `brmProtocol_correct` and `envOK_of_envM`.
+[`BallotRecoveryQuorumsThreshold.lean`](../ModalDistribution/LowerBound/BallotRecoveryQuorumsThreshold.lean)
+is the instance on the topology `TH1`: `T`, `row`, `Safe`, `envM_of_safe`,
+`safe_of_envOK`, `protocol_correct`, `protocol_hidingCompletion`,
+`protocol_covers`, `protocol_envOK`, `exact_witness` (depth exactly `4`),
+`two_exposed` and `summary`.
+
+## The rank and the depth of the framework
+
+[`BallotRecoveryDepth.lean`](../ModalDistribution/LowerBound/BallotRecoveryDepth.lean)
+(`docs/depth-gap.md`, Section 11.19) exports `BRK.Fewer`, `BRK.Steps`, `BRK.rkC`,
+`BRK.EnvK.steps_bound` and `BRK.EnvK.of_steps` (the rank conditions of `EnvK`
+hold for some rank exactly when the history is reached by at most `b + 1`
+steps), `BRK.steps_of_depthChain`, `BRK.depthLE_of_envK`,
+`BRK.brkProtocol_depthLE`, `BRM.depthLE_of_envM`, `BRM.brmProtocol_depthLE`,
+`BRM.Threshold.depthLE_one` and `BRM.Threshold.not_depthLE_zero`.
+
+Not proved: anything for a learner with several quorums that leaves the common
+row (the bounded checker finds a violation of Cascade Termination there, see
+Section 11.18), several quorums with more than one row change, more than one
+common row, and the converse of `depthLE_of_envK` for classes of executions.
+
 ## Build and trust boundary
 
 Run the complete development with the pinned toolchain:
@@ -183,10 +338,11 @@ The root module imports the protocol constructions and
 `#guard_msgs` blocks check the dependency axioms of the headline results;
 they permit only `propext`, `Classical.choice`, and `Quot.sound`.
 
-Validation on 2026-12-02: `lake build` exited successfully (171 jobs).
+Validation on 2026-12-04: `lake build` exited successfully (195 jobs).
 The source scan found no proof placeholders or custom axiom declarations in
 any new module; every new module is reachable from the root import.
-Documentation file links and `git diff --check` also passed.
+(Documentation file links and `git diff --check` were last checked on
+2026-12-02, before the ballot-recovery modules were added.)
 
 The mathematical validation is the kernel-checked theorem statements and
 proofs. Finite Python certificates and SAT searches are separate evidence;
