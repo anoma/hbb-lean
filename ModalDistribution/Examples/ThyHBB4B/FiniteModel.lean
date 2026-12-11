@@ -9,7 +9,7 @@ open scoped Formula
 private inductive Symbol where
   | propose | echo | vote (rank : Nat) | deliver
   deriving DecidableEq
-private def signature : Signature := ⟨Symbol, Unit, Unit⟩
+@[implicit_reducible] private def signature : Signature := ⟨Symbol, Unit, Unit⟩
 private def atom (s : Symbol) (args : List Unit) : signature.EventType := ⟨s, args⟩
 private def label : Nat → MaybeEvent signature.EventType
   | 0 => .some (atom .propose [()])
@@ -234,7 +234,7 @@ private theorem vote_world {w : World Unit signature.EventType} {l v : signature
   have hcases : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 ∨ i = 6 ∨ i = 7 := by omega
   rcases hcases with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [symbols, label, atom] at he ⊢
-  all_goals injection he.1 with hn; subst n; simp
+  all_goals injection he with hn; subst n; simp
 
 private theorem propose_actual : ⟪event 0⟫ ⊨[model] symbols.propose () :=
   (event_actual 0 (by omega) _).mpr rfl

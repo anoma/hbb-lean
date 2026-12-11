@@ -156,7 +156,7 @@ private theorem rawCert (hps : ∀ b, b ∈ ps ↔ b ∈ Q) (hQ : Q ∈ (T a).qu
   refine ⟨Q,hQ,fun b hb => ⟨QuorumRounds.event ps p a v j b,rfl,?_,hE⟩⟩
   refine ⟨Layers.event_mem _ _ hjk ?_,?_⟩
   · change b ∈ QuorumRounds.actors ps p j
-    rw [QuorumRounds.actors,if_neg (by omega)]
+    rw [QuorumRounds.actors,ite_eq_right (by omega)]
     exact (hps b).mpr hb
   · change QuorumRounds.label a v j ≠ †
     rw [hE]
@@ -205,7 +205,7 @@ theorem allowed (bound : code.rank a ≤ r) (hps : ∀ b, b ∈ ps ↔ b ∈ Q) 
     let s := QuorumRounds.event ps p a v (code.rank a+2) b
     have hmem : s ∈ (rounds ps p a v (code.rank a)).val := Layers.event_mem _ _ (by omega) (by
       change b ∈ QuorumRounds.actors ps p (code.rank a+2)
-      rw [QuorumRounds.actors,if_neg (by omega)]
+      rw [QuorumRounds.actors,ite_eq_right (by omega)]
       exact (hps b).mpr hb)
     refine ⟨s,rfl,⟨hmem,by intro h; cases h⟩,rfl,?_⟩
     obtain ⟨U,hU,meet⟩ := rawCert (κ := κ) ps p a v hps hQ (code.rank a+2) 1 b (by omega) (by omega)

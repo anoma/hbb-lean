@@ -120,9 +120,9 @@ theorem initial_anchored (participants : List P) (allP : ∀ p, p ∈ participan
   intro w member
   rcases mem_parallel.mp member with ⟨p,_,rfl⟩ | impossible
   · by_cases same : p = proposer
-    · simp only [initialLabel,if_pos same]
+    · simp only [initialLabel,ite_eq_left same]
       exact InitialContinuationAnchors.proposal_initial participants allP values allV _ p v
-    · simp only [initialLabel,if_neg same]
+    · simp only [initialLabel,ite_eq_right same]
       exact InitialContinuationAnchors.seed_subset participants values _ _ (startup_mem participants allP F p)
   · exact (mem_emptyHist _ impossible).elim
 

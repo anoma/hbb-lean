@@ -35,9 +35,9 @@ theorem encodeMask_spec (values : List V) (mask : Mask V) :
   | cons v values ih =>
     by_cases yes : mask v = true
     · have member : v ∈ asSet mask := yes
-      simp only [encodeMask,HBB4.FrozenRecovery.FiniteTags.encode,ih,yes,member,if_true]
+      simp only [encodeMask,HBB4.FrozenRecovery.FiniteTags.encode,ih,yes,member,ite_true]
     · have absent : ¬ v ∈ asSet mask := yes
-      simp only [encodeMask,HBB4.FrozenRecovery.FiniteTags.encode,ih,yes,absent,Bool.false_eq_true,if_false]
+      simp only [encodeMask,HBB4.FrozenRecovery.FiniteTags.encode,ih,yes,absent,Bool.false_eq_true,ite_false]
 
 variable [DecidableEq V]
 

@@ -26,7 +26,7 @@ open scoped Formula PreHistory
 set_option autoImplicit false
 
 /-- A signature with no symbols and `Bool` as values/learners. -/
-def sig : Signature := ⟨Empty, Empty, Bool⟩
+@[implicit_reducible] def sig : Signature := ⟨Empty, Empty, Bool⟩
 
 /-- The up-closure of `{p}`: all sets containing `p`. A semifilter. -/
 def upset (p : Bool) : Semifilter Bool where
@@ -150,7 +150,7 @@ At the end of time, `□↓F` holds (the participant has a past `F`), but
 -/
 
 /-- A signature with three event symbols and a single value/learner. -/
-def sig3 : Signature := ⟨Fin 3, Empty, Unit⟩
+@[implicit_reducible] def sig3 : Signature := ⟨Fin 3, Empty, Unit⟩
 
 /-- The three events. -/
 def evE₁ : Signature.EventType sig3 := ⟨(0 : Fin 3), []⟩

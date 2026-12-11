@@ -65,7 +65,7 @@ theorem backward (hps : ∀ p, p ∈ ps ↔ p ∈ Q) (hQ : Q ∈ (T l).quorums)
     refine ⟨Q, hQ, fun q hq => ?_⟩
     refine ⟨event ps q₀ l v j q, Layers.event_mem _ _ hjk ?_, rfl, ?_⟩
     · change q ∈ actors ps q₀ j
-      rw [actors, if_neg (by omega)]
+      rw [actors, ite_eq_right (by omega)]
       exact (hps q).mpr hq
     · cases j with
       | zero => omega

@@ -142,13 +142,13 @@ theorem normalizationNext_spec (participants : List P) (learners : List V)
         · cases cross
   · rintro ⟨nonempty,live,listed,equal | ⟨b,learner,yes,equal⟩⟩
     · unfold normalizationNext
-      rw [if_neg (ne_nil_of_nonempty H nonempty)]
+      rw [ite_eq_right (ne_nil_of_nonempty H nonempty)]
       exact List.mem_flatMap.mpr ⟨live,listed,List.mem_cons.mpr (Or.inl equal)⟩
     · unfold normalizationNext
-      rw [if_neg (ne_nil_of_nonempty H nonempty)]
+      rw [ite_eq_right (ne_nil_of_nonempty H nonempty)]
       apply List.mem_flatMap.mpr
       refine ⟨live,listed,List.mem_cons.mpr (Or.inr (List.mem_flatMap.mpr ⟨b,learner,?_⟩))⟩
-      simpa only [yes,if_true,List.mem_singleton] using equal
+      simpa only [yes,ite_true,List.mem_singleton] using equal
 
 def successors (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)

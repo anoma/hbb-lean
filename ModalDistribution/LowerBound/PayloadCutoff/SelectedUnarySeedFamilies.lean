@@ -125,13 +125,13 @@ theorem from_realizable
   let families := fun v => if member : v ∈ payloads then Classical.choose (available v member) else backup
   have good (v : V) (member : v ∈ payloads) : Spec T F learners cap v (families v) := by
     dsimp only [families]
-    rw [dif_pos member]
+    rw [dite_eq_left member]
     exact Classical.choose_spec (available v member)
   have within (v : V) : (families v).history.val ⊆ F.val := by
     by_cases member : v ∈ payloads
     · exact (good v member).within
     · dsimp only [families]
-      rw [dif_neg member]
+      rw [dite_eq_right member]
       exact backupGood.within
   refine ⟨F,families,normal,parameters,good,?_⟩
   intro v u

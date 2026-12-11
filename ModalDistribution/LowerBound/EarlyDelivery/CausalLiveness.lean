@@ -41,7 +41,7 @@ theorem saturated_rounds (C : Context V P) (B : Nat) (Live : Set P)
     intro hn p hp
     apply hsat
     refine ⟨hp,?_⟩
-    simp only [if_pos hs]
+    simp only [ite_eq_left hs]
     refine ⟨huoo p,Or.inr ⟨n,rfl,?_⟩⟩
     obtain ⟨Q,hQ,hall⟩ := hQ
     refine ⟨Q,hQ,fun q hq => ?_⟩
@@ -103,7 +103,7 @@ theorem livenessOne_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       intro q hq
       apply hsat
       refine ⟨hq,?_⟩
-      simp only [if_pos hstd]
+      simp only [ite_eq_left hstd]
       refine ⟨huoo q,Or.inl ⟨rfl,Or.inl ?_⟩⟩
       obtain ⟨Q,hQ,hall⟩ := hQraw
       refine ⟨Q,hQ,fun r hr => ?_⟩
@@ -119,7 +119,7 @@ theorem livenessOne_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       exact (hunique u ⟨s,H.time_subset ht s hs,hes⟩).symm
     have hel : C.Enabled B Live H p (.vote l v ⟨B,by omega⟩) := by
       refine ⟨hp,?_⟩
-      simp only [if_neg hstd]
+      simp only [ite_eq_right hstd]
       exact ⟨trivial,hprop,hcompatible⟩
     have ho := present_occurs C B Live H (hsat _ _ hel)
     simp [Action.atom,auxiliary] at ho
@@ -155,7 +155,7 @@ theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       intro q hq
       apply hsat
       refine ⟨hq,?_⟩
-      simp only [if_pos hstd]
+      simp only [ite_eq_left hstd]
       refine ⟨huoo q,Or.inl ⟨rfl,Or.inr ⟨a,?_,d,hd,?_⟩⟩⟩
       · have hc := henv.1.correlationSymm (PreHistory.happensBeforeEq_refl _) (hCorrelation q)
         change corrOf (auxiliary B).toBase M q H.val b a at hc
@@ -175,7 +175,7 @@ theorem livenessTwo_of_saturated (C : Context V P) (B : Nat) (Live : Set P)
       exact hStrong p a c v u (.trans (.edge hc) hbc) ⟨d,hd,hsource⟩ ⟨t,ht,het⟩
     have hel : C.Enabled B Live H p (.vote b v ⟨B,by omega⟩) := by
       refine ⟨hp,?_⟩
-      simp only [if_neg hstd]
+      simp only [ite_eq_right hstd]
       exact ⟨trivial,⟨s,H.time_subset hd s hs,hes⟩,hcompatible⟩
     have ho := present_occurs C B Live H (hsat _ _ hel)
     simp [Action.atom,auxiliary] at ho

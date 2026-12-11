@@ -46,7 +46,7 @@ theorem prefix_backward (T : Topology (signature V) P) (κ : Correlation (signat
       refine ⟨Q,hQ,fun b hq =>
         ⟨QuorumRounds.event ps p a v (B+2) b,Layers.event_mem _ _ (by omega) ?_,rfl,rfl⟩⟩
       change b ∈ QuorumRounds.actors ps p (B+2)
-      rw [QuorumRounds.actors,if_neg (by omega)]
+      rw [QuorumRounds.actors,ite_eq_right (by omega)]
       exact (list b).mpr hq
     · intro l u h; cases h
     · intro u z h; cases h

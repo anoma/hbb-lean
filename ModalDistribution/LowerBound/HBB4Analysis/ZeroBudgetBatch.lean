@@ -33,16 +33,16 @@ theorem row_eq_of_depth_zero
     refine ⟨fun i => if i.val = 0 then u else w, ?_, ?_, ?_⟩
     · intro i
       by_cases hi : i.val = 0
-      · simpa only [hi, if_pos] using hu
-      · simpa only [if_neg hi] using hw
+      · simpa only [hi, ite_eq_left] using hu
+      · simpa only [ite_eq_right hi] using hw
     · intro i j hij
       have hi : i.val = 0 := by have := i.isLt; have := j.isLt; omega
       have hj : j.val ≠ 0 := by have := i.isLt; have := j.isLt; omega
-      simpa only [hi, if_pos, if_neg hj] using huw
+      simpa only [hi, ite_eq_left, ite_eq_right hj] using huw
     · intro i j hij
       have hi : i.val = 0 := by have := i.isLt; have := j.isLt; omega
       have hj : j.val ≠ 0 := by have := i.isLt; have := j.isLt; omega
-      simpa only [hi, if_pos, if_neg hj] using hne
+      simpa only [hi, ite_eq_left, ite_eq_right hj] using hne
   have hle := le_maxDepth chain
   omega
 

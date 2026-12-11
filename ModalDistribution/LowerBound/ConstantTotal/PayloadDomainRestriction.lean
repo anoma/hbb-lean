@@ -36,9 +36,9 @@ def extended (special : Nat) : Topology (signature Nat) P := fun (a : Nat) =>
 theorem every_zero (special a : Nat) (Q : Set P) (quorum : Q ∈ (extended special a).quorums) :
     (0 : P) ∈ Q := by
   by_cases equal : a = special
-  · simp only [extended,if_pos equal] at quorum
+  · simp only [extended,ite_eq_left equal] at quorum
     exact quorum 0 rfl
-  · simp only [extended,if_neg equal] at quorum
+  · simp only [extended,ite_eq_right equal] at quorum
     exact quorum 0 (Or.inl rfl)
 
 abbrev participants : List P := List.finRange 3
@@ -161,7 +161,7 @@ theorem restricted_topology (m : Nat) :
     (fun a : Fin (m+2) => extended (m+2) a.val) = principal (V := Fin (m+2)) := by
   funext a
   have unequal : a.val ≠ m+2 := by omega
-  simp only [extended,if_neg unequal,principal]
+  simp only [extended,ite_eq_right unequal,principal]
 
 /-- An arbitrarily large finite joint-sort restriction loses depth-two
 feasibility although the original Nat instance has exact optimum two. -/

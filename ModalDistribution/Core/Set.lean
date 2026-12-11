@@ -18,7 +18,7 @@ membership lemmas used throughout the development.
 universe u
 
 /-- A set over `α` is determined by its membership predicate. -/
-def Set (α : Type u) := α → Prop
+@[implicit_reducible] def Set (α : Type u) := α → Prop
 
 /-- The set of elements of `α` satisfying `p`. -/
 def setOf {α : Type u} (p : α → Prop) : Set α := p

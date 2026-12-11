@@ -57,7 +57,7 @@ theorem exact_witness (π : Context V P) (B : Nat)
   have hp₀ : q₀ ∈ acts 0 := by simp [acts, QuorumRounds.actors]
   have positive (k : Nat) (hk : 0 < k) (p : P) (hp : p ∈ Q) : p ∈ acts k := by
     change p ∈ QuorumRounds.actors ps q₀ k
-    rw [QuorumRounds.actors, if_neg (by omega)]
+    rw [QuorumRounds.actors, ite_eq_right (by omega)]
     exact (hps p).mpr hp
   let prop := Layers.event acts lab 0 q₀
   have hprop : prop ∈ M.history.val := evmem 0 (by omega) q₀ hp₀

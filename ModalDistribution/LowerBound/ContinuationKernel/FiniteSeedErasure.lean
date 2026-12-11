@@ -69,12 +69,12 @@ decreasing_by
 
 theorem encode_seed (cfg : Params P E) {w : World P E} (hw : w ∈ cfg.seed.val) :
     encode cfg w = w := by
-  rw [encode, if_pos (mem_toList.mpr hw)]
+  rw [encode, ite_eq_left (mem_toList.mpr hw)]
 
 theorem encode_outside (cfg : Params P E) {w : World P E} (hw : w ∉ cfg.seed.val) :
     encode cfg w = (w.place, label cfg.retain w.event,
       .mk (pad (w.time.toList.map (encode cfg)) (cfg.width * (cfg.index w + 1)))) := by
-  rw [encode, if_neg (fun h => hw (mem_toList.mp h))]
+  rw [encode, ite_eq_right (fun h => hw (mem_toList.mp h))]
   simp
 
 theorem encode_author (cfg : Params P E) (w : World P E) :
@@ -371,8 +371,8 @@ theorem retained_label_iff (cfg : Params P E) (w : World P E) {A : E}
   · rw [encode_label cfg seed]
     unfold label
     by_cases keep : cfg.retain w.event = true
-    · rw [if_pos keep]
-    · rw [if_neg keep]
+    · rw [ite_eq_left keep]
+    · rw [ite_eq_right keep]
       constructor
       · intro h; cases h
       · intro h
@@ -416,10 +416,10 @@ private theorem idxOf_injective {xs : List (World P E)} {u v : World P E}
     · subst u
       by_cases vx : v = x
       · exact vx.symm
-      · simp [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm vx] at same
+      · simp [List.idxOf_cons, beq_iff_eq, Ne.symm vx] at same
     · by_cases vx : v = x
       · subst v
-        simp [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm ux] at same
+        simp [List.idxOf_cons, beq_iff_eq, Ne.symm ux] at same
       · apply ih ((List.mem_cons.mp hu).resolve_left ux) ((List.mem_cons.mp hv).resolve_left vx)
         simpa [List.idxOf_cons, cond_eq_ite, beq_iff_eq, Ne.symm ux, Ne.symm vx] using same
 

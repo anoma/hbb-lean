@@ -56,7 +56,7 @@ theorem realized (nodes : List (World P E))
       target w.time.toList = (g w).time.toList.map d.invFun := by
     have present : ∃ t ∈ nodes, t.time.toList = w.time.toList := ⟨w,member,rfl⟩
     dsimp only [target]
-    rw [dif_pos present]
+    rw [dite_eq_left present]
     have chosen := Classical.choose_spec present
     have time := (pastIdentity (Classical.choose present) chosen.1 w member).mp
       (toList_injective chosen.2)

@@ -27,11 +27,11 @@ decreasing_by
   exact History.happensBefore_of_mem (mem_toList.mp entry.property)
 
 theorem world_fixed (F : History P E) {w : World P E} (member : w ∈ F.val) : world F w = w := by
-  rw [world,if_pos (mem_toList.mpr member)]
+  rw [world,ite_eq_left (mem_toList.mpr member)]
 
 theorem world_outside (F : History P E) {w : World P E} (outside : w ∉ F.val) :
     world F w = (w.place,†,.mk (w.time.toList.map (world F))) := by
-  rw [world,if_neg (fun member => outside (mem_toList.mp member))]
+  rw [world,ite_eq_right (fun member => outside (mem_toList.mp member))]
   simp
 
 theorem world_place (F : History P E) (w : World P E) : (world F w).place = w.place := by

@@ -152,7 +152,7 @@ inductive PredSymbol where
   | live | correlation
   deriving DecidableEq
 
-def signature (V : Type) : Signature := ⟨EventSymbol, PredSymbol, V⟩
+@[implicit_reducible] def signature (V : Type) : Signature := ⟨EventSymbol, PredSymbol, V⟩
 
 def symbols {V : Type} (B : Nat) : ProtocolSignature (signature V) where
   liveSymb := .live
@@ -178,7 +178,7 @@ omit [Nonempty P] in
 theorem mem_actors_pos {k : Nat} (hk : 0 < k) {p : P} :
     p ∈ actors π k ↔ p ∈ π.Q := by
   unfold actors
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   constructor
   · intro hp
     obtain ⟨i, hi, hip⟩ := List.mem_map.mp hp
@@ -363,13 +363,13 @@ theorem label_cases {k : Nat} {E : (signature V).EventType}
   | r + 2, h =>
     simp only [label] at h
     by_cases hr : r ≤ B
-    · rw [if_pos hr] at h
+    · rw [ite_eq_left hr] at h
       exact Or.inr (Or.inr (Or.inl ⟨r, hr, rfl, by cases h; rfl⟩))
-    · rw [if_neg hr] at h
+    · rw [ite_eq_right hr] at h
       by_cases hr' : r = B + 1
-      · rw [if_pos hr'] at h
+      · rw [ite_eq_left hr'] at h
         exact Or.inr (Or.inr (Or.inr ⟨by omega, by cases h; rfl⟩))
-      · rw [if_neg hr'] at h
+      · rw [ite_eq_right hr'] at h
         cases h
 
 theorem event_index {w : World P (signature V).EventType} {E : (signature V).EventType}

@@ -26,19 +26,19 @@ decreasing_by
 
 theorem extendWorld_old {F H J : History P E} (proj : Projection F H J)
     {w : World P E} (member : w ∈ H.val) : extendWorld proj w = proj.toWorld w := by
-  rw [extendWorld,if_pos (mem_toList.mpr member)]
+  rw [extendWorld,ite_eq_left (mem_toList.mpr member)]
 
 theorem extendWorld_fixed {F H J : History P E} (proj : Projection F H J)
     {w : World P E} (member : w ∈ F.val) : extendWorld proj w = w := by
   by_cases old : w ∈ H.val
   · rw [extendWorld_old proj old,proj.fixed w member]
-  · rw [extendWorld,if_neg (fun prior => old (mem_toList.mp prior)),if_pos (mem_toList.mpr member)]
+  · rw [extendWorld,ite_eq_right (fun prior => old (mem_toList.mp prior)),ite_eq_left (mem_toList.mpr member)]
 
 theorem extendWorld_new {F H J : History P E} (proj : Projection F H J)
     {w : World P E} (outside : w ∉ H.val) (foreign : w ∉ F.val) :
     extendWorld proj w = (w.place,†,.mk (w.time.toList.map (extendWorld proj))) := by
-  rw [extendWorld,if_neg (fun prior => outside (mem_toList.mp prior)),
-    if_neg (fun retained => foreign (mem_toList.mp retained))]
+  rw [extendWorld,ite_eq_right (fun prior => outside (mem_toList.mp prior)),
+    ite_eq_right (fun retained => foreign (mem_toList.mp retained))]
   simp
 
 theorem extendWorld_author {F H J : History P E} (proj : Projection F H J) (w : World P E) :

@@ -159,7 +159,7 @@ theorem local_enabled (Λ : Set V) (Live : Set P) (H : History P (signature V).E
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = 0 := EventSymbol.vote.inj hE.1
       obtain ⟨_, rfl, rfl⟩ := hE
-      rw [if_pos hn] at hpre
+      rw [ite_eq_left hn] at hpre
       rcases hpre with hc | ⟨s, hs, t, ht, hEt⟩
       · exact Or.inl hc
       · exact Or.inr ⟨s, B, hs, t, ht, hEt⟩
@@ -167,7 +167,7 @@ theorem local_enabled (Λ : Set V) (Live : Set P) (H : History P (signature V).E
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = n + 1 := EventSymbol.vote.inj hE.1
       obtain ⟨_, rfl, rfl⟩ := hE
-      rw [if_neg (by omega : n₀.val ≠ 0), hn, Nat.add_sub_cancel] at hpre; exact hpre
+      rw [ite_eq_right (by omega : n₀.val ≠ 0), hn, Nat.add_sub_cancel] at hpre; exact hpre
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro l v he; simp [World.event, Action.atom, symbols] at he
     · intro v u he; simp [World.event, Action.atom, symbols] at he
@@ -408,7 +408,7 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
     apply (Sat.sometime ..).mpr
     exact perform p (.vote l v 0)
       (hsat _ _ ⟨hp, hΛ, uoo p hp hu, by
-        rw [if_pos h0]; exact Or.inl (cert (tickH p hp) hc)⟩)
+        rw [ite_eq_left h0]; exact Or.inl (cert (tickH p hp) hc)⟩)
   · intro t ht l s v hΛ hl hu hcorr ho
     obtain ⟨p, hp, rfl⟩ := last t ht hl
     have h0 : ((0 : Fin (B + 1)) : Nat) = 0 := rfl
@@ -416,7 +416,7 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
     apply (Sat.sometime ..).mpr
     exact perform p (.vote l v 0)
       (hsat _ _ ⟨hp, hΛ, uoo p hp hu, by
-        rw [if_pos h0]; exact Or.inr ⟨s, (corr p l s).mp hcorr, hsv⟩⟩)
+        rw [ite_eq_left h0]; exact Or.inr ⟨s, (corr p l s).mp hcorr, hsv⟩⟩)
   · intro t ht l v n hΛ hn hl hu hc
     obtain ⟨p, hp, rfl⟩ := last t ht hl
     have hnB : n < B := hn
@@ -425,7 +425,7 @@ theorem forward_of_saturated (htick : TickInvariant κ) (M₀ : Model (signature
     exact perform p (.vote l v index)
       (hsat _ _ ⟨hp, hΛ, uoo p hp hu, by
         change (if n + 1 = 0 then _ else _)
-        rw [if_neg (by omega), Nat.add_sub_cancel]
+        rw [ite_eq_right (by omega), Nat.add_sub_cancel]
         exact cert (tickH p hp) hc⟩)
   · intro w _ l v hΛ htrig
     obtain ⟨t, ht, htp, hs⟩ := (Sat.sometime M w _).mp htrig
@@ -549,11 +549,11 @@ theorem enabled_bounded (M₀ : Model (signature V) P) (Live : Set P)
     obtain ⟨_, hΛ, _, hpre⟩ := ha
     refine ⟨hls l hΛ, ?_⟩
     by_cases hn : n.val = 0
-    · rw [if_pos hn] at hpre
+    · rw [ite_eq_left hn] at hpre
       rcases hpre with hc | ⟨s, _, hs⟩
       · exact echoed (certified hc)
       · exact voted hs
-    · rw [if_neg hn] at hpre
+    · rw [ite_eq_right hn] at hpre
       exact voted (certified hpre)
   | slow l v =>
     obtain ⟨_, hΛ, hc⟩ := ha

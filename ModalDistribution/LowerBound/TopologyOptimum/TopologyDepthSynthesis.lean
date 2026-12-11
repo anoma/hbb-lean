@@ -123,7 +123,7 @@ theorem table_of_protocol (T : Topology (signature V) P) (κ : Correlation (sign
     if h : ∃ M, accepts R M then (Classical.choose h).history else emptyHist
   have answer (R : Request P V X) (h : ∃ M, accepts R M) :
       ∃ M, M.history = reply R ∧ accepts R M := by
-    exact ⟨Classical.choose h,by simp only [reply,dif_pos h],Classical.choose_spec h⟩
+    exact ⟨Classical.choose h,by simp only [reply,dite_eq_left h],Classical.choose_spec h⟩
   let appears (w : W P V) := ∃ M ∈ P₀.executions, M.learner = T ∧ corrOf (σ V) M = κ ∧ w ∈ M.history.val
   have graft (M : Mdl P V) (ht : M.learner = T) (hk : corrOf (σ V) M = κ)
       (ha : ∀ w ∈ M.history.val, ∀ A, w.event = .some A → appears w) : M ∈ P₀.executions := by

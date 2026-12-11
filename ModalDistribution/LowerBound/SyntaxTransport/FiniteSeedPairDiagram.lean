@@ -33,7 +33,7 @@ noncomputable def glue (H : History P E) (left right : World P E → World P E)
 theorem glue_left (H : History P E) (left right : World P E → World P E)
     {w : World P E} (member : w ∈ H.val) : glue H left right w = left w := by
   classical
-  exact if_pos member
+  exact ite_eq_left member
 
 theorem glue_right (H K : History P E) (left right : World P E → World P E)
     (cross : ∀ w ∈ H.val, ∀ t ∈ K.val, left w = right t ↔ w = t)
@@ -42,7 +42,7 @@ theorem glue_right (H K : History P E) (left right : World P E → World P E)
   by_cases old : w ∈ H.val
   · rw [glue_left H left right old]
     exact (cross w old w member).mpr rfl
-  · exact if_neg old
+  · exact ite_eq_right old
 
 theorem diagram_union (H K : History P E) (left right : World P E → World P E)
     (leftDiagram : Diagram H left) (rightDiagram : Diagram K right)

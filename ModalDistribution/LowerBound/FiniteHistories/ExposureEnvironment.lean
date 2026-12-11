@@ -74,16 +74,21 @@ theorem maxDepth_flat (F : Set P → S.Value → S.Value → Prop)
   let proj := fun w : World P S.EventType =>
     if w.time ⪯ M.history.val then w else finalWorld M w.place
   have pp (w : World P S.EventType) : (proj w).time ⪯ M.history.val := by
-    dsimp [proj]
-    split
-    · assumption
-    · exact PreHistory.happensBeforeEq_refl _
+    by_cases h : w.time ⪯ M.history.val
+    · have e : proj w = w := ite_eq_left h
+      rw [e]
+      exact h
+    · have e : proj w = finalWorld M w.place := ite_eq_right h
+      rw [e]
+      exact PreHistory.happensBeforeEq_refl _
   have rows (i) : Correlated M σ.correlationSymb (proj (ws i)) =
       Correlated N σ.correlationSymb (ws i) := by
-    dsimp [proj]
-    split
-    · exact (same _).symm
-    · rename_i hn
+    by_cases hn : (ws i).time ⪯ M.history.val
+    · have e : proj (ws i) = ws i := ite_eq_left hn
+      rw [e]
+      exact (same _).symm
+    · have e : proj (ws i) = finalWorld M (ws i).place := ite_eq_right hn
+      rw [e]
       exact (final _ ((possible_flat hx (hp i)).resolve_left hn)).symm
   have before_old (i j) (hij : i < j) : ws i ∈ M.history.val := by
     have hiN := HBB4.past_mem (hp j) (hc i j hij)
@@ -99,13 +104,16 @@ theorem maxDepth_flat (F : Set P → S.Value → S.Value → Prop)
   refine ⟨fun i => proj (ws i), fun i => pp (ws i), ?_, ?_⟩
   · intro i j hij
     have hi := before_old i j hij
-    have hpi : proj (ws i) = ws i := if_pos (M.time_le_of_mem hi)
+    have hpi : proj (ws i) = ws i := ite_eq_left (M.time_le_of_mem hi)
     change proj (ws i) ≪ proj (ws j)
     rw [hpi]
-    dsimp [proj]
-    split
-    · exact hc i j hij
-    · exact hi
+    by_cases hj : (ws j).time ⪯ M.history.val
+    · have e : proj (ws j) = ws j := ite_eq_left hj
+      rw [e]
+      exact hc i j hij
+    · have e : proj (ws j) = finalWorld M (ws j).place := ite_eq_right hj
+      rw [e]
+      exact hi
   · intro i j hij heq
     apply hr i j hij
     unfold correlationRow at heq ⊢

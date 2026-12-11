@@ -44,14 +44,14 @@ theorem check_spec (T : Topology (signature V) P)
     check participants values learners bases table B cap = true ↔
       RealizableOn T (Environment B T (fromTable table) 0) learners cap := by
   by_cases rich : 2 ≤ (FiniteUnaryDiagram.distinct values).length
-  · rw [check,if_pos rich]
+  · rw [check,ite_eq_left rich]
     obtain ⟨v,_,u,_,different⟩ := SelectedPayloadCutoff.two_distinct (FiniteUnaryDiagram.distinct values)
       (FiniteUnaryDiagram.distinct_nodup values) rich
     exact (SelectedPayloadOptimumSearch.select_iff_realizable T participants allP values allV learners
       _ bases basis table B stable nonempty v u different cap).trans
       (SelectedPayloadCutoff.testPayloads_iff_full T table B participants allP values allV learners
         bases basis stable nonempty cap)
-  · rw [check,if_neg rich]
+  · rw [check,ite_eq_right rich]
     exact ChangingExposureOptimum.select_iff_realizableOn T participants allP values allV learners
       bases basis table B stable nonempty cap
 

@@ -5,7 +5,7 @@ namespace ModalDistribution.Examples.FiniteModel
 open ModalDistribution.Logic PreHistory History World
 open scoped Formula
 
-private def sig : Signature := ⟨Unit, Unit, Unit⟩
+@[implicit_reducible] private def sig : Signature := ⟨Unit, Unit, Unit⟩
 private def atom : sig.EventType := ⟨(), []⟩
 private def h0 : PreHistory Unit sig.EventType := .mk []
 private def e0 : World Unit sig.EventType := ⟨(), .some atom, h0⟩

@@ -98,8 +98,8 @@ theorem vote_prerequisite_origin (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
     (hv : if n = 0 then Certificate T H l ⟨.echo,[v]⟩
       else Certificate T H l ⟨.vote (n-1),[l,v]⟩) : Certificate T H l ⟨.echo,[v]⟩ := by
   by_cases hn : n = 0
-  · simpa only [if_pos hn] using hv
-  · rw [if_neg hn] at hv
+  · simpa only [ite_eq_left hn] using hv
+  · rw [ite_eq_right hn] at hv
     obtain ⟨Q,hQ,hall⟩ := hv
     obtain ⟨q,hq,_⟩ := (T l).pairwiseInter hQ hQ
     obtain ⟨t,ht,_,he⟩ := hall q hq
@@ -135,12 +135,12 @@ theorem local_enabled (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = 0 := EventSymbol.vote.inj hE.1
       obtain ⟨_,rfl,rfl⟩ := hE
-      exact Or.inl (by simp only [if_pos hn] at hpre; exact hpre)
+      exact Or.inl (by simp only [ite_eq_left hn] at hpre; exact hpre)
     · intro l v n hE
       simp [World.event, Action.atom, symbols] at hE
       have hn : n₀.val = n+1 := EventSymbol.vote.inj hE.1
       obtain ⟨_,rfl,rfl⟩ := hE
-      simp only [if_neg (by omega : n₀.val ≠ 0)] at hpre
+      simp only [ite_eq_right (by omega : n₀.val ≠ 0)] at hpre
       simp only [hn,Nat.add_sub_cancel] at hpre
       exact hpre
     · intro l v he; simp [World.event, Action.atom, symbols] at he
@@ -352,7 +352,7 @@ theorem forward_of_saturated (M₀ : Model Sig (Fin 4)) (Live : Set (Fin 4))
     exact perform t.place (.vote l v index)
       (hsat _ _ ⟨(model_live B _ _ t).mp hl,by
         change (if n+1 = 0 then _ else _)
-        rw [if_neg (by omega),Nat.add_sub_cancel]
+        rw [ite_eq_right (by omega),Nat.add_sub_cancel]
         exact cert (visible t ht hl) hc⟩)
   · intro w _ l v htrig
     obtain ⟨t,ht,htp,hs⟩ := (Sat.sometime M w _).mp htrig

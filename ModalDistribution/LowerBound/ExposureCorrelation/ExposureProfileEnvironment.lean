@@ -428,7 +428,7 @@ theorem profiles_complete_on (participants : List P) (profile : P → Bool) :
     · subst q; simp [next]
     · rcases List.mem_cons.mp hq with same | hq
       · exact (eq same).elim
-      · simpa only [next, if_neg eq] using agree q hq
+      · simpa only [next, ite_eq_right eq] using agree q hq
 
 omit [Nonempty P] [DecidableEq V] in
 theorem profiles_complete (participants : List P) (allP : ∀ p, p ∈ participants)

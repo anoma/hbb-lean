@@ -45,8 +45,8 @@ theorem initial_ok (qs : List P) (proposer deliverer : P) (v : V)
   rcases mem_parallel.mp mem with ⟨p,_,rfl⟩ | empty
   · refine ⟨rfl,?_⟩
     by_cases same : p = proposer
-    · exact Or.inl (by simp only [World.event,initialLabel,if_pos same])
-    · exact Or.inr (by simp only [World.event,initialLabel,if_neg same])
+    · exact Or.inl (by simp only [World.event,initialLabel,ite_eq_left same])
+    · exact Or.inr (by simp only [World.event,initialLabel,ite_eq_right same])
   · exact (mem_emptyHist _ empty).elim
 
 theorem initial_member (qs : List P) (proposer deliverer : P) (v : V)
@@ -58,7 +58,7 @@ theorem proposal_initial (qs : List P) (proposer deliverer : P) (v : V)
     (member : proposer ∈ qs) (different : proposer ≠ deliverer) :
     proposal proposer v ∈ (initial qs proposer deliverer v).val := by
   have hs := initial_member qs proposer deliverer v member different
-  rw [initialLabel,if_pos rfl] at hs; exact hs
+  rw [initialLabel,ite_eq_left rfl] at hs; exact hs
 
 theorem ack_mem (qs : List P) (proposer deliverer : P) (v : V)
     {p : P} (member : p ∈ qs) : ack qs proposer deliverer v p ∈ (attestations qs proposer deliverer v).val :=
@@ -78,7 +78,7 @@ theorem initial_proposal (qs : List P) (proposer deliverer : P) (v : V)
   · by_cases same : p = proposer
     · subst p
       simp [initialLabel,proposal]
-    · simp only [World.event,initialLabel,if_neg same] at label
+    · simp only [World.event,initialLabel,ite_eq_right same] at label
       cases label
   · exact (mem_emptyHist _ empty).elim
 

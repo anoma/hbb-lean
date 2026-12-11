@@ -417,7 +417,7 @@ noncomputable def base (a : Fin 2) : Set P := if a = 1 then fun p => p = 2 else 
 theorem principal (a : Fin 2) (U : Set P) : U ∈ (T a).quorums ↔ base a ⊆ U := by
   classical
   simp only [T,HidingClockExclusion.topology,base]
-  split <;> split <;> first | rfl | contradiction
+  split <;> first | rfl | contradiction
 
 theorem coherent (R : Nat → Prop) {M : Model Sig P} (hκ : corrOf σ M = κ R) :
     Coherent σ M := HistoryOptimalityObstruction.coherent R σ 5 (0 : Fin 2) (1 : Fin 2) (2 : P) (3 : P) hκ

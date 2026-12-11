@@ -74,14 +74,14 @@ noncomputable def inverse (f : MaybeEvent E → MaybeEvent F) (x : MaybeEvent F)
     (x : MaybeEvent E) : inverse f (f x) = x := by
   classical
   unfold inverse
-  rw [dif_pos (show ∃ y, f y = f x from ⟨x,rfl⟩)]
+  rw [dite_eq_left (show ∃ y, f y = f x from ⟨x,rfl⟩)]
   exact hf (Classical.choose_spec (show ∃ y, f y = f x from ⟨x,rfl⟩))
 
  theorem inverse_on_range (f : MaybeEvent E → MaybeEvent F) {x : MaybeEvent F}
     (hx : ∃ y, f y = x) : f (inverse f x) = x := by
   classical
   unfold inverse
-  rw [dif_pos hx]
+  rw [dite_eq_left hx]
   exact Classical.choose_spec hx
 
  theorem history_left_inverse (f : MaybeEvent E → MaybeEvent F) (hf : Function.Injective f)

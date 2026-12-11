@@ -32,7 +32,9 @@ omit [Nonempty P] in
 theorem labelCheck_spec (w : W P V) (A : (signature V).EventType) :
     labelCheck w A = true ↔ w.event = .some A := by
   rcases w with ⟨p,e,h⟩
-  simp [labelCheck,World.place,World.time,World.event]
+  show decide (((p,e,h) : W P V) = (p,MaybeEvent.some A,h)) = true ↔ e = MaybeEvent.some A
+  exact ⟨fun hd => congrArg (fun t : W P V => t.2.1) (of_decide_eq_true hd),
+    fun heq => decide_eq_true (by rw [heq])⟩
 
 def proposedCheck (h : PreHistory P (signature V).EventType) (v : V) : Bool :=
   h.toList.any fun w => labelCheck w ⟨.propose,[v]⟩

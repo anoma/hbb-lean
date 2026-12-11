@@ -145,10 +145,10 @@ theorem sw_cases (k i : Nat) :
     (i = 1 ∧ sw k i = k) ∨ (i ≠ 1 ∧ i = k ∧ sw k i = 1) ∨ (i ≠ 1 ∧ i ≠ k ∧ sw k i = i) := by
   unfold sw
   by_cases h1 : i = 1
-  · exact Or.inl ⟨h1, if_pos h1⟩
+  · exact Or.inl ⟨h1, ite_eq_left h1⟩
   · by_cases hk : i = k
-    · exact Or.inr (Or.inl ⟨h1, hk, by rw [if_neg h1, if_pos hk]⟩)
-    · exact Or.inr (Or.inr ⟨h1, hk, by rw [if_neg h1, if_neg hk]⟩)
+    · exact Or.inr (Or.inl ⟨h1, hk, by rw [ite_eq_right h1, ite_eq_left hk]⟩)
+    · exact Or.inr (Or.inr ⟨h1, hk, by rw [ite_eq_right h1, ite_eq_right hk]⟩)
 
 theorem sw_sw (k i : Nat) : sw k (sw k i) = i := by
   have h1 := sw_cases k i

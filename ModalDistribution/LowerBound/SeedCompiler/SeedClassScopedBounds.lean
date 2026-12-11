@@ -120,6 +120,6 @@ theorem upper_four (T : Topology (signature V) P)
   rw [environment_eq_reduced exposure stable rows] at nonempty ⊢
   exact ProtectedZeroBudgetRows.upper_four T κ (reducedBudget learners B)
     participants allP values allV learners (reduced_envStable exposure stable rows) exposure nonempty
-    (fun a member => by rw [reducedBudget,if_pos member])
+    (fun a member => by rw [reducedBudget,ite_eq_left member])
 
 end ModalDistribution.LowerBound.SeedClass.Scoped

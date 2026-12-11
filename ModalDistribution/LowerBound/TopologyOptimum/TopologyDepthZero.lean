@@ -42,7 +42,7 @@ theorem prefix_backward (T : Topology (signature V) P) (κ : Correlation (signat
         have hs := congrArg Signature.Event.args (MaybeEvent.some.inj h); simp at hs; exact hs
       refine ⟨Q,hQ,fun b hq => ⟨QuorumRounds.event ps p a v 2 b,Layers.event_mem _ _ (by decide) ?_,rfl,rfl⟩⟩
       change b ∈ QuorumRounds.actors ps p 2
-      rw [QuorumRounds.actors,if_neg (by decide)]
+      rw [QuorumRounds.actors,ite_eq_right (by decide)]
       exact (list b).mpr hq
     · intro l u h; cases h
     · intro u z h; cases h

@@ -71,11 +71,11 @@ private theorem idxOf_injective_mem {α : Type} [DecidableEq α]
     · subst a
       by_cases right : b = x
       · exact right.symm
-      · simp [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm right] at same
+      · simp [List.idxOf_cons,beq_iff_eq,Ne.symm right] at same
     · have tail : a ∈ xs := (List.mem_cons.mp member).resolve_left left
       by_cases right : b = x
       · subst b
-        simp [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm left] at same
+        simp [List.idxOf_cons,beq_iff_eq,Ne.symm left] at same
       · apply ih tail
         simpa [List.idxOf_cons,cond_eq_ite,beq_iff_eq,Ne.symm left,Ne.symm right] using same
 
@@ -86,7 +86,7 @@ noncomputable def ofList (items : List (Set V)) : Code V := by
   refine ⟨items,index,?_⟩
   intro C D member same
   by_cases other : D ∈ items
-  · simp only [index,if_pos member,if_pos other,Nat.add_right_cancel_iff] at same
+  · simp only [index,ite_eq_left member,ite_eq_left other,Nat.add_right_cancel_iff] at same
     exact idxOf_injective_mem items member same
   · simp [index,member,other] at same
 

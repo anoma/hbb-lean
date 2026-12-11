@@ -63,7 +63,7 @@ theorem position_lt [DecidableEq A] (xs : List A) {x : A} (member : x ∈ xs) :
     · subst x
       simp [position]
     · have tail := ih ((List.mem_cons.mp member).resolve_left equal)
-      simp only [position,if_neg equal,List.length_cons]
+      simp only [position,ite_eq_right equal,List.length_cons]
       omega
 
 theorem position_get [DecidableEq A] (xs : List A) {x : A} (member : x ∈ xs) :
@@ -74,7 +74,7 @@ theorem position_get [DecidableEq A] (xs : List A) {x : A} (member : x ∈ xs) :
     by_cases equal : x = a
     · subst x
       simp [position]
-    · simp only [position,if_neg equal,List.getElem?_cons_succ]
+    · simp only [position,ite_eq_right equal,List.getElem?_cons_succ]
       exact ih ((List.mem_cons.mp member).resolve_left equal)
 
 theorem position_injective [DecidableEq A] (xs : List A) {x y : A}
@@ -101,7 +101,7 @@ theorem padded_injective (xs : List A) (nodup : xs.Nodup) : Function.Injective (
     | none => simp [padded,left,right] at equal
     | some y =>
       have same : x = y := Sum.inl.inj (by simpa only [padded,left,right] using equal)
-      exact (List.getElem?_inj (List.getElem?_eq_some_iff.mp left).1 nodup).mp (by rw [left,right,same])
+      exact (List.Nodup.getElem?_inj (List.getElem?_eq_some_iff.mp left).1 nodup).mp (by rw [left,right,same])
 
 abbrev W (P V : Type) := World P (signature V).EventType
 abbrev H (P V : Type) := History P (signature V).EventType

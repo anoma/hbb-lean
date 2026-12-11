@@ -59,7 +59,9 @@ omit [Nonempty P] in
 theorem initialCheck_spec (w : W P V) :
     initialCheck w = true ↔ w.time = emptyHist.val := by
   rcases w with ⟨p,e,h⟩
-  simp [initialCheck,World.place,World.event,World.time]
+  show decide (((p,e,h) : W P V) = (p,e,emptyHist.val)) = true ↔ h = emptyHist.val
+  exact ⟨fun hd => congrArg (fun t : W P V => t.2.2) (of_decide_eq_true hd),
+    fun heq => decide_eq_true (by rw [heq])⟩
 
 def stepCheck (F : H P V) (participants : List P) (values learners : List V)
     (bases : V → List (List P)) (table : Table P V) (B : V → Nat)

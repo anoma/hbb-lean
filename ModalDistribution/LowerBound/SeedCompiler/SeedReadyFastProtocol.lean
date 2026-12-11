@@ -25,7 +25,7 @@ open HBB4.HeterogeneousRecovery.Concrete (Environment LocalEnvStable)
 open HBB4.FrozenRecovery.Concrete.EnvironmentTransfer (ExposureBased)
 open ExposureSeedExtension ExposureSeedSafety ExposureSeedProjection
 open GuardedLearnerFast.ValuePool (ArgumentsIn)
-open Completion
+open ModalDistribution.LowerBound.SeedReady.Fast.Completion
 open scoped Formula PreHistory
 
 variable {P V : Type} [Nonempty P]

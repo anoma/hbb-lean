@@ -24,7 +24,7 @@ inductive PredSymbol where
   | live | correlation
   deriving DecidableEq
 
-def signature : Signature := ⟨EventSymbol,PredSymbol,Fin 2⟩
+@[implicit_reducible] def signature : Signature := ⟨EventSymbol,PredSymbol,Fin 2⟩
 
 def symbols : ThyHBB4.ProtocolSignature signature where
   liveSymb := .live
@@ -141,9 +141,9 @@ theorem ballot_unique {H : History} (hex : Execution H)
   have hr := accept_rule hex ht hu
   have hs' := accept_rule hex hs hv
   by_cases hn : n = 0
-  · simp only [AcceptRule,if_pos hn] at hr hs'
+  · simp only [AcceptRule,ite_eq_left hn] at hr hs'
     exact hr.1.trans hs'.1.symm
-  · simp only [AcceptRule,if_neg hn] at hr hs'
+  · simp only [AcceptRule,ite_eq_right hn] at hr hs'
     obtain ⟨a,ha,hea⟩ := hr.1
     obtain ⟨b,hb,heb⟩ := hs'.1
     exact request_unique hex hseq (H.time_subset ht a ha) (H.time_subset hs b hb) hea heb
@@ -157,10 +157,10 @@ theorem accepted_before_promise {H : History} (hex : Execution H)
   · exact hts
   · have hr := accept_rule hex ht ha
     by_cases hm : m = 0
-    · simp only [AcceptRule,if_pos hm] at hr
+    · simp only [AcceptRule,ite_eq_left hm] at hr
       have hz := hr.2.2.1 s ⟨hst,hp.symm⟩ n hpr
       omega
-    · simp only [AcceptRule,if_neg hm] at hr
+    · simp only [AcceptRule,ite_eq_right hm] at hr
       have hle := hr.2.1 s ⟨hst,hp.symm⟩ n hpr
       omega
   · subst s
@@ -197,7 +197,7 @@ theorem request_preserves_chosen (H : History) (hex : Execution H)
       · have hmk' : m < k := by omega
         have hkpos : k ≠ 0 := by omega
         have hacc := accept_rule hex htH het
-        simp only [AcceptRule,if_neg hkpos] at hacc
+        simp only [AcceptRule,ite_eq_right hkpos] at hacc
         obtain ⟨s,hs,hes⟩ := hacc.1
         exact ih k hkn s (H.time_subset htH s hs) v hes m u hmk' ⟨C,hC,hchosen⟩
     · exact (hnone a m u hRa hea).elim
@@ -219,12 +219,12 @@ theorem chosen_agree (H : History) (hex : Execution H)
   · by_cases hlt : m < n
     · have hn : n ≠ 0 := by omega
       have hr := accept_rule hex hb heb
-      simp only [AcceptRule,if_neg hn] at hr
+      simp only [AcceptRule,ite_eq_right hn] at hr
       obtain ⟨t,ht,het⟩ := hr.1
       exact (request_preserves_chosen H hex hseq n t (H.time_subset hb t ht) v het m u hlt hu).symm
     · have hm : m ≠ 0 := by omega
       have hr := accept_rule hex ha hea
-      simp only [AcceptRule,if_neg hm] at hr
+      simp only [AcceptRule,ite_eq_right hm] at hr
       obtain ⟨t,ht,het⟩ := hr.1
       exact request_preserves_chosen H hex hseq m t (H.time_subset ha t ht) u het n v (by omega) hv
 
@@ -236,9 +236,9 @@ theorem accept_proposal (H : History) (hex : Execution H) :
     intro t ht v hev
     have ha := accept_rule hex ht hev
     by_cases hn : n = 0
-    · simp only [AcceptRule,if_pos hn] at ha
+    · simp only [AcceptRule,ite_eq_left hn] at ha
       exact ha.1 ▸ ha.2.1
-    · simp only [AcceptRule,if_neg hn] at ha
+    · simp only [AcceptRule,ite_eq_right hn] at ha
       obtain ⟨r,hr,her⟩ := ha.1
       have hrH := H.time_subset ht r hr
       obtain ⟨_,_,_,Q,hQ,f,hprom,hrep⟩ := request_rule hex hrH her
@@ -553,7 +553,7 @@ theorem recover {A H : History} {Live : Set Acceptor} {Vis : Set World}
     intro q hq; exact (hps q).mp hq) (by
     intro q hq
     refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n,v,rfl,?_⟩)))))
-    simp only [AcceptRule,if_neg (show n ≠ 0 by omega)]
+    simp only [AcceptRule,ite_eq_right (show n ≠ 0 by omega)]
     refine ⟨⟨(p,.some ⟨.request n,[v]⟩,K.val),batch_mem (List.mem_singleton_self _),rfl⟩,?_,?_⟩
     · intro t ht m he
       have hh := rank_bound t ht.1
@@ -1008,9 +1008,9 @@ theorem nonpreferred_delivery_depth {H : History} (hex : Execution H)
   have hr := accept_rule hex haH hea
   have hn : n ≠ 0 := by
     intro hn
-    simp only [AcceptRule,if_pos hn] at hr
+    simp only [AcceptRule,ite_eq_left hn] at hr
     exact (by decide : (1 : Value) ≠ 0) hr.1
-  simp only [AcceptRule,if_neg hn] at hr
+  simp only [AcceptRule,ite_eq_right hn] at hr
   obtain ⟨r,hr,her⟩ := hr.1
   have hrH := H.time_subset haH r hr
   obtain ⟨_,_,_,R,hR,f,hprom,_⟩ := request_rule hex hrH her

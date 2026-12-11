@@ -178,7 +178,7 @@ theorem certificate (hQ : side τ a ∈ τ.sys.quorums) :
   exact ⟨QuorumRounds.event (voters τ a) a L v 2 p,
     Layers.event_mem _ _ (by omega) (by
       change p ∈ QuorumRounds.actors (voters τ a) a 2
-      rw [QuorumRounds.actors, if_neg (by omega)]
+      rw [QuorumRounds.actors, ite_eq_right (by omega)]
       exact (voters_side τ a p).mpr hp), rfl, rfl⟩
 
 theorem backward (hQ : side τ a ∈ τ.sys.quorums) :
@@ -237,7 +237,7 @@ theorem cone_side {t : World P (signature V).EventType}
       left
       simpa [QuorumRounds.actors] using hp
     · exact (voters_side τ a p).mp
-        (by simpa only [QuorumRounds.actors, if_neg hk] using hp)
+        (by simpa only [QuorumRounds.actors, ite_eq_right hk] using hp)
 
 omit [Nonempty P] in
 /-- `z` does not act first: its events come after the proposal. -/

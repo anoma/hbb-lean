@@ -60,7 +60,7 @@ theorem auxiliary_vote_ne_slow (B n : Nat) :
     (auxiliary (V := V) B).voteSymb n ≠ (auxiliary B).deliverSlowSymb := by
   by_cases hn : n = B
   · simp [auxiliary,hn]
-  · simp only [auxiliary,if_neg hn]
+  · simp only [auxiliary,ite_eq_right hn]
     exact fun he => hn (EventSymbol.vote.inj he)
 
 /-- Permitted normal ranks are globally bounded, including old prefix ranks. -/
@@ -110,7 +110,7 @@ theorem enabled_allowed (C : Context V P) (B : Nat) (Live : Set P)
     by_cases hs : C.Standard B H.val
     · have hen : UncontestedOrOutranked (C.run B Live H) (auxiliary B)
           (finalWorld (C.run B Live H) p) a v ∧ C.VotePrerequisite B H p a v rank.val := by
-        simpa only [Context.Enabled,if_pos hs] using ha.2
+        simpa only [Context.Enabled,ite_eq_left hs] using ha.2
       obtain ⟨huoo,hpre⟩ := hen
       let M := C.run B Live H
       have hcorr := hκ M rfl
@@ -183,7 +183,7 @@ theorem enabled_allowed (C : Context V P) (B : Nat) (Live : Set P)
           omega
     · have hen : rank.val = B ∧ (∃ t ∈ H.val, t.event = .some ⟨.propose,[v]⟩) ∧
           C.Compatible p H.val a v := by
-        simpa only [Context.Enabled,if_neg hs] using ha.2
+        simpa only [Context.Enabled,ite_eq_right hs] using ha.2
       exact Or.inr ⟨hs,a,v,by simp [Action.atom,auxiliary,hen.1],hen.2⟩
 
 end ModalDistribution.LowerBound.Causal

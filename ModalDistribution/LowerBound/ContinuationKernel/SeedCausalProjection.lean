@@ -123,14 +123,14 @@ def layerWorld {F H J : History P E} (proj : Projection F H J) (w : World P E) :
 
 theorem layerWorld_old {F H J : History P E} (proj : Projection F H J)
     {w : World P E} (member : w ∈ (unionHist H F).val) : layerWorld proj w = proj.toWorld w := by
-  rw [layerWorld,if_pos (mem_toList.mpr member)]
+  rw [layerWorld,ite_eq_left (mem_toList.mpr member)]
 
 theorem layerWorld_tick {F H J : History P E} (proj : Projection F H J) {p : P}
     (fresh : tick H p ∉ F.val) : layerWorld proj (tick H p) = tick J p := by
   have outside : tick H p ∉ (unionHist H F).val := by
     intro member
     exact (mem_unionHist.mp member).elim (tick_not_mem H p) fresh
-  rw [layerWorld,if_neg (fun member => outside (mem_toList.mp member))]
+  rw [layerWorld,ite_eq_right (fun member => outside (mem_toList.mp member))]
   rfl
 
 def Projection.parallel {F H J : History P E} (proj : Projection F H J) (ps : List P)
@@ -140,7 +140,7 @@ def Projection.parallel {F H J : History P E} (proj : Projection F H J) (ps : Li
     intro w
     by_cases old : w ∈ (unionHist H F).val
     · rw [layerWorld_old proj old,proj.author]
-    · rw [layerWorld,if_neg (fun member => old (mem_toList.mp member))]
+    · rw [layerWorld,ite_eq_right (fun member => old (mem_toList.mp member))]
       rfl
   past := by
     intro w member u

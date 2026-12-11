@@ -78,7 +78,7 @@ theorem prefix_rules (C : Context V P) {Q : Set P}
     refine ⟨Q,hQ,fun q hq => ?_⟩
     refine ⟨event ps q₀ l v B j q,Layers.event_mem _ _ hjk ?_,rfl,?_⟩
     · change q ∈ actors ps q₀ j
-      rw [actors,if_neg (by omega)]
+      rw [actors,ite_eq_right (by omega)]
       exact (hps q).mpr hq
     · cases j with
       | zero => omega
@@ -181,9 +181,9 @@ omit [Nonempty P] in
 theorem actors_mem (hps : ∀ p, p ∈ ps ↔ p ∈ Q) (hq₀ : q₀ ∈ Q)
     {k : Nat} {p : P} (hp : p ∈ actors ps q₀ k) : p ∈ Q := by
   by_cases hk : k = 0
-  · simp only [actors,if_pos hk,List.mem_singleton] at hp
+  · simp only [actors,ite_eq_left hk,List.mem_singleton] at hp
     exact hp ▸ hq₀
-  · exact (hps p).mp (by simpa only [actors,if_neg hk] using hp)
+  · exact (hps p).mp (by simpa only [actors,ite_eq_right hk] using hp)
 
 omit [Nonempty P] in
 theorem delivery_mem (hps : ∀ p, p ∈ ps ↔ p ∈ Q) (q₁ : P) (hq₁ : q₁ ∈ Q) :

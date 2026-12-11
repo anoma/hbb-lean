@@ -82,29 +82,29 @@ theorem freshen (nodes : List A) (inputs fixed avoided : List (List A))
     exact List.mem_filter.mpr ⟨(List.mem_append.mp member).resolve_right outside,decide_eq_true outside⟩
   have privateLength {xs : List A} (outside : xs ∉ fixed) :
       (target xs).length = offset + index privateLists xs := by
-    rw [show target xs = padded nodes privateLists offset xs from if_neg outside]
+    rw [show target xs = padded nodes privateLists offset xs from ite_eq_right outside]
     cases xs with
     | nil => exact (outside emptyFixed).elim
     | cons a rest => exact padded_length nodes privateLists offset large a rest
   have same : ∀ xs ∈ inputs ++ fixed, ∀ a, a ∈ target xs ↔ a ∈ xs := by
     intro xs member a
     by_cases retained : xs ∈ fixed
-    · rw [show target xs = xs from if_pos retained]
-    · rw [show target xs = padded nodes privateLists offset xs from if_neg retained]
+    · rw [show target xs = xs from ite_eq_left retained]
+    · rw [show target xs = padded nodes privateLists offset xs from ite_eq_right retained]
       exact padded_mem nodes privateLists offset xs
         (covered xs ((List.mem_append.mp member).resolve_right retained)) a
   have injective : ∀ xs ∈ inputs ++ fixed, ∀ ys ∈ inputs ++ fixed, target xs = target ys → xs = ys := by
     intro xs hx ys hy equal
     by_cases xfixed : xs ∈ fixed
     · by_cases yfixed : ys ∈ fixed
-      · simpa only [target,if_pos xfixed,if_pos yfixed] using equal
+      · simpa only [target,ite_eq_left xfixed,ite_eq_left yfixed] using equal
       · have lengths := congrArg List.length equal
-        rw [show target xs = xs from if_pos xfixed,privateLength yfixed] at lengths
+        rw [show target xs = xs from ite_eq_left xfixed,privateLength yfixed] at lengths
         have small := fixedSmall xfixed
         omega
     · by_cases yfixed : ys ∈ fixed
       · have lengths := congrArg List.length equal
-        rw [privateLength xfixed,show target ys = ys from if_pos yfixed] at lengths
+        rw [privateLength xfixed,show target ys = ys from ite_eq_left yfixed] at lengths
         have small := fixedSmall yfixed
         omega
       · have lengths := congrArg List.length equal
@@ -114,7 +114,7 @@ theorem freshen (nodes : List A) (inputs fixed avoided : List (List A))
   refine ⟨f,?_,?_⟩
   · intro xs member
     rw [agrees xs (List.mem_append.mpr (Or.inr member))]
-    exact if_pos member
+    exact ite_eq_left member
   · intro xs member outside ys avoidedMember
     rw [agrees xs (List.mem_append.mpr (Or.inl member)),privateLength outside]
     have small := avoidedSmall avoidedMember

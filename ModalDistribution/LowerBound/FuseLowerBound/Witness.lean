@@ -80,14 +80,14 @@ theorem mem_newE (D k : Nat) (t : Wd) :
     t ∈ newE D k ↔ ∃ i, 1 ≤ i ∧ i ≤ D ∧ D + 3 + i = k ∧ (t = Ew i 0 ∨ t = Ew i 1) := by
   unfold newE
   by_cases h : 1 ≤ k - (D + 3) ∧ k - (D + 3) ≤ D
-  · rw [if_pos h]
+  · rw [ite_eq_left h]
     simp only [List.mem_cons, List.not_mem_nil, or_false]
     constructor
     · intro ht; exact ⟨k - (D + 3), h.1, h.2, by omega, ht⟩
     · rintro ⟨i, _, _, hi, ht⟩
       have : i = k - (D + 3) := by omega
       subst this; exact ht
-  · rw [if_neg h]
+  · rw [ite_eq_right h]
     simp only [List.not_mem_nil, false_iff]
     rintro ⟨i, h1, h2, h3, _⟩
     exact h ⟨by omega, by omega⟩
@@ -443,13 +443,13 @@ theorem lab_cases {D j : Nat} {E : sig.EventType} (h : lab D j = .some E) :
   | k + 2, h =>
     simp only [lab] at h
     by_cases hk : k ≤ D
-    · rw [if_pos hk] at h
+    · rw [ite_eq_left hk] at h
       exact Or.inr (Or.inr (Or.inl ⟨k, hk, rfl, by cases h; rfl⟩))
-    · rw [if_neg hk] at h
+    · rw [ite_eq_right hk] at h
       by_cases hk' : k = D + 1
-      · rw [if_pos hk'] at h
+      · rw [ite_eq_left hk'] at h
         exact Or.inr (Or.inr (Or.inr ⟨by omega, by cases h; rfl⟩))
-      · rw [if_neg hk'] at h
+      · rw [ite_eq_right hk'] at h
         cases h
 
 theorem lab_some_le {D j : Nat} {E : sig.EventType} (h : lab D j = .some E) : j ≤ D + 3 := by

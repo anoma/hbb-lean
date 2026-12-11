@@ -257,7 +257,7 @@ theorem rootCheck_spec (data : FiniteEnvironmentCertificate.Data P)
     (PaddedEcho.run T κTop ∅ (unionHist H (t.history payload))) rfl (PaddedEcho.run_corr ..)
   by_cases equal : query = payload
   · simp [rootCheck,RootSafe,equal]
-  · simp only [rootCheck,if_neg equal]
+  · simp only [rootCheck,ite_eq_right equal]
     cases checked : data.check participants (unionHist H (t.history payload)) with
     | false =>
       constructor
@@ -293,7 +293,6 @@ omit [DecidableEq P] [Nonempty P] [DecidableEq V] in
 theorem testValues_length (H : Hist P V) (query fresh : V) :
     (testValues H query fresh).length = (historyValues H).length + 2 := by
   simp only [testValues,List.length_cons]
-  rfl
 
 namespace NatPayload
 

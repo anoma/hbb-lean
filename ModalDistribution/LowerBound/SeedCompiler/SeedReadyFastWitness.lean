@@ -109,10 +109,10 @@ theorem initial_present (participants : List P) (allP : ∀ p, p ∈ participant
     (proposer : P) (v : V) (tag : Nat) : Startup.Present (initial participants proposer v tag) proposer v tag := by
   constructor
   · have hs := parallel_mem emptyHist participants (initialLabel proposer v tag) (allP proposer)
-    rw [initialLabel,if_pos rfl] at hs; exact hs
+    rw [initialLabel,ite_eq_left rfl] at hs; exact hs
   · intro p different
     have hs := parallel_mem emptyHist participants (initialLabel proposer v tag) (allP p)
-    simp only [initialLabel,if_neg different,startupAtom] at hs; exact hs
+    simp only [initialLabel,ite_eq_right different,startupAtom] at hs; exact hs
 
 theorem initial_proposal (participants : List P) (proposer : P) (v : V) (tag : Nat)
     {w : W P V} (member : w ∈ (initial participants proposer v tag).val) {u : V}
@@ -122,7 +122,7 @@ theorem initial_proposal (participants : List P) (proposer : P) (v : V) (tag : N
   · by_cases same : p = proposer
     · subst p
       simp [initialLabel]
-    · simp only [World.event,initialLabel,if_neg same] at label
+    · simp only [World.event,initialLabel,ite_eq_right same] at label
       cases label
   · exact (mem_emptyHist _ empty).elim
 

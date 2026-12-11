@@ -43,9 +43,9 @@ theorem count_mono {seen seen' : A → Prop} (h : ∀ a, seen a → seen' a) (xs
   | cons a xs ih =>
     rw [count_cons, count_cons]
     by_cases ha : seen a
-    · rw [if_pos ha, if_pos (h a ha)]
+    · rw [ite_eq_left ha, ite_eq_left (h a ha)]
       omega
-    · rw [if_neg ha]
+    · rw [ite_eq_right ha]
       split <;> omega
 
 theorem count_strict {seen seen' : A → Prop} (h : ∀ a, seen a → seen' a)
@@ -57,14 +57,14 @@ theorem count_strict {seen seen' : A → Prop} (h : ∀ a, seen a → seen' a)
   | cons b xs ih =>
     rw [count_cons, count_cons]
     rcases List.mem_cons.mp ha with rfl | ha
-    · rw [if_neg hold, if_pos hnew]
+    · rw [ite_eq_right hold, ite_eq_left hnew]
       have := count_mono h xs
       omega
     · have := ih ha
       by_cases hb : seen b
-      · rw [if_pos hb, if_pos (h b hb)]
+      · rw [ite_eq_left hb, ite_eq_left (h b hb)]
         omega
-      · rw [if_neg hb]
+      · rw [ite_eq_right hb]
         split <;> omega
 
 /-- A nonempty family of natural numbers with a uniform finite upper bound

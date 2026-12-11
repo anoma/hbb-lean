@@ -65,7 +65,7 @@ open scoped PreHistory
 variable {P V : Type} [Nonempty P]
 
 /-- The original rules with recovery restricted to a finite row list. -/
-def Config.restrict (cfg : Config P V) (rows : List (Set V)) : GuardedLearner.Config P V where
+@[implicit_reducible] def Config.restrict (cfg : Config P V) (rows : List (Set V)) : GuardedLearner.Config P V where
   seed := SeedFamily.ofHistory cfg.seed
   topology := cfg.topology
   correlation := cfg.correlation

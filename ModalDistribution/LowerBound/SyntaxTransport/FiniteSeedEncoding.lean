@@ -175,7 +175,7 @@ theorem index_lt_length (xs : List A) {a : A} (ha : a ∈ xs) : index xs a < xs.
     by_cases eq : a = b
     · subst a; simp [index]
     · have smaller := ih ((List.mem_cons.mp ha).resolve_left eq)
-      simp only [index,if_neg eq,List.length_cons]
+      simp only [index,ite_eq_right eq,List.length_cons]
       omega
 
 theorem encode_injective (nodes : List A) (inputs : List (List A))

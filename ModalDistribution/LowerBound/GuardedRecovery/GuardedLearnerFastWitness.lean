@@ -65,7 +65,7 @@ theorem prefix_rules (cfg : Config P V)
         · exact Step.proposal v (by simp [initialLabel,same])
         · apply Step.seed
           have hs := startup q
-          simp only [initialLabel,if_neg same,SeedReady.Fast.startupAtom,SeedReady.Startup.atom] at hs ⊢
+          simp only [initialLabel,ite_eq_right same,SeedReady.Fast.startupAtom,SeedReady.Startup.atom] at hs ⊢
           exact hs
       · exact (mem_emptyHist _ empty).elim
 

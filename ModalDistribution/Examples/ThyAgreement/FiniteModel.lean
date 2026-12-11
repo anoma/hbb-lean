@@ -9,7 +9,7 @@ open scoped Formula
 private inductive Symbol where
   | propose | echo | vote (rank : Nat) | deliver
   deriving DecidableEq
-private def signature : Signature := ⟨Symbol, Unit, Unit⟩
+@[implicit_reducible] private def signature : Signature := ⟨Symbol, Unit, Unit⟩
 private def atom (s : Symbol) (args : List Unit) : signature.EventType := ⟨s, args⟩
 private def label : Nat → MaybeEvent signature.EventType
   | 0 => .some (atom .propose [()])

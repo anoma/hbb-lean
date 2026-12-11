@@ -41,7 +41,7 @@ theorem slotMap_position [DecidableEq A] {source target : List A}
     position target (slotMap source target a) = position source a := by
   have old := position_lt source member
   rw [count] at old
-  exact ((List.getElem?_inj old distinct).mp ((slotMap_lookup count member).trans
+  exact ((List.Nodup.getElem?_inj old distinct).mp ((slotMap_lookup count member).trans
     (position_get target (slotMap_mem count member)).symm)).symm
 
 theorem slotMap_inverse [DecidableEq A] {source target : List A}
@@ -186,11 +186,11 @@ theorem pair_iso (H K : History P (signature V).EventType) (left right : Label V
       (∀ a ∈ auxiliary K, e.equiv.toFun a = right a) := by
   classical
   let next : Label V → Label V := fun a => if a ∈ auxiliary H then left a else right a
-  have nextLeft {a : Label V} (member : a ∈ auxiliary H) : next a = left a := if_pos member
+  have nextLeft {a : Label V} (member : a ∈ auxiliary H) : next a = left a := ite_eq_left member
   have nextRight {a : Label V} (member : a ∈ auxiliary K) : next a = right a := by
     by_cases old : a ∈ auxiliary H
     · exact (nextLeft old).trans ((cross a old a member).mpr rfl)
-    · exact if_neg old
+    · exact ite_eq_right old
   obtain ⟨permutation,agrees,fixes⟩ := FiniteSeedLabels.extend_fixed
     (auxiliary H ++ auxiliary K) next FiniteSeedLabels.Critical (by
       intro a ha b hb equal

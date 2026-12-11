@@ -61,7 +61,7 @@ def proposal (v : Fin 2) : World (Fin 4) Sig.EventType :=
   exact ⟨QuorumRounds.event voters (0 : Fin 4) (0 : Fin 2) v (B+2) p,
     Layers.event_mem _ _ (by omega) (by
       change p ∈ QuorumRounds.actors voters 0 (B+2)
-      rw [QuorumRounds.actors,if_neg (by omega)]
+      rw [QuorumRounds.actors,ite_eq_right (by omega)]
       exact (voters_Q p).mpr hp),rfl,rfl⟩
 
  theorem sequential (B : Nat) (v : Fin 2) (p : Fin 4) :
@@ -116,7 +116,7 @@ def proposal (v : Fin 2) : World (Fin 4) Sig.EventType :=
     replace hp := hp0
     subst p
     exact Or.inl rfl
-  · exact (voters_Q p).mp (by simpa only [QuorumRounds.actors,if_neg hk] using hp)
+  · exact (voters_Q p).mp (by simpa only [QuorumRounds.actors,ite_eq_right hk] using hp)
 
  theorem after (B : Nat) (v : Fin 2) : AfterProposal (symbols B).toBase (delivery B v) := by
   intro t ht htp

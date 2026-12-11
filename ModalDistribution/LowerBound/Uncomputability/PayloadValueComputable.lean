@@ -21,7 +21,6 @@ theorem proposalb_eq_true (e : MaybeEvent Sig.EventType) (v : V) :
   | some e =>
     rcases e with ⟨s,args⟩
     cases s <;> simp [proposalb]
-    exact Iff.rfl
 
 def proposedb (h : Past) (v : V) : Bool := h.toList.any fun w => proposalb w.event v
 

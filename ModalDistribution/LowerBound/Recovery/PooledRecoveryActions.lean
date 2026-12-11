@@ -16,7 +16,7 @@ noncomputable def poolCode (ls : List V) : Code V := by
   refine ⟨pool ls,idx,?_⟩
   intro C D hC eq
   by_cases hD : D ⊆ pool ls
-  · simp only [idx,if_pos hC,if_pos hD,Nat.add_right_cancel_iff] at eq
+  · simp only [idx,ite_eq_left hC,ite_eq_left hD,Nat.add_right_cancel_iff] at eq
     funext a
     by_cases ha : a ∈ ls
     · exact propext (FiniteTags.same_on ls eq ha)

@@ -86,7 +86,7 @@ theorem cuts_complete (F K : H P V) :
     exact (matching u uF).mpr (K.time_subset ((matching w wF).mp wm) u (mem_toList.mp uw))
   refine ⟨cut F mask closed, ?_, ?_⟩
   · apply List.mem_map.mpr
-    exact ⟨mask,hm,by simp only [dif_pos closed]⟩
+    exact ⟨mask,hm,by simp only [dite_eq_left closed]⟩
   · intro w
     rw [mem_cut]
     exact and_congr_right fun wf => matching w wf

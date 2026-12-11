@@ -70,7 +70,7 @@ theorem cuts_complete (H₀ K : H P E) (within : K.val ⊆ H₀.val) :
     have wH := mem_toList.mp wh
     have uH := H₀.time_subset wH u (mem_toList.mp uw)
     exact (matching u uH).mpr (K.time_subset ((matching w wH).mp wm) u (mem_toList.mp uw))
-  refine ⟨cut H₀ mask closed,List.mem_map.mpr ⟨mask,member,by simp only [dif_pos closed]⟩,?_⟩
+  refine ⟨cut H₀ mask closed,List.mem_map.mpr ⟨mask,member,by simp only [dite_eq_left closed]⟩,?_⟩
   intro w
   rw [mem_cut]
   exact ⟨fun h => (matching w h.1).mp h.2,
@@ -106,7 +106,7 @@ theorem anchorNext_spec (F H₀ N : H P E) :
     apply List.mem_flatMap.mpr
     refine ⟨⟨d,mem_toList.mpr hd⟩,List.mem_attach _ _,?_⟩
     have enabled := (anchorEnabled_spec H₀ d).mpr ⟨within,fresh⟩
-    simp only [enabled,if_true,List.mem_singleton]
+    simp only [enabled,ite_true,List.mem_singleton]
 
 def freshNull (F H₀ K : H P E) (p : P) : H P E :=
   add H₀ (freshPast F H₀ K) p †
@@ -135,7 +135,7 @@ theorem nonseedNext_spec (participants : List P) (F H₀ N : H P E) :
       have member := mem_toList.mpr hw
       rw [nil] at member
       cases member
-    simp only [if_neg nonempty]
+    simp only [ite_eq_right nonempty]
     exact List.mem_map.mpr ⟨p,hp,rfl⟩
 
 def next (participants : List P) (F H₀ : H P E) : List (H P E) :=
