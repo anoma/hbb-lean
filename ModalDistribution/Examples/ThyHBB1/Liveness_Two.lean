@@ -88,7 +88,7 @@ theorem livenessTwo
           (hDeliver := hDeliver)
   have hVoteBoxGlobal :
       ⊨[M]□ᶠ↓[[reporting₁]] (ofEvent ⟨voteSymb, [l, v]⟩) := fun q => by
-    simpa [wTop] using hVoteBoxTop
+    exact hVoteBoxTop
 
   -- Proposition 5.2.11: the intersecting live quorum exposes a live voter.
   have hLiveVote :

@@ -17,7 +17,7 @@ open scoped Semifilter Formula History PreHistory Model
 
 set_option autoImplicit false
 
-variable {S : Signature.{0, 0, 0}} {P : Type} [Nonempty P]
+variable {S : Signature.{0}} {P : Type} [Nonempty P]
 
 section QuorumFamilySection
 

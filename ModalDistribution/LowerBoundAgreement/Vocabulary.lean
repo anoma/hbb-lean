@@ -26,7 +26,6 @@ def ExposureBased (κ : Correlation S P) : Prop :=
   ∃ f : S.Value → S.Value → Set P → Prop,
     ∀ p (h : PreHistory P S.EventType) a b, κ p h a b ↔ f a b (NonSeq h)
 
-
 /-! ## A concrete vocabulary -/
 
 /-- Event symbols: proposals, echoes, votes indexed by rank, deliveries. -/

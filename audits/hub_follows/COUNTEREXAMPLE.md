@@ -31,7 +31,7 @@ The minimal quorums are:
 | `O` | `{c}` |
 
 Every quorum is a superset of its learner's minimal quorum. Correlation is
-exactly the fuse correlation from `LowerBound/Topology.lean`: identity always
+exactly the fuse correlation from `LowerBound/FuseLowerBound/FuseLowerBound/Topology.lean`: identity always
 holds; distinct learners correlate exactly when they belong to `L` together
 with the `Li` whose `qi` is sequential in the current past.
 
@@ -57,7 +57,7 @@ The checker verifies two choices for the remaining voting guards:
 - **Historical:** `UoO` at the actual triggering event, and the original
   `⇕(l ⋈ s)` transfer condition over all events of that participant.
 - **Stable:** `UoO` at the final world, and final correlation with the transfer
-  source, as in `LowerBound/StableFairness.lean`.
+  source, as in `LowerBound/HBB4Analysis/StableFairness.lean`.
 
 Certificates in both versions must be observed at an actual event of the
 live participant. Echo and delivery obligations are unchanged. Ranks above

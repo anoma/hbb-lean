@@ -5,7 +5,7 @@ namespace ModalDistribution.Examples.FiniteModel
 open ModalDistribution.Logic PreHistory History World
 open scoped Formula
 
-private def sig : Signature := ⟨Unit, Unit, Unit⟩
+@[implicit_reducible] private def sig : Signature := ⟨Unit, Unit, Unit⟩
 private def atom : sig.EventType := ⟨(), []⟩
 private def h0 : PreHistory Unit sig.EventType := .mk []
 private def e0 : World Unit sig.EventType := ⟨(), .some atom, h0⟩
@@ -37,7 +37,7 @@ private theorem extend_hered (h : PreHistory Unit sig.EventType)
 private theorem hered1 : isHereditarilyTransitive h1 := by
   apply extend_hered
   · simp [h1, e0, h0]
-  · simpa only [h1, mem_mk, List.mem_singleton, forall_eq] using hered0
+  · simpa only [h1, mem_mk, List.mem_singleton, forall_eq, e0, World.place, World.event, World.time] using hered0
 
 private theorem hered2 : isHereditarilyTransitive h2 := by
   apply extend_hered

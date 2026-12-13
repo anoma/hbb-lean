@@ -9,7 +9,7 @@ open scoped Formula
 private inductive Symbol where
   | propose | echo | vote (rank : Nat) | deliver
   deriving DecidableEq
-private def signature : Signature := ⟨Symbol, Unit, Unit⟩
+@[implicit_reducible] private def signature : Signature := ⟨Symbol, Unit, Unit⟩
 private def atom (s : Symbol) (args : List Unit) : signature.EventType := ⟨s, args⟩
 private def label : Nat → MaybeEvent signature.EventType
   | 0 => .some (atom .propose [()])
@@ -119,7 +119,7 @@ private theorem event_actual (i : Nat) (hi : i < 8) (E : signature.EventType) :
   · intro h
     refine ⟨h, ?_⟩
     have hm : event i ∈ model.history.val := (mem_time _ 8).mpr ⟨i, hi, rfl⟩
-    simpa only [event, h] using hm
+    simpa only [event, h, World.place, World.event, World.time] using hm
 
 private theorem atom_early {t : World Unit signature.EventType} {E : signature.EventType}
     (ht : t ∈ time 8) (hE : ⟪t⟫ ⊨[model] Formula.ofEvent E) : t ∈ time 6 := by
@@ -192,11 +192,6 @@ private def symbols : ProtocolSignature signature where
 
 private theorem corr (w : World Unit signature.EventType) (a b : signature.Value) :
     Correlated model symbols.correlationSymb w a b := Set.mem_univ _
-
-private theorem uod (w : World Unit signature.EventType) (l v : signature.Value) :
-    UncontestedOrDelivered model symbols w l v := by
-  intro b u n _ hne _
-  exact False.elim (hne (by cases u; cases v; rfl))
 
 private theorem depth (a : signature.Value) : maxDepth model (Correlated model symbols.correlationSymb) a = 0 := by
   apply maxDepth_eq_zero_of_constant

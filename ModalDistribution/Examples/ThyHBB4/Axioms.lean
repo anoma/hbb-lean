@@ -94,7 +94,8 @@ the rules are specifications, not an implementation — `ThyAgreement` is the
 implementable variant with a static budget, and `ThyAgreement/FromHBB4` shows
 HBB4 implies it); correlation and non-equivocation are local to their displayed
 world. The forward side condition
-`UncontestedOrDelivered` uses the same participant's final world. Natural ranks in these schemata are Lean quantifiers, outside the
+`UncontestedOrDelivered` uses the same participant's final world. Natural ranks in these schemata are
+Lean quantifiers, outside the
 formula value sort. The structure fields are protocol rules, never correctness conclusions. -/
 structure BaseProtocol (M : Model S P) (σ : ProtocolSignature S) : Prop where
   thyLive : M ⊨ᵀ ThyLive σ.liveSymb

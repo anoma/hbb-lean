@@ -10,7 +10,7 @@ open scoped Formula
 private inductive Symbol where
   | propose | echo | vote (rank : Nat) | deliverSlow | deliverFast
   deriving DecidableEq
-private def signature : Signature := ⟨Symbol, Unit, Unit⟩
+@[implicit_reducible] private def signature : Signature := ⟨Symbol, Unit, Unit⟩
 private def atom (s : Symbol) (args : List Unit) : signature.EventType := ⟨s, args⟩
 private def label : Nat → MaybeEvent signature.EventType
   | 0 => .some (atom .propose [()])
@@ -121,7 +121,7 @@ private theorem event_actual (i : Nat) (hi : i < 8) (E : signature.EventType) :
   · intro h
     refine ⟨h, ?_⟩
     have hm : event i ∈ model.history.val := (mem_time _ 8).mpr ⟨i, hi, rfl⟩
-    simpa only [event, h] using hm
+    simpa only [event, h, World.place, World.event, World.time] using hm
 
 private theorem atom_early {t : World Unit signature.EventType} {E : signature.EventType}
     (ht : t ∈ time 8) (hE : ⟪t⟫ ⊨[model] Formula.ofEvent E) : t ∈ time 6 := by

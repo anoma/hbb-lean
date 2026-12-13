@@ -324,7 +324,8 @@ theorem seq_two_quorums_events
           have hEqual : evt = evt' := MaybeEvent.some.inj hMaybe
           exact (hDistinct hEqual).elim
 
-/-- Paper: Proposition 5.1.5(3). Sequential eventual ordering: distinct events from two quorums are temporally ordered. -/
+/-- Paper: Proposition 5.1.5(3). Sequential eventual ordering: distinct events from two quorums are
+temporally ordered. -/
 theorem seq_two_quorums_eventually
     {w : World P (Signature.EventType S)}
     {l l' : Signature.Value S}
@@ -373,7 +374,7 @@ theorem seq_two_quorums_eventually
       (Sat.past (M := M)
         (w := w_q)
         (φ := Formula.ofEvent evt)).2
-        ⟨t, by simpa [World.time] using ht_mem,
+        ⟨t, ht_mem,
           by simpa [World.place] using ht_place, ht_evt⟩
   have hEvt'_q : ⟪w_q⟫ ⊨[M] ↓ᶠ (Formula.ofEvent evt') := by
     obtain ⟨t, ht_mem, ht_place, ht_evt⟩ :=
@@ -384,7 +385,7 @@ theorem seq_two_quorums_eventually
       (Sat.past (M := M)
         (w := w_q)
         (φ := Formula.ofEvent evt')).2
-        ⟨t, by simpa [World.time] using ht_mem,
+        ⟨t, ht_mem,
           by simpa [World.place] using ht_place, ht_evt⟩
   have hDisj_q :=
     seq_two_quorums_events (M := M) (w := w_q)

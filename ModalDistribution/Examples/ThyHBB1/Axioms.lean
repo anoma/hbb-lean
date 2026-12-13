@@ -34,7 +34,8 @@ variable {S : Signature}
 
 section BackwardAxioms
 
-/-- Paper: Figure 7, right-hand side of axiom (Safe). The right-hand side of axiom `Safe`: either at most one value has been
+/-- Paper: Figure 7, right-hand side of axiom (Safe). The right-hand side of axiom `Safe`: either at
+most one value has been
 proposed, or the learner has sequential quorum intersections with every
 learner. -/
 @[simp] def safeFormula
@@ -127,7 +128,6 @@ theorem safe_iff_safeFormula
     Sat.iff_mpr (M := M) (w := w) hInst⟩
 
 end SafePredicate
-
 
 section Projections
 

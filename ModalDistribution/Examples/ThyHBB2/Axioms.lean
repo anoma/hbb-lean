@@ -79,7 +79,6 @@ It extends `ThyLive` with the `ThyHBB2`-specific axioms shown in -/
 
 end Theory
 
-
 section Projections
 
 variable {P : Type} [Nonempty P] {M : Model S P}

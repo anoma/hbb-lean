@@ -248,7 +248,8 @@ theorem livenessTwo (h : ProtocolVM M σ) {a b v : S.Value}
     (hDelivered : Occurs M (σ.deliver a v))
     (p : P) (hLive : ⟪finalWorld M p⟫ ⊨[M] σ.live) :
     OccursAt M p (σ.deliver b v) := by
-  exact livenessTwo_of_uncontestedOrDelivered h.toBaseProtocol (uncontestedOrDelivered_of_delivery h hCorrelation) hCorrelation hLiveQuorum hDelivered p hLive
+  exact livenessTwo_of_uncontestedOrDelivered h.toBaseProtocol
+    (uncontestedOrDelivered_of_delivery h hCorrelation) hCorrelation hLiveQuorum hDelivered p hLive
 
 /-- Agreement in the paper's modal notation. -/
 theorem agreement_modal (h : ProtocolVM M σ) {a b v u : S.Value}
@@ -283,7 +284,7 @@ variable {S : Signature} {P : Type} [Nonempty P]
 variable {M : Model S P} {σ : ProtocolSignature S}
 
 /-- CM ⇒ VM. -/
-def ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
+theorem ProtocolCM.toVM (h : ProtocolCM M σ) : ProtocolVM M σ :=
   { h.toBaseProtocol with voteMonotone := h.voteMonotone }
 
 end ModalDistribution.Examples.ThyHBB4B

@@ -26,7 +26,8 @@ universe u v
 
 variable {P : Type u} {Event : Type v}
 
-/-- Paper: Definition 2.3.2 (transitive prehistories). A prehistory is transitive when every strict predecessor is a subset. -/
+/-- Paper: Definition 2.3.2 (transitive prehistories). A prehistory is transitive when every strict
+predecessor is a subset. -/
 def isTransitive (h : PreHistory P Event) : Prop :=
   ∀ h' : PreHistory P Event, h' ≺− h → h' ⊆ h
 
@@ -140,7 +141,8 @@ end History
 
 end HistoryAt
 
-/-- Paper: Definition 3.4.9(1) (p sequential at H). Participant `p` is sequential in `h` when its event-tuples are linearly
+/-- Paper: Definition 3.4.9(1) (p sequential at H). Participant `p` is sequential in `h` when its
+    event-tuples are linearly
     ordered by accessibility. -/
 def isSequential (p : P) (h : PreHistory P Event) : Prop :=
   ∀ t₁ t₂ : World P Event,
@@ -292,7 +294,8 @@ end History
 
 /-! ## Element-transitivity (paper Definition 2.3.11 and Lemma 2.3.12) -/
 
-/-- Paper: Definition 2.3.11 (element-transitive). A prehistory is element-transitive when `≺−` is transitive into it. This is
+/-- Paper: Definition 2.3.11 (element-transitive). A prehistory is element-transitive when `≺−` is
+transitive into it. This is
 an alternative, strictly weaker notion than `isTransitive`. -/
 def isElementTransitive (h : PreHistory P Event) : Prop :=
   ∀ h'' h' : PreHistory P Event, h'' ≺− h' → h' ≺− h → h'' ≺− h

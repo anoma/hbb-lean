@@ -150,13 +150,13 @@ theorem sometime_past_end
   have hBefore : t.time ≺− M.history.val :=
     happensBefore_of_mem (P := P) (Event := Signature.EventType S) ht_mem
   have hSubset_t_plain : t.time ⊆ M.history.val := by
-    simpa using
+    exact
       History.predecessorHistory_subset (H := M.history) hBefore
   have hSubset_t : t.time ⊆trn M.history.val :=
     transitiveSubset_of_subset (P := P) (Event := Signature.EventType S)
       hSubset_t_plain
       (by
-        simpa using
+        exact
           History.hereditarilyTransitive
             (History.predecessorHistory (H := M.history) hBefore))
   obtain ⟨q, hPastEvt⟩ :=
@@ -769,8 +769,8 @@ theorem live_knows_eventually_past
       (w := ⟨p, †, M.history.val⟩)
       (φ := ↓ᶠ (♢ᶠ[]↓ᶠ (φ)))).1
       (by
-        simpa [Formula.sometime]
-          using hSometime)
+        exact
+          hSometime)
   obtain ⟨tPast, ht_mem, ht_place, hDiamondPast⟩ :=
     (Sat.past (M := M)
       (w := ⟨p, †, M.history.val⟩)
@@ -879,10 +879,10 @@ theorem diamondEmpty_past_event_flat
       have hAcc : t₁ ≪ w := by
         simpa [World.accessible, World.time]
           using ht₁_mem
-      simpa [Hw, World.time] using
+      exact
         PreHistory.happensBefore_of_accessible
           (P := P) (Event := Signature.EventType S) hAcc
-    simpa [Hw] using
+    exact
       History.subset_of_happensBefore (H := Hw) hBefore_t₁
   have hEvent_in_time :
       ⟪⟨q₂, †, w.time⟩⟫ ⊨[M] ↓ᶠ (Formula.ofEvent evt) :=
@@ -980,8 +980,8 @@ theorem live_eventually_knows
         ↓ᶠ ((Formula.predicate0 liveSymb) ∧ᶠ
           ♢ᶠ[]↓ᶠ (φ)))
       (h := hImp) hBoxLive
-  simpa [Formula.boxPast]
-    using hBoxPast
+  exact
+    hBoxPast
 
 /-- Paper: Corollary 5.2.9(1). Live quorums eventually know of past events. -/
 theorem live_eventually_knows_event
@@ -1045,8 +1045,8 @@ theorem live_eventually_knows_event
         ↓ᶠ ((Formula.predicate0 liveSymb) ∧ᶠ
           ♢ᶠ[]↓ᶠ (Formula.ofEvent evt)))
       (h := hImp) hBoxLive
-  simpa [Formula.boxPast]
-    using hBoxPast
+  exact
+    hBoxPast
 
 /-- Paper: Corollary 5.2.9(2). Live quorums eventually learn of performed events. -/
 theorem live_eventually_knows_performed

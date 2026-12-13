@@ -29,7 +29,7 @@ open scoped Formula History PreHistory
 
 set_option autoImplicit false
 
-variable {S : Signature.{0, 0, 0}} {P : Type} [Nonempty P]
+variable {S : Signature.{0}} {P : Type} [Nonempty P]
 
 section DiamondMachinery
 
@@ -821,7 +821,6 @@ theorem sat_diamondPast_iff_quorum_witness
         ⟨w', by simpa [World.accessible] using hAcc, rfl, hSat⟩
 
 end DiamondMachinery
-
 
 variable {M : Model S P} {w : World P S.EventType} {φ : Formula S}
 

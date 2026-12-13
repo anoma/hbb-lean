@@ -17,7 +17,7 @@ theorem live_at_event_of_live_quorum (h : BaseProtocol M σ) {b : S.Value}
   refine ⟨T, hT, fun p hp t htmem hplace => ?_⟩
   have hlEnd : ⟪t⟫ ⊨[M] ⤒ᶠ σ.live := by
     apply (Sat.atEnd M t _).mpr
-    simpa only [hplace] using hLives p hp
+    rw [hplace]; exact hLives p hp
   exact Sat.iff_mpr M t (thyLive_liveAlways h.thyLive (M.time_le_of_mem htmem)) hlEnd
 
 /-- A decision-rank delivery certificate meets the destination's live quorum at a
@@ -116,7 +116,7 @@ theorem livenessTwo_slow_of_uoo (h : BaseProtocol M σ) {a b v : S.Value}
     have hEnd := Sat.iff_mp M u (thyLive_liveAlways h.thyLive (M.time_le_of_mem hu)) hl
     have := (Sat.atEnd M u _).mp hEnd
     have huq' : u.place = q := huq
-    simpa only [huq'] using this
+    rw [huq'] at this; exact this
   let good : World P S.EventType → Prop :=
     fun t => ObservedAt M t (σ.vote a v (σ.depthBound a))
   have hreach : Reaches M Q good := by

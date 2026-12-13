@@ -33,7 +33,7 @@ def main (_ : List String) : IO UInt32 := do
       let lineNum := i + 1
 
       -- Check for trailing whitespace
-      if line.trimRight != line then
+      if line.trimAsciiEnd.copy != line then
         IO.println s!"{file}:{lineNum}: Trailing whitespace found"
         errors := errors + 1
 

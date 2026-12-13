@@ -20,7 +20,7 @@ but none of HBB4's event rules:
   nothing ties a delivery to a causal history, and agreement and liveness —
   properties of one completed execution — cannot supply the missing causal
   constraint. Recovering a lower bound from agreement and liveness alone needs
-  the cross-execution argument of `LowerBound/Statement.lean` (grafting and
+  the cross-execution argument of `LowerBound/FuseLowerBound/Statement.lean` (grafting and
   fair completion), not a single-model statement.
 -/
 
